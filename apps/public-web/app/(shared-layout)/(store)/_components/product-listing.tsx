@@ -22,9 +22,11 @@ const sortLabels: Record<string, string> = {
 export async function ProductListing({
   result,
   filters,
+  browseLabel,
 }: {
   result: Results;
   filters: CollectionFilters;
+  browseLabel?: string;
 }) {
   const {
     products,
@@ -43,6 +45,7 @@ export async function ProductListing({
   function url(overrides: Partial<CollectionFilters>) {
     const next = { ...filters, ...overrides };
     const query = new URLSearchParams();
+    if (next.browse) query.set("browse", next.browse);
     if (next.sort !== "newest") query.set("sort", next.sort);
     if (next.min) query.set("min", next.min);
     if (next.max) query.set("max", next.max);
@@ -51,6 +54,9 @@ export async function ProductListing({
     return `?${query}`;
   }
   const chips = [
+    ...(filters.browse && browseLabel
+      ? [{ label: browseLabel, href: url({ browse: "", page: 1 }) }]
+      : []),
     ...(filters.min
       ? [
           {

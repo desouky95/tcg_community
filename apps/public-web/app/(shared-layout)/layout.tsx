@@ -1,13 +1,13 @@
 import { LegalLinks } from "../../src/components/legal-links";
 import { PublicShell } from "@tcg/ui-web/next";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { cacheLife, io } from "next/cache";
 import { Suspense } from "react";
 import { SharedPageTransition } from "./shared-page-transition";
 import { createServerApiClient } from "../../src/lib/clients/adonis.server";
 import { getPageTransition, getStrapiURL } from "#lib/cms/homepage.server";
 import { CartButton } from "../../src/providers/CartProvider";
-import { getShopNavigation } from "../../src/lib/catalog/shop-navigation.server";
+import { getStorefrontNavigation } from "../../src/lib/catalog/storefront-navigation.server";
 import type { APIResponse, User } from "@tcg/api-contracts";
 import { StorefrontAccountMenu } from "../../src/components/storefront-account-menu";
 
@@ -17,18 +17,12 @@ async function getPublicConfig() {
   return (await createServerApiClient().getConfig()).data;
 }
 
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
-  { href: "/collector-disk", label: "Collector Disk" },
-];
-
 type ShellProps = {
   authenticated: boolean;
   username?: string;
   applink?: string;
   config: Awaited<ReturnType<typeof getPublicConfig>>;
-  categories: Awaited<ReturnType<typeof getShopNavigation>>;
+  navigation: Awaited<ReturnType<typeof getStorefrontNavigation>>;
   images: string[];
   children: React.ReactNode;
 };
@@ -38,10 +32,11 @@ function SharedShell({
   username,
   applink,
   config,
-  categories,
+  navigation,
   images,
   children,
 }: ShellProps) {
+  const { links, ...menu } = navigation;
   return (
     <PublicShell
       authenticated={authenticated}
@@ -49,7 +44,7 @@ function SharedShell({
       isNext
       config={config}
       storeNavigation
-      categories={categories}
+      navigation={menu}
       cartAction={<CartButton />}
       accountAction={
         authenticated ? <StorefrontAccountMenu username={username} /> : undefined
@@ -93,10 +88,11 @@ export default async function Layout({
 }) {
   await io();
   const applink = process.env.NEXT_PUBLIC_APP_URL;
-  const [config, page_transition, categories] = await Promise.all([
+  const locale = (await cookies()).get("i18next")?.value === "ar" ? "ar" : "en";
+  const [config, page_transition, navigation] = await Promise.all([
     getPublicConfig(),
     getPageTransition(),
-    getShopNavigation(),
+    getStorefrontNavigation(locale),
   ]);
 
   const images = (page_transition?.packs ?? []).map((_) => getStrapiURL(_.url));
@@ -108,7 +104,7 @@ export default async function Layout({
           applink={applink}
           authenticated={false}
           config={config}
-          categories={categories}
+          navigation={navigation}
           images={images}
         >
           <section
@@ -123,7 +119,7 @@ export default async function Layout({
       <AuthenticatedShell
         applink={applink}
         config={config}
-        categories={categories}
+        navigation={navigation}
         images={images}
       >
         {children}

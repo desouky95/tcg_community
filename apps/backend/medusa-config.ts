@@ -4,6 +4,12 @@ import { loadEnv, defineConfig } from "@medusajs/framework/utils";
 loadEnv(process.env.NODE_ENV || "development", resolve(process.cwd(), "../.."));
 
 const mailpitUrl = process.env.NODE_ENV === "development" ? process.env.BACKEND_MAILPIT_URL : undefined;
+const databaseUrl = process.env.BACKEND_DATABASE_URL;
+const localDatabase = process.env.NODE_ENV === "development" && databaseUrl
+  ? new URL(databaseUrl)
+  : undefined;
+const localWithoutSsl = localDatabase?.searchParams.get("sslmode") === "disable" &&
+  ["localhost", "127.0.0.1", "host.docker.internal"].includes(localDatabase.hostname);
 
 // Medusa internals read these native names directly.
 if (process.env.BACKEND_AUTH_MFA_ENCRYPTION_KEY !== undefined) {
@@ -35,7 +41,7 @@ module.exports = defineConfig({
   featureFlags: { view_configurations: true },
 
   projectConfig: {
-    databaseUrl: process.env.BACKEND_DATABASE_URL,
+    databaseUrl,
     sessionOptions: {
       ttl: 30 * 24 * 60 * 60 * 1000,
       rolling: true,
@@ -52,7 +58,7 @@ module.exports = defineConfig({
     },
     databaseDriverOptions: {
       connection: {
-        ssl: { rejectUnauthorized: false },
+        ssl: localWithoutSsl ? false : { rejectUnauthorized: false },
       },
     },
   },

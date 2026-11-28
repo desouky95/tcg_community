@@ -15,6 +15,7 @@ export function FilterDrawer({ filters, priceAvailable, stockAvailable, currency
     <Dialog.Content placement="end" className="p-0" aria-describedby={undefined}>
       <div className="flex items-center justify-between border-b border-wax-line p-6"><Dialog.Title>Filter &amp; Sort</Dialog.Title><Dialog.Close asChild><button className="focus-ring grid size-11 place-items-center" aria-label="Close filters"><X size={21} /></button></Dialog.Close></div>
       <form method="get" className="flex flex-1 flex-col" onSubmit={(event) => { if (invalid) event.preventDefault(); }}>
+        {filters.browse && <input type="hidden" name="browse" value={filters.browse} />}
         <div className="flex-1 space-y-8 p-6">
           <label className="block font-display font-semibold" htmlFor="collection-sort">Sort by</label>
           <select id="collection-sort" name="sort" defaultValue={filters.sort} className="mt-2 min-h-12 w-full rounded-md border border-wax-line bg-white px-3 font-body"><option value="newest">Date, new to old</option><option value="oldest">Date, old to new</option><option value="title">Alphabetically, A–Z</option><option value="-title">Alphabetically, Z–A</option>{priceAvailable && <><option value="price">Price, low to high</option><option value="-price">Price, high to low</option></>}</select>

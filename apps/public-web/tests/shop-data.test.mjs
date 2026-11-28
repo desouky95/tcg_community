@@ -26,7 +26,7 @@ describe("shop data", () => {
     mocks.regions.mockResolvedValue({ regions: [{ id: "reg_eg", countries: [{ iso_2: "eg" }] }], count: 1 });
     mocks.products.mockResolvedValueOnce({ products: [{ id: "one" }], count: 2 }).mockResolvedValueOnce({ products: [{ id: "two" }], count: 2 });
     expect((await listProducts("cat")).map(p => p.id)).toEqual(["one", "two"]);
-    expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["cat"], region_id: "reg_eg", fields: "*variants.calculated_price,+variants.inventory_quantity", offset: 1 }));
+    expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["cat"], region_id: "reg_eg", fields: "*variants.calculated_price,+variants.inventory_quantity,+variants.metadata,+metadata,*type", offset: 1 }));
   });
   it("propagates product and discovery failures for the route to display", async () => {
     mocks.regions.mockRejectedValue(new Error("regions unavailable"));

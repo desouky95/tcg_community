@@ -41,7 +41,7 @@ function toMenuCategory(
 
 async function fetchShopNavigation(): Promise<MenuCategory[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 
   const categories: MenuCategory[] = [];
   for (let offset = 0; ;) {

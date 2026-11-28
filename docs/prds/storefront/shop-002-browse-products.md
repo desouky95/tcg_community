@@ -11,14 +11,18 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Display Medusa product types `Coming Soon` and `Pre-order` on shop, collection, and homepage cards. Keep Coming Soon products browsable; purchase eligibility is enforced by Medusa rather than CMS content.
 
 - The shop presents collection and category links and an all-products listing; category handles open dedicated listings that include products from the category and all descendant categories, without duplicates.
-- The public Shop navigation exposes a category hierarchy in a desktop mega menu and mobile disclosure, with a direct Shop all link and a safe fallback if categories are unavailable. The desktop menu remains open as a pointer moves from the trigger into the panel.
+- Use Medusa Content for the published navigation structure, order, links, and localized copy. The initial Next Pull menu uses New Releases, Shop, Collections, and Missing Lists. Desktop opens one mega menu at a time. The mobile drawer uses nested single-open accordions.
+- Translate menu copy in English and Arabic. Mirror the navigation and drawer in RTL. Support keyboard activation, visible focus, outside dismissal, and Escape focus restoration on both screen sizes. Preserve the installed account and cart controls.
+- Resolve category and collection references to their current Medusa Store API handles. Shop expands descendants of Cards and Stickers. Missing Lists expands its own category. The automatic Collections list shows up to 12 recent collections with at least one visible product. Editors can also pin a collection by ID.
+- Use allowlisted `/shop?browse=…` scopes for all collections, missing lists, new releases, upcoming releases, and offers. New Releases uses the creation date of published products from the preceding 30 days and excludes upcoming products. Upcoming releases use Medusa product types. Missing lists use `metadata.type`; the card/sticker split uses catalogue names, categories, and available format metadata. Offers use a calculated price below the original price. Preserve scopes through filtering, sorting, and pagination.
+- Keep direct links to Home, Shop, and Collector Disk available while the published navigation document is missing or invalid. Strapi continues to own existing storefront editorial content and missing-list artwork.
 - Next.js resolves a collection by handle and reads its products, region-calculated prices and available inventory from Medusa; unpublished products are not shown.
 - Product list and homepage queries request `+variants.metadata` for Medusa Variant Images.
 - Collection pages use a shared product card with prominent artwork, playful brand-color geometry, price and available stock status.
 - Standard homepage product cards use a four-line title area at phone widths. Longer titles scroll within that area. At wider widths the title wraps freely.
 - Missing-list product cards reuse the normal product card background geometry and surface treatment. Pack and revealed sticker images stay contained without cropping or zooming; revealed stickers have no backing color. Pack gradient and shimmer effects are prop-controlled and disabled for these cards; the open button appears on desktop hover or keyboard focus.
 - Storefront classifies missing-list products from Medusa product `metadata.type === "missing_list"`; CMS media does not determine product type. CMS provides optional pack thumbnails and sticker images. Cards with both images offer one floating pack-opening button that starts `PackOpening2D` inline; cards missing either image show no opening button. Product title links to normal product details. No modal; keyboard and reduced-motion support remain.
-- Shop and category listings show the active sort and removable URL-backed price and availability filters, validate price ranges, and paginate results. Manufacturer and release-year filters are deferred.
+- Shop and category listings show the active sort and removable URL-backed price and availability filters, validate price ranges, and paginate results.
 - Discovery and product results load independently; missing region pricing is explained with a retry. Discovery rails expose keyboard-accessible horizontal scrolling.
 - Default ordering and pagination use the Store API; price and availability filtering and price ordering evaluate the complete matching set to preserve accurate counts.
 - Unknown collections return 404; empty collections, no matching results and service failures have distinct states.
@@ -26,16 +30,13 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
 
-- The desktop Shop menu groups each top-level category in its own responsive column, with visible descendants beneath it and direct links for navigable categories.
-- Desktop parent and child labels share the same starting point. Child labels use lighter type and tighter vertical spacing, and reveal an arrow before the label on hover or keyboard focus.
-- Desktop category links shift slightly in the reading direction on hover or keyboard focus. Reduced-motion preferences suppress the shift.
-- In the desktop Shop menu, hovering or focusing a category reveals its image from bottom to top while retaining the branded graphics; missing or broken images use the branded fallback, and reduced motion removes the directional reveal.
-
-- Storefront region and discovery metadata use the hours cache profile. Only the default newest first page of each shop, category, or collection listing uses the 60-second server revalidation interval. Price and stock filters remain request-time reads. Navigation and card media fall back outside the cache when upstream reads fail.
+- Storefront region and discovery metadata use the hours cache profile. The default newest first page of each shop, category, or collection listing and the navigation data use 60-second server revalidation. Medusa Content also caches published items. Price and stock filters remain request-time reads. Navigation and card media fall back if upstream reads fail.
 
 ## Acceptance and verification
 
-- Open Shop at desktop widths and verify each child appears under its parent. Tab through parent and child links to verify the category preview follows focus and each link opens the correct listing.
+- Check all published sections in both languages on desktop and mobile. Verify group-wide links, promo links, keyboard tab order, Escape focus restoration, navigation dismissal, touch interaction, and RTL drawer placement.
+- Follow a menu destination from `/shop` and check that results update immediately on the same pathname. Verify Back, Forward, and filter removal.
+- Verify representative category, collection, missing-list, and upcoming destinations against published Medusa records. Confirm empty collections are omitted from the automatic menu. Edit the navigation document and verify the storefront updates after cache revalidation.
 - Check a long homepage product title at phone and desktop widths. Verify the full title can be read by scrolling on phones without growing the card, and is visible in full at desktop widths.
 - Manually verify both labels across shop, collection, and homepage sections, including missing-list products and products without a special type.
 
@@ -54,6 +55,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 ## Backend API Route Used
 
+- Medusa Content `GET /content/storefront-navigation/items/next-pull-storefront-navigation` returns the published navigation document.
 - `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
 
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
@@ -78,6 +80,14 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - packages/ui-web/src/components/next/shop-menu/shop-menu.css
 - packages/ui-web/src/components/next/public-header/index.tsx
 - packages/ui-web/src/components/next/public-shell/index.tsx
+- packages/ui-web/src/components/next/storefront-navigation/index.tsx
+- packages/ui-web/src/components/next/frozen-route/frozen-route.tsx
+- packages/ui-web/src/components/next/page-animate-presence/index.tsx
+- packages/ui-web/src/storefront-navigation.test.tsx
+- apps/public-web/src/lib/catalog/navigation-destinations.ts
+- apps/public-web/src/lib/catalog/storefront-navigation.server.ts
+- apps/backend/src/scripts/seed-storefront-navigation.ts
+- apps/backend/src/scripts/storefront-navigation.json
 - apps/public-web/src/lib/catalog/shop-navigation.server.ts
 - apps/public-web/src/lib/clients/medusa.ts
 - apps/public-web/tests/shop-navigation.test.mjs

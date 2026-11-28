@@ -5,7 +5,6 @@ import {
   AnimatePresence,
   motion,
   useAnimationControls,
-  useIsomorphicLayoutEffect,
   usePresence,
   type Variants,
 } from "motion/react";
@@ -95,7 +94,7 @@ const RouteTransitionFrame = ({
     });
   }, [isPresent, onCover, safeToRemove]);
 
-  return <FrozenRoute>{children}</FrozenRoute>;
+  return <FrozenRoute freeze={!isPresent}>{children}</FrozenRoute>;
 };
 
 export type PageTransitionVariant = "sticker-packs" | "tcg-games";

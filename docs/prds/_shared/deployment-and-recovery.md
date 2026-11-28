@@ -30,6 +30,8 @@ Dev Compose sets `PUBLIC_WEB_STRAPI_API_URL=http://cms:1337` for server-side CMS
 
 For PostgreSQL running on the Docker Desktop host, use `host.docker.internal` for `API_DB_HOST`, `CMS_DATABASE_HOST`, and the hostname in `BACKEND_DATABASE_URL`. If the local server runs without SSL, set `API_DB_SSL=false` and `CMS_DATABASE_SSL=false` in `.env.dev`, and set the Medusa URL query parameter `sslmode=disable`. If you use `CMS_DATABASE_URL`, update its hostname and SSL mode too. Apply env changes with `docker compose --env-file .env.dev -f infra/compose.dev.yaml up -d api backend cms`.
 
+Medusa honors `sslmode=disable` in development for `host.docker.internal`, `localhost`, and `127.0.0.1`. To run migrations with the service stopped, use `docker compose -f infra/compose.dev.yaml run --rm --no-deps -T backend npx medusa db:migrate`.
+
 After changing a dependency manifest or the lockfile, refresh the shared volumes for the default `tcg-dev` project. Use the actual project name in the filter if you run Compose with a different project name. The prune filter selects only unused dependency volumes for that project and preserves CMS uploads.
 
 ```sh

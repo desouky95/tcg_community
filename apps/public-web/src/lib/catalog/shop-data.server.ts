@@ -6,6 +6,8 @@ import type { HttpTypes } from "@medusajs/types";
 import { sdk } from "../clients/medusa";
 import { getCachedStoreRegion } from "./product-detail.server";
 import { listDefaultBrowseProducts } from "./product-browse.server";
+import { getShopNavigation } from "./shop-navigation.server";
+import { browseDestination, productMatchesDestination } from "./navigation-destinations";
 import {
   filterCollectionProducts,
   PAGE_SIZE,
@@ -90,6 +92,18 @@ export function categoryTreeIds(
   return [...ids];
 }
 
+async function navigationCategoryValues() {
+  const categories = await getShopNavigation();
+  const values = new Map<string, string[]>();
+  function visit(category: (typeof categories)[number], parents: string[]) {
+    const terms = [...parents, category.name];
+    values.set(category.id, terms);
+    for (const child of category.children) visit(child, terms);
+  }
+  for (const category of categories) visit(category, []);
+  return values;
+}
+
 /** Price and inventory filtering must see every product; native ordering can page at the API. */
 export async function listProductResults(
   filters: import("./collection-queries").CollectionFilters,
@@ -115,16 +129,20 @@ export async function listProductResults(
           : filters.sort,
       }
     : filters;
-  const requiresAll = !invalidRange && requiresFullCollection(effective);
-  const fields = region
+  const destination = effective.browse ? browseDestination(effective.browse) : undefined;
+  const requiresAll = Boolean(destination) || (!invalidRange && requiresFullCollection(effective));
+  const productFields = region
     ? "*variants.calculated_price,+variants.inventory_quantity,+metadata,*type"
     : "+variants.inventory_quantity,+metadata,*type";
+  const needsCategories = destination === "missing-cards" || destination === "missing-stickers";
+  const fields = needsCategories ? `${productFields},*categories` : productFields;
   const base = {
     ...(categoryIds?.length ? { category_id: categoryIds } : {}),
     ...(region ? { region_id: region } : {}),
     fields,
   };
   if (requiresAll) {
+    const categoryValues = needsCategories ? await navigationCategoryValues() : new Map<string, string[]>();
     const all: HttpTypes.StoreProduct[] = [];
     for (let offset = 0; ;) {
       const result = await sdk.store.product.list({
@@ -139,7 +157,11 @@ export async function listProductResults(
     const unique = [
       ...new Map(all.map((product) => [product.id, product])).values(),
     ];
-    const matched = filterCollectionProducts(unique, effective);
+    const releaseCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const scoped = destination
+      ? unique.filter((product) => productMatchesDestination(product, destination, releaseCutoff, categoryValues))
+      : unique;
+    const matched = filterCollectionProducts(scoped, effective);
     const page = Math.min(
       effective.page,
       Math.max(1, Math.ceil(matched.length / PAGE_SIZE)),

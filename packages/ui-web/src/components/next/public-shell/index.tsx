@@ -15,6 +15,7 @@ export type PublicShellProps = ComponentPropsWithoutRef<"div"> &
     | "config"
     | "storeNavigation"
     | "categories"
+    | "navigation"
     | "cartAction"
     | "accountAction"
   > & { mainClassName?: string; legalLinks?: React.ReactNode };
@@ -32,6 +33,7 @@ export function PublicShell({
   config = {},
   storeNavigation = false,
   categories = [],
+  navigation,
   cartAction,
   accountAction,
   ...props
@@ -54,6 +56,7 @@ export function PublicShell({
         config={config}
         storeNavigation={storeNavigation}
         categories={categories}
+        navigation={navigation}
         cartAction={cartAction}
         accountAction={accountAction}
       />

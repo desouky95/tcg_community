@@ -1,5 +1,6 @@
 import type { HttpTypes } from "@medusajs/types";
 import { lowestProductPrice } from "./homepage-product-queries";
+import { browseDestination } from "./navigation-destinations";
 
 export type CollectionFilters = {
   sort: string;
@@ -7,6 +8,7 @@ export type CollectionFilters = {
   max: string;
   availability: string;
   page: number;
+  browse?: string;
 };
 export const PAGE_SIZE = 24;
 export function requiresFullCollection(filters: CollectionFilters) {
@@ -20,6 +22,7 @@ export function requiresFullCollection(filters: CollectionFilters) {
 }
 export function parseCollectionFilters(
   query: Record<string, string | string[] | undefined>,
+  allowBrowse = false,
 ): CollectionFilters {
   const value = (key: string) =>
     typeof query[key] === "string" ? (query[key] as string) : "";
@@ -30,7 +33,9 @@ export function parseCollectionFilters(
   const page = Number(value("page"));
   const sort = value("sort");
   const availability = value("availability");
+  const browse = allowBrowse ? browseDestination(value("browse")) : undefined;
   return {
+    ...(browse ? { browse } : {}),
     sort: ["newest", "oldest", "title", "-title", "price", "-price"].includes(
       sort,
     )

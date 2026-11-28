@@ -43,12 +43,16 @@ An authorized editor publishes storefront content.
 - Open the localhost storefront and verify that local hero, banner and transition images load through the published Strapi port. Verify absolute storage URLs still load from their original hosts.
 
 ## UI Page Used
+
+- Medusa Admin → Content → Storefront Navigation → Next Pull Storefront Navigation. This published JSON item supplies the header menu. Publish edits there to change sections, order, labels, destinations, and promotional copy.
 - Medusa Admin product details — native product type selection under organization.
 - `apps/public-web/app/(shared-layout)/page.tsx` — renders the published homepage.
 - `apps/public-web/app/(shared-layout)/layout.tsx` — uses optional page-transition content.
 - Strapi Content Manager — synced Product records and their thumbnail/sticker media.
 
 ## Backend API Route Used
+
+- `GET /content/storefront-navigation/items/next-pull-storefront-navigation` — reads the published Medusa navigation document.
 - Native Medusa Admin product type and product update APIs — maintain and assign availability types.
 - `POST /api/revalidate/strapi` — expires the published Strapi storefront content cache after an authenticated webhook. Configure the webhook URL in Strapi and subscribe to entry publish, unpublish, and delete. Set its Authorization header to `Bearer <secret>` and set the same value in the storefront runtime as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`.
 - `GET /api/homepage` — retrieves published homepage sections.
@@ -58,6 +62,10 @@ An authorized editor publishes storefront content.
 - Medusa Store API: `GET /store/products` — provides product metadata for card classification.
 
 ## Related Files
+
+- apps/backend/src/scripts/seed-storefront-navigation.ts
+- apps/backend/src/scripts/storefront-navigation.json
+- apps/public-web/src/lib/catalog/storefront-navigation.server.ts
 - apps/public-web/src/components/homepage-product-section.tsx
 - apps/backend/src/migration-scripts/seed-product-availability-types.ts
 - apps/backend/src/modules/card-catalog/service.ts
@@ -90,4 +98,8 @@ An authorized editor publishes storefront content.
 - apps/cms/src/api/product-variant/content-types/product-variant/schema.json
 
 ## After Implementation
+
+- Seed the initial document from the repository root with `pnpm --filter @tcg/medusa exec medusa exec ./src/scripts/seed-storefront-navigation.ts`, using the intended Medusa environment. An existing item is preserved. The JSON seed can also be pasted into a JSON-format Medusa Content item with collection slug `storefront-navigation` and item slug `next-pull-storefront-navigation`.
+- Each label uses `{ "en": "...", "ar": "..." }`. Array order is display order. Use `href` for a same-store route, `category` or `collection` for a Medusa ID or handle, `childrenOf` for category descendants, and `collections: true` for the current collection feed. IDs keep resolving after handle changes. Optional `all` and `promo` destinations follow the same link rules. Add `name_ar` or `title_ar` metadata to localize dynamically populated records.
+- Allow a few minutes for the Medusa Content and storefront caches to refresh after publication.
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

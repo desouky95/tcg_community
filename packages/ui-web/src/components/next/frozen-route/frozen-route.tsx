@@ -1,14 +1,25 @@
 "use client";
 
-import { useContext, useRef } from "react";
+import { useContext, useLayoutEffect, useRef } from "react";
 import { LayoutRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
-const FrozenRoute = ({ children }: { children: React.ReactNode }) => {
+const FrozenRoute = ({
+  children,
+  freeze = true,
+}: {
+  children: React.ReactNode;
+  freeze?: boolean;
+}) => {
   const context = useContext(LayoutRouterContext);
-  const frozen = useRef(context).current;
+  const lastActiveContext = useRef(context);
+  useLayoutEffect(() => {
+    if (!freeze) lastActiveContext.current = context;
+  }, [context, freeze]);
 
   return (
-    <LayoutRouterContext.Provider value={frozen}>
+    <LayoutRouterContext.Provider
+      value={freeze ? lastActiveContext.current : context}
+    >
       {children}
     </LayoutRouterContext.Provider>
   );
