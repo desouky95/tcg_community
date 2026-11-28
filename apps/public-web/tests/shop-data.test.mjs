@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   collections: vi.fn(), categories: vi.fn(), retrieveCategory: vi.fn(), products: vi.fn(), regions: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ cacheLife: () => {} }));
 vi.mock("../src/lib/clients/medusa", () => ({ sdk: { store: {
   collection: { list: mocks.collections }, category: { list: mocks.categories, retrieve: mocks.retrieveCategory },
   product: { list: mocks.products }, region: { list: mocks.regions },

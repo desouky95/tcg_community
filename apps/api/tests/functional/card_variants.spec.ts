@@ -5,6 +5,7 @@ import User from '#models/user'
 import UserChecklist from '#models/user_checklist'
 import { ChecklistService } from '#services/checklist_service'
 import { CollectionError, parseQuantityList } from '#services/collection_progress_service'
+import { sessionFingerprint } from '#services/identity_service'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { test } from '@japa/runner'
 
@@ -15,6 +16,8 @@ test.group('Card variants API', (group) => {
     client,
     assert,
   }) => {
+    const reader = await User.create({ username: 'card-variant-reader', mobile: '01000000001', password: 'password123', status: 'active' })
+    const session = { auth_web: reader.id, auth_password_fingerprint: sessionFingerprint(reader.password) }
     const category = await Category.create({ name: `Variants ${Date.now()}`, parentId: -1 })
     const checklist = await Checklist.create({
       categoryId: category.id,
@@ -55,7 +58,7 @@ test.group('Card variants API', (group) => {
       status: 'archived',
     })
 
-    const list = await client.get('/api/v1/catalogue/cards').qs({ checklistId: checklist.id })
+    const list = await client.get('/api/v1/catalogue/cards').qs({ checklistId: checklist.id }).withSession(session)
     list.assertStatus(200)
     const listBody = list.body() as { data: Array<{ id: number }> }
     assert.deepEqual(
@@ -63,7 +66,7 @@ test.group('Card variants API', (group) => {
       [base.id]
     )
 
-    const checklistResponse = await client.get(`/api/v1/checklists/${checklist.id}`)
+    const checklistResponse = await client.get(`/api/v1/checklists/${checklist.id}`).withSession(session)
     checklistResponse.assertStatus(200)
     const checklistBody = checklistResponse.body() as { data: { cards: Array<{ id: number }> } }
     assert.deepEqual(
@@ -72,7 +75,7 @@ test.group('Card variants API', (group) => {
     )
 
     for (const selected of [base, blue]) {
-      const detail = await client.get(`/api/v1/catalogue/cards/${selected.id}`)
+      const detail = await client.get(`/api/v1/catalogue/cards/${selected.id}`).withSession(session)
       detail.assertStatus(200)
       assert.equal(detail.body().data.card.id, selected.id)
       assert.equal(detail.body().data.baseCard.id, base.id)
@@ -82,11 +85,13 @@ test.group('Card variants API', (group) => {
       )
     }
 
-    const archivedResponse = await client.get(`/api/v1/catalogue/cards/${archived.id}`)
+    const archivedResponse = await client.get(`/api/v1/catalogue/cards/${archived.id}`).withSession(session)
     archivedResponse.assertStatus(404)
   })
 
   test('returns 404 for a variant whose base is archived', async ({ client }) => {
+    const reader = await User.create({ username: 'card-variant-reader', mobile: '01000000001', password: 'password123', status: 'active' })
+    const session = { auth_web: reader.id, auth_password_fingerprint: sessionFingerprint(reader.password) }
     const category = await Category.create({ name: `Archived ${Date.now()}`, parentId: -1 })
     const checklist = await Checklist.create({
       categoryId: category.id,
@@ -113,7 +118,7 @@ test.group('Card variants API', (group) => {
       baseCardId: base.id,
     })
 
-    const response = await client.get(`/api/v1/catalogue/cards/${variant.id}`)
+    const response = await client.get(`/api/v1/catalogue/cards/${variant.id}`).withSession(session)
     response.assertStatus(404)
   })
 

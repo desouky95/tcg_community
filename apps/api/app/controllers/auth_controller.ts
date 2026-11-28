@@ -4,6 +4,7 @@ import {
   confirmSignupEmailValidator,
   requestSignupEmailValidator,
   signupValidator,
+  usernameAvailabilityValidator,
   verifyOtpValidator,
   loginValidator,
 } from '#validators/user'
@@ -28,6 +29,15 @@ import { confirmSignupEmail, requestSignupEmail } from '#services/signup_email_s
 export default class AuthController {
   async mobileVerificationDisabled({ response }: HttpContext) {
     return response.status(410).json(errorBody('otp_disabled', 'Mobile verification is temporarily disabled. Use password sign-in.'))
+  }
+
+  async usernameAvailability({ request, response }: HttpContext) {
+    response.header('Cache-Control', 'no-store')
+    const { username } = await request.validateUsing(usernameAvailabilityValidator, {
+      data: request.qs(),
+    })
+    const user = await User.query().where('username', username).select('id').first()
+    return response.json({ data: { available: !user } })
   }
 
   async csrf({ response }: HttpContext) {
@@ -266,7 +276,7 @@ export default class AuthController {
           .json(errorBody('session_expired', 'Your session is no longer active'))
       }
       return response.json({
-        data: user,
+        data: { ...user.serialize(), emailVerified: Boolean(user.emailVerifiedAt) },
         ...requestMeta(request),
         version: user.version,
       })

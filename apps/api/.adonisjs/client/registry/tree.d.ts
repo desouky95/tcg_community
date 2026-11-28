@@ -16,6 +16,8 @@ export interface ApiDefinition {
     validateImport: typeof routes['catalogue.validate_import']
     commitImport: typeof routes['catalogue.commit_import']
     rollbackImport: typeof routes['catalogue.rollback_import']
+    cards: typeof routes['catalogue.cards']
+    card: typeof routes['catalogue.card']
   }
   checklists: {
     store: typeof routes['checklists.store']
@@ -24,7 +26,6 @@ export interface ApiDefinition {
     cover: typeof routes['checklists.cover']
     show: typeof routes['checklists.show']
     download: typeof routes['checklists.download']
-    import: typeof routes['checklists.import']
   }
   admin: {
     blockUser: typeof routes['admin.block_user']
@@ -34,6 +35,7 @@ export interface ApiDefinition {
     csrf: typeof routes['auth.csrf']
     requestOtp: typeof routes['auth.request_otp']
     me: typeof routes['auth.me']
+    usernameAvailability: typeof routes['auth.username_availability']
     signup: typeof routes['auth.signup']
     resendSignupEmail: typeof routes['auth.resend_signup_email']
     verifySignupEmail: typeof routes['auth.verify_signup_email']
@@ -80,12 +82,6 @@ export interface ApiDefinition {
   }
   cards: {
     index: typeof routes['cards.index']
-    batch: typeof routes['cards.batch']
-  }
-  medusa: {
-    cards: {
-      index: typeof routes['medusa.cards.index']
-    }
   }
   conversations: {
     index: typeof routes['conversations.index']

@@ -6,6 +6,8 @@ A signed-in customer can view and manage the delivery addresses saved to their M
 
 ## Requirements
 
+- Save the delivery address from a placed order for its signed-in Next Pull customer when no saved entry matches. Compare recipient, address, and phone fields while ignoring case and spacing in address text and common phone punctuation.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`, `BACKEND_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Deleting a saved address requires confirmation in an accessible dialog; cancellation leaves the address intact.
@@ -18,13 +20,17 @@ A signed-in customer can view and manage the delivery addresses saved to their M
 
 ## Acceptance and verification
 
+- Place signed-in orders with a new address, the same address, and a distinct address. The customer should see one entry per unique address. A guest order should create no saved address.
+
 - An authenticated customer can manage their own saved addresses, while guests and other customers cannot access or modify them.
 - Verify validation, service failures, keyboard access, and persistence through the service boundary.
 
 ## UI Page Used
+- `/checkout` (delivery address used by the placed order)
 - apps/public-web/app/(shared-layout)/account/page.tsx
 
 ## Backend API Route Used
+- POST /store/carts/:id/complete emits Medusa's `order.placed` event for address saving.
 - GET /api/v1/account/commerce/addresses
 - POST /api/v1/account/commerce/addresses
 - PUT /api/v1/account/commerce/addresses/:id
@@ -32,6 +38,9 @@ A signed-in customer can view and manage the delivery addresses saved to their M
 - POST /store/community/account (service-only Medusa bridge)
 
 ## Related Files
+
+- apps/api/start/routes/v1/account.routes.ts
+- apps/backend/src/subscribers/order-address.ts
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx
 - apps/public-web/app/(shared-layout)/account/commerce-sections.tsx
 - apps/api/app/controllers/commerce_controller.ts

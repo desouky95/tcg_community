@@ -10,12 +10,15 @@ A guest creates an unverified account and a signup verification challenge, then 
 
 ## Requirements
 
+- Signed-in shoppers with an unverified email are redirected to email verification when opening the store. They can request a new link and use Continue to store to retry the original page after verifying.
+
 - Password signup sends a branded verification link to the submitted email in the selected storefront language. The link expires after 30 minutes and requires confirmation on the storefront. Resending replaces any earlier link. Guests verifying checkout use a separate code and do not create a user account.
-- Successful confirmation records email ownership separately from mobile verification. Password sign-in remains available before email verification. Users can verify later from Account and can request a replacement link if delivery fails or the link expires.
+- Successful confirmation records email ownership separately from mobile verification. Password sign-in remains available before email verification. Users can request a replacement link if delivery fails or the link expires.
 
 - Show published legal links during registration. Draft links stay hidden. Version-aware terms acceptance requires the backend work in `docs/legal/implementation/backend-requirements.md`.
 
 - After successful password signup, navigate to `/verify-email` through the Next.js router and preserve `destination` and `returnTo` in the sign-in link.
+- After successful delivery, show an inbox message. For signed-in users, use the account email for replacement links.
 
 - Before browser auth mutations, the storefront Axios client awaits `GET /api/v1/auth/csrf`. Concurrent submissions share an in-flight bootstrap; bootstrap failures prevent the mutation. Shield issues the XSRF cookie through its normal middleware.
 - Production requires credentialed CORS for the storefront origin and `API_SESSION_COOKIE_DOMAIN=next-pull.com` so storefront JavaScript can read the XSRF cookie.
@@ -25,6 +28,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 - Storefront login and signup do not offer social sign-in or code-based sign-in; existing backend routes remain available. Registration and recovery verification codes remain supported.
 
 - Collect full name, username, email, Egyptian mobile number, password and confirmation, and governorate. Enforce the server's validation and uniqueness constraints, including an 8–32 character password.
+- Automatically check availability after a 350 ms pause for usernames with 3–50 letters, digits, or underscores. Inside the trailing edge of the input, show a circled check for available names or a circled X for names already in use, with status text available to screen readers. Signup still enforces uniqueness on submission.
 - Reject invalid and duplicate registrations. Commit the account before attempting email delivery, and report whether to check the inbox or request a new link. Never expose a password or verification token in the response.
 - Store email verification proofs as hashes. Successful issuance replaces the previous link after a 60-second cooldown and within the shared signup budget of 30 sends per rolling minute. Other verification purposes cannot confirm a signup email.
 - Show validation and request errors while retaining the form, and prevent duplicate submissions while pending. Email confirmation records ownership without creating a session.
@@ -32,7 +36,15 @@ A guest creates an unverified account and a signup verification challenge, then 
 
 ## Acceptance and verification
 
+- Check that the desktop authentication panel uses readable light text on Signal Navy, with lime emphasis on the headline and visible focus on the logo link.
+
+- On the storefront, check signup and email verification in both themes. The primary action and footer links use the shared auth styles, and confirmation and errors retain explicit text in English and Arabic.
+
+- In dev Compose, register with a test address and open the verification message in Mailpit at `http://localhost:8025`.
+- With an existing unverified session, open a filtered shop URL directly and via storefront navigation. Confirm the email, then retry the original URL and verify the filters are preserved. Repeat with a verified session and as a guest.
+
 - Verify signup delivery in English and Arabic, explicit confirmation, expiration, replay rejection, replacement links, and an address change while a link is pending. A delivery failure preserves the new account and shows the resend option.
+- Check that successful signup shows the inbox message and that signed-in users can resend from the account flow without typing an email address.
 
 - Manual verification for the temporary policy: signup returns 201 without a mobile OTP challenge and directs the storefront to email verification. Valid passwords work for unverified active accounts. Wrong passwords and blocked accounts remain denied. Disabled mobile OTP routes return 410 without writes. Mobile edits do not issue a challenge or redirect to verification. Existing mobile OTP tests describe the suspended behavior and need revision when testing is authorized.
 
@@ -40,6 +52,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 
 - When the legacy mobile signup flow is enabled, a valid submission creates one unverified user and one mobile signup challenge and returns 202. Only subsequent successful mobile verification establishes an authenticated session for that flow.
 - Invalid, duplicate and failed requests do not create a partial registration. A verified user's login challenge remains separate from signup challenges.
+- On storefront and Collector Disk signup, type a known taken username and a free username. Verify the circled icons and screen-reader announcements, then edit quickly and confirm old results disappear. Check that lookup failures announce that availability could not be checked and signup still validates the username.
 - Verify the registration API, transaction rollback, purpose-specific resend and verification, form validation, errors and navigation. Production OTP delivery requires separate implementation and verification.
 
 ## UI Page Used
@@ -48,14 +61,19 @@ A guest creates an unverified account and a signup verification challenge, then 
 - `/verify-email` (public storefront confirmation and resend)
 
 ## Backend API Route Used
+
+- `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
 - GET /api/v1/auth/csrf
-- `/api/v1/auth/oauth/{facebook,google}/{redirect,callback,pending,signup,verify,link}`
+- `/api/v1/auth/oauth/{facebook,google}/{redirect,callback,pending,link}` supports social sign-in and account linking. Social completion directs new users to password signup during the suspension.
 - The disabled social signup and verification POST routes use Tuyau names `auth.oauth_signup` and `auth.oauth_verify`.
+- `GET /api/v1/auth/username-availability?username=…` returns the current availability of a valid username.
 - POST /api/v1/auth/signup
 - `POST /api/v1/auth/email-verification/confirm` verifies the submitted proof and records email ownership.
 - `POST /api/v1/auth/email-verification/resend` accepts replacement requests without exposing account existence.
 
 ## Related Files
+
+- `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - `packages/emails/src/account.tsx` supplies the localized verification template.
 - `apps/public-web/app/(auth)/verify-email/page.tsx` and `verify-email-form.tsx` handle confirmation and resend.
 - `apps/api/app/services/signup_email_service.ts` issues and consumes verification links. `verification_mail_service.ts` renders and sends the email through Adonis Mail.
@@ -72,6 +90,10 @@ A guest creates an unverified account and a signup verification challenge, then 
 - apps/public-web/app/(shared-layout)/account/account-hub.tsx
 - apps/web/src/pages/ProfileEdit.tsx
 - apps/web/src/pages/Signup.tsx
+- `apps/api/app/validators/user.ts` shares username validation across both endpoints.
+- `packages/api-contracts/src/client.ts` and `packages/react-query/src/hooks.ts` run the debounced lookup.
+- `packages/ui-web/src/components/patterns/signup-username-field/index.tsx` renders the shared field and feedback.
+- `apps/mock-api/src/mocks/handlers/auth.ts` supplies availability in mock mode.
 - apps/public-web/src/lib/clients/adonis.ts
 - packages/api-contracts/src/client.ts
 - apps/api/config/shield.ts

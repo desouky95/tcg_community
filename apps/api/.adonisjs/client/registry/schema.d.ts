@@ -242,6 +242,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['verifyGuestCode']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'auth.username_availability': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/auth/username-availability'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user').usernameAvailabilityValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['usernameAvailability']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['usernameAvailability']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['usernameAvailability']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'auth.signup': {
     methods: ["POST"]
     pattern: '/api/v1/auth/signup'
@@ -541,43 +554,30 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['index']>>>
     }
   }
-  'checklists.import': {
-    methods: ["POST"]
-    pattern: '/api/v1/checklists/:id/import'
-    types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/checklist').importChecklistValidator)>>
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#validators/checklist').importChecklistValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['import']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['import']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['import']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'medusa.cards.index': {
+  'catalogue.cards': {
     methods: ["GET","HEAD"]
-    pattern: '/api/v1/medusa/checklists/:id/card'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['index']>>>
-    }
-  }
-  'cards.batch': {
-    methods: ["POST"]
-    pattern: '/api/v1/cards/cards/batch'
+    pattern: '/api/v1/catalogue/cards'
     types: {
       body: {}
       paramsTuple: []
       params: {}
       query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['batch']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['batch']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['batch']>>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/catalogue_controller').default['cards']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalogue_controller').default['cards']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalogue_controller').default['cards']>>>
+    }
+  }
+  'catalogue.card': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/catalogue/cards/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/catalogue_controller').default['card']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalogue_controller').default['card']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalogue_controller').default['card']>>>
     }
   }
   'conversations.index': {

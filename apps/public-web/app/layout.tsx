@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import {
   initServerI18next,
   getT,
@@ -40,6 +41,13 @@ async function I18nBoundary({ children }: { children: React.ReactNode }) {
   );
 }
 
+async function listStoreRegions() {
+  "use cache";
+  cacheLife("hours");
+  const { regions } = await sdk.store.region.list();
+  return regions;
+}
+
 async function RegionsServerProvider({
   children,
 }: {
@@ -47,7 +55,6 @@ async function RegionsServerProvider({
 }) {
   const { regions } = await sdk.store.region.list();
 
-  console.log({regions})
   return <RegionProvider regions={regions}>{children}</RegionProvider>;
 }
 

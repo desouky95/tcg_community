@@ -37,7 +37,7 @@ Existing evidence pointer: No current implementation. This pointer is not a fres
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx
 - apps/api/app/jobs/privacy_export.ts
 - apps/api/start/routes/v1/auth.routes.ts
-- apps/api/start/routes/v1/users.routes.ts
+- apps/api/start/routes/v1/account.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
 - apps/web/src/pages/Login.tsx

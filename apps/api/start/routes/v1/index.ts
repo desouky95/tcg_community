@@ -1,4 +1,5 @@
 import router from '@adonisjs/core/services/router'
+import accountRoutes from './account.routes.ts'
 import adminRoutes from './admin.routes.ts'
 import authRoutes from './auth.routes.ts'
 import categoriesRoutes from './categories.routes.ts'
@@ -20,6 +21,7 @@ router
     scrapperRoutes()
     swapsRoutes()
     usersRoutes()
+    accountRoutes()
     commerceCatalogRoutes()
     configRoutes()
   })

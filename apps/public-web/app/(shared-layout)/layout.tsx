@@ -12,8 +12,8 @@ import type { APIResponse, User } from "@tcg/api-contracts";
 import { StorefrontAccountMenu } from "../../src/components/storefront-account-menu";
 
 async function getPublicConfig() {
-  // "use cache";
-  // cacheLife("hours");
+  "use cache";
+  cacheLife("hours");
   return (await createServerApiClient().getConfig()).data;
 }
 

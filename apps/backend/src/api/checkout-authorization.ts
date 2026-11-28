@@ -14,10 +14,13 @@ export async function authorizeCheckout(
     return res.status(401).json({ message: "Checkout authorization required." });
 
   const cart = await req.scope.resolve(Modules.CART).retrieveCart(req.params.id, {
-    select: ["id", "customer_id"],
+    relations: ["shipping_address", "items"],
   });
   if (!cart.customer_id || cart.customer_id !== req.headers["x-next-pull-checkout-customer"])
     return res.status(409).json({ message: "The cart customer changed. Review checkout again." });
+  const hasDelivery = cart.shipping_address || cart.items?.some((item) => item.requires_shipping);
+  if (!cart.completed_at && hasDelivery && !cart.shipping_address?.phone?.trim())
+    return res.status(400).json({ message: "Enter a phone number in your delivery address." });
 
   next();
 }

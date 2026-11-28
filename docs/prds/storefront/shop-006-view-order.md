@@ -43,6 +43,8 @@ A customer can identify each of their orders with a customer-scoped number and r
 
 ## Related Files
 
+- apps/api/start/routes/v1/account.routes.ts
+
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx
 - apps/public-web/app/(shared-layout)/account/commerce-sections.tsx
 - apps/public-web/app/(shared-layout)/account/order-utils.ts

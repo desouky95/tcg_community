@@ -21,6 +21,10 @@ The challenge is consumed, the account is verified, and a session is issued.
 
 ## Acceptance and verification
 
+- Check that the desktop authentication panel uses readable light text on Signal Navy, with lime emphasis on the headline and visible focus on the logo link.
+
+- Check that the storefront verification form exposes keyboard focus on the code field and distinguishes error and resend messages through visible text and color.
+
 - Manual verification for the temporary policy: signup returns 201 without an OTP challenge; the storefront goes to login; valid passwords work for unverified active accounts; wrong passwords and blocked accounts remain denied. Disabled OTP routes return 410 without writes. Mobile edits do not issue a challenge or redirect to verification. Existing OTP tests describe the suspended behavior and need revision when testing is authorized.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.

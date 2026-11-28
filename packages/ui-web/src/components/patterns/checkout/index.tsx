@@ -175,8 +175,12 @@ export function CheckoutDelivery({
 export function CheckoutReview({
   email,
   address,
+  deliveryMethod,
+  paymentMethod = "Manual payment",
 }: {
   email: string;
+  deliveryMethod?: string;
+  paymentMethod?: string;
   address: {
     first_name: string;
     last_name: string;
@@ -192,7 +196,7 @@ export function CheckoutReview({
     <div className="mt-6 space-y-5">
       <div>
         <h3 className="font-semibold">Contact</h3>
-        <p>{email}</p>
+        <p className="break-words">{email}</p>
       </div>
       <div>
         <h3 className="font-semibold">Delivery address</h3>
@@ -207,9 +211,15 @@ export function CheckoutReview({
           {address.country_code.toUpperCase()}
         </p>
       </div>
+      {deliveryMethod && (
+        <div>
+          <h3 className="font-semibold">Delivery method</h3>
+          <p>{deliveryMethod}</p>
+        </div>
+      )}
       <div>
         <h3 className="font-semibold">Payment</h3>
-        <p>Manual payment</p>
+        <p>{paymentMethod}</p>
       </div>
       <p className="text-sm text-wax-muted">
         Review your items and final charges before placing your order.

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { AxiosError } from "@tcg/api-contracts";
-import { AuthField, AuthInput, Button } from "@tcg/ui-web";
+import { AuthField, AuthInput, Button, TextLink } from "@tcg/ui-web";
 import { api } from "../../../src/lib/clients/adonis";
 
 const copy = {
@@ -26,7 +26,13 @@ const copy = {
   },
 };
 
-export function VerifyEmailForm({ confirm, locale, description }: { confirm: boolean; locale: "en" | "ar"; description: string }) {
+export function VerifyEmailForm({ confirm, locale, description, accountEmail, continueToStore }: {
+  confirm: boolean;
+  locale: "en" | "ar";
+  description: string;
+  accountEmail?: string;
+  continueToStore?: { href: string; label: string };
+}) {
   const [status, setStatus] = useState<"idle" | "invalid" | "verified" | "sent" | "retry">("idle");
   const [pending, setPending] = useState(false);
   const [confirming, setConfirming] = useState(confirm);
@@ -50,7 +56,7 @@ export function VerifyEmailForm({ confirm, locale, description }: { confirm: boo
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
         setStatus("verified");
       } else {
-        await api.resendSignupEmail(String(values.get("email") ?? ""));
+        await api.resendSignupEmail(accountEmail ?? String(values.get("email") ?? ""));
         setStatus("sent");
       }
     } catch (error) {
@@ -65,20 +71,25 @@ export function VerifyEmailForm({ confirm, locale, description }: { confirm: boo
     }
   }
 
-  if (status === "verified") return <p role="status" className="text-center">{labels.verified}</p>;
+  if (status === "verified") return (
+    <div className="grid justify-items-center gap-4">
+      <p role="status" className="m-0 text-center text-success-600 dark:text-green-300">{labels.verified}</p>
+      {continueToStore && <TextLink href={continueToStore.href}>{continueToStore.label}</TextLink>}
+    </div>
+  );
 
   return (
     <form onSubmit={submit} className="grid gap-4">
       {status === "idle" && <p className="m-0 text-center text-sm text-wax-muted">{description}</p>}
       {status !== "idle" && (
-        <p role={status === "sent" ? "status" : "alert"} className="m-0 text-sm">{labels[status]}</p>
+        <p role={status === "sent" ? "status" : "alert"} className={status === "sent" ? "m-0 text-sm text-success-600 dark:text-green-300" : "m-0 text-sm text-danger-600 dark:text-red-300"}>{labels[status]}</p>
       )}
-      {!confirming && (
+      {!confirming && !accountEmail && (
         <AuthField id="verify-email-address" label={labels.email}>
           <AuthInput id="verify-email-address" name="email" type="email" autoComplete="email" autoFocus={status === "invalid"} dir="ltr" required maxLength={254} disabled={pending} />
         </AuthField>
       )}
-      <Button type="submit" disabled={pending} loading={pending}>{confirming ? labels.verify : labels.resend}</Button>
+      <Button tone="primary" className="dark:border-primary-200" type="submit" disabled={pending} loading={pending}>{confirming ? labels.verify : labels.resend}</Button>
     </form>
   );
 }

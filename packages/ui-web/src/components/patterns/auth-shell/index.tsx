@@ -44,13 +44,13 @@ export function AuthShell({
       className={cn("min-h-dvh bg-background text-foreground", className)}
     >
       <div className="mx-auto grid min-h-dvh lg:grid-cols-[minmax(20rem,0.8fr)_minmax(0,1.2fr)]">
-        <aside className="relative hidden min-h-full flex-col justify-between gap-10 bg-wax-navy p-8 text-wax-paper lg:flex xl:p-16">
+        <aside className="relative hidden min-h-full flex-col justify-between gap-10 bg-primary-500 p-8 text-wax-paper lg:flex xl:p-16">
           <div
-            className="pointer-events-none absolute inset-4 border border-wax-paper/10"
+            className="pointer-events-none absolute inset-4 border border-primary-400"
             aria-hidden="true"
           />
           <div className="relative">
-            <Link href="/" className="focus-ring inline-flex">
+            <Link href="/" className="focus-ring inline-flex lg:[--ring:var(--color-wax-gold)]">
               <img
                 src="/brand/next-pull-logo-white.svg"
                 alt="Next Pull"
@@ -63,17 +63,17 @@ export function AuthShell({
                 <br />
                 <em className="text-wax-gold not-italic">next pull.</em>
               </h2>
-              <p className="max-w-72 leading-relaxed text-wax-paper/85">
+              <p className="max-w-72 leading-relaxed text-primary-100">
                 {asideDescription}
               </p>
             </div>
           </div>
           <div className="relative">
-            <div className="grid gap-1.5 bg-wax-gold/10 px-4 py-3.5">
+            <div className="grid gap-1.5 bg-primary-400 px-4 py-3.5">
               <strong className="font-display text-lg uppercase">
                 {asideTitle}
               </strong>
-              <span className="text-sm text-wax-paper/85">
+              <span className="text-sm text-primary-100">
                 Egypt-first collecting, trading, and discovery.
               </span>
             </div>
@@ -81,18 +81,18 @@ export function AuthShell({
               {asideItems.map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-3 text-sm text-wax-paper/85"
+                  className="flex items-center gap-3 text-sm text-primary-100"
                 >
-                  <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-wax-gold/20 text-wax-ink">
+                  <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-400 text-primary-50">
                     <Check className="size-3" aria-hidden="true" />
                   </span>
                   {item}
                 </li>
               ))}
             </ul>
-            <div className="flex items-center gap-2 border-t border-wax-paper/25 pt-4 font-mono text-utility uppercase text-wax-paper/80">
+            <div className="flex items-center gap-2 border-t border-primary-300 pt-4 font-mono text-utility uppercase text-primary-200">
               <MapPin
-                className="size-4 shrink-0 text-wax-gold"
+                className="size-4 shrink-0"
                 aria-hidden="true"
               />{" "}
               Cairo / Alexandria / everywhere
@@ -126,7 +126,12 @@ export function AuthShell({
               <img
                 src="/brand/next-pull-logo-navy.svg"
                 alt="Next Pull"
-                className="h-auto w-28"
+                className="h-auto w-28 dark:hidden"
+              />
+              <img
+                src="/brand/next-pull-logo-white.svg"
+                alt="Next Pull"
+                className="hidden h-auto w-28 dark:block"
               />
             </Link>
             <span className="text-xs font-semibold text-wax-muted">
@@ -145,7 +150,7 @@ export function AuthShell({
               <p
                 className={cn(
                   "mb-3 text-xs font-semibold uppercase tracking-[0.08em]",
-                  quiet ? "text-wax-muted" : "text-accent-500",
+                  quiet ? "text-wax-muted" : "text-accent-600 dark:text-accent-200",
                 )}
               >
                 {eyebrow}
@@ -155,7 +160,7 @@ export function AuthShell({
                   "font-display font-bold [&_em]:not-italic",
                   quiet
                     ? "my-3 text-[clamp(2.25rem,4vw,3.25rem)] leading-[1.1]"
-                    : "my-4 text-5xl leading-[1.05] sm:text-display [&_em]:text-accent-500",
+                    : "my-4 text-5xl leading-[1.05] sm:text-display [&_em]:text-accent-600 dark:[&_em]:text-accent-200",
                 )}
               >
                 {title}

@@ -41,7 +41,7 @@ export function VerifyOtpForm({
   }
   if (!mobile)
     return (
-      <p role="alert">
+      <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">
         We need your mobile number. Please start again from sign in or signup.
       </p>
     );
@@ -60,22 +60,24 @@ export function VerifyOtpForm({
         />
       </AuthField>
       <Button
+        tone="primary"
+        className="dark:border-primary-200"
         type="submit"
         loading={verifyOtp.isPending}
         disabled={verifyOtp.isPending}
       >
         Verify and continue
       </Button>
-      <button
+      <Button
         type="button"
-        className="underline focus-ring"
+        variant="ghost"
         onClick={resend}
         disabled={requestOtp.isPending}
       >
         Request another code
-      </button>
-      {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error}</p>}
+      </Button>
+      {notice && <p role="status" className="m-0 text-sm text-success-600 dark:text-green-300">{notice}</p>}
+      {error && <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">{error}</p>}
     </form>
   );
 }

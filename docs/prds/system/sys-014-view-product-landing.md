@@ -7,6 +7,8 @@ A guest understands the product and can reach storefront, Collector Disk, sign-i
 
 ## Requirements
 
+- The storefront home page redirects signed-in shoppers with unverified email to /verify-email.
+
 - Referenced application configuration reads root `.env` names directly: `CMS_*`, `PUBLIC_WEB_* / NEXT_PUBLIC_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Defer shared-layout and homepage service requests until runtime with the Cache Components IO boundary. Production builds must not require a running API, CMS, or commerce service; existing cached loaders and Suspense loading shells remain in use.
@@ -32,6 +34,8 @@ A guest understands the product and can reach storefront, Collector Disk, sign-i
 - Desktop category links shift slightly in the reading direction on hover or keyboard focus. Reduced-motion preferences suppress the shift.
 - In the desktop Shop menu, hovering or focusing a category reveals its image from bottom to top while retaining the branded graphics; missing or broken images use the branded fallback, and reduced motion removes the directional reveal.
 
+- Product landing pages reuse the cached storefront region lookup. Product detail price and stock are fetched per request.
+
 ## Acceptance and verification
 
 - Verify the desktop Shop menu keeps parent and child categories grouped as columns reflow, and keeps the Shop all link available.
@@ -56,6 +60,8 @@ Existing evidence pointer: apps/web/src/pages/Landing.tsx. This pointer is not a
 - `POST /api/v1/auth/logout` — sign out from the account menu.
 
 ## Related Files
+
+- `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - apps/public-web/next-env.d.ts (Next.js-generated production route type imports)
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/app/exceptions/handler.ts

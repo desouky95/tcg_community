@@ -178,6 +178,11 @@ export function createApiClient(options: ApiClientOptions) {
         { mobile },
         requestConfig(false, requestOptions),
       ),
+    usernameAvailability: (username: string, signal: AbortSignal) =>
+      http.get<Pick<APIResponse<{ available: boolean }>, "data">>("/auth/username-availability", {
+        params: { username },
+        signal,
+      }),
     signup: (data: SignupInput, requestOptions?: ApiRequestOptions) =>
       http.post<SignupResponse>(
         "/auth/signup",

@@ -9,7 +9,7 @@ export function AuthInput({ className, invalid, ...props }: ComponentPropsWithRe
   return (
     <input
       {...control}
-      className={cn("min-h-control min-w-0 flex-1 border-0 bg-transparent px-3.5 text-wax-ink outline-none placeholder:text-wax-muted aria-invalid:text-danger-600", className)}
+      className={cn("min-h-control min-w-0 flex-1 border-0 bg-transparent px-3.5 text-wax-ink outline-none placeholder:text-wax-muted disabled:opacity-60", className)}
     />
   );
 }

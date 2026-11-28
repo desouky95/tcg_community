@@ -19,6 +19,13 @@ export const authHandlers = [
       version: user.version,
     }),
   ),
+  http.get("*/api/v1/auth/username-availability", ({ request }) => {
+    const username = new URL(request.url).searchParams.get("username") ?? "";
+    if (!/^[a-zA-Z0-9_]{3,50}$/.test(username)) {
+      return HttpResponse.json({ error: "Invalid username" }, { status: 422 });
+    }
+    return HttpResponse.json({ data: { available: username !== user.username } });
+  }),
   http.post("*/api/v1/auth/signup", async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     return HttpResponse.json(

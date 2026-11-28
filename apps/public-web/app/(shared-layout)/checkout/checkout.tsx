@@ -17,6 +17,7 @@ import {
 } from "@tcg/ui-web";
 import { LegalLinks } from "../../../src/components/legal-links";
 import { money, stepKeys, steps, useCheckout } from "./use-checkout";
+import { CheckoutConfirmation } from "./checkout-confirmation";
 import { checkoutBindings } from "./checkout-bindings";
 
 export function Checkout() {
@@ -86,34 +87,57 @@ export function Checkout() {
         )}
       </CheckoutStatus>
     );
-  if (order !== null)
+  const deliveryMethod = cart?.shipping_methods?.map((method) => method.name).filter(Boolean).join(" · ");
+  const paymentMethod = providerId === "pp_instapay_offline" ? "InstaPay"
+    : providerId === "pp_cod_offline" ? "Cash on delivery" : undefined;
+  const summary = (
+    <CheckoutSummary
+      lines={(cart?.items ?? []).map((item) => ({
+        id: item.id,
+        title: item.product_title || item.title,
+        variant: item.variant_title,
+        quantity: item.quantity,
+        thumbnail: item.thumbnail,
+        total: money(item.total, currency),
+      }))}
+      subtotal={money(cart?.subtotal, currency)}
+      delivery={
+        order !== null || cart?.shipping_methods?.length
+          ? money(cart?.shipping_total, currency)
+          : "Calculated at delivery"
+      }
+      tax={money(cart?.tax_total, currency)}
+      discount={
+        cart?.discount_total
+          ? `−${money(cart.discount_total, currency)}`
+          : undefined
+      }
+      total={money(cart?.total, currency)}
+    />
+  );
+  if (order !== null) {
+    const orderReference = order === "confirmed" ? undefined : String(order);
+    const deliveryAddress = cart?.shipping_address ?? address;
     return (
-      <CheckoutStatus
-        title="Thank you for your order"
+      <CheckoutConfirmation
         headingRef={heading}
-        message={`Your order ${order !== "confirmed" ? `#${order} ` : ""}has been placed.`}
-      >
-        {providerId === "pp_instapay_offline" && instapay && (
-          <p className="text-sm">
-            After transferring, send your screenshot with order reference {order} on{" "}
-            <a
-              className="font-semibold underline"
-              href={`https://wa.me/${instapay.whatsapp_number.replace(/\D/g, "")}?text=${encodeURIComponent(`Payment proof for order ${order}`)}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              WhatsApp
-            </a>
-            .
-          </p>
-        )}
-        {providerId === "pp_cod_offline" && (
-          <p className="text-sm">Pay the courier in cash when your order arrives.</p>
-        )}
-        <LegalLinks slugs={["privacy-policy", "refund-and-return-policy", "shipping-and-delivery-policy"]} className="flex flex-wrap gap-4 text-sm" />
-        <TextLink asChild>{shopLink}</TextLink>
-      </CheckoutStatus>
+        orderReference={orderReference}
+        email={cart?.email || email}
+        deliveryMethod={deliveryMethod}
+        deliveryAddress={[
+          [deliveryAddress.first_name, deliveryAddress.last_name].filter(Boolean).join(" "),
+          deliveryAddress.address_1,
+          deliveryAddress.address_2,
+          [deliveryAddress.city, deliveryAddress.province, deliveryAddress.postal_code].filter(Boolean).join(", "),
+          deliveryAddress.country_code?.toUpperCase(),
+        ].filter(Boolean).join("\n")}
+        deliveryPhone={deliveryAddress.phone ?? undefined}
+        summary={summary}
+        paymentMethod={paymentMethod}
+        whatsappNumber={providerId === "pp_instapay_offline" ? instapay?.whatsapp_number : undefined}
+      />
     );
+  }
   const contactSubmitLabel = codeSent
     ? "Verify email"
     : isSignedIn || furthestStep > 0
@@ -222,7 +246,7 @@ export function Checkout() {
       )}
     </>,
     <>
-      <CheckoutReview email={email} address={address} />
+      <CheckoutReview email={email} address={address} deliveryMethod={deliveryMethod} paymentMethod={paymentMethod} />
       <LegalLinks
         slugs={["terms-and-conditions", "privacy-policy", "refund-and-return-policy", "shipping-and-delivery-policy"]}
         className="mt-5 flex flex-wrap gap-4 text-sm"
@@ -340,29 +364,7 @@ export function Checkout() {
             ))}
           </Accordion.Root>
         </form>
-        <CheckoutSummary
-          lines={(cart?.items ?? []).map((item) => ({
-            id: item.id,
-            title: item.product_title || item.title,
-            variant: item.variant_title,
-            quantity: item.quantity,
-            thumbnail: item.thumbnail,
-            total: money(item.total, currency),
-          }))}
-          subtotal={money(cart?.subtotal, currency)}
-          delivery={
-            cart?.shipping_methods?.length
-              ? money(cart.shipping_total, currency)
-              : "Calculated at delivery"
-          }
-          tax={money(cart?.tax_total, currency)}
-          discount={
-            cart?.discount_total
-              ? `−${money(cart.discount_total, currency)}`
-              : undefined
-          }
-          total={money(cart?.total, currency)}
-        />
+        {summary}
       </div>
     </main>
   );

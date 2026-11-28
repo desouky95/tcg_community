@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AxiosError } from "@tcg/api-contracts";
-import { useAuth } from "@tcg/react-query";
-import { AuthField, AuthInput, AuthSelect, Button } from "@tcg/ui-web";
+import { useAuth, useUsernameAvailability } from "@tcg/react-query";
+import { AuthField, AuthInput, AuthSelect, Button, SignupUsernameField } from "@tcg/ui-web";
 import { LegalLinks } from "./legal-links";
 import { authQuery, type AuthDestination } from "../lib/auth/auth-destination";
 
@@ -50,6 +50,8 @@ export function SignupForm({
   const { signup } = useAuth();
   const router = useRouter();
   const [error, setError] = useState("");
+  const [username, setUsername] = useState("");
+  const availability = useUsernameAvailability(username);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -105,17 +107,12 @@ export function SignupForm({
               maxLength={255}
             />
           </AuthField>
-          <AuthField id="signup-username" label="Username">
-            <AuthInput
-              id="signup-username"
-              name="username"
-              autoComplete="username"
-              required
-              minLength={3}
-              maxLength={50}
-              pattern="[a-zA-Z0-9_]+"
-            />
-          </AuthField>
+          <SignupUsernameField
+            name="username"
+            value={username}
+            onChange={(event) => setUsername(event.currentTarget.value)}
+            availability={availability}
+          />
           <AuthField id="signup-email" label="Email">
             <AuthInput
               id="signup-email"
@@ -180,16 +177,17 @@ export function SignupForm({
           </AuthField>
         </div>
         {error && (
-          <p role="alert" className="text-sm text-danger-600">
+          <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">
             {error}
           </p>
         )}
         <LegalLinks slugs={["terms-and-conditions", "privacy-policy"]} className="flex flex-wrap gap-4 text-sm" />
         <Button
+          tone="primary"
           type="submit"
           loading={signup.isPending}
           disabled={signup.isPending}
-          className="w-full"
+          className="dark:border-primary-200 w-full"
         >
           Create my profile
         </Button>

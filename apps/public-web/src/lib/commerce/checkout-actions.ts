@@ -131,6 +131,8 @@ export async function saveAddress(input: unknown) {
         "Complete your name, address, city, and two-letter country code.",
     };
   const address = input;
+  if (!address.phone.trim())
+    return { kind: "error" as const, message: "Enter a delivery phone number." };
   if (
     !address.first_name.trim() ||
     !address.last_name.trim() ||
@@ -147,6 +149,7 @@ export async function saveAddress(input: unknown) {
     const normalized = {
       ...address,
       country_code: address.country_code.trim().toLowerCase(),
+      phone: address.phone.trim(),
     };
     const { cart } = await sdk.store.cart.update(id, {
       shipping_address: normalized,
@@ -282,6 +285,8 @@ export async function placeOrder(
     };
   try {
     const { customer, ...cart } = await retrieveCartWithCustomer(id);
+    if (!cart.shipping_address?.phone?.trim())
+      return { kind: "error" as const, message: "Enter a phone number in your delivery address." };
     if (customer && customer.has_account !== false) {
       const userId = await getStorefrontUserId((await cookies()).toString());
       if (

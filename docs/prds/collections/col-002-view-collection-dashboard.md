@@ -27,10 +27,10 @@ Existing evidence pointer: apps/web/src/pages/Dashboard.tsx. This pointer is not
 - N/A — no dedicated UI page
 
 ## Backend API Route Used
-- N/A — no HTTP route
+- `GET /api/v1/account/collections`
 
 ## Related Files
-- apps/api/start/routes/v1/users.routes.ts
+- apps/api/start/routes/v1/account.routes.ts
 - apps/api/app/controllers/collection_progress_controller.ts
 - apps/api/app/services/collection_progress_service.ts
 - apps/web/src/pages/CollectionEdit.tsx

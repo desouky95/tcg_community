@@ -1,13 +1,14 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import type { HeroSlideItem } from "@tcg/ui-web";
 
 import { StrapiError } from "@tcg/strapi-client";
 import { strapiClient, strapiPublicOrigin } from "../clients/strapi.server";
 
 async function fetchHomepage() {
-  // "use cache";
-  // cacheLife("hours");
+  "use cache";
+  cacheLife("hours");
+  cacheTag("strapi:storefront-content");
   return strapiClient.homepage.find(
     {
       status: "published",
@@ -32,8 +33,9 @@ async function fetchHomepage() {
 }
 
 async function fetchPageTransition() {
-  // "use cache";
-  // cacheLife("hours");
+  "use cache";
+  cacheLife("hours");
+  cacheTag("strapi:storefront-content");
   return strapiClient.pageTransition.find(
     {
       status: "published",

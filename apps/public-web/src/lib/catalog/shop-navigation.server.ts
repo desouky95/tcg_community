@@ -9,7 +9,7 @@ type MenuCategory = {
   href: string;
   image?: string;
   children: MenuCategory[];
-  metadata?: Record<string, unknown> | null; 
+  metadata?: Record<string, unknown> | null;
 };
 function toMenuCategory(
   category: HttpTypes.StoreProductCategory,
@@ -39,34 +39,35 @@ function toMenuCategory(
   };
 }
 
-export async function getShopNavigation(): Promise<MenuCategory[]> {
-  // "use cache";
-  // cacheLife("hours");
+async function fetchShopNavigation(): Promise<MenuCategory[]> {
+  "use cache";
+  cacheLife("hours");
 
+  const categories: MenuCategory[] = [];
+  for (let offset = 0; ;) {
+    const result = await sdk.store.category.list({
+      include_descendants_tree: true,
+      fields: "*category_children,+metadata",
+      limit: 100,
+      offset,
+    });
+    categories.push(
+      ...result.product_categories
+        .filter((category) => !category.parent_category_id)
+        .flatMap((category) => {
+          const mapped = toMenuCategory(category);
+          return mapped ? [mapped] : [];
+        }),
+    );
+    offset += result.product_categories.length;
+    if (!result.product_categories.length || offset >= result.count)
+      return categories;
+  }
+}
+
+export async function getShopNavigation(): Promise<MenuCategory[]> {
   try {
-    const categories: MenuCategory[] = [];
-    for (let offset = 0; ;) {
-      const result = await sdk.store.category
-        .list({
-          include_descendants_tree: true,
-          fields: "*category_children,+metadata",
-          limit: 100,
-          offset,
-        })
-        .catch(() => null);
-      if (!result) return [];
-      categories.push(
-        ...result.product_categories
-          .filter((category) => !category.parent_category_id)
-          .flatMap((category) => {
-            const mapped = toMenuCategory(category);
-            return mapped ? [mapped] : [];
-          }),
-      );
-      offset += result.product_categories.length;
-      if (!result.product_categories.length || offset >= result.count)
-        return categories;
-    }
+    return await fetchShopNavigation();
   } catch {
     return [];
   }

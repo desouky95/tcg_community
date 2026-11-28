@@ -10,6 +10,8 @@ Valid credentials create an authenticated session.
 
 ## Requirements
 
+- Password sign-in establishes the session. Storefront entry checks email verification separately and redirects signed-in shoppers with unverified email to /verify-email.
+
 - After storefront sign-in, use Next.js navigation and refresh session-dependent content. For a Collector Disk destination, navigate the browser to the collector application.
 
 - Before browser auth mutations, the storefront Axios client awaits `GET /api/v1/auth/csrf`. Concurrent submissions share an in-flight bootstrap; bootstrap failures prevent the mutation. Shield issues the XSRF cookie through its normal middleware.
@@ -26,6 +28,12 @@ Valid credentials create an authenticated session.
 
 ## Acceptance and verification
 
+- Check that the desktop authentication panel uses readable light text on Signal Navy, with lime emphasis on the headline and visible focus on the logo link.
+
+- Check that storefront sign-in uses a readable primary button, an underlined signup link, and visible field and form error states in both themes.
+
+- With an existing unverified session, open a filtered shop URL directly and via storefront navigation. Confirm the email, then retry the original URL and verify the filters are preserved. Repeat with a verified session and as a guest.
+
 - Manual verification for the temporary policy: signup returns 201 without an OTP challenge; the storefront goes to login; valid passwords work for unverified active accounts; wrong passwords and blocked accounts remain denied. Disabled OTP routes return 410 without writes. Mobile edits do not issue a challenge or redirect to verification. Existing OTP tests describe the suspended behavior and need revision when testing is authorized.
 
 - With browser cookies cleared, an auth submission first completes the uncached CSRF GET (204), then sends the session cookie and `X-XSRF-TOKEN` on the POST. A failed bootstrap must prevent the POST. Verify manually in production-like HTTPS; local development disables CSRF checks.
@@ -36,16 +44,21 @@ Valid credentials create an authenticated session.
 Existing evidence pointer: apps/web/src/pages/Login.tsx; apps/api AuthController.login. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
+- `/verify-email` (required for unverified shoppers entering the storefront)
 - `/login` and `/login/facebook` (public storefront)
 - /login
 
 ## Backend API Route Used
+
+- `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
 - GET /api/v1/auth/csrf
-- `/api/v1/auth/oauth/{facebook,google}/{redirect,callback,pending,signup,verify,link}`
+- `/api/v1/auth/oauth/{facebook,google}/{redirect,callback,pending,link}` supports social sign-in and account linking. Social completion directs new users to password signup during the suspension.
 - The disabled social signup and verification POST routes use Tuyau names `auth.oauth_signup` and `auth.oauth_verify`.
 - POST /api/v1/auth/login
 
 ## Related Files
+
+- `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts

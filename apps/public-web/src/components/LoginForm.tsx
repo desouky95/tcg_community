@@ -58,7 +58,7 @@ export function LoginForm({
   return (
     <form onSubmit={handleSubmit(onLoginSubmit)} className={styles.form}>
       {socialError && (
-        <p role="alert" className="text-sm text-wax-red">
+        <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">
           Social sign-in could not be completed. Please try again or sign in
           with your password.
         </p>
@@ -125,7 +125,7 @@ export function LoginForm({
           Delete a deactivated account
         </a>
       )} */}
-      <Button type="submit" loading={loading} className="w-full">
+      <Button tone="primary" type="submit" loading={loading} className="dark:border-primary-200 w-full">
         Sign in
       </Button>
     </form>

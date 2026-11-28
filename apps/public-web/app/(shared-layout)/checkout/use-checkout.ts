@@ -88,7 +88,7 @@ export const fields: {
     required: true,
     autoComplete: "country",
   },
-  { key: "phone", label: "Phone", autoComplete: "tel" },
+  { key: "phone", label: "Phone number", required: true, autoComplete: "tel" },
 ];
 export function money(value: number | null | undefined, currency: string) {
   return value == null

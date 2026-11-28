@@ -31,33 +31,4 @@ export default () => {
     .use(middleware.auth())
 
   router.get('/shared/collections/:token', [() => import('#controllers/collection_progress_controller'), 'sharedView'])
-
-  router
-    .group(() => {
-      router.get('/collections', [() => import('#controllers/collection_progress_controller'), 'dashboard'])
-      router.get('/commerce/orders', [() => import('#controllers/commerce_controller'), 'orders'])
-      router.get('/commerce/orders/:id', [() => import('#controllers/commerce_controller'), 'order'])
-      router.get('/commerce/addresses', [() => import('#controllers/commerce_controller'), 'addresses'])
-      router.post('/commerce/addresses', [() => import('#controllers/commerce_controller'), 'createAddress'])
-      router.put('/commerce/addresses/:id', [() => import('#controllers/commerce_controller'), 'updateAddress'])
-      router.delete('/commerce/addresses/:id', [() => import('#controllers/commerce_controller'), 'deleteAddress'])
-      router.get('/profile', [() => import('#controllers/profile_controller'), 'show']).as('account.profile.show')
-      router.put('/profile', [() => import('#controllers/profile_controller'), 'update'])
-      router.get('/preferences', [() => import('#controllers/identity_controller'), 'getPreferences'])
-      router.put('/preferences', [() => import('#controllers/identity_controller'), 'preferences'])
-      router.post('/deactivate', [() => import('#controllers/identity_controller'), 'deactivate'])
-      router.post('/privacy-exports', [
-        () => import('#controllers/identity_controller'),
-        'exportPersonalData',
-      ])
-      router.get('/privacy-exports', [() => import('#controllers/identity_controller'), 'listPersonalExports'])
-      router.get('/privacy-exports/:id', [() => import('#controllers/identity_controller'), 'getPersonalExport'])
-      router.get('/privacy-exports/:id/download', [() => import('#controllers/identity_controller'), 'downloadPersonalExport'])
-      router.post('/privacy-deletions', [
-        () => import('#controllers/identity_controller'),
-        'deletePersonalData',
-      ])
-    })
-    .prefix('account')
-    .use(middleware.auth())
 }

@@ -36,6 +36,7 @@ export function checkoutBindings(state: ReturnType<typeof useCheckout>) {
       input: {
         autoComplete,
         disabled: busy,
+        ...(key === "phone" ? { type: "tel", required: true } : {}),
         ...register(`address.${key}`, {
           validate: (value: string) =>
             required && !value.trim()

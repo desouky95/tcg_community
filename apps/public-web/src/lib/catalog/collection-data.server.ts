@@ -1,6 +1,9 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import type { HttpTypes } from "@medusajs/types";
 import { sdk } from "../clients/medusa";
+import { getCachedStoreRegion } from "./product-detail.server";
+import { listDefaultBrowseProducts } from "./product-browse.server";
 import { lowestProductPrice } from "./homepage-product-queries";
 import {
   filterCollectionProducts,
@@ -10,28 +13,11 @@ import {
   type CollectionFilters,
 } from "./collection-queries";
 
-async function regionId() {
-  const configured = process.env.NEXT_PUBLIC_DEFAULT_REGION?.trim();
-  if (!configured) return undefined;
-  if (configured.startsWith("reg_")) return configured;
-  try {
-    for (let offset = 0; ; offset += 100) {
-      const { regions, count } = await sdk.store.region.list({
-        limit: 100,
-        offset,
-        fields: "*countries",
-      });
-      const region = regions.find((r) =>
-        r.countries?.some(
-          (c) => c.iso_2?.toLowerCase() === configured.toLowerCase(),
-        ),
-      );
-      if (region) return region.id;
-      if (!regions.length || offset + regions.length >= count) return undefined;
-    }
-  } catch {
-    return undefined;
-  }
+async function findCollection(handle: string) {
+  "use cache";
+  cacheLife("hours");
+  const { collections } = await sdk.store.collection.list({ handle, limit: 1 });
+  return collections.find((item) => item.handle === handle);
 }
 
 export async function getCollection(
@@ -39,13 +25,9 @@ export async function getCollection(
   filters: CollectionFilters,
 ) {
   try {
-    const { collections } = await sdk.store.collection.list({
-      handle,
-      limit: 1,
-    });
-    const collection = collections.find((item) => item.handle === handle);
+    const collection = await findCollection(handle);
     if (!collection) return { kind: "not-found" as const };
-    const region = await regionId();
+    const region = await getCachedStoreRegion().catch(() => undefined);
     const base = {
       collection_id: [collection.id],
       ...(region ? { region_id: region } : {}),
@@ -90,12 +72,14 @@ export async function getCollection(
         "-title": "-title",
       } as Record<string, string>)[filters.sort] ?? "-created_at";
     let page = filters.page;
-    let result = await sdk.store.product.list({
-      ...base,
-      order,
-      limit: PAGE_SIZE,
-      offset: (page - 1) * PAGE_SIZE,
-    });
+    let result = page === 1 && filters.sort === "newest"
+      ? await listDefaultBrowseProducts(base)
+      : await sdk.store.product.list({
+          ...base,
+          order,
+          limit: PAGE_SIZE,
+          offset: (page - 1) * PAGE_SIZE,
+        });
     const lastPage = Math.max(1, Math.ceil(result.count / PAGE_SIZE));
     if (page > lastPage) {
       page = lastPage;

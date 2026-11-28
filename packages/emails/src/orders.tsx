@@ -6,12 +6,15 @@ import type { EmailLocale, EmailOptions } from "./email-layout.js";
 interface OrderEmailProps extends EmailOptions {
   orderNumber: string;
   orderUrl?: string;
+  placedAt?: Date;
+  shippingMethods?: readonly string[];
 }
 
 export interface OrderConfirmationProps extends OrderEmailProps {
   placedAt: Date;
   currency: string;
-  items: readonly { name: string; quantity: number; total: number }[];
+  shippingAddress?: readonly string[];
+  items: readonly { name: string; variant?: string; quantity: number; total: number }[];
   subtotal: number;
   shipping?: number;
   tax?: number;
@@ -35,6 +38,8 @@ const copy = {
     amount: "Amount",
     subtotal: "Subtotal",
     shipping: "Shipping",
+    shippingMethod: "Shipping method",
+    shippingAddress: "Delivery address",
     tax: "Tax",
     discount: "Discount",
     total: "Order total",
@@ -54,6 +59,8 @@ const copy = {
     amount: "المبلغ",
     subtotal: "المجموع الفرعي",
     shipping: "الشحن",
+    shippingMethod: "طريقة الشحن",
+    shippingAddress: "عنوان التوصيل",
     tax: "الضريبة",
     discount: "الخصم",
     total: "إجمالي الطلب",
@@ -120,9 +127,9 @@ function Receipt({ order, locale }: { order: OrderConfirmationProps; locale: Ema
           </tr>
         </thead>
         <tbody>
-          {order.items.map(({ name, quantity, total }, index) => (
+          {order.items.map(({ name, variant, quantity, total }, index) => (
             <tr key={index}>
-              <td style={{ ...cell, overflowWrap: "anywhere" }} dir="auto">{name}</td>
+              <td style={{ ...cell, overflowWrap: "anywhere" }} dir="auto">{name}{variant && variant !== name && <><br /><span dir="auto">{variant}</span></>}</td>
               <td style={{ ...cell, padding: "10px 8px", textAlign: "center" }}>{number.format(quantity)}</td>
               <td style={{ ...cell, textAlign: end }}>{money.format(total)}</td>
             </tr>
@@ -145,6 +152,26 @@ function Receipt({ order, locale }: { order: OrderConfirmationProps; locale: Ema
   );
 }
 
+function ShippingDetails({ locale, methods, address }: {
+  locale: EmailLocale;
+  methods?: readonly string[];
+  address?: readonly string[];
+}) {
+  const labels = copy[locale];
+  return (
+    <>
+      {Boolean(methods?.length) && <Text style={paragraph}>
+        <strong>{labels.shippingMethod}</strong><br />
+        <span dir="auto">{methods?.join(" · ")}</span>
+      </Text>}
+      {Boolean(address?.length) && <Text style={paragraph}>
+        <strong>{labels.shippingAddress}</strong>
+        {address?.map((line, index) => <span key={index}><br /><span dir="auto">{line}</span></span>)}
+      </Text>}
+    </>
+  );
+}
+
 export function OrderConfirmation(props: OrderConfirmationProps) {
   const { locale = "en", orderNumber, orderUrl, placedAt, storefrontUrl } = props;
   const labels = copy[locale];
@@ -154,21 +181,23 @@ export function OrderConfirmation(props: OrderConfirmationProps) {
       <OrderReference locale={locale} orderNumber={orderNumber} placedAt={placedAt} />
       <Text style={paragraph}>{labels.confirmationIntro}</Text>
       <Receipt order={props} locale={locale} />
+      <ShippingDetails locale={locale} methods={props.shippingMethods} address={props.shippingAddress} />
       {orderUrl && <EmailButton href={orderUrl}>{labels.view}</EmailButton>}
     </EmailLayout>
   );
 }
 
 export function OrderUpdate(props: OrderUpdateProps) {
-  const { locale = "en", phase, orderNumber, orderUrl, storefrontUrl } = props;
+  const { locale = "en", phase, orderNumber, orderUrl, storefrontUrl, placedAt } = props;
   const labels = copy[locale];
   const trackingUrl = phase === "shipped" ? props.trackingUrl : undefined;
   const actionUrl = trackingUrl ?? orderUrl;
 
   return (
     <EmailLayout locale={locale} title={labels[phase].title} preview={labels[phase].intro} storefrontUrl={storefrontUrl}>
-      <OrderReference locale={locale} orderNumber={orderNumber} />
+      <OrderReference locale={locale} orderNumber={orderNumber} placedAt={placedAt} />
       <Text style={paragraph}>{labels[phase].intro}</Text>
+      <ShippingDetails locale={locale} methods={props.shippingMethods} />
       {actionUrl && <EmailButton href={actionUrl}>{trackingUrl ? labels.track : labels.view}</EmailButton>}
     </EmailLayout>
   );

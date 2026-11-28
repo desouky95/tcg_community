@@ -51,11 +51,6 @@ export default () => {
         () => import('#controllers/catalogue_controller'),
         'rollbackImport',
       ])
-    })
-    .prefix('admin')
-    .use(middleware.admin())
-  router
-    .group(() => {
       router.post('/users/:id/block', [() => import('#controllers/admin_controller'), 'blockUser'])
     })
     .prefix('admin')

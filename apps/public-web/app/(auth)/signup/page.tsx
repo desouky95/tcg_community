@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { AuthShell } from "@tcg/ui-web";
+import { AuthShell, TextLink } from "@tcg/ui-web";
 import { SignupForm } from "../../../src/components/SignupForm";
 import {
   authDestination,
@@ -36,12 +36,9 @@ export default async function SignupPage({
       footer={
         <>
           Already have a vault?{" "}
-          <Link
-            href={`/login?${authQuery(destination, returnTo)}`}
-            className="underline focus-ring"
-          >
-            Sign in
-          </Link>
+          <TextLink asChild>
+            <Link href={`/login?${authQuery(destination, returnTo)}`}>Sign in</Link>
+          </TextLink>
         </>
       }
     >

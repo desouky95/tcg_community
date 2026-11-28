@@ -33,14 +33,24 @@ x-dev: &dev
   volumes: *workspace-volumes
 
 services:
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - '127.0.0.1:8025:8025'
+
   backend:
     <<: *dev
     working_dir: /workspace/apps/backend
     command: pnpm dev
+    depends_on:
+      - mailpit
     environment:
       NODE_ENV: development
       HOST: 0.0.0.0
       PORT: 9000
+      BACKEND_MAILPIT_URL: http://mailpit:8025
+      BACKEND_RESEND_API_KEY: ''
+      BACKEND_ORDER_EMAIL_FROM: orders@example.test
       BACKEND_VITE_CARD_CATALOG_URL: http://api:3333/api/v1/internal/card-catalog
     ports:
       - '9000:9000'
@@ -103,10 +113,17 @@ services:
     <<: *dev
     working_dir: /workspace/apps/api
     command: pnpm dev
+    depends_on:
+      - mailpit
     environment:
       NODE_ENV: development
       HOST: 0.0.0.0
       PORT: 3333
+      API_MAIL_MAILER: smtp
+      API_MAIL_SMTP_HOST: mailpit
+      API_MAIL_FROM_NAME: Next Pull
+      API_MAIL_FROM_ADDRESS: accounts@example.test
+      API_RESEND_API_KEY: unused-in-dev
       API_MEDUSA_INTERNAL_URL: http://backend:9000
     ports:
       - '3333:3333'

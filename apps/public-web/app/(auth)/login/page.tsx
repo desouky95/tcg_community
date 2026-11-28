@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { authDestination, authQuery, destinationPath } from "../../../src/lib/auth/auth-destination";
-import { AuthShell } from "@tcg/ui-web";
+import { AuthShell, TextLink } from "@tcg/ui-web";
 import { LoginForm } from "../../../src/components/LoginForm";
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; destination?: string; social_error?: string; facebook_error?: string; google_error?: string }> }) {
   const params = await searchParams;
@@ -26,12 +26,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       footer={
         <>
           New to Next Pull?{" "}
-          <Link
-            href={`/signup?${authQuery(destination, returnTo)}`}
-            className="font-mono text-utility uppercase text-wax-red hover:underline focus-ring"
-          >
-            Create an account
-          </Link>
+          <TextLink asChild>
+            <Link href={`/signup?${authQuery(destination, returnTo)}`}>Create an account</Link>
+          </TextLink>
         </>
       }
     >

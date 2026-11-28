@@ -13,6 +13,9 @@ An authorized editor publishes storefront content.
 
 - Medusa search and workflow integrations retain typed query and logger dependencies during production builds.
 
+- The storefront caches published homepage and transition content with the Next.js hours profile. Strapi publish, unpublish, and delete webhooks expire both reads on demand.
+- Homepage collection products use a two-minute revalidation interval. Missing-list visuals retain the minutes profile, with outage fallback outside the cache.
+
 - Strapi owns editorial content and publication; Next.js displays published content only.
 - In Dev Compose, the storefront fetches Strapi content over the Compose network and serves browser-facing media URLs using the public Strapi origin.
 - If optional page-transition content is unavailable, the shared storefront layout still renders without transition images.
@@ -36,6 +39,7 @@ An authorized editor publishes storefront content.
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
 - Verify the main flow, validation and failure handling, including retries and concurrent changes where applicable.
 - Verify integration with the owning service and its persisted state.
+- Warm the storefront cache, publish or unpublish a homepage or transition entry, and verify the next fresh server request reflects the change. Repeat with an invalid bearer secret and verify the webhook returns HTTP 401.
 - Open the localhost storefront and verify that local hero, banner and transition images load through the published Strapi port. Verify absolute storage URLs still load from their original hosts.
 
 ## UI Page Used
@@ -46,6 +50,7 @@ An authorized editor publishes storefront content.
 
 ## Backend API Route Used
 - Native Medusa Admin product type and product update APIs — maintain and assign availability types.
+- `POST /api/revalidate/strapi` — expires the published Strapi storefront content cache after an authenticated webhook. Configure the webhook URL in Strapi and subscribe to entry publish, unpublish, and delete. Set its Authorization header to `Bearer <secret>` and set the same value in the storefront runtime as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`.
 - `GET /api/homepage` — retrieves published homepage sections.
 - `POST /admin/products/:id/sync-cms` — synchronizes one product to Strapi.
 - Medusa product lifecycle events — synchronize product type and catalog fields.
@@ -58,6 +63,9 @@ An authorized editor publishes storefront content.
 - apps/backend/src/modules/card-catalog/service.ts
 - apps/backend/src/modules/collection-sale/service.ts
 - apps/public-web/app/(shared-layout)/checklists/page.tsx
+- apps/public-web/app/api/revalidate/strapi/route.ts
+- apps/public-web/src/lib/catalog/product-card-visuals.server.ts
+- .env.example
 - apps/public-web/src/lib/cms/homepage.server.ts
 - apps/public-web/src/lib/catalog/homepage-product-queries.ts
 - apps/public-web/src/lib/catalog/homepage-product-data.ts

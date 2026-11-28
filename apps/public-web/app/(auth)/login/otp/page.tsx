@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AuthShell } from "@tcg/ui-web";
+import { AuthShell, TextLink } from "@tcg/ui-web";
 import {
   authDestination,
   authQuery,
@@ -24,9 +24,9 @@ export default async function OtpLoginPage({
       asideDescription="Sign in with your password."
       asideItems={[]}
       footer={
-        <Link href={`/login?${authQuery(destination, returnTo)}`} className="underline focus-ring">
-          Continue to sign in
-        </Link>
+        <TextLink asChild>
+          <Link href={`/login?${authQuery(destination, returnTo)}`}>Continue to sign in</Link>
+        </TextLink>
       }
     >
       {null}

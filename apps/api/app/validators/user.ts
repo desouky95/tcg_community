@@ -3,6 +3,7 @@ import vine from '@vinejs/vine'
 /**
  * Shared rules for email and password.
  */
+const username = () => vine.string().minLength(3).maxLength(50).regex(/^[a-zA-Z0-9_]+$/)
 const email = () => vine.string().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(32)
 
@@ -41,7 +42,7 @@ export const EGYPT_GOVERNORATES = [
  */
 export const signupValidator = vine.create({
   fullName: vine.string().minLength(3).maxLength(255),
-  username: vine.string().minLength(3).maxLength(50).regex(/^[a-zA-Z0-9_]+$/).unique({ table: 'users', column: 'username' }),
+  username: username().unique({ table: 'users', column: 'username' }),
   email: email().unique({ table: 'users', column: 'email' }),
   mobile: vine
     .string()
@@ -53,6 +54,8 @@ export const signupValidator = vine.create({
   governorate: vine.enum(EGYPT_GOVERNORATES),
   locale: vine.enum(['en', 'ar'] as const).optional(),
 })
+
+export const usernameAvailabilityValidator = vine.create({ username: username() })
 
 export const requestSignupEmailValidator = vine.create({ email: email() })
 

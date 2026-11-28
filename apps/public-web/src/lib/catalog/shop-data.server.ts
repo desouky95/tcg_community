@@ -1,38 +1,21 @@
 import "server-only";
 export const instant = false;
 
+import { cacheLife } from "next/cache";
 import type { HttpTypes } from "@medusajs/types";
 import { sdk } from "../clients/medusa";
+import { getCachedStoreRegion } from "./product-detail.server";
+import { listDefaultBrowseProducts } from "./product-browse.server";
 import {
   filterCollectionProducts,
   PAGE_SIZE,
   requiresFullCollection,
 } from "./collection-queries";
 
-async function resolveRegion() {
-  const configured = process.env.NEXT_PUBLIC_DEFAULT_REGION?.trim();
-  if (!configured) return undefined;
-  if (configured.startsWith("reg_")) return configured;
-  for (let offset = 0; ; offset += 100) {
-    const { regions, count } = await sdk.store.region.list({
-      limit: 100,
-      offset,
-      fields: "*countries",
-    });
-    const region = regions.find((item) =>
-      item.countries?.some(
-        (country) => country.iso_2?.toLowerCase() === configured.toLowerCase(),
-      ),
-    );
-    if (region) return region.id;
-    if (!regions.length || offset + regions.length >= count) return undefined;
-  }
-}
-
 export async function listProducts(categoryId?: string) {
   let region: string | undefined;
   try {
-    region = await resolveRegion();
+    region = await getCachedStoreRegion();
   } catch {
     /* Products remain browsable without prices. */
   }
@@ -54,6 +37,8 @@ export async function listProducts(categoryId?: string) {
 }
 
 export async function listDiscovery() {
+  "use cache";
+  cacheLife("hours");
   const collections: HttpTypes.StoreCollection[] = [];
   const categories: HttpTypes.StoreProductCategory[] = [];
   for (let offset = 0; ;) {
@@ -76,6 +61,8 @@ export async function listDiscovery() {
 }
 
 export async function findCategory(handle: string) {
+  "use cache";
+  cacheLife("hours");
   const { product_categories } = await sdk.store.category.list({
     handle,
     limit: 1,
@@ -110,7 +97,7 @@ export async function listProductResults(
 ) {
   let region: string | undefined;
   try {
-    region = await resolveRegion();
+    region = await getCachedStoreRegion();
   } catch {
     /* Keep browsing available. */
   }
@@ -187,12 +174,14 @@ export async function listProductResults(
       } as Record<string, string>
     )[effective.sort] ?? "-created_at";
   let page = effective.page;
-  let result = await sdk.store.product.list({
-    ...base,
-    order,
-    limit: PAGE_SIZE,
-    offset: (page - 1) * PAGE_SIZE,
-  });
+  let result = page === 1 && effective.sort === "newest" && !invalidRange
+    ? await listDefaultBrowseProducts(base)
+    : await sdk.store.product.list({
+        ...base,
+        order,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      });
   const lastPage = Math.max(1, Math.ceil(result.count / PAGE_SIZE));
   if (page > lastPage) {
     page = lastPage;

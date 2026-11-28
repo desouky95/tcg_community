@@ -30,8 +30,8 @@ export async function getProductsByCollection(
   collection: string | null | undefined,
   limit: number,
 ) {
-  // "use cache";
-  // cacheLife("hours");
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 120, expire: 600 });
   const result = await queries.getProductsByCollections(collection, limit);
   if (result.kind === "unavailable") throw new Error("Products unavailable");
   return result.products;

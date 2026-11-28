@@ -7,6 +7,8 @@ A shopper can inspect a product before purchase.
 
 ## Requirements
 
+- Product pages redirect signed-in shoppers with unverified email to /verify-email and preserve the requested product URL.
+
 - Referenced application configuration reads root `.env` names directly: `BACKEND_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Use the native Medusa product type (`product.type.value`) for availability: `Coming Soon` disables purchasing and quantity controls; `Pre-order` labels the purchase action and explains that shipping occurs when available. Pre-orders retain normal pricing, region, and inventory validation; enable variant backorders in Medusa Admin when accepting orders without stock. Missing-list products marked Coming Soon use the non-purchasable product detail panel.
@@ -31,6 +33,8 @@ A shopper can inspect a product before purchase.
 
 - Medusa product and variant changes synchronize to Strapi by Medusa ID with unique product handles and retryable failures. Prices and inventory remain in Medusa.
 
+- The storefront caches the region lookup with the hours profile. Product detail price and stock remain request-time reads.
+
 ## Acceptance and verification
 
 - Manually verify Coming Soon with positive stock cannot be purchased, Pre-order with stock or enabled backorders can be purchased, and ordinary products retain existing behavior. Verify missing-list products with either type.
@@ -52,6 +56,8 @@ A shopper can inspect a product before purchase.
 
 ## Backend API Route Used
 
+- `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
+
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
 - `POST /admin/products/:id/avif` — authenticated AVIF upload and product media update.
 - `GET /store/products`, `GET /store/regions`, `POST /store/carts` and `POST /store/carts/:id/line-items` — product details, regional pricing and add to cart.
@@ -59,6 +65,8 @@ A shopper can inspect a product before purchase.
 - `POST /api/commerce/customer` checks the Adonis session and links the signed-in shopper's account in the background using the browser's CSRF header.
 
 ## Related Files
+
+- `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - apps/public-web/app/(shared-layout)/(store)/shop/commerce-customer-link.tsx
 - apps/backend/src/workflows/hooks/product-availability.ts
 - apps/backend/src/api/store/missing-lists/[product_id]/cards/route.ts

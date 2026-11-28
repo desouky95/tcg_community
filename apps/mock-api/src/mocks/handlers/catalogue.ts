@@ -85,14 +85,11 @@ export const catalogueHandlers = [
   http.get("*/api/v1/checklists/:id/cards", ({ request }) =>
     ok(request, [card], { status: 200 }),
   ),
-  http.post("*/api/v1/checklists/:id/import", ({ request }) =>
-    ok(request, { imported: true }),
-  ),
   http.get("*/api/v1/catalogue/cards", ({ request }) =>
     ok(request, [card], { status: 200 }),
   ),
   http.get("*/api/v1/catalogue/cards/:id", ({ request, params }) =>
-    ok(request, { ...card, id: Number(params.id) || card.id }),
+    ok(request, { card: { ...card, id: Number(params.id) || card.id }, baseCard: card, variants: [] }),
   ),
   http.post("*/api/v1/categories", async ({ request }) =>
     ok(

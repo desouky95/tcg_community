@@ -21,13 +21,14 @@ Valid import rows commit with a summary and audit reference. This is an establis
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
-Existing evidence pointer: apps/api UserChecklistsController.importExcel. This pointer is not a fresh implementation audit.
+The collection editor submits the previewed workbook to the commit route.
 
 ## UI Page Used
-- N/A — no dedicated UI page
+- Collection editor
 
 ## Backend API Route Used
-- N/A — no HTTP route
+- `POST /api/v1/user-checklists/:id/import/commit`
+- `POST /api/v1/user-checklists/:id/import` remains a compatibility alias. The old checklist-level import route has been removed.
 
 ## Related Files
 - apps/api/start/routes/v1/users.routes.ts

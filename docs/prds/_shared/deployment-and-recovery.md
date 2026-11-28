@@ -42,6 +42,8 @@ Run `node ace migration:run` or other Ace commands from `apps/api`. Ace resolves
 
 Ace commands that boot Adonis validate mail settings along with the database settings. Set `API_MAIL_MAILER=resend`, `API_MAIL_FROM_NAME`, `API_MAIL_FROM_ADDRESS`, and `API_RESEND_API_KEY` in the root environment. The sender address must belong to a domain verified in Resend.
 
+Dev Compose routes Adonis verification and Medusa order email to Mailpit. Run `pnpm dev:all` and open `http://localhost:8025`. Compose injects the mail settings and local sender addresses. Use a test signup or order to preview the result. Medusa development emails use `http://localhost:3000` for storefront links and assets and prefix subjects with `[DEV]`. Production Medusa uses the configured storefront origin.
+
 Set `API_PUBLIC_WEB_URL` and `BACKEND_STOREFRONT_URL` to the HTTPS storefront origin for verification and order links. The App Platform bundle defaults both to its configured `STOREFRONT_DOMAIN`. Apply Adonis migration `1793200000000_add_user_email_verification.ts` before serving signup traffic. Deploy `/brand/next-pull-email-logo-white.png` to that origin for the email masthead.
 
 Set `BACKEND_RESEND_API_KEY` and `BACKEND_ORDER_EMAIL_FROM` to enable Medusa order emails. The sender must belong to a domain verified in Resend. Standalone Medusa can use a durable `BACKEND_EVENTS_REDIS_URL` for retries across restarts. The single-container App Platform launcher overrides this setting with its ephemeral Redis, so replacing that container can lose pending events.

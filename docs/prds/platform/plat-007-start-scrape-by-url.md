@@ -29,9 +29,14 @@ Admin can queue a scrape for LastSticker collection URLs without editing saved J
 
 ## Backend API Route Used
 
-- `POST /v1/scrapper/jobs`
+- `POST /api/v1/scrapper/jobs`
+
+- The bearer-authenticated job endpoint is exempt from browser CSRF validation.
+- Job state is process-local. Restarting the API loses pending jobs and job status.
 
 ## Related Files
+
+- apps/api/config/shield.ts
 - apps/web/src/pages/admin/AdminScrapper/AdminScrapper.tsx
 
 - `apps/api/app/controllers/scrappers_controller.ts`

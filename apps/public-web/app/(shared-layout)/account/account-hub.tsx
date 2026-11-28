@@ -480,20 +480,8 @@ export function AccountHub() {
                 <Surface className="rounded-xl p-6">
                   <p className="font-semibold">Password and sign-in</p>
                   <p className="mt-2 text-sm leading-6 text-wax-muted">
-                    Need a new password? Use account recovery to reset it.
+                    Password recovery is temporarily unavailable.
                   </p>
-                  {process.env.NEXT_PUBLIC_APP_URL && (
-                    <a
-                      className="focus-ring mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-accent-500 underline underline-offset-4"
-                      href={new URL(
-                        "/forgot-password",
-                        process.env.NEXT_PUBLIC_APP_URL,
-                      ).toString()}
-                    >
-                      Recover password{" "}
-                      <ArrowRight aria-hidden="true" className="size-4" />
-                    </a>
-                  )}
                   <div className="mt-6 border-t border-wax-line pt-6">
                     <Button
                       type="button"

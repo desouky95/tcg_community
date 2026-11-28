@@ -21,6 +21,10 @@ A consumed login challenge creates a session without a password.
 
 ## Acceptance and verification
 
+- Check that the desktop authentication panel uses readable light text on Signal Navy, with lime emphasis on the headline and visible focus on the logo link.
+
+- Check that the storefront mobile sign-in field has a visible edge and keyboard focus indicator and failed requests show readable alert text.
+
 - Manual verification for the temporary policy: signup returns 201 without an OTP challenge; the storefront goes to login; valid passwords work for unverified active accounts; wrong passwords and blocked accounts remain denied. Disabled OTP routes return 410 without writes. Mobile edits do not issue a challenge or redirect to verification. Existing OTP tests describe the suspended behavior and need revision when testing is authorized.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.

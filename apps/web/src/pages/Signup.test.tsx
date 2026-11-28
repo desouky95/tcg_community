@@ -6,6 +6,7 @@ import Signup from "./Signup";
 
 const { mutateAsync, navigate } = vi.hoisted(() => ({ mutateAsync: vi.fn(), navigate: vi.fn() }));
 vi.mock("../hooks/useAuth", () => ({ useAuth: () => ({ signup: { mutateAsync, isPending: false } }) }));
+vi.mock("@tcg/react-query", () => ({ useUsernameAvailability: () => undefined }));
 vi.mock("react-router-dom", async (importOriginal) => ({ ...(await importOriginal<typeof import("react-router-dom")>()), useNavigate: () => navigate }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));
 vi.mock("../components/common/PhoneNumber", () => ({ PhoneNumber: ({ register, name, ...props }: any) => <input {...props} {...register(name)} /> }));

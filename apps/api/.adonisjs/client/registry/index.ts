@@ -116,6 +116,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"guest"],[0,"verify"]],
     types: placeholder as Registry['commerce.verify_guest_code']['types'],
   },
+  'auth.username_availability': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/auth/username-availability',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"username-availability"]],
+    types: placeholder as Registry['auth.username_availability']['types'],
+  },
   'auth.signup': {
     methods: ["POST"],
     pattern: '/api/v1/auth/signup',
@@ -254,23 +260,17 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"checklists"],[1,"id"],[0,"cards"]],
     types: placeholder as Registry['cards.index']['types'],
   },
-  'checklists.import': {
-    methods: ["POST"],
-    pattern: '/api/v1/checklists/:id/import',
-    tokens: [[0,"api"],[0,"v1"],[0,"checklists"],[1,"id"],[0,"import"]],
-    types: placeholder as Registry['checklists.import']['types'],
-  },
-  'medusa.cards.index': {
+  'catalogue.cards': {
     methods: ["GET","HEAD"],
-    pattern: '/api/v1/medusa/checklists/:id/card',
-    tokens: [[0,"api"],[0,"v1"],[0,"medusa"],[0,"checklists"],[1,"id"],[0,"card"]],
-    types: placeholder as Registry['medusa.cards.index']['types'],
+    pattern: '/api/v1/catalogue/cards',
+    tokens: [[0,"api"],[0,"v1"],[0,"catalogue"],[0,"cards"]],
+    types: placeholder as Registry['catalogue.cards']['types'],
   },
-  'cards.batch': {
-    methods: ["POST"],
-    pattern: '/api/v1/cards/cards/batch',
-    tokens: [[0,"api"],[0,"v1"],[0,"cards"],[0,"cards"],[0,"batch"]],
-    types: placeholder as Registry['cards.batch']['types'],
+  'catalogue.card': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/catalogue/cards/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"catalogue"],[0,"cards"],[1,"id"]],
+    types: placeholder as Registry['catalogue.card']['types'],
   },
   'conversations.index': {
     methods: ["GET","HEAD"],

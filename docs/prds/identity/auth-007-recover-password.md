@@ -17,6 +17,8 @@ A verified account can set a new password and revoke old sessions.
 
 ## Acceptance and verification
 
+- Check that the desktop authentication panel uses readable light text on Signal Navy, with lime emphasis on the headline and visible focus on the logo link.
+
 - Manual verification for the temporary policy: signup returns 201 without an OTP challenge; the storefront goes to login; valid passwords work for unverified active accounts; wrong passwords and blocked accounts remain denied. Disabled OTP routes return 410 without writes. Mobile edits do not issue a challenge or redirect to verification. Existing OTP tests describe the suspended behavior and need revision when testing is authorized.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
@@ -25,12 +27,14 @@ A verified account can set a new password and revoke old sessions.
 Existing evidence pointer: No current implementation. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
-- N/A — no dedicated UI page
+- Collector Disk `/forgot-password` explains the temporary suspension and links to sign-in.
+- The storefront account page explains the suspension without offering a recovery action.
 
 ## Backend API Route Used
 - POST `/api/v1/auth/password-recovery` (Tuyau: `auth.password_recovery`; returns 410 during the suspension).
 
 ## Related Files
+- apps/web/src/pages/Recovery.tsx
 - `packages/emails/src/account.tsx` supplies a localized password-reset link template. The recovery route does not send it yet.
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/app/controllers/auth_controller.ts

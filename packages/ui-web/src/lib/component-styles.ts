@@ -73,7 +73,7 @@ export function buttonStyles({
 
 export function textLinkStyles(className?: string) {
   return cn(
-    "focus-ring inline-flex items-center gap-1.5 font-bold text-wax-ink underline decoration-wax-red decoration-1 underline-offset-4 transition-colors hover:text-wax-red",
+    "focus-ring inline-flex items-center gap-1.5 font-bold text-wax-ink underline decoration-wax-red decoration-1 underline-offset-4 transition-colors hover:text-accent-600 dark:hover:text-accent-200",
     className,
   );
 }

@@ -6,6 +6,11 @@ A shopper submits delivery and payment details for a NextPull order.
 
 ## Requirements
 
+- Require a delivery phone number for guest and signed-in checkout. An older saved address without a phone must be completed before checkout can continue. Medusa rejects delivery orders without a phone at cart completion.
+- After Medusa places a signed-in Next Pull order, save its delivery address if the customer does not already have a matching address. Guest orders do not add saved addresses.
+
+- Checkout and its InstaPay instructions page redirect signed-in shoppers with unverified email to /verify-email. Guest checkout retains its separate verification flow.
+
 - Show published legal links at review and confirmation. Draft links stay hidden. Version-aware contractual acceptance requires the backend work in `docs/legal/implementation/backend-requirements.md`.
 
 - Referenced application configuration reads root `.env` names directly: `API_*`, `BACKEND_*`, `PUBLIC_WEB_* / NEXT_PUBLIC_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
@@ -31,6 +36,11 @@ A shopper submits delivery and payment details for a NextPull order.
 - Use the service ownership and security boundaries in the shared contracts.
 
 ## Acceptance and verification
+
+- Review shows the selected delivery and payment methods. After placing an order, verify the available reference, contact email, recipient, delivery address and phone, and payment-specific instructions. The order summary lists purchased items, variants, quantities, line totals, and the subtotal, delivery, tax, discount when applied, and grand total. On mobile, expand the order summary to see the breakdown. InstaPay opens WhatsApp with a payment-proof message, and cash on delivery explains when payment is due.
+
+- In dev Compose, request a guest checkout code and place a test order. Inspect both messages in Mailpit at `http://localhost:8025`. Medusa registers the order email provider through its `options.channels` setting. The order confirmation includes the selected variants, shipping method and delivery address when present. Verify the `[DEV]` subject and localhost storefront links.
+- Try submitting delivery with a blank phone and with an older saved address without one. Enter a phone, place the order, and confirm the address appears in Account. Repeat with the same address and differently formatted phone, then with a distinct address. The matching address is saved once.
 
 - Manually add a normal product, change its Medusa type to Coming Soon, and confirm cart completion is rejected without an order or payment authorization. Remove the item and retry. Verify Pre-order checkout with configured stock/backorders.
 
@@ -65,12 +75,17 @@ A shopper submits delivery and payment details for a NextPull order.
 - GET /api/v1/account/commerce/addresses — optional saved addresses.
 
 ## Related Files
+- apps/backend/src/subscribers/order-address.ts
+
+- `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - `packages/emails/src/account.tsx` supplies the verification-code template, and `packages/emails/src/orders.tsx` supplies the order confirmation and receipt.
 - `apps/api/app/services/verification_mail_service.ts` sends the verification email. `apps/backend/src/subscribers/order-email.ts` sends the order confirmation through the Medusa Notification Module.
 - `apps/public-web/public/brand/next-pull-email-logo-white.png` serves the logo used by transactional emails.
 - apps/backend/src/workflows/hooks/product-availability.ts
 
 - apps/public-web/app/(shared-layout)/checkout/checkout.tsx
+- apps/public-web/app/(shared-layout)/checkout/checkout-confirmation.tsx
+- apps/public-web/public/checkout/order-placed.jpg
 - apps/public-web/app/(shared-layout)/checkout/use-checkout.ts
 - apps/public-web/app/(shared-layout)/checkout/checkout-bindings.ts
 - apps/public-web/app/checkout/instapay/payment-link.tsx

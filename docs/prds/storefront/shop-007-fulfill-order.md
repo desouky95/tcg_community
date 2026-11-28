@@ -16,6 +16,7 @@ An operator fulfills a paid NextPull order.
 
 ## Acceptance and verification
 
+- In dev Compose, inspect each whole-order milestone message in Mailpit at `http://localhost:8025`. Verify the order date, shipping method when present, `[DEV]` subject and localhost storefront links. Carrier tracking links come from fulfillment labels.
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
 - Verify the main flow, validation and failure handling, including retries and concurrent changes where applicable.
 - Verify integration with the owning service and its persisted state.

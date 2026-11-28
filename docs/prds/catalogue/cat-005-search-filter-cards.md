@@ -27,7 +27,10 @@ Existing evidence pointer: Client-side search exists; server search is incomplet
 ## Backend API Route Used
 - N/A — no HTTP route
 
+- Session-authenticated `GET /api/v1/catalogue/cards` lists non-archived base cards.
+
 ## Related Files
+- apps/api/app/controllers/catalogue_controller.ts
 - apps/api/start/routes/v1/checklists.routes.ts
 - apps/api/app/controllers/checklists_controller.ts
 - apps/web/src/pages/Checklists.tsx

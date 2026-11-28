@@ -5,7 +5,6 @@ import db from '@adonisjs/lucid/services/db'
 import XLSX from 'xlsx'
 import {
   createChecklistValidator,
-  importChecklistValidator,
   updateChecklistValidator,
 } from '#validators/checklist'
 import { parseCardImportRows } from '#services/card_import_service'
@@ -262,15 +261,5 @@ export default class ChecklistsController {
     )
     response.header('Content-Disposition', 'attachment; filename="report.xlsx"')
     return response.stream(file)
-  }
-
-  async import({ request, response, params, auth }: HttpContext) {
-    const data = await request.validateUsing(importChecklistValidator)
-    const slug = params.di
-    const checklist = await this.service.get(slug, {})
-    const user = auth.user
-    this.service.import(user!, checklist, data.file)
-
-    return response.ok('')
   }
 }

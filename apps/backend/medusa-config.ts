@@ -3,6 +3,8 @@ import { loadEnv, defineConfig } from "@medusajs/framework/utils";
 
 loadEnv(process.env.NODE_ENV || "development", resolve(process.cwd(), "../.."));
 
+const mailpitUrl = process.env.NODE_ENV === "development" ? process.env.BACKEND_MAILPIT_URL : undefined;
+
 // Medusa internals read these native names directly.
 if (process.env.BACKEND_AUTH_MFA_ENCRYPTION_KEY !== undefined) {
   process.env.AUTH_MFA_ENCRYPTION_KEY =
@@ -55,7 +57,7 @@ module.exports = defineConfig({
     },
   },
   modules: [
-    ...(process.env.BACKEND_RESEND_API_KEY && process.env.BACKEND_ORDER_EMAIL_FROM
+    ...((mailpitUrl || process.env.BACKEND_RESEND_API_KEY) && process.env.BACKEND_ORDER_EMAIL_FROM
       ? [{
           resolve: "@medusajs/medusa/notification",
           options: { providers: [{
@@ -63,9 +65,10 @@ module.exports = defineConfig({
             id: "next-pull-resend",
             options: {
               apiKey: process.env.BACKEND_RESEND_API_KEY,
+              mailpitUrl,
+              channels: ["email"],
               from: process.env.BACKEND_ORDER_EMAIL_FROM,
             },
-            channels: ["email"],
           }] },
         }]
       : []),

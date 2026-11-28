@@ -100,7 +100,6 @@ export default function Login() {
               disabled={loading}
             />
         </AuthField>
-        <div className="flex flex-wrap justify-between gap-3 text-sm"><Link to="/login/otp">Sign in with a code</Link><Link to="/forgot-password">Forgot password?</Link></div>
         <Link to="/delete-deactivated" className="text-sm">Delete a deactivated account</Link>
         <Button type="submit" loading={loading} disabled={loading} className="w-full">Sign in{!loading && <ArrowRight aria-hidden="true" />}</Button>
       </form>

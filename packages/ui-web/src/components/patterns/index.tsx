@@ -34,3 +34,4 @@ export * from "./social-auth-button";
 export * from "./product-card";
 
 export * from "./checkout";
+export * from "./signup-username-field";

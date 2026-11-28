@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   ApiRequestOptions,
@@ -24,6 +25,37 @@ import { getQueryKey } from "@tcg/api-contracts";
 import { useApiHooksContext } from "./provider";
 import { queryKeys, withQueryKey } from "./query-keys";
 import type { UseCategoryMutationsArgs } from "./models";
+
+export function useUsernameAvailability(username: string) {
+  const { client } = useApiHooksContext();
+  const [result, setResult] = useState<{
+    username: string;
+    status: "available" | "taken" | "unverified";
+  }>();
+
+  useEffect(() => {
+    if (!/^[a-zA-Z0-9_]{3,50}$/.test(username)) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await client.usernameAvailability(username, controller.signal);
+        if (!controller.signal.aborted) {
+          setResult({ username, status: data.data.available ? "available" : "taken" });
+        }
+      } catch {
+        if (!controller.signal.aborted) setResult({ username, status: "unverified" });
+      }
+    }, 350);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [client, username]);
+
+  return result?.username === username ? result.status : undefined;
+}
 
 export function useAuth() {
   const { client, onAuthenticated, onLoggedOut } = useApiHooksContext();

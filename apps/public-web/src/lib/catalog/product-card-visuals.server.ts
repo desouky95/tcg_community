@@ -19,32 +19,35 @@ function mediaURL(url: string | null | undefined) {
   }
 }
 
-export async function getMissingListVisuals(medusaIds: string[]) {
+async function fetchMissingListVisuals(ids: string[]) {
   "use cache";
   cacheLife("minutes");
-  const ids = [...new Set(medusaIds)];
-  if (!ids.length) return {} satisfies Record<string, MissingListVisual>;
-
-  try {
-    const products = await strapiClient.products.find(
+  const products = await strapiClient.products.find(
+    {
+      fields: ["medusaId"],
+      filters: { medusaId: { $in: ids } },
+      populate: ["thumbnail", "images"],
+    },
+    { cache: "no-store" },
+  );
+  return Object.fromEntries(
+    products.map((product) => [
+      product.medusaId,
       {
-        fields: ["medusaId"],
-        filters: { medusaId: { $in: ids } },
-        populate: ["thumbnail", "images"],
+        thumbnail: mediaURL(product.thumbnail?.url),
+        stickers: (product.images ?? [])
+          .map((image) => mediaURL(image.url))
+          .filter((image): image is string => !!image),
       },
-      { cache: "no-store" },
-    );
-    return Object.fromEntries(
-      products.map((product) => [
-        product.medusaId,
-        {
-          thumbnail: mediaURL(product.thumbnail?.url),
-          stickers: (product.images ?? [])
-            .map((image) => mediaURL(image.url))
-            .filter((image): image is string => !!image),
-        },
-      ]),
-    ) satisfies Record<string, MissingListVisual>;
+    ]),
+  ) satisfies Record<string, MissingListVisual>;
+}
+
+export async function getMissingListVisuals(medusaIds: string[]) {
+  const ids = [...new Set(medusaIds)].sort();
+  if (!ids.length) return {} satisfies Record<string, MissingListVisual>;
+  try {
+    return await fetchMissingListVisuals(ids);
   } catch {
     return {} satisfies Record<string, MissingListVisual>;
   }

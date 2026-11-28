@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { sdk } from "../clients/medusa";
 
 export async function resolveStoreRegion(): Promise<string | undefined> {
@@ -22,11 +23,17 @@ export async function resolveStoreRegion(): Promise<string | undefined> {
   }
 }
 
+export async function getCachedStoreRegion() {
+  "use cache";
+  cacheLife("hours");
+  return resolveStoreRegion();
+}
+
 export async function getProductDetail(identifier: string) {
   try {
     let regionId: string | undefined;
     try {
-      regionId = await resolveStoreRegion();
+      regionId = await getCachedStoreRegion();
     } catch {
       /* Show product without regional pricing. */
     }

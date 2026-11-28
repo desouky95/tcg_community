@@ -19,17 +19,17 @@ Canonical card metadata and associated availability are shown. This is an establ
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
-Existing evidence pointer: Card data exists without a dedicated route. This pointer is not a fresh implementation audit.
+The API returns the selected card, its base card, and non-archived variants.
 
 ## UI Page Used
 - N/A — no dedicated UI page
 
 ## Backend API Route Used
-- N/A — no HTTP route
+- Session-authenticated `GET /api/v1/catalogue/cards/:id`
 
 ## Related Files
 - apps/api/start/routes/v1/checklists.routes.ts
-- apps/api/app/controllers/checklists_controller.ts
+- apps/api/app/controllers/catalogue_controller.ts
 - apps/web/src/pages/Checklists.tsx
 - apps/public-web/app/(shared-layout)/checklists/page.tsx
 

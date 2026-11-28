@@ -10,51 +10,64 @@ export default () => {
         .as('auth.request_otp')
       router.get('me', [() => import('#controllers/auth_controller'), 'me'])
       router
-        .post('commerce/customer', [() => import('#controllers/commerce_controller'), 'customer'])
-        .use(middleware.auth())
-      router.post('commerce/guest/request', [() => import('#controllers/commerce_controller'), 'requestGuestCode'])
-      router.post('commerce/guest/verify', [() => import('#controllers/commerce_controller'), 'verifyGuestCode'])
+        .group(() => {
+          router
+            .post('customer', [() => import('#controllers/commerce_controller'), 'customer'])
+            .use(middleware.auth())
+          router.post('guest/request', [() => import('#controllers/commerce_controller'), 'requestGuestCode'])
+          router.post('guest/verify', [() => import('#controllers/commerce_controller'), 'verifyGuestCode'])
+        })
+        .prefix('commerce')
+      router.get('username-availability', [() => import('#controllers/auth_controller'), 'usernameAvailability'])
       router.post('signup', [() => import('#controllers/auth_controller'), 'signup'])
-      router.post('email-verification/resend', [() => import('#controllers/auth_controller'), 'resendSignupEmail'])
-      router.post('email-verification/confirm', [() => import('#controllers/auth_controller'), 'verifySignupEmail'])
+      router
+        .group(() => {
+          router.post('resend', [() => import('#controllers/auth_controller'), 'resendSignupEmail'])
+          router.post('confirm', [() => import('#controllers/auth_controller'), 'verifySignupEmail'])
+        })
+        .prefix('email-verification')
       router
         .post('verify-otp', [() => import('#controllers/auth_controller'), 'mobileVerificationDisabled'])
         .as('auth.verify_otp')
       router.post('login', [() => import('#controllers/auth_controller'), 'login'])
-      router.get('oauth/:provider/redirect', [
-        () => import('#controllers/facebook_auth_controller'),
-        'redirect',
-      ])
-      router.get('oauth/:provider/finish', [
-        () => import('#controllers/facebook_auth_controller'),
-        'finish',
-      ])
-      router.get('oauth/:provider/callback', [
-        () => import('#controllers/facebook_auth_controller'),
-        'callback',
-      ])
       router
-        .post('oauth/:provider/signup', [
-          () => import('#controllers/auth_controller'),
-          'mobileVerificationDisabled',
-        ])
-        .as('auth.oauth_signup')
-      router
-        .post('oauth/:provider/verify', [
-          () => import('#controllers/auth_controller'),
-          'mobileVerificationDisabled',
-        ])
-        .as('auth.oauth_verify')
-      router.get('oauth/:provider/pending', [
-        () => import('#controllers/facebook_auth_controller'),
-        'pending',
-      ])
-      router
-        .post('oauth/:provider/link', [
-          () => import('#controllers/facebook_auth_controller'),
-          'link',
-        ])
-        .use(middleware.auth())
+        .group(() => {
+          router.get('redirect', [
+            () => import('#controllers/facebook_auth_controller'),
+            'redirect',
+          ])
+          router.get('finish', [
+            () => import('#controllers/facebook_auth_controller'),
+            'finish',
+          ])
+          router.get('callback', [
+            () => import('#controllers/facebook_auth_controller'),
+            'callback',
+          ])
+          router
+            .post('signup', [
+              () => import('#controllers/auth_controller'),
+              'mobileVerificationDisabled',
+            ])
+            .as('auth.oauth_signup')
+          router
+            .post('verify', [
+              () => import('#controllers/auth_controller'),
+              'mobileVerificationDisabled',
+            ])
+            .as('auth.oauth_verify')
+          router.get('pending', [
+            () => import('#controllers/facebook_auth_controller'),
+            'pending',
+          ])
+          router
+            .post('link', [
+              () => import('#controllers/facebook_auth_controller'),
+              'link',
+            ])
+            .use(middleware.auth())
+        })
+        .prefix('oauth/:provider')
       //! otp-login not needed as login redirects to verify-otp
       router
         .post('otp-login', [() => import('#controllers/auth_controller'), 'mobileVerificationDisabled'])

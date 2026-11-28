@@ -6,6 +6,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 ## Requirements
 
+- Shop, category, and collection pages redirect signed-in shoppers with unverified email to /verify-email and preserve the requested page and filters.
+
 - Display Medusa product types `Coming Soon` and `Pre-order` on shop, collection, and homepage cards. Keep Coming Soon products browsable; purchase eligibility is enforced by Medusa rather than CMS content.
 
 - The shop presents collection and category links and an all-products listing; category handles open dedicated listings that include products from the category and all descendant categories, without duplicates.
@@ -29,6 +31,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Desktop category links shift slightly in the reading direction on hover or keyboard focus. Reduced-motion preferences suppress the shift.
 - In the desktop Shop menu, hovering or focusing a category reveals its image from bottom to top while retaining the branded graphics; missing or broken images use the branded fallback, and reduced motion removes the directional reveal.
 
+- Storefront region and discovery metadata use the hours cache profile. Only the default newest first page of each shop, category, or collection listing uses the 60-second server revalidation interval. Price and stock filters remain request-time reads. Navigation and card media fall back outside the cache when upstream reads fail.
+
 ## Acceptance and verification
 
 - Open Shop at desktop widths and verify each child appears under its parent. Tab through parent and child links to verify the category preview follows focus and each link opens the correct listing.
@@ -50,6 +54,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 ## Backend API Route Used
 
+- `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
+
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
 
 - Medusa Store API: `GET /store/collections`, `GET /store/product-categories` and `GET /store/products`, plus `GET /store/regions` for country-to-region resolution.
@@ -58,6 +64,9 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - `POST /api/commerce/customer` checks the Adonis session and links the signed-in shopper's account in the background using the browser's CSRF header.
 
 ## Related Files
+- apps/public-web/src/lib/catalog/product-browse.server.ts
+
+- `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - apps/public-web/src/components/homepage-product-section.tsx
 
 - apps/public-web/app/(shared-layout)/(store)/shop/page.tsx

@@ -1,9 +1,10 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "../hooks/useAuth";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { AtSign, LockKeyhole, Mail, MapPin, UserRound } from "lucide-react";
+import { useUsernameAvailability } from "@tcg/react-query";
+import { LockKeyhole, Mail, MapPin, UserRound } from "lucide-react";
 import { AxiosError } from "axios";
 import { PhoneNumber } from "../components/common/PhoneNumber";
 import { isValidPhoneNumber } from "libphonenumber-js";
@@ -11,7 +12,7 @@ import { EGYPT_GOVERNORATES } from "../lib/constants";
 import { useTranslation } from "react-i18next";
 import AuthShell from "../components/AuthShell";
 import type { ReactNode } from "react";
-import { AuthField, AuthInput, AuthSelect, Button, SocialAuthButton } from "@tcg/ui-web";
+import { AuthField, AuthInput, AuthSelect, Button, SignupUsernameField, SocialAuthButton } from "@tcg/ui-web";
 
 const signupSchema = z.object({
   fullName: z.string().min(3, "Full name must be at least 3 characters").max(255, "Full name is too long"),
@@ -29,7 +30,9 @@ export default function Signup() {
   const [searchParams] = useSearchParams();
   const { signup } = useAuth();
   const { t } = useTranslation();
-  const { register, handleSubmit, setError, clearErrors, formState: { errors } } = useForm<SignupFormData>({ resolver: zodResolver(signupSchema), mode: "onBlur" });
+  const { control, register, handleSubmit, setError, clearErrors, formState: { errors } } = useForm<SignupFormData>({ resolver: zodResolver(signupSchema), mode: "onBlur" });
+  const username = useWatch({ control, name: "username", defaultValue: "" });
+  const availability = useUsernameAvailability(username);
   const onSubmit = async (data: SignupFormData) => {
     clearErrors("root");
     try {
@@ -71,7 +74,13 @@ export default function Signup() {
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5 ">
         <div className="grid gap-5 sm:grid-cols-2">
           {field("fullName", "Full name", <UserRound aria-hidden="true" />, <AuthInput id="signup-fullName" {...register("fullName")} type="text" autoComplete="name" placeholder="Your name" invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? "signup-fullName-error" : undefined} disabled={signup.isPending} />)}
-          {field("username", "Username", <AtSign aria-hidden="true" />, <AuthInput id="signup-username" {...register("username")} type="text" autoComplete="username" placeholder="collector_01" invalid={Boolean(errors.username)} aria-describedby={errors.username ? "signup-username-error" : undefined} disabled={signup.isPending} />)}
+          <SignupUsernameField
+            {...register("username")}
+            placeholder="collector_01"
+            error={errors.username?.message}
+            availability={availability}
+            disabled={signup.isPending}
+          />
           {field("email", "Email", <Mail aria-hidden="true" />, <AuthInput id="signup-email" {...register("email")} type="email" autoComplete="email" placeholder="hello@nextpull.co" invalid={Boolean(errors.email)} aria-describedby={errors.email ? "signup-email-error" : undefined} disabled={signup.isPending} />)}
           <div className="grid gap-2"><label htmlFor="signup-mobile" className="text-xs font-extrabold text-wax-ink">Mobile / WhatsApp</label><PhoneNumber register={register} errors={errors.mobile} name="mobile" id="signup-mobile" autoComplete="tel" aria-invalid={Boolean(errors.mobile)} aria-describedby={errors.mobile ? "signup-mobile-error" : undefined} disabled={signup.isPending} className="focus-ring min-h-control w-full rounded-md border border-wax-line bg-wax-input px-10 text-wax-ink placeholder:text-wax-muted aria-invalid:border-danger-500" />{errors.mobile && <p id="signup-mobile-error" className="m-0 text-xs font-semibold text-danger-600" role="alert">{errors.mobile.message}</p>}</div>
           {field("password", "Password", <LockKeyhole aria-hidden="true" />, <AuthInput id="signup-password" {...register("password")} type="password" autoComplete="new-password" placeholder="••••••••" invalid={Boolean(errors.password)} aria-describedby={errors.password ? "signup-password-error" : undefined} disabled={signup.isPending} />)}

@@ -1,8 +1,11 @@
 import env from '#start/env'
 import { defineConfig, transports } from '@adonisjs/mail'
+import type { InferMailers } from '@adonisjs/mail/types'
+
+const defaultMailer = env.get('NODE_ENV') === 'development' ? env.get('API_MAIL_MAILER') : 'resend'
 
 const mailConfig = defineConfig({
-  default : 'resend',
+  default: defaultMailer,
 
   /**
    * The default sender's email address and name. It is used when
@@ -29,7 +32,12 @@ const mailConfig = defineConfig({
    * each using a different transport or same transport with different
    * options.
    */
-  mailers: {      
+  mailers: {
+    smtp: transports.smtp({
+      host: env.get('API_MAIL_SMTP_HOST') ?? '127.0.0.1',
+      port: 1025,
+      secure: false,
+    }),
     resend: transports.resend({
       key: env.get('API_RESEND_API_KEY',''),
       baseUrl: 'https://api.resend.com',

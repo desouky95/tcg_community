@@ -83,7 +83,8 @@ export default await Env.create(envRoot, {
   | Variables for configuring the mail package
   |----------------------------------------------------------
   */
-  API_MAIL_MAILER: Env.schema.enum(['resend'] as const),
+  API_MAIL_MAILER: Env.schema.enum(['resend', 'smtp'] as const),
+  API_MAIL_SMTP_HOST: Env.schema.string.optional(),
   API_MAIL_FROM_NAME: Env.schema.string(),
   API_MAIL_FROM_ADDRESS: Env.schema.string(),
   API_RESEND_API_KEY: Env.schema.string()

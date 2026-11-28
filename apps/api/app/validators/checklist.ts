@@ -33,7 +33,3 @@ export const updateChecklistValidator = vine.withMetaData<{ id: number }>().crea
     column: 'slug',
   }),
 })
-
-export const importChecklistValidator = vine.create({
-  file: vine.file({ extnames: ['xlsx', 'xls'] }),
-})

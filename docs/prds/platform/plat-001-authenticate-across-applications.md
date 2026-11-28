@@ -18,6 +18,10 @@ A user can authenticate with their AdonisJS account across the storefront and Co
 
 ## Acceptance and verification
 
+- Check that the desktop authentication panel uses readable light text on Signal Navy, with lime emphasis on the headline and visible focus on the logo link.
+
+- Check that storefront social completion uses the shared auth fields, buttons, and links, with readable error messages and visible keyboard focus in both themes. The legacy Facebook entry redirects to social completion.
+
 - Verify that completing sign-in on the storefront refreshes the visible session after Next.js navigation and that Collector Disk destinations still load through a full browser navigation.
 
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
