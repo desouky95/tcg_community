@@ -10,8 +10,8 @@
   },
   "scripts": {
     "start": "NODE_ENV=production node --env-file-if-exists=../../.env bin/server.js",
-    "build": "node --env-file-if-exists=../../.env ace build",
-    "dev": "NODE_ENV=development node --env-file-if-exists=../../.env ace serve --hmr",
+    "build": "node ace build",
+    "dev": "pnpm --filter @tcg/emails build && NODE_ENV=development node ace serve --hmr",
     "test": "node ace test",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -57,6 +57,7 @@
     "youch": "catalog:"
   },
   "dependencies": {
+    "@tcg/emails": "workspace:*",
     "@adonisjs/ally": "^6.3.2",
     "@adonisjs/auth": "catalog:",
     "@adonisjs/core": "catalog:",

@@ -216,6 +216,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['customer']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'commerce.request_guest_code': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/commerce/guest/request'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/checkout_guest').requestCheckoutCodeValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/checkout_guest').requestCheckoutCodeValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['requestGuestCode']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['requestGuestCode']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['requestGuestCode']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'commerce.verify_guest_code': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/commerce/guest/verify'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/checkout_guest').verifyCheckoutCodeValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/checkout_guest').verifyCheckoutCodeValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['verifyGuestCode']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['verifyGuestCode']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['verifyGuestCode']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'auth.signup': {
     methods: ["POST"]
     pattern: '/api/v1/auth/signup'
@@ -227,6 +253,32 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['signup']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['signup']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['signup']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'auth.resend_signup_email': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/email-verification/resend'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user').requestSignupEmailValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user').requestSignupEmailValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['resendSignupEmail']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['resendSignupEmail']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['resendSignupEmail']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'auth.verify_signup_email': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/email-verification/confirm'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user').confirmSignupEmailValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user').confirmSignupEmailValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['verifySignupEmail']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['verifySignupEmail']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['verifySignupEmail']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'auth.verify_otp': {

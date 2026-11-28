@@ -41,9 +41,11 @@ const governorates = [
 export function SignupForm({
   destination,
   returnTo,
+  locale,
 }: {
   destination: AuthDestination;
   returnTo: string;
+  locale: "en" | "ar";
 }) {
   const { signup } = useAuth();
   const router = useRouter();
@@ -59,7 +61,7 @@ export function SignupForm({
       return;
     }
     try {
-      await signup.mutateAsync({
+      const result = await signup.mutateAsync({
         fullName: data.fullName!,
         username: data.username!,
         email: data.email!,
@@ -67,8 +69,11 @@ export function SignupForm({
         password: data.password!,
         passwordConfirmation: data.passwordConfirmation!,
         governorate: data.governorate!,
+        locale,
       });
-      router.push(`/login?${authQuery(destination, returnTo)}`);
+      const query = authQuery(destination, returnTo);
+      const status = result?.data?.emailVerification;
+      router.push(status ? `/verify-email?${query}&status=${status}` : `/login?${query}`);
     } catch (cause) {
       const body =
         cause instanceof AxiosError ? cause.response?.data?.error : undefined;

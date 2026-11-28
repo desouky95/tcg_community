@@ -5,3 +5,8 @@ url = "https://mcp.motion.dev"
 [mcp_servers.motion-plus]
 type = "http"
 url = "https://mcp.motion.dev/plus"
+
+[mcp_servers.fallow]
+command = "npx"
+args = ["--no", "fallow-mcp"]
+env = { FALLOW_MCP_SKILLS = "off" }

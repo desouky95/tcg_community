@@ -55,6 +55,7 @@ export type User = {
   fullName: string;
   username: string;
   email: string | null;
+  emailVerified?: boolean;
   mobile: string;
   role: "admin" | "user" | "super_admin";
   blocked: boolean;
@@ -256,6 +257,7 @@ export type SignupInput = {
   password: string;
   passwordConfirmation: string;
   governorate: string;
+  locale?: "en" | "ar";
 };
 export type FacebookPendingResponse = {
   destination: "public" | "collector";
@@ -272,6 +274,7 @@ export type AuthSession = { user: ExtendedUser | User; token?: string };
 export type AuthResponse = APIResponse<AuthSession>;
 export type SignupResponse = APIResponse<{
   user: Pick<User, "id" | "fullName" | "username" | "email" | "mobile" | "role" | "blocked" | "governorate" | "lastLoginAt">;
+  emailVerification?: "sent" | "unavailable";
   requestId: string;
   serverTimestamp: string;
 }>;

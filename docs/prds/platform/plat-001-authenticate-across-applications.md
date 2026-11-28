@@ -10,6 +10,8 @@ A user can authenticate with their AdonisJS account across the storefront and Co
 
 - AdonisJS is the identity authority; define a secure, verified integration to Medusa customer accounts without sharing passwords or creating duplicate identities. Token exchange and session details require technical design.
 - Storefront commerce actions resolve the Medusa customer through the persisted Adonis user mapping; matching email alone never claims an existing guest customer without email verification.
+- Verified checkout guests have a separate Adonis identity and Medusa guest customer. Their email verification does not grant account access. See [Checkout](../storefront/shop-005-checkout.md).
+- Checkout verifies the linked Adonis account before sending the storefront-only completion credential to Medusa. An account-linked cart stays with its current customer.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.

@@ -35,6 +35,8 @@ export interface ApiDefinition {
     requestOtp: typeof routes['auth.request_otp']
     me: typeof routes['auth.me']
     signup: typeof routes['auth.signup']
+    resendSignupEmail: typeof routes['auth.resend_signup_email']
+    verifySignupEmail: typeof routes['auth.verify_signup_email']
     verifyOtp: typeof routes['auth.verify_otp']
     login: typeof routes['auth.login']
     oauthSignup: typeof routes['auth.oauth_signup']
@@ -45,6 +47,8 @@ export interface ApiDefinition {
   }
   commerce: {
     customer: typeof routes['commerce.customer']
+    requestGuestCode: typeof routes['commerce.request_guest_code']
+    verifyGuestCode: typeof routes['commerce.verify_guest_code']
     orders: typeof routes['commerce.orders']
     order: typeof routes['commerce.order']
     addresses: typeof routes['commerce.addresses']

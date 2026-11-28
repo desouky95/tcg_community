@@ -31,6 +31,7 @@ Existing evidence pointer: No current implementation. This pointer is not a fres
 - POST `/api/v1/auth/password-recovery` (Tuyau: `auth.password_recovery`; returns 410 during the suspension).
 
 ## Related Files
+- `packages/emails/src/account.tsx` supplies a localized password-reset link template. The recovery route does not send it yet.
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts

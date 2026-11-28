@@ -12,7 +12,11 @@ export default () => {
       router
         .post('commerce/customer', [() => import('#controllers/commerce_controller'), 'customer'])
         .use(middleware.auth())
+      router.post('commerce/guest/request', [() => import('#controllers/commerce_controller'), 'requestGuestCode'])
+      router.post('commerce/guest/verify', [() => import('#controllers/commerce_controller'), 'verifyGuestCode'])
       router.post('signup', [() => import('#controllers/auth_controller'), 'signup'])
+      router.post('email-verification/resend', [() => import('#controllers/auth_controller'), 'resendSignupEmail'])
+      router.post('email-verification/confirm', [() => import('#controllers/auth_controller'), 'verifySignupEmail'])
       router
         .post('verify-otp', [() => import('#controllers/auth_controller'), 'mobileVerificationDisabled'])
         .as('auth.verify_otp')

@@ -11,6 +11,14 @@
 |
 */
 
+import { EnvProcessor } from '@adonisjs/core/env'
+import { envRoot } from '#start/env-root'
+
+// The test runner selects NODE_ENV before loading root .env.test.
+if (process.argv[2] !== 'test') {
+  await new EnvProcessor(envRoot).process()
+}
+
 await import('reflect-metadata')
 const { Ignitor, prettyPrintError } = await import('@adonisjs/core')
 

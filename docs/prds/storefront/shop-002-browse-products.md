@@ -50,6 +50,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 ## Backend API Route Used
 
+- `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
+
 - Medusa Store API: `GET /store/collections`, `GET /store/product-categories` and `GET /store/products`, plus `GET /store/regions` for country-to-region resolution.
 - Medusa Store API: `GET /store/products` includes product metadata for card classification.
 - Strapi Content API: `GET /api/products` provides pack thumbnails and sticker images for the Medusa product IDs.

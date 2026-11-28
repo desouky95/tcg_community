@@ -51,6 +51,8 @@ A shopper can inspect a product before purchase.
 - `apps/public-web/src/components/missing-list-card-selector.tsx`
 
 ## Backend API Route Used
+
+- `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
 - `POST /admin/products/:id/avif` — authenticated AVIF upload and product media update.
 - `GET /store/products`, `GET /store/regions`, `POST /store/carts` and `POST /store/carts/:id/line-items` — product details, regional pricing and add to cart.
 - `GET /store/missing-lists/:product_id/cards` — validated, searchable missing-list variants with optional catalog imagery.

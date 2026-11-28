@@ -1,0 +1,23 @@
+name: Fallow
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack pnpm install --frozen-lockfile
+      - name: Audit pull request
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: corepack pnpm exec fallow audit --base "$PR_BASE_SHA" --format json --quiet

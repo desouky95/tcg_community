@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { HttpTypes } from "@medusajs/types";
 import axios from "axios";
+import { useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { api } from "../../../src/lib/clients/adonis";
 import { checkoutReview } from "../../../src/lib/commerce/checkout-review";
@@ -23,6 +24,16 @@ import {
 } from "../../../src/lib/commerce/checkout-actions";
 
 export const steps = ["Contact", "Delivery", "Payment", "Review"] as const;
+export const stepKeys = ["contact", "delivery", "payment", "review"] as const;
+
+function stepUrl(key: (typeof stepKeys)[number], replace = false) {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("step") === key) return;
+  url.searchParams.set("step", key);
+  if (replace) window.history.replaceState(null, "", url);
+  else window.history.pushState(null, "", url);
+}
+
 const blank: CheckoutAddress = {
   first_name: "",
   last_name: "",
@@ -89,26 +100,31 @@ export function money(value: number | null | undefined, currency: string) {
 type SavedAddress = CheckoutAddress & { id: string };
 type CheckoutForm = {
   email: string;
+  code: string;
   address: CheckoutAddress;
   shippingId: string;
   providerId: string;
 };
 
 async function syncCheckoutCustomer() {
-  try {
-    const { data: result } = await axios.post<{
-      data?: { authenticated?: boolean; available?: boolean; linked?: boolean };
-    }>("/api/commerce/customer");
-    if (
-      result.data?.authenticated === false ||
-      (result.data?.available && result.data.linked)
-    )
-      return;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 409)
-      return "Sign back in to continue checkout with this cart.";
-  }
-  return "We couldn’t connect your account to this order. Please try again.";
+  await axios.get("/api/commerce/customer");
+  const { data: result } = await axios.post<{
+    data?: { authenticated?: boolean; available?: boolean; linked?: boolean };
+  }>("/api/commerce/customer");
+  if (result.data?.authenticated === false) return "guest";
+  if (result.data?.available && result.data.linked) return "account";
+  throw new Error("Customer link unavailable");
+}
+
+function checkoutContactError(error: unknown, fallback: string) {
+  const message = axios.isAxiosError<{ error?: unknown }>(error)
+    ? error.response?.data?.error
+    : undefined;
+  return typeof message === "string" ? message : fallback;
+}
+
+async function submitGuestCode(action: "request" | "verify", email: string, code?: string) {
+  await axios.post(`/api/commerce/customer?guest=${action}`, { email, code });
 }
 
 export function useCheckout() {
@@ -116,7 +132,11 @@ export function useCheckout() {
   const [load, setLoad] = useState<
     "loading" | "ready" | "empty" | "error" | "completed"
   >("loading");
-  const [step, setStep] = useState(0);
+  const requestedStep = useSearchParams().get("step");
+  const [furthestStep, setFurthestStep] = useState(0);
+  const requestedIndex = stepKeys.findIndex((key) => key === requestedStep);
+  const step = Math.min(Math.max(requestedIndex, 0), furthestStep);
+  const stepKey = stepKeys[step];
   const {
     register,
     control,
@@ -129,6 +149,7 @@ export function useCheckout() {
   } = useForm<CheckoutForm>({
     defaultValues: {
       email: "",
+      code: "",
       address: blank,
       shippingId: "",
       providerId: "",
@@ -156,13 +177,34 @@ export function useCheckout() {
     total: number;
     whatsappNumber: string;
   } | null>(null);
+  const [isSignedIn, setIsSignedIn] = useState<boolean | null>(null);
+  const [codeSent, setCodeSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const [order, setOrder] = useState<number | string | null>(null);
   const locked = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const stepTrigger = useRef<HTMLButtonElement>(null);
   const initialized = useRef(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("step") === requestedStep)
+      stepUrl(stepKey, true);
+  }, [requestedStep, stepKey]);
+
+  function setStep(index: number) {
+    stepUrl(stepKeys[index]);
+  }
+
+  function invalidateAfter(index: number) {
+    setFurthestStep((current) => Math.min(current, index));
+  }
+
+  function advanceTo(index: number) {
+    setFurthestStep(index);
+    setStep(index);
+  }
 
   const loadCart = useCallback(async () => {
     setLoad("loading");
@@ -192,9 +234,10 @@ export function useCheckout() {
         "/account/commerce/addresses",
       ),
     ]).then(([profile, addresses]) => {
-      if (profile.status === "fulfilled") {
-        const user = profile.value.data?.data;
-        accountEmail.current = user?.email ?? "";
+      const user = profile.status === "fulfilled" ? profile.value.data?.data : undefined;
+      setIsSignedIn(Boolean(user));
+      if (user) {
+        accountEmail.current = user.email ?? "";
         if (
           cartReady.current &&
           accountEmail.current &&
@@ -208,17 +251,50 @@ export function useCheckout() {
     });
   }, [getFieldState, getValues, setValue]);
   useEffect(() => {
-    if (initialized.current) heading.current?.focus();
+    if (initialized.current)
+      (order === null ? stepTrigger.current : heading.current)?.focus();
     else initialized.current = true;
   }, [step, order]);
+
+  function editContact() {
+    invalidateAfter(0);
+    setCodeSent(false);
+    setValue("code", "");
+    clearErrors("code");
+    setError("");
+  }
+
+  async function resendCode() {
+    if (locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await axios.get("/api/commerce/customer");
+      await submitGuestCode("request", getValues("email"));
+      setValue("code", "", { shouldValidate: false });
+      clearErrors("code");
+    } catch (error) {
+      console.log("DEBUG::STOREFRONT",{error})
+      setError(checkoutContactError(error, "We couldn’t send your code. Try again shortly."));
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (locked.current || uncertain) return;
+    if (step < furthestStep) {
+      setError("");
+      setStep(step + 1);
+      return;
+    }
     locked.current = true;
     const names =
       step === 0
-        ? ["email" as const]
+        ? ["email" as const, ...(codeSent ? ["code" as const] : [])]
         : step === 1
           ? shipping.length
             ? ["shippingId" as const]
@@ -233,19 +309,30 @@ export function useCheckout() {
     setBusy(true);
     setError("");
     try {
-      if (step === 0 || step === 3) {
-        const customerError = await syncCheckoutCustomer();
-        if (customerError) {
-          setError(customerError);
+      const customer = step === 0 || step === 3 ? await syncCheckoutCustomer() : null;
+      if (step === 0 && customer === "guest") {
+        const email = getValues("email").trim().toLowerCase();
+        await submitGuestCode(codeSent ? "verify" : "request", email, codeSent ? getValues("code") : undefined);
+        if (!codeSent) {
+          setCodeSent(true);
           return;
         }
-      }
-      if (step === 0) {
+        const result = await checkoutCart();
+        if (result.kind !== "ready") {
+          setError("Your cart is temporarily unavailable. Try again shortly.");
+          return;
+        }
+        setCodeSent(false);
+        setValue("code", "");
+        setCart(result.cart);
+        setValue("email", email);
+        advanceTo(1);
+      } else if (step === 0) {
         const result = await saveContact(getValues("email"));
         if (result.kind === "error") setError(result.message);
         else {
           setCart(result.cart);
-          setStep(1);
+          advanceTo(1);
         }
       } else if (step === 1 && !shipping.length) {
         const result = await saveAddress(getValues("address"));
@@ -269,15 +356,15 @@ export function useCheckout() {
           if (confirmedShipping.current !== getValues("shippingId"))
             setValue("providerId", "");
           confirmedShipping.current = getValues("shippingId");
-          setStep(2);
+          advanceTo(2);
         }
       } else if (step === 2) {
         const result = await selectPayment(getValues("providerId"));
         if (result.kind === "error") setError(result.message);
         else {
           setCart(result.cart);
-          setInstapay(result.instapay);
-          setStep(3);
+          if (result.instapay) setInstapay(result.instapay);
+          advanceTo(3);
         }
       } else if (cart?.total != null && cart.currency_code) {
         const result = await placeOrder(
@@ -293,7 +380,8 @@ export function useCheckout() {
           setValue("providerId", "");
           setProviders([]);
           confirmedShipping.current = "";
-          setStep(0);
+          setFurthestStep(0);
+          stepUrl("contact", true);
           setError(
             "Your cart changed. Review the updated order before placing it.",
           );
@@ -302,8 +390,8 @@ export function useCheckout() {
           if (result.kind === "uncertain") setUncertain(true);
         }
       }
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (error) {
+      setError(checkoutContactError(error, "Something went wrong. Please try again."));
     } finally {
       locked.current = false;
       setBusy(false);
@@ -313,9 +401,17 @@ export function useCheckout() {
     cart,
     load,
     step,
+    stepKey,
+    furthestStep,
+    stepTrigger,
+    invalidateAfter,
     register,
     errors,
     email,
+    isSignedIn,
+    codeSent,
+    editContact,
+    resendCode,
     address,
     savedAddresses,
     shipping,

@@ -7,7 +7,9 @@ import { useEffect } from 'react'
  * Failures are intentionally silent; guests and checklists must stay usable. */
 export function CommerceCustomerLink() {
   useEffect(() => {
-    void axios.post('/api/commerce/customer').catch(() => {})
+    void axios.get('/api/commerce/customer')
+      .then(() => axios.post('/api/commerce/customer'))
+      .catch(() => {})
   }, [])
   return null
 }

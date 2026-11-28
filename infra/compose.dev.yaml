@@ -17,6 +17,7 @@ x-workspace-volumes: &workspace-volumes
   - deps-api-contracts:/workspace/packages/api-contracts/node_modules
   - deps-auth-client:/workspace/packages/auth-client/node_modules
   - deps-design-tokens:/workspace/packages/design-tokens/node_modules
+  - deps-emails:/workspace/packages/emails/node_modules
   - deps-locale:/workspace/packages/locale/node_modules
   - deps-react-query:/workspace/packages/react-query/node_modules
   - deps-strapi-client:/workspace/packages/strapi-client/node_modules
@@ -54,6 +55,7 @@ services:
       - deps-api-contracts:/workspace/packages/api-contracts/node_modules
       - deps-auth-client:/workspace/packages/auth-client/node_modules
       - deps-design-tokens:/workspace/packages/design-tokens/node_modules
+      - deps-emails:/workspace/packages/emails/node_modules
       - deps-locale:/workspace/packages/locale/node_modules
       - deps-react-query:/workspace/packages/react-query/node_modules
       - deps-strapi-client:/workspace/packages/strapi-client/node_modules
@@ -148,6 +150,7 @@ volumes:
   deps-api-contracts: *dependency-volume
   deps-auth-client: *dependency-volume
   deps-design-tokens: *dependency-volume
+  deps-emails: *dependency-volume
   deps-locale: *dependency-volume
   deps-react-query: *dependency-volume
   deps-strapi-client: *dependency-volume

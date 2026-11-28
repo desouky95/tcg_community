@@ -1,4 +1,5 @@
 import multer from "multer";
+import { authorizeCheckout } from "./checkout-authorization";
 import {
   configureStoreSearch,
   defineMiddlewares,
@@ -22,6 +23,11 @@ import {
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
   routes: [
+    {
+      matcher: "/store/carts/:id/complete",
+      method: "POST",
+      middlewares: [authorizeCheckout],
+    },
     {
       matcher: "/admin/payment-settings",
       method: "GET",

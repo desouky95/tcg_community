@@ -104,11 +104,35 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"customer"]],
     types: placeholder as Registry['commerce.customer']['types'],
   },
+  'commerce.request_guest_code': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/commerce/guest/request',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"guest"],[0,"request"]],
+    types: placeholder as Registry['commerce.request_guest_code']['types'],
+  },
+  'commerce.verify_guest_code': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/commerce/guest/verify',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"guest"],[0,"verify"]],
+    types: placeholder as Registry['commerce.verify_guest_code']['types'],
+  },
   'auth.signup': {
     methods: ["POST"],
     pattern: '/api/v1/auth/signup',
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"signup"]],
     types: placeholder as Registry['auth.signup']['types'],
+  },
+  'auth.resend_signup_email': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/email-verification/resend',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"email-verification"],[0,"resend"]],
+    types: placeholder as Registry['auth.resend_signup_email']['types'],
+  },
+  'auth.verify_signup_email': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/email-verification/confirm',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"email-verification"],[0,"confirm"]],
+    types: placeholder as Registry['auth.verify_signup_email']['types'],
   },
   'auth.verify_otp': {
     methods: ["POST"],

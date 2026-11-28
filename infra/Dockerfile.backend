@@ -33,6 +33,7 @@ COPY --from=production-deps --chown=node:node /workspace /workspace
 COPY --from=build --chown=node:node \
     /workspace/apps/backend/.medusa \
     /workspace/apps/backend/.medusa
+COPY --from=build --chown=node:node /workspace/packages/emails/dist /workspace/packages/emails/dist
 
 WORKDIR /workspace/apps/backend/.medusa/server
 USER node

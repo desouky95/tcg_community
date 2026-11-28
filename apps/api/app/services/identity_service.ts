@@ -6,7 +6,7 @@ import User from '#models/user'
 import app from '@adonisjs/core/services/app'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 
-export type OtpPurpose = 'signup' | 'facebook_signup' | 'google_signup' | 'login' | 'password_recovery' | 'mobile_change'
+export type OtpPurpose = 'signup' | 'facebook_signup' | 'google_signup' | 'login' | 'password_recovery' | 'mobile_change' | 'guest_checkout' | 'signup_email'
 
 export function sessionFingerprint(password: string | null) {
   return createHash('sha256').update(password ?? '').digest('hex')
@@ -56,27 +56,37 @@ export async function createOtpChallenge(
   purpose: OtpPurpose,
   userId?: number,
   ttlMinutes = 10,
-  cooldownSeconds = 0
+  cooldownSeconds = 0,
+  checkoutCartId?: string,
+  code = randomInt(100000, 1000000).toString()
 ) {
-  const code = randomInt(100000, 1000000).toString()
   // Serialize issuance for this account so overlapping requests cannot leave two active challenges.
   if (userId !== undefined) await trx.from('users').where('id', userId).forUpdate().first()
   if (cooldownSeconds > 0) {
-    const latest = await trx.from('otp_challenges').where({ mobile, purpose }).orderBy('created_at', 'desc').first()
+    const latest = await trx.from('otp_challenges').where('purpose', purpose)
+      .where((query) => {
+        query.where('mobile', mobile)
+        if (checkoutCartId) query.orWhere('checkout_cart_id', checkoutCartId)
+        if (purpose === 'signup_email' && userId !== undefined) query.orWhere('user_id', userId)
+      }).orderBy('created_at', 'desc').first()
     if (latest) {
       const createdAt = latest.created_at instanceof Date ? DateTime.fromJSDate(latest.created_at) : DateTime.fromSQL(String(latest.created_at), { zone: 'utc' })
       const remaining = Math.ceil(createdAt.plus({ seconds: cooldownSeconds }).diff(DateTime.utc(), 'seconds').seconds)
       if (remaining > 0) throw new OtpCooldownError(remaining)
     }
   }
-  await trx.from('otp_challenges').where({ mobile, purpose }).whereNull('consumed_at')
-    .update({ consumed_at: DateTime.utc().toSQL() })
-  await trx.table('otp_challenges').insert({
+  const outstanding = trx.from('otp_challenges').where('purpose', purpose).whereNull('consumed_at')
+  if (checkoutCartId) outstanding.where('checkout_cart_id', checkoutCartId)
+  else if (purpose === 'signup_email' && userId !== undefined) outstanding.where('user_id', userId)
+  else outstanding.where('mobile', mobile)
+  await outstanding.update({ consumed_at: DateTime.utc().toSQL() })
+  const [{ id: challengeId }] = await trx.table('otp_challenges').returning('id').insert({
     user_id: userId ?? null, mobile, purpose, code_hash: await hash.make(code),
+    ...(checkoutCartId ? { checkout_cart_id: checkoutCartId } : {}),
     attempts: 0, max_attempts: 5, expires_at: DateTime.utc().plus({ minutes: ttlMinutes }).toSQL(),
     created_at: DateTime.utc().toSQL(), updated_at: DateTime.utc().toSQL(),
   })
-  return { code, expiresInSeconds: ttlMinutes * 60 }
+  return { code, challengeId: Number(challengeId), expiresInSeconds: ttlMinutes * 60 }
 }
 
 export function deliverMockOtp(mobile: string, purpose: OtpPurpose, code: string) {
@@ -91,17 +101,18 @@ export async function issueOtp(mobile: string, purpose: OtpPurpose, userId?: num
   return { expiresInSeconds: challenge.expiresInSeconds }
 }
 
-export async function consumeOtp(mobile: string, purpose: OtpPurpose, code: string, transaction?: TransactionClientContract): Promise<{ ok: true } | { ok: false; reason: 'not_found' | 'expired' | 'locked' | 'invalid' }> {
-  if (!transaction) return db.transaction((trx) => consumeOtp(mobile, purpose, code, trx))
-  const challenge = await transaction
-    .from('otp_challenges')
-    .where({ mobile, purpose })
-    .whereNull('consumed_at')
-    .orderBy('created_at', 'desc')
+export async function consumeOtp(mobile: string, purpose: OtpPurpose, code: string, transaction?: TransactionClientContract, checkoutCartId?: string): Promise<{ ok: true; challengeId: number; checkoutGuestId: number | null } | { ok: false; reason: 'not_found' | 'expired' | 'locked' | 'invalid' }> {
+  if (!transaction) return db.transaction((trx) => consumeOtp(mobile, purpose, code, trx, checkoutCartId))
+  const challenges = transaction.from('otp_challenges').where('purpose', purpose)
+  if (checkoutCartId) challenges.where('checkout_cart_id', checkoutCartId)
+  else challenges.where('mobile', mobile).whereNull('consumed_at')
+  const challenge = await challenges.orderBy('created_at', 'desc').orderBy('id', 'desc')
     .forUpdate()
     .first()
 
-  if (!challenge) return { ok: false as const, reason: 'not_found' as const }
+  if (!challenge || challenge.mobile !== mobile ||
+      (challenge.consumed_at && !challenge.checkout_guest_id))
+    return { ok: false as const, reason: 'not_found' as const }
   const expiresAt =
     challenge.expires_at instanceof Date
       ? DateTime.fromJSDate(challenge.expires_at)
@@ -121,11 +132,18 @@ export async function consumeOtp(mobile: string, purpose: OtpPurpose, code: stri
     return { ok: false as const, reason: 'invalid' as const }
   }
 
-  await transaction.from('otp_challenges').where('id', challenge.id).update({
-    consumed_at: DateTime.utc().toSQL(),
-    updated_at: DateTime.utc().toSQL(),
-  })
-  return { ok: true as const }
+  if (!challenge.consumed_at) {
+    const now = DateTime.utc().toSQL()
+    await transaction.from('otp_challenges').where('id', challenge.id).update({
+      consumed_at: now,
+      updated_at: now,
+    })
+  }
+  return {
+    ok: true as const,
+    challengeId: Number(challenge.id),
+    checkoutGuestId: challenge.checkout_guest_id ?? null,
+  }
 }
 
 export async function issueSession(user: User) {

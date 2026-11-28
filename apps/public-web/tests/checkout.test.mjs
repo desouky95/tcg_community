@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
@@ -53,13 +53,18 @@ import {
   placeOrder,
 } from "../src/lib/commerce/checkout-actions";
 
+afterEach(() => vi.unstubAllEnvs());
+
 beforeEach(() => {
+  vi.stubEnv("PUBLIC_WEB_MEDUSA_CHECKOUT_KEY", "test-checkout-key");
   state.cookie = "cart_1";
   state.deleted = [];
   state.cart = {
     id: "cart_1",
     region_id: "reg_1",
     items: [{ id: "item" }],
+    customer: { id: "cus_1", has_account: false, metadata: { next_pull_guest_id: "1" } },
+    metadata: { next_pull_guest_checkout: "verified" },
     total: 100,
     currency_code: "egp",
   };
@@ -102,8 +107,12 @@ describe("checkout actions", () => {
       first_name: "A",
       last_name: "B",
       address_1: "Street",
+      address_2: "",
       city: "Cairo",
+      province: "",
+      postal_code: "",
       country_code: "EG",
+      phone: "",
     });
     expect(result.kind).toBe("ready");
     expect(result.options.map((option) => option.id)).toEqual(["flat"]);

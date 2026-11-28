@@ -294,13 +294,26 @@ export async function placeOrder(
             "Sign back in to the account linked to this cart to place your order.",
         };
     }
+    if ((!customer || customer.has_account === false) &&
+        (!customer?.metadata?.next_pull_guest_id || !cart.metadata?.next_pull_guest_checkout)) {
+      return {
+        kind: "error" as const,
+        message: "Verify your checkout email before placing your order.",
+      };
+    }
     if (
       cart.total !== expectedTotal ||
       cart.currency_code !== expectedCurrency ||
       checkoutReview(cart) !== expectedReview
     )
       return { kind: "changed" as const, cart };
-    const result = await sdk.store.cart.complete(id);
+    const checkoutKey = process.env.PUBLIC_WEB_MEDUSA_CHECKOUT_KEY;
+    if (!checkoutKey || !customer?.id)
+      return { kind: "error" as const, message: "Checkout is temporarily unavailable." };
+    const result = await sdk.store.cart.complete(id, undefined, {
+      authorization: `Bearer ${checkoutKey}`,
+      "x-next-pull-checkout-customer": customer.id,
+    });
     if (result.type === "cart")
       return {
         kind: "error" as const,

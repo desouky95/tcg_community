@@ -28,6 +28,7 @@ export default class UserTransformer extends BaseTransformer<User> {
         'createdAt',
         'updatedAt',
       ]),
+      emailVerified: Boolean(this.resource.emailVerifiedAt),
       ...this.resource.$extras,
 
       // checklists: UserChecklistTransformer.transform(this.resource.checklists),

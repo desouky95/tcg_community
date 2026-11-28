@@ -1,6 +1,8 @@
 import User from '#models/user'
 import {
   requestOtpValidator,
+  confirmSignupEmailValidator,
+  requestSignupEmailValidator,
   signupValidator,
   verifyOtpValidator,
   loginValidator,
@@ -21,6 +23,7 @@ import {
 import db from '@adonisjs/lucid/services/db'
 import app from '@adonisjs/core/services/app'
 import { pendingFacebook } from '#services/facebook_identity_service'
+import { confirmSignupEmail, requestSignupEmail } from '#services/signup_email_service'
 
 export default class AuthController {
   async mobileVerificationDisabled({ response }: HttpContext) {
@@ -101,7 +104,7 @@ export default class AuthController {
             isVerified: false,
             otpCode: null,
             status: 'active',
-            locale: 'en',
+            locale: data.locale ?? 'en',
             theme: 'system',
             version: 1,
           },
@@ -109,9 +112,11 @@ export default class AuthController {
         )
         return user
       })
+      const emailVerification = await requestSignupEmail(user.id).catch(() => false)
       return response.status(201).send(
         await serialize({
           user: UserTransformer.transform(user),
+          emailVerification: emailVerification ? 'sent' as const : 'unavailable' as const,
           ...requestMeta(request),
         })
       )
@@ -132,6 +137,23 @@ export default class AuthController {
       }
       throw error
     }
+  }
+
+  async resendSignupEmail({ request, response }: HttpContext) {
+    const { email } = await request.validateUsing(requestSignupEmailValidator)
+    const user = await User.query().where('email', email).select('id').first()
+    if (user) await requestSignupEmail(user.id).catch((error) => {
+      if (!(error instanceof OtpCooldownError)) throw error
+    })
+    return response.status(202).json({ data: { accepted: true } })
+  }
+
+  async verifySignupEmail({ request, response }: HttpContext) {
+    const { user, token } = await request.validateUsing(confirmSignupEmailValidator)
+    if (!(await confirmSignupEmail(user, token))) {
+      return response.status(422).json(errorBody('invalid_email_verification', 'This verification link is invalid or expired'))
+    }
+    return response.json({ data: { verified: true } })
   }
 
   /**

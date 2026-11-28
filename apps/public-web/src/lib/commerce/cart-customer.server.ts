@@ -4,8 +4,9 @@ import { sdk } from "../clients/medusa";
 
 type CartWithCustomer = HttpTypes.StoreCart & {
   customer?: {
+    id: string;
     has_account?: boolean;
-    metadata?: { next_pull_user_id?: string } | null;
+    metadata?: { next_pull_user_id?: string; next_pull_guest_id?: string } | null;
   } | null;
 };
 

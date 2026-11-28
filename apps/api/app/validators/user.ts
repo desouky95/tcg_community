@@ -51,6 +51,14 @@ export const signupValidator = vine.create({
   password: password(),
   passwordConfirmation: password().sameAs('password'),
   governorate: vine.enum(EGYPT_GOVERNORATES),
+  locale: vine.enum(['en', 'ar'] as const).optional(),
+})
+
+export const requestSignupEmailValidator = vine.create({ email: email() })
+
+export const confirmSignupEmailValidator = vine.create({
+  user: vine.number().positive().withoutDecimals(),
+  token: vine.string().regex(/^[A-Za-z0-9_-]{43}$/),
 })
 
 /**

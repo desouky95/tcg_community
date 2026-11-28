@@ -190,6 +190,10 @@ export function createApiClient(options: ApiClientOptions) {
         data,
         requestConfig(false, requestOptions),
       ),
+    confirmSignupEmail: (user: number, token: string) =>
+      http.post<APIResponse<{ verified: true }>>("/auth/email-verification/confirm", { user, token }),
+    resendSignupEmail: (email: string) =>
+      http.post<APIResponse<{ accepted: true }>>("/auth/email-verification/resend", { email }),
     logout: (requestOptions?: ApiRequestOptions) =>
       http.post<AuthResponse>(
         "/auth/logout",

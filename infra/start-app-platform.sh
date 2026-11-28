@@ -18,6 +18,8 @@ done
 # The bundle owns Redis; ignore obsolete external/local-development URLs.
 export BACKEND_REDIS_URL=redis://127.0.0.1:6379
 export BACKEND_EVENTS_REDIS_URL=$BACKEND_REDIS_URL
+export API_PUBLIC_WEB_URL=${API_PUBLIC_WEB_URL:-https://$STOREFRONT_DOMAIN}
+export BACKEND_STOREFRONT_URL=${BACKEND_STOREFRONT_URL:-https://$STOREFRONT_DOMAIN}
 export NODE_ENV=production
 # Restrict substitution to public hostnames; preserve Nginx request variables.
 envsubst '${STOREFRONT_DOMAIN} ${COLLECTOR_DOMAIN} ${API_DOMAIN} ${MEDUSA_DOMAIN} ${CMS_DOMAIN}' \

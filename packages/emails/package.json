@@ -1,0 +1,26 @@
+{
+  "name": "@tcg/emails",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": ["dist"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-email": "6.11.17"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "typescript": "catalog:typescript6"
+  }
+}

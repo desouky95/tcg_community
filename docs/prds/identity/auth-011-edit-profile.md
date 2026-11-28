@@ -10,6 +10,8 @@ Validated profile fields are persisted.
 
 ## Requirements
 
+- Changing the email address clears its verification status. The account remains accessible and the user can verify the new address from Profile.
+
 - Account selection fields use the shared accessible Select component.
 
 - Profile editing uses the shared storefront form and surface components.

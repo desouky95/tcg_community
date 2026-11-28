@@ -10,13 +10,14 @@
 */
 
 import { Env } from '@adonisjs/core/env'
+import { envRoot } from '#start/env-root'
 
 // Native server controls remain unprefixed; application settings use API_ names.
 process.env.NODE_ENV ??= 'development'
 process.env.HOST ??= '0.0.0.0'
 process.env.PORT ??= '3333'
 
-export default await Env.create(new URL('../../../', import.meta.url), {
+export default await Env.create(envRoot, {
   // Node
   NODE_ENV: Env.schema.enum(['development', 'production', 'test'] as const),
   PORT: Env.schema.number(),

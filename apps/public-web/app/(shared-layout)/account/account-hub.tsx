@@ -2,6 +2,7 @@
 import { LegalLinks } from "../../../src/components/legal-links";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { useUpdateProfile } from "@tcg/react-query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../src/lib/clients/adonis";
@@ -12,6 +13,7 @@ import {
   Field,
   Select,
   Surface,
+  TextLink,
 } from "@tcg/ui-web";
 import { Tabs } from "@tcg/ui-web/components/radix/tabs";
 import {
@@ -222,6 +224,11 @@ function ProfileForm({
               <div key={label}>
                 <dt className="text-sm text-wax-muted">{label}</dt>
                 <dd className="mt-1 wrap-break-word font-semibold">{value}</dd>
+                {label === "Email" && user.email && user.emailVerified === false && (
+                  <dd className="mt-1 text-sm">
+                    <TextLink asChild><Link href="/verify-email?from=account">Verify email</Link></TextLink>
+                  </dd>
+                )}
               </div>
             ))}
           </dl>

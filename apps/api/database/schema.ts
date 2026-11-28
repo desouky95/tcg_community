@@ -142,6 +142,17 @@ export class ChecklistSchema extends BaseModel {
   declare year: number
 }
 
+export class CheckoutGuestSchema extends BaseModel {
+  static $columns = ['email', 'id', 'medusaCustomerId'] as const
+  $columns = CheckoutGuestSchema.$columns
+  @column()
+  declare email: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare medusaCustomerId: string | null
+}
+
 export class CollectionAuditSchema extends BaseModel {
   static $columns = ['action', 'checklistId', 'createdAt', 'id', 'userId', 'version'] as const
   $columns = CollectionAuditSchema.$columns
@@ -257,10 +268,14 @@ export class MessageSchema extends BaseModel {
 }
 
 export class OtpChallengeSchema extends BaseModel {
-  static $columns = ['attempts', 'codeHash', 'consumedAt', 'createdAt', 'expiresAt', 'id', 'maxAttempts', 'mobile', 'purpose', 'updatedAt', 'userId'] as const
+  static $columns = ['attempts', 'checkoutCartId', 'checkoutGuestId', 'codeHash', 'consumedAt', 'createdAt', 'expiresAt', 'id', 'maxAttempts', 'mobile', 'purpose', 'updatedAt', 'userId'] as const
   $columns = OtpChallengeSchema.$columns
   @column()
   declare attempts: number
+  @column()
+  declare checkoutCartId: string | null
+  @column()
+  declare checkoutGuestId: number | null
   @column()
   declare codeHash: string
   @column.dateTime()
@@ -518,6 +533,17 @@ export class UserChecklistSchema extends BaseModel {
   declare version: number
   @column()
   declare visibility: string
+}
+
+export class UsernameCheckLimitSchema extends BaseModel {
+  static $columns = ['attempts', 'key', 'windowStart'] as const
+  $columns = UsernameCheckLimitSchema.$columns
+  @column()
+  declare attempts: number
+  @column({ isPrimary: true })
+  declare key: string
+  @column.dateTime()
+  declare windowStart: DateTime
 }
 
 export class UserSchema extends BaseModel {

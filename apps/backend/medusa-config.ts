@@ -55,6 +55,20 @@ module.exports = defineConfig({
     },
   },
   modules: [
+    ...(process.env.BACKEND_RESEND_API_KEY && process.env.BACKEND_ORDER_EMAIL_FROM
+      ? [{
+          resolve: "@medusajs/medusa/notification",
+          options: { providers: [{
+            resolve: "./src/modules/resend",
+            id: "next-pull-resend",
+            options: {
+              apiKey: process.env.BACKEND_RESEND_API_KEY,
+              from: process.env.BACKEND_ORDER_EMAIL_FROM,
+            },
+            channels: ["email"],
+          }] },
+        }]
+      : []),
     {
       resolve: "@medusajs/medusa/settings",
       options: {

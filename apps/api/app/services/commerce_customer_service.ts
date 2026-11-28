@@ -34,6 +34,7 @@ export class CommerceCustomerService {
             },
             body: JSON.stringify({
               external_id: String(user.id),
+              locale: user.locale === 'ar' ? 'ar' : 'en',
               email: user.email ?? undefined,
               first_name: user.fullName?.split(' ')[0] ?? user.username,
               last_name: user.fullName?.split(' ').slice(1).join(' ') || undefined,

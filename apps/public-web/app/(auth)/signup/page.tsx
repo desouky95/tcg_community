@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { AuthShell } from "@tcg/ui-web";
 import { SignupForm } from "../../../src/components/SignupForm";
 import {
@@ -12,7 +13,7 @@ export default async function SignupPage({
 }: {
   searchParams: Promise<{ returnTo?: string; destination?: string }>;
 }) {
-  const params = await searchParams;
+  const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
   const destination = authDestination(params.destination);
   const returnTo = destinationPath(destination, params.returnTo);
   return (
@@ -44,7 +45,7 @@ export default async function SignupPage({
         </>
       }
     >
-      <SignupForm destination={destination} returnTo={returnTo} />
+      <SignupForm destination={destination} returnTo={returnTo} locale={cookieStore.get("i18next")?.value === "ar" ? "ar" : "en"} />
     </AuthShell>
   );
 }

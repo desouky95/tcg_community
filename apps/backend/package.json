@@ -15,7 +15,7 @@
   "scripts": {
     "build": "node --env-file-if-exists=../../.env ./node_modules/@medusajs/cli/cli.js build",
     "start": "NODE_ENV=production node --env-file-if-exists=../../.env ./node_modules/@medusajs/cli/cli.js start",
-    "dev": "NODE_ENV=development node --env-file-if-exists=../../.env ./node_modules/@medusajs/cli/cli.js develop",
+    "dev": "pnpm --filter @tcg/emails build && NODE_ENV=development node --env-file-if-exists=../../.env ./node_modules/@medusajs/cli/cli.js develop",
     "lint": "medusa lint",
     "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
     "test:integration:modules": "TEST_TYPE=integration:modules NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
@@ -37,12 +37,14 @@
     "@medusajs/medusa": "catalog:",
     "@medusajs/ui": "catalog:",
     "@radix-ui/react-collapsible": "^1.2.1",
+    "@tcg/emails": "workspace:*",
     "medusa-plugin-content": "^0.2.6",
     "medusa-variant-images": "^1.1.4",
     "multer": "^2.5.0",
     "react-hook-form": "catalog:",
     "react-i18next": "13.5.0",
     "react-router-dom": "7.18.2",
+    "resend": "6.39.0",
     "zod": "4.2.0"
   },
   "devDependencies": {

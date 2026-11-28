@@ -15,8 +15,10 @@ export function checkoutBindings(state: ReturnType<typeof useCheckout>) {
     clearErrors,
     savedAddresses,
     cart,
+    invalidateAfter,
   } = state;
   const invalidateDelivery = () => {
+    invalidateAfter(1);
     setShipping([]);
     setValue("shippingId", "");
     setValue("providerId", "");
@@ -53,7 +55,10 @@ export function checkoutBindings(state: ReturnType<typeof useCheckout>) {
     input: {
       value: option.id,
       disabled: busy,
-      ...register("shippingId", { required: "Choose a delivery method." }),
+      ...register("shippingId", {
+        required: "Choose a delivery method.",
+        onChange: () => invalidateAfter(1),
+      }),
     },
   }));
   const paymentOptions = providers.map((provider) => ({
@@ -73,7 +78,10 @@ export function checkoutBindings(state: ReturnType<typeof useCheckout>) {
     input: {
       value: provider.id,
       disabled: busy,
-      ...register("providerId", { required: "Choose a payment method." }),
+      ...register("providerId", {
+        required: "Choose a payment method.",
+        onChange: () => invalidateAfter(2),
+      }),
     },
   }));
   const selectAddress = (id: string) => {

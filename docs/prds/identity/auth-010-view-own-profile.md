@@ -8,6 +8,7 @@ The authenticated user receives their private profile.
 ## Requirements
 
 - Account panels use the shared storefront surface components.
+- The Profile tab offers email verification when the current address is unverified. The user can follow the link to request a new confirmation email.
 
 - The storefront account hub presents this feature in its corresponding linkable account tab, using sidebar navigation on desktop and scrollable tabs on mobile.
 
@@ -37,6 +38,7 @@ Existing evidence pointer: apps/web/src/pages/Profile.tsx. This pointer is not a
 - apps/web/src/pages/Profile.tsx
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx
 - apps/public-web/app/(shared-layout)/account/account-hub.tsx
+- apps/public-web/app/(auth)/verify-email/page.tsx
 - apps/public-web/app/(shared-layout)/account/commerce-sections.tsx
 - apps/api/app/controllers/profile_controller.ts
 - apps/api/start/routes/v1/auth.routes.ts
