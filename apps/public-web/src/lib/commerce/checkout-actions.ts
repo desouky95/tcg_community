@@ -45,6 +45,23 @@ export async function checkoutCart() {
   }
 }
 
+/** Verified guest email for the current cart, so a reload can skip a second code. Medusa still checks the proof at completion. */
+export async function verifiedGuestEmail() {
+  const id = await cartId();
+  if (!id) return null;
+  try {
+    const { customer, ...cart } = await retrieveCartWithCustomer(id);
+    return customer?.has_account === false &&
+      customer.metadata?.next_pull_guest_id &&
+      cart.metadata?.next_pull_guest_checkout &&
+      cart.email
+      ? cart.email.toLowerCase()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getInstapayHandoff() {
   const result = await checkoutCart();
   if (result.kind !== "ready") return null;

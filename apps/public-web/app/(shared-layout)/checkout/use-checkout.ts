@@ -20,6 +20,7 @@ import {
   selectShipping,
   selectPayment,
   placeOrder,
+  verifiedGuestEmail,
   type CheckoutAddress,
 } from "../../../src/lib/commerce/checkout-actions";
 
@@ -161,6 +162,8 @@ export function useCheckout() {
   const providerId = useWatch({ control, name: "providerId" });
   const accountEmail = useRef("");
   const cartReady = useRef(false);
+  const verifiedEmail = useRef<string | null>(null);
+  const restored = useRef(false);
   const confirmedShipping = useRef("");
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [shipping, setShipping] = useState<HttpTypes.StoreCartShippingOption[]>(
@@ -219,6 +222,14 @@ export function useCheckout() {
           if (!getFieldState(`address.${key}`).isDirty)
             setValue(`address.${key}`, result.cart.shipping_address[key] ?? "");
         }
+      }
+      // A guest who verified before reloading keeps Contact unlocked.
+      verifiedEmail.current = await verifiedGuestEmail();
+      if (verifiedEmail.current && !restored.current) {
+        restored.current = true;
+        setValue("email", verifiedEmail.current);
+        setFurthestStep((current) => Math.max(current, 1));
+        stepUrl("delivery", true);
       }
       setLoad("ready");
     } else setLoad(result.kind === "error" ? "error" : result.kind);
@@ -312,6 +323,11 @@ export function useCheckout() {
       const customer = step === 0 || step === 3 ? await syncCheckoutCustomer() : null;
       if (step === 0 && customer === "guest") {
         const email = getValues("email").trim().toLowerCase();
+        if (!codeSent && email === verifiedEmail.current) {
+          setValue("email", email);
+          advanceTo(1);
+          return;
+        }
         await submitGuestCode(codeSent ? "verify" : "request", email, codeSent ? getValues("code") : undefined);
         if (!codeSent) {
           setCodeSent(true);
@@ -324,6 +340,7 @@ export function useCheckout() {
         }
         setCodeSent(false);
         setValue("code", "");
+        verifiedEmail.current = email;
         setCart(result.cart);
         setValue("email", email);
         advanceTo(1);
