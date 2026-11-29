@@ -90,6 +90,64 @@ export interface MissingListMissingList extends Struct.ComponentSchema {
   };
 }
 
+export interface NavigationGroup extends Struct.ComponentSchema {
+  collectionName: 'components_navigation_groups';
+  info: {
+    displayName: 'Navigation Group';
+  };
+  attributes: {
+    labelAr: Schema.Attribute.String & Schema.Attribute.Required;
+    labelEn: Schema.Attribute.String & Schema.Attribute.Required;
+    links: Schema.Attribute.Component<'navigation.link', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 30;
+        },
+        number
+      >;
+    viewAll: Schema.Attribute.Component<'navigation.link', false>;
+  };
+}
+
+export interface NavigationLink extends Struct.ComponentSchema {
+  collectionName: 'components_navigation_links';
+  info: {
+    displayName: 'Navigation Link';
+  };
+  attributes: {
+    categoryId: Schema.Attribute.String;
+    collection: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'global::medusa-collection'>;
+    kind: Schema.Attribute.Enumeration<['path', 'category', 'collection']> &
+      Schema.Attribute.Required;
+    labelAr: Schema.Attribute.String;
+    labelEn: Schema.Attribute.String;
+    path: Schema.Attribute.String;
+  };
+}
+
+export interface NavigationSection extends Struct.ComponentSchema {
+  collectionName: 'components_navigation_sections';
+  info: {
+    displayName: 'Navigation Section';
+  };
+  attributes: {
+    groups: Schema.Attribute.Component<'navigation.group', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 6;
+        },
+        number
+      >;
+    key: Schema.Attribute.String & Schema.Attribute.Required;
+    labelAr: Schema.Attribute.String & Schema.Attribute.Required;
+    labelEn: Schema.Attribute.String & Schema.Attribute.Required;
+    promo: Schema.Attribute.Component<'navigation.link', false>;
+    promoDescriptionAr: Schema.Attribute.Text;
+    promoDescriptionEn: Schema.Attribute.Text;
+  };
+}
+
 export interface SliderHeroSlider extends Struct.ComponentSchema {
   collectionName: 'components_slider_hero_sliders';
   info: {
@@ -114,6 +172,9 @@ declare module '@strapi/strapi' {
       'homepage.latest-products': HomepageLatestProducts;
       'homepage.product-section': HomepageProductSection;
       'missing-list.missing-list': MissingListMissingList;
+      'navigation.group': NavigationGroup;
+      'navigation.link': NavigationLink;
+      'navigation.section': NavigationSection;
       'slider.hero-slider': SliderHeroSlider;
     }
   }

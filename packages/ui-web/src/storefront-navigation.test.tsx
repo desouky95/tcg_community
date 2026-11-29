@@ -92,41 +92,51 @@ it("updates a mounted route for query changes and freezes only during exit", () 
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("tabs into a single desktop panel and restores the trigger on Escape", async () => {
-  const user = userEvent.setup();
-  render(<PublicHeader links={[]} navigation={navigation} />);
-  const nav = screen.getByRole("navigation", { name: "Shop navigation" });
-  const shop = within(nav).getByRole("button", { name: "Shop" });
-  shop.focus();
-  await user.keyboard("{Enter}{Tab}");
-  expect(within(nav).getByRole("link", { name: "Football" })).toHaveFocus();
-  await user.keyboard("{Escape}");
-  expect(shop).toHaveFocus();
-  expect(shop).toHaveAttribute("aria-expanded", "false");
-  await user.click(shop);
-  await user.click(within(nav).getByRole("button", { name: "Offers" }));
-  expect(shop).toHaveAttribute("aria-expanded", "false");
-  expect(within(nav).getAllByRole("link", { name: "Football" })).toHaveLength(
-    1,
-  );
-});
+it.each(["ltr", "rtl"] as const)(
+  "tabs into a single desktop panel and restores the trigger on Escape (%s)",
+  async (dir) => {
+    const user = userEvent.setup();
+    render(<PublicHeader links={[]} navigation={{ ...navigation, dir }} />);
+    const nav = screen.getByRole("navigation", { name: "Shop navigation" });
+    const shop = within(nav).getByRole("button", { name: "Shop" });
+    shop.focus();
+    await user.keyboard("{Enter}{Tab}");
+    expect(within(nav).getByRole("link", { name: "Football" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(shop).toHaveFocus();
+    expect(shop).toHaveAttribute("aria-expanded", "false");
+    await user.click(shop);
+    await user.click(within(nav).getByRole("button", { name: "Offers" }));
+    expect(shop).toHaveAttribute("aria-expanded", "false");
+    expect(within(nav).getAllByRole("link", { name: "Football" })).toHaveLength(
+      1,
+    );
+  },
+);
 
-it("mirrors the mobile drawer, collapses siblings, and restores focus on Escape", async () => {
-  const user = userEvent.setup();
-  render(<PublicHeader links={[]} navigation={navigation} />);
-  const open = screen.getByRole("button", { name: "Open menu" });
-  await user.click(open);
-  const drawer = within(screen.getByRole("dialog"));
-  expect(screen.getByRole("dialog")).toHaveAttribute("dir", "rtl");
-  const shop = drawer.getByRole("button", { name: "Shop" });
-  await user.click(shop);
-  await user.click(drawer.getByRole("button", { name: "By category" }));
-  expect(drawer.getByRole("link", { name: "Football" })).toHaveAttribute(
-    "href",
-    "/categories/football",
-  );
-  await user.click(drawer.getByRole("button", { name: "Offers" }));
-  expect(shop).toHaveAttribute("aria-expanded", "false");
-  await user.keyboard("{Escape}");
-  expect(open).toHaveFocus();
-});
+it.each(["ltr", "rtl"] as const)(
+  "operates the mobile drawer and restores focus on Escape (%s)",
+  async (dir) => {
+    const user = userEvent.setup();
+    render(<PublicHeader links={[]} navigation={{ ...navigation, dir }} />);
+    const open = screen.getByRole("button", { name: "Open menu" });
+    open.focus();
+    await user.keyboard("{Enter}");
+    const drawer = within(screen.getByRole("dialog"));
+    expect(screen.getByRole("dialog")).toHaveAttribute("dir", dir);
+    const shop = drawer.getByRole("button", { name: "Shop" });
+    shop.focus();
+    await user.keyboard("{Enter}");
+    drawer.getByRole("button", { name: "By category" }).focus();
+    await user.keyboard("{Enter}{Tab}");
+    expect(drawer.getByRole("link", { name: "Football" })).toHaveFocus();
+    expect(drawer.getByRole("link", { name: "Football" })).toHaveAttribute(
+      "href",
+      "/categories/football",
+    );
+    await user.click(drawer.getByRole("button", { name: "Offers" }));
+    expect(shop).toHaveAttribute("aria-expanded", "false");
+    await user.keyboard("{Escape}");
+    expect(open).toHaveFocus();
+  },
+);

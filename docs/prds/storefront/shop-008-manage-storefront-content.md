@@ -44,7 +44,7 @@ An authorized editor publishes storefront content.
 
 ## UI Page Used
 
-- Medusa Admin → Content → Storefront Navigation → Next Pull Storefront Navigation. This published JSON item supplies the header menu. Publish edits there to change sections, order, labels, destinations, and promotional copy.
+- Strapi Content Manager → Storefront Navigation. Edit the order, English and Arabic labels, destinations, and optional promotional copy. Save a draft, then publish when ready to update the storefront header.
 - Medusa Admin product details — native product type selection under organization.
 - `apps/public-web/app/(shared-layout)/page.tsx` — renders the published homepage.
 - `apps/public-web/app/(shared-layout)/layout.tsx` — uses optional page-transition content.
@@ -52,7 +52,7 @@ An authorized editor publishes storefront content.
 
 ## Backend API Route Used
 
-- `GET /content/storefront-navigation/items/next-pull-storefront-navigation` — reads the published Medusa navigation document.
+- `GET /api/storefront-navigation` — returns the published Strapi navigation document. Grant the storefront API token permission to find Storefront Navigation.
 - Native Medusa Admin product type and product update APIs — maintain and assign availability types.
 - `POST /api/revalidate/strapi` — expires the published Strapi storefront content cache after an authenticated webhook. Configure the webhook URL in Strapi and subscribe to entry publish, unpublish, and delete. Set its Authorization header to `Bearer <secret>` and set the same value in the storefront runtime as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`.
 - `GET /api/homepage` — retrieves published homepage sections.
@@ -63,8 +63,9 @@ An authorized editor publishes storefront content.
 
 ## Related Files
 
-- apps/backend/src/scripts/seed-storefront-navigation.ts
-- apps/backend/src/scripts/storefront-navigation.json
+- apps/cms/scripts/import-storefront-navigation.mjs
+- apps/cms/src/api/storefront-navigation/content-types/storefront-navigation/schema.json
+- apps/cms/src/components/navigation/
 - apps/public-web/src/lib/catalog/storefront-navigation.server.ts
 - apps/public-web/src/components/homepage-product-section.tsx
 - apps/backend/src/migration-scripts/seed-product-availability-types.ts
@@ -99,7 +100,8 @@ An authorized editor publishes storefront content.
 
 ## After Implementation
 
-- Seed the initial document from the repository root with `pnpm --filter @tcg/medusa exec medusa exec ./src/scripts/seed-storefront-navigation.ts`, using the intended Medusa environment. An existing item is preserved. The JSON seed can also be pasted into a JSON-format Medusa Content item with collection slug `storefront-navigation` and item slug `next-pull-storefront-navigation`.
-- Each label uses `{ "en": "...", "ar": "..." }`. Array order is display order. Use `href` for a same-store route, `category` or `collection` for a Medusa ID or handle, `childrenOf` for category descendants, and `collections: true` for the current collection feed. IDs keep resolving after handle changes. Optional `all` and `promo` destinations follow the same link rules. Add `name_ar` or `title_ar` metadata to localize dynamically populated records.
-- Allow a few minutes for the Medusa Content and storefront caches to refresh after publication.
+- On each target environment, run `node scripts/import-storefront-navigation.mjs --preview` from `apps/cms` with that environment's Medusa settings. Run it with `--draft` to import the previous published menu once. The import preserves existing Strapi entries and leaves the Medusa document available for storefront rollback. Review and publish the draft in Content Manager before switching the storefront.
+- Select `path` for a storefront path such as `/shop?browse=new`, `category` for a stable Medusa category ID, or `collection` to choose a collection using the existing picker. Fill the fields for the selected destination. Group-wide links and promotions are optional. A promotion uses the link labels as its titles and the section's promotion description fields for the body.
+- Configure `CMS_MEDUSA_BACKEND_URL` and `CMS_MEDUSA_PUBLISHABLE_KEY` for the collection picker. Local development can reuse `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` when the CMS key is unset.
+- Verify the existing publish, unpublish, and delete webhook reaches the storefront. Medusa handles revalidate on the normal cache interval.
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

@@ -1,15 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   categories: vi.fn(),
   collections: vi.fn(),
   products: vi.fn(),
   content: vi.fn(),
+  cacheTag: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
-vi.mock("next/cache", () => ({ cacheLife: () => {} }));
+vi.mock("next/cache", () => ({
+  cacheLife: () => {},
+  cacheTag: mocks.cacheTag,
+}));
+vi.mock("../src/lib/clients/strapi.server", () => ({
+  strapiApiOrigin: "https://cms.example",
+}));
 vi.mock("../src/lib/clients/medusa", () => ({
   sdk: {
-    client: { fetch: mocks.content },
     store: {
       category: { list: mocks.categories },
       collection: { list: mocks.collections },
@@ -27,9 +33,11 @@ import {
 describe("shop navigation data", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubGlobal("fetch", mocks.content);
     mocks.categories.mockResolvedValue({ product_categories: [], count: 0 });
     mocks.collections.mockResolvedValue({ collections: [], count: 0 });
   });
+  afterEach(() => vi.unstubAllGlobals());
   it("maps parent and nested categories and validates feature images", async () => {
     let query;
     mocks.categories.mockImplementation(async (value) => {
@@ -77,87 +85,102 @@ describe("shop navigation data", () => {
     const result = await getShopNavigation();
     expect(result).toEqual([]);
   });
-  it("uses the published document and resolves localized category and collection links from Medusa", async () => {
-    const copy = { en: "Curated links", ar: "روابط مختارة" };
-    mocks.content.mockResolvedValue({
-      content_item: {
-        body: JSON.stringify({
-          links: [],
-          sections: [
-            {
-              id: "custom",
-              label: copy,
-              groups: [
-                {
-                  label: copy,
-                  items: [
-                    { category: "cat_cards" },
-                    { childrenOf: "cat_cards" },
-                    { collections: true },
-                    { collection: "col_explicit" },
-                  ],
-                },
-              ],
-            },
-          ],
-        }),
-      },
+  it("uses the published Strapi document and batches curated Medusa IDs", async () => {
+    const copy = { labelEn: "Curated links", labelAr: "روابط مختارة" };
+    const group = {
+      ...copy,
+      links: [
+        { kind: "collection", collection: "pcol_season" },
+        { kind: "category", categoryId: "pcat_cards" },
+        { kind: "category", categoryId: "pcat_hidden" },
+        { kind: "collection", collection: "pcol_deleted" },
+        { kind: "category", categoryId: "pcat_disabled" },
+        { kind: "path", path: "//example.com", ...copy },
+        { kind: "path", path: "/shop?browse=new", ...copy },
+      ],
+      viewAll: { kind: "category", categoryId: "pcat_cards" },
+    };
+    const first = { ...copy, key: "first", groups: [group] };
+    const second = { ...copy, key: "second", groups: [group] };
+    const response = (sections) => ({
+      ok: true,
+      json: async () => ({ data: { links: [], sections } }),
     });
+    mocks.content
+      .mockResolvedValueOnce(response([first, second]))
+      .mockResolvedValueOnce(response([second, first]));
     mocks.categories.mockResolvedValue({
-      count: 1,
       product_categories: [
         {
-          id: "cat_cards",
+          id: "pcat_cards",
           handle: "cards-renamed",
           name: "Cards",
           metadata: { name_ar: "بطاقات" },
-          category_children: [
-            { id: "child", handle: "football", name: "Football" },
-          ],
+        },
+        {
+          id: "pcat_disabled",
+          handle: "disabled",
+          name: "Disabled",
+          metadata: { disabled: true },
         },
       ],
     });
     mocks.collections.mockResolvedValue({
-      count: 3,
       collections: [
         {
-          id: "col_visible",
-          handle: "season",
+          id: "pcol_season",
+          handle: "season-renamed",
           title: "Season",
           metadata: { title_ar: "الموسم" },
         },
-        { id: "col_empty", handle: "empty", title: "Empty" },
-        { id: "col_explicit", handle: "explicit", title: "Explicit" },
       ],
     });
-    mocks.products.mockImplementation(async ({ collection_id: [id] }) => ({
-      products: id === "col_visible" ? [{ id: "published" }] : [],
-    }));
     const { dir, sections } = await getStorefrontNavigation("ar");
     expect(dir).toBe("rtl");
-    expect(sections.map(({ label }) => label)).toEqual(["روابط مختارة"]);
-    expect(sections[0].groups[0].items).toEqual([
-      { label: "بطاقات", href: "/categories/cards-renamed" },
-      { label: "Football", href: "/categories/football" },
-      { label: "الموسم", href: "/collections/season" },
-      { label: "Explicit", href: "/collections/explicit" },
-    ]);
+    expect(sections.map(({ id }) => id)).toEqual(["first", "second"]);
+    expect(sections[0].groups[0]).toEqual({
+      label: "روابط مختارة",
+      href: "/categories/cards-renamed",
+      items: [
+        { label: "الموسم", href: "/collections/season-renamed" },
+        { label: "بطاقات", href: "/categories/cards-renamed" },
+        { label: "روابط مختارة", href: "/shop?browse=new" },
+      ],
+    });
+    const [url] = mocks.content.mock.calls[0];
+    expect(url.pathname).toBe("/api/storefront-navigation");
+    expect(url.searchParams.get("status")).toBe("published");
+    expect(mocks.cacheTag).toHaveBeenCalledWith("strapi:storefront-content");
+    expect(mocks.categories).toHaveBeenCalledTimes(1);
+    expect(mocks.categories).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: ["pcat_cards", "pcat_disabled", "pcat_hidden"],
+      }),
+    );
+    expect(mocks.collections).toHaveBeenCalledTimes(1);
+    expect(mocks.collections).toHaveBeenCalledWith(
+      expect.objectContaining({ id: ["pcol_deleted", "pcol_season"] }),
+    );
+    expect(mocks.products).not.toHaveBeenCalled();
+    expect(
+      (await getStorefrontNavigation("en")).sections.map(({ id }) => id),
+    ).toEqual(["second", "first"]);
   });
 
-  it("falls back to a plain Shop link if the published document contains an unsafe link", async () => {
+  it("falls back to the basic navigation when no Strapi menu is published", async () => {
     mocks.content.mockResolvedValue({
-      content_item: {
-        body: JSON.stringify({
-          sections: [],
-          links: [
-            { href: "//example.com", label: { en: "Test", ar: "اختبار" } },
-          ],
-        }),
-      },
+      ok: true,
+      json: async () => ({ data: null }),
     });
-    const navigation = await getStorefrontNavigation("en");
-    expect(navigation.sections).toEqual([]);
-    expect(navigation.links).toContainEqual({ label: "Shop", href: "/shop" });
+    const { sections, links } = await getStorefrontNavigation("en");
+    expect(sections).toEqual([]);
+    expect(links.map(({ href }) => href)).toEqual([
+      "/",
+      "/shop",
+      "/collector-disk",
+    ]);
+    expect(mocks.categories).not.toHaveBeenCalled();
+    expect(mocks.collections).not.toHaveBeenCalled();
   });
 
   it("filters published product data for new arrivals, upcoming releases, missing lists, and offers", () => {

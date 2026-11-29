@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_navigation_links",
+  "info": { "displayName": "Navigation Link" },
+  "attributes": {
+    "labelEn": { "type": "string" },
+    "labelAr": { "type": "string" },
+    "kind": {
+      "type": "enumeration",
+      "enum": ["path", "category", "collection"],
+      "required": true
+    },
+    "path": { "type": "string" },
+    "categoryId": { "type": "string" },
+    "collection": {
+      "type": "customField",
+      "customField": "global::medusa-collection"
+    }
+  }
+}

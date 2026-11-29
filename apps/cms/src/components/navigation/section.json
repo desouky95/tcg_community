@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_navigation_sections",
+  "info": { "displayName": "Navigation Section" },
+  "attributes": {
+    "key": { "type": "string", "required": true, "regex": "^[a-z0-9-]+$" },
+    "labelEn": { "type": "string", "required": true },
+    "labelAr": { "type": "string", "required": true },
+    "groups": {
+      "type": "component",
+      "component": "navigation.group",
+      "repeatable": true,
+      "max": 6
+    },
+    "promo": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": false
+    },
+    "promoDescriptionEn": { "type": "text" },
+    "promoDescriptionAr": { "type": "text" }
+  }
+}

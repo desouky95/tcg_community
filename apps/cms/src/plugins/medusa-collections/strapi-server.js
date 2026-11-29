@@ -12,7 +12,8 @@ module.exports = {
     collections: {
       async list(ctx) {
         const baseUrl = process.env.CMS_MEDUSA_BACKEND_URL;
-        const publishableKey = process.env.CMS_MEDUSA_PUBLISHABLE_KEY;
+        const publishableKey = process.env.CMS_MEDUSA_PUBLISHABLE_KEY ||
+          (process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY : undefined);
         if (!baseUrl || !publishableKey) return ctx.serviceUnavailable('Medusa collection search is not configured.');
         const limit = 20;
         const offset = Math.max(0, Number.parseInt(String(ctx.query.offset || '0'), 10) || 0);

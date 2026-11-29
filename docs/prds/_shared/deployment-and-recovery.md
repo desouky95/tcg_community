@@ -60,7 +60,7 @@ One published Node 24 image runs the existing Medusa, Next.js, AdonisJS, and Str
 
 ### Requirements
 
-GitHub Actions retains the existing Docker Hub publication flow: commit-SHA tags plus the rolling `latest` tag. Existing secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` remain in use. Repository variable `DOCKERHUB_IMAGE` overrides the default `5715/nextpull`. Keep the current App Platform image connection and deployment mechanism; no registry migration or DigitalOcean API token is required. The workflow uses the existing Compose build definition and frozen workspace lockfile. It never runs database migrations.
+GitHub Actions retains the existing Docker Hub publication flow on pushes to `main`: commit-SHA tags plus the rolling `latest` tag. Manual workflow dispatch defaults to build-only; set `publish_image` to true to publish both tags. Build-only runs do not need Docker Hub credentials and cannot update `latest` or trigger an image-based deployment. Existing secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` remain in use for publishing. Repository variable `DOCKERHUB_IMAGE` overrides the default `5715/nextpull`. Keep the current App Platform image connection and deployment mechanism; no registry migration or DigitalOcean API token is required. The workflow uses the existing Compose build definition and frozen workspace lockfile. It never runs database migrations.
 
 The workflow removes unused SDKs and cached tools from the GitHub-hosted runner before the combined image build. The `Free disk space for Docker build` step reports available space before and after cleanup. If the build log ends mid-step, check the run summary annotations for `No space left on device`.
 
@@ -89,7 +89,7 @@ Internal server URLs use the same container's loopback network: `PUBLIC_WEB_API_
 
 ### Initial deployment
 
-1. Retain the existing Docker Hub secrets and repository setting. Configure public build variables and run the workflow to publish the updated image.
+1. Retain the existing Docker Hub secrets and repository setting. Configure public build variables and manually dispatch from a feature branch with `publish_image` disabled to validate the image build without publication. Push to `main` to publish both tags; manual dispatch can also publish both by enabling `publish_image`.
 2. Use `.do/app.yaml` as a reference for the existing app: domains, port 8080, environment keys, and health check. Do not replace the existing app wholesale. Match its image repository to the workflow. For a new app, customize region and instance size; the 4 GB size is a starting allocation, not a measured capacity guarantee.
 3. Add all runtime values from the root environment to the existing App Platform component before deploying. Retain its Docker Hub connection and registry credentials. Leave Run Command unset so the image command starts the entire bundle.
 4. Set five distinct bare hostnames: `STOREFRONT_DOMAIN`, `COLLECTOR_DOMAIN`, `API_DOMAIN`, `MEDUSA_DOMAIN`, and `CMS_DOMAIN`. Register all five domains on the app. Follow DigitalOcean's DNS records and certificate verification instructions. Every domain routes to the same component; Nginx uses the incoming Host header.

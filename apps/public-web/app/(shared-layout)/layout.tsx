@@ -47,10 +47,12 @@ function SharedShell({
       navigation={menu}
       cartAction={<CartButton />}
       accountAction={
-        authenticated ? <StorefrontAccountMenu username={username} /> : undefined
+        authenticated ? (
+          <StorefrontAccountMenu username={username} />
+        ) : undefined
       }
       links={links}
-      legalLinks={<LegalLinks  className="flex flex-wrap gap-x-5 gap-y-2" />}
+      legalLinks={<LegalLinks className="flex flex-wrap gap-x-5 gap-y-2" />}
     >
       <SharedPageTransition images={images}>{children}</SharedPageTransition>
     </PublicShell>
@@ -94,6 +96,8 @@ export default async function Layout({
     getPageTransition(),
     getStorefrontNavigation(locale),
   ]);
+
+  console.log({navigation})
 
   const images = (page_transition?.packs ?? []).map((_) => getStrapiURL(_.url));
 

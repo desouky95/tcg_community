@@ -93,13 +93,13 @@ export function PublicHeader({
       lang={navigation ? (navigation.dir === "rtl" ? "ar" : "en") : props.lang}
       className={cn(
         "sticky top-0 z-40 mx-auto flex min-h-20   items-center justify-between gap-4 border-b border-wax-line bg-background px-4 text-foreground sm:px-8",
-        navigation && "lg:flex-wrap lg:gap-y-0",
+        navigation && "lg:flex-wrap lg:gap-y-0 lg:px-6",
         className,
       )}
     >
       <Link
         href="/"
-        className="focus-ring flex shrink-0 items-center"
+        className={cn("focus-ring flex shrink-0 items-center", navigation && "lg:ps-2.5 xl:ps-3.5")}
         aria-label={labels?.home ?? "Next Pull home"}
       >
         <div className="w-20">
@@ -128,7 +128,7 @@ export function PublicHeader({
           </Fragment>
         ))}
       </nav>}
-      <div className={cn("flex items-center gap-3", navigation && "lg:min-h-16")}>
+      <div className={cn("flex items-center gap-3", navigation && "lg:min-h-21")}>
         {cartAction}
         {!authenticated && (
           <Button asChild size="sm" tone="primary">
@@ -229,7 +229,7 @@ export function PublicHeader({
       {navigation && (
         <DesktopStorefrontNavigation navigation={navigation}>
           {links.map(({ href, label }) => (
-            <Link key={href} href={href} className="focus-ring inline-flex min-h-12 items-center whitespace-nowrap text-sm font-semibold hover:underline" aria-current={isActive(href) ? "page" : undefined}>
+            <Link key={href} href={href} className="focus-ring inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold hover:underline" aria-current={isActive(href) ? "page" : undefined}>
               {label}
             </Link>
           ))}

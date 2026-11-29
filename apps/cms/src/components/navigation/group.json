@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_navigation_groups",
+  "info": { "displayName": "Navigation Group" },
+  "attributes": {
+    "labelEn": { "type": "string", "required": true },
+    "labelAr": { "type": "string", "required": true },
+    "links": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": true,
+      "max": 30
+    },
+    "viewAll": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": false
+    }
+  }
+}

@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_image:
+        description: Publish the image to Docker Hub (also updates latest)
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,6 +30,7 @@ jobs:
           df -h / /var/lib/docker
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
+        if: github.event_name == 'push' || inputs.publish_image
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -39,6 +46,7 @@ jobs:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
           VITE_PUBLIC_WEB_URL: ${{ vars.VITE_PUBLIC_WEB_URL }}
           ADMIN_AUTH_TYPE: ${{ vars.ADMIN_AUTH_TYPE }}
+          PUBLISH_IMAGE: ${{ github.event_name == 'push' || inputs.publish_image }}
         run: |
           : "${IMAGE_REPOSITORY:?Set DOCKERHUB_IMAGE to a Docker Hub repository, e.g. 5715/nextpull}"
           if [[ "$IMAGE_REPOSITORY" == *:* || "$IMAGE_REPOSITORY" == *@* ]]; then
@@ -47,6 +55,10 @@ jobs:
           fi
           export APP_IMAGE="$IMAGE_REPOSITORY:$GITHUB_SHA"
           docker compose --env-file /dev/null -f infra/compose.build.yaml build bundle
-          docker compose --env-file /dev/null -f infra/compose.build.yaml push bundle
-          docker image tag "$APP_IMAGE" "$IMAGE_REPOSITORY:latest"
-          docker image push "$IMAGE_REPOSITORY:latest"
+          if [[ "$PUBLISH_IMAGE" == "true" ]]; then
+            docker compose --env-file /dev/null -f infra/compose.build.yaml push bundle
+            docker image tag "$APP_IMAGE" "$IMAGE_REPOSITORY:latest"
+            docker image push "$IMAGE_REPOSITORY:latest"
+          else
+            echo "Build complete; image was not published."
+          fi

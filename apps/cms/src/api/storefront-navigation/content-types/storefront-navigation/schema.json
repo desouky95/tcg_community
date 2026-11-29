@@ -1,0 +1,24 @@
+{
+  "kind": "singleType",
+  "collectionName": "storefront_navigations",
+  "info": {
+    "singularName": "storefront-navigation",
+    "pluralName": "storefront-navigations",
+    "displayName": "Storefront Navigation"
+  },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "links": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": true,
+      "max": 12
+    },
+    "sections": {
+      "type": "component",
+      "component": "navigation.section",
+      "repeatable": true,
+      "max": 12
+    }
+  }
+}

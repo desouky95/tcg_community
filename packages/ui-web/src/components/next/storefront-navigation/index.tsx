@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Accordion } from "../../radix/accordion";
 import { Button } from "../../primitives/button";
 import { cn } from "../../../lib/cn";
@@ -39,10 +39,12 @@ function DestinationList({
   group,
   viewAll,
   onNavigate,
+  hoverStyle = "hover:bg-wax-line/20",
 }: {
   group: Group;
   viewAll: string;
   onNavigate: () => void;
+  hoverStyle?: string;
 }) {
   const pathname = usePathname();
   const current = (href: string) =>
@@ -56,7 +58,7 @@ function DestinationList({
             prefetch={false}
             onNavigate={onNavigate}
             aria-current={current(href) ? "page" : undefined}
-            className="focus-ring flex min-h-11 items-center rounded-md px-2 py-2 text-sm text-foreground hover:bg-wax-line/20 aria-[current=page]:font-semibold aria-[current=page]:underline"
+            className={cn("focus-ring flex min-h-11 items-center rounded-md px-2 py-2 text-sm text-foreground aria-[current=page]:font-semibold aria-[current=page]:underline", hoverStyle)}
           >
             {label}
           </Link>
@@ -116,11 +118,30 @@ export function DesktopStorefrontNavigation({
   const id = useId();
   const root = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const openedByHover = useRef(false);
+  const section = sections.find(({ id: sectionId }) => sectionId === active);
   const close = () => setActive(undefined);
+
+  useLayoutEffect(() => {
+    const frame = panel.current;
+    const body = content.current;
+    if (!frame) return;
+    if (!body) {
+      frame.style.height = "0px";
+      return;
+    }
+    const resize = () => { frame.style.height = `${body.offsetHeight}px`; };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [section?.id]);
 
   useEffect(() => {
     if (!active) return;
-
+    const desktop = window.matchMedia("(min-width: 64rem)");
     function onPointerDown(event: PointerEvent) {
       if (!root.current?.contains(event.target as Node)) setActive(undefined);
     }
@@ -128,15 +149,13 @@ export function DesktopStorefrontNavigation({
       if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       setActive(undefined);
-      trigger.current?.focus();
+      if (root.current?.contains(document.activeElement)) trigger.current?.focus();
     }
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onEscape);
-    const desktop = window.matchMedia("(min-width: 64rem)");
     function onResize() {
       if (!desktop.matches) setActive(undefined);
     }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onEscape);
     desktop.addEventListener("change", onResize);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
@@ -153,67 +172,101 @@ export function DesktopStorefrontNavigation({
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) close();
       }}
-      className="hidden basis-full flex-wrap items-center gap-x-2 border-t border-wax-line lg:flex"
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && openedByHover.current && !panel.current?.querySelector(":focus-visible")) close();
+      }}
+      className="hidden basis-full flex-wrap items-center gap-x-1 border-t border-wax-line lg:flex"
     >
-      {sections.map((section) => {
-        const open = active === section.id;
-        const panel = `${id}-${section.id}`;
+      {sections.map(({ id: sectionId, label }) => {
+        const open = active === sectionId;
         return (
-          <div key={section.id}>
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={panel}
-              onClick={(event) => {
-                trigger.current = event.currentTarget;
-                setActive(open ? undefined : section.id);
-              }}
-              className={cn(
-                "group focus-ring inline-flex min-h-12 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 font-display text-sm font-semibold hover:bg-wax-line/20 aria-expanded:bg-wax-line/25 aria-expanded:underline xl:px-3.5 xl:text-base",
-                section.id === "offers" && "text-accent-600",
-              )}
-            >
-              {section.label}
-              <ChevronDown
-                aria-hidden="true"
-                className="size-4 motion-safe:transition-transform group-aria-expanded:rotate-180"
-              />
-            </button>
-            <div
-              id={panel}
-              hidden={!open}
-              className="absolute inset-x-0 top-full z-50 max-h-[min(70dvh,40rem)] overflow-y-auto border-b border-wax-line bg-background px-8 py-6 text-foreground shadow-pop"
-            >
-              {open && (
-                <div className="mx-auto max-w-360">
-                  <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-8">
-                    {section.groups.map((group) => (
-                      <section key={group.label}>
-                        <h2 className="mb-2 border-b border-wax-line px-2 pb-3 font-display text-lg font-semibold">
-                          {group.label}
-                        </h2>
-                        <DestinationList
-                          group={group}
-                          viewAll={labels.viewAll}
-                          onNavigate={close}
-                        />
-                      </section>
-                    ))}
-                  </div>
-                  {section.promo && (
-                    <Promotion
-                      promo={section.promo}
-                      explore={labels.explore}
-                      onNavigate={close}
-                    />
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
+          <button
+            key={sectionId}
+            id={`${id}-${sectionId}`}
+            type="button"
+            aria-expanded={open}
+            aria-controls={`${id}-panel`}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "mouse" || panel.current?.querySelector(":focus-visible")) return;
+              trigger.current = event.currentTarget;
+              openedByHover.current = true;
+              setActive(sectionId);
+            }}
+            onClick={(event) => {
+              trigger.current = event.currentTarget;
+              const pinHoveredMenu = event.detail > 0 && open && openedByHover.current;
+              openedByHover.current = false;
+              setActive(open && !pinHoveredMenu ? undefined : sectionId);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Tab") return;
+              const links = panel.current?.querySelectorAll<HTMLAnchorElement>("a[href]");
+              const backIntoPanel = event.shiftKey && event.currentTarget.previousElementSibling === trigger.current;
+              const link = backIntoPanel ? links?.[links.length - 1] : open && !event.shiftKey ? links?.[0] : undefined;
+              if (!link) return;
+              event.preventDefault();
+              link.focus();
+            }}
+            className={cn(
+              "group focus-ring inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 font-display text-sm font-semibold hover:underline aria-expanded:underline underline-offset-4 xl:px-3.5 xl:text-base",
+              sectionId === "offers" && "text-accent-600",
+            )}
+          >
+            {label}
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 motion-safe:transition-transform group-aria-expanded:rotate-180"
+            />
+          </button>
         );
       })}
-      <div className="ms-auto flex items-center gap-4">{children}</div>
+      <div
+        ref={panel}
+        id={`${id}-panel`}
+        role="region"
+        aria-hidden={!section}
+        aria-labelledby={section ? `${id}-${section.id}` : undefined}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const links = event.currentTarget.querySelectorAll<HTMLAnchorElement>("a[href]");
+          if (event.shiftKey && event.target === links[0]) {
+            event.preventDefault();
+            trigger.current?.focus();
+          }
+          const nextTrigger = trigger.current?.nextElementSibling;
+          if (!event.shiftKey && event.target === links[links.length - 1] && nextTrigger instanceof HTMLButtonElement) {
+            event.preventDefault();
+            nextTrigger.focus();
+          }
+        }}
+        className={cn(
+          "absolute inset-x-0 top-[calc(100%-1px)] z-50 h-0 overflow-hidden bg-background text-foreground motion-safe:transition-[height] motion-safe:duration-[320ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
+          section ? "shadow-pop" : "pointer-events-none",
+        )}
+      >
+        {section && (
+          <div
+            key={section.id}
+            ref={content}
+            className="max-h-[min(70dvh,40rem)] overflow-y-auto border-b border-wax-line px-8 py-6 opacity-100 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:opacity-0"
+          >
+            <div className="mx-auto max-w-360">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-8">
+                {section.groups.map((group) => (
+                  <section key={group.label}>
+                    <h2 className="mb-2 border-b border-wax-line px-2 pb-3 font-display text-lg font-semibold">
+                      {group.label}
+                    </h2>
+                    <DestinationList group={group} viewAll={labels.viewAll} onNavigate={close} hoverStyle="hover:bg-wax-line/15 hover:ring-1 hover:ring-inset hover:ring-wax-line" />
+                  </section>
+                ))}
+              </div>
+              {section.promo && <Promotion promo={section.promo} explore={labels.explore} onNavigate={close} />}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="ms-auto flex items-center gap-3 pe-2.5">{children}</div>
     </nav>
   );
 }

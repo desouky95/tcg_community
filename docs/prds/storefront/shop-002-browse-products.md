@@ -11,9 +11,12 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Display Medusa product types `Coming Soon` and `Pre-order` on shop, collection, and homepage cards. Keep Coming Soon products browsable; purchase eligibility is enforced by Medusa rather than CMS content.
 
 - The shop presents collection and category links and an all-products listing; category handles open dedicated listings that include products from the category and all descendant categories, without duplicates.
-- Use Medusa Content for the published navigation structure, order, links, and localized copy. The initial Next Pull menu uses New Releases, Shop, Collections, and Missing Lists. Desktop opens one mega menu at a time. The mobile drawer uses nested single-open accordions.
+- Use the published Strapi Storefront Navigation entry for the navigation structure, order, links, and localized copy. The initial Next Pull menu uses New Releases, Shop, Collections, and Missing Lists. Desktop opens one mega menu at a time. The mobile drawer uses nested single-open accordions.
 - Translate menu copy in English and Arabic. Mirror the navigation and drawer in RTL. Support keyboard activation, visible focus, outside dismissal, and Escape focus restoration on both screen sizes. Preserve the installed account and cart controls.
-- Resolve category and collection references to their current Medusa Store API handles. Shop expands descendants of Cards and Stickers. Missing Lists expands its own category. The automatic Collections list shows up to 12 recent collections with at least one visible product. Editors can also pin a collection by ID.
+- Use a 24 px desktop header gutter, an 84 px logo and account row, and 44 px minimum heights for desktop navigation controls. Align the logo with the first navigation label.
+- Open desktop navigation panels on mouse hover and keep click and keyboard activation. Resize one panel over 320 ms and fade in the selected section over 200 ms when switching. Respect reduced-motion preferences and give hovered subitems an inset outline.
+- Underline desktop navigation triggers on hover and while their panels are open.
+- Resolve curated category and collection IDs to their current public Medusa Store API handles in one batch per type. Omit unavailable records and empty groups. Editors control which collections and categories appear.
 - Use allowlisted `/shop?browse=…` scopes for all collections, missing lists, new releases, upcoming releases, and offers. New Releases uses the creation date of published products from the preceding 30 days and excludes upcoming products. Upcoming releases use Medusa product types. Missing lists use `metadata.type`; the card/sticker split uses catalogue names, categories, and available format metadata. Offers use a calculated price below the original price. Preserve scopes through filtering, sorting, and pagination.
 - Keep direct links to Home, Shop, and Collector Disk available while the published navigation document is missing or invalid. Strapi continues to own existing storefront editorial content and missing-list artwork.
 - Next.js resolves a collection by handle and reads its products, region-calculated prices and available inventory from Medusa; unpublished products are not shown.
@@ -30,13 +33,14 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
 
-- Storefront region and discovery metadata use the hours cache profile. The default newest first page of each shop, category, or collection listing and the navigation data use 60-second server revalidation. Medusa Content also caches published items. Price and stock filters remain request-time reads. Navigation and card media fall back if upstream reads fail.
+- Storefront region and discovery metadata use the hours cache profile. The default newest first page of each shop, category, or collection listing and the navigation data use 60-second server revalidation. Strapi publication events invalidate the menu document cache. Price and stock filters remain request-time reads. Navigation and card media fall back if upstream reads fail.
 
 ## Acceptance and verification
 
 - Check all published sections in both languages on desktop and mobile. Verify group-wide links, promo links, keyboard tab order, Escape focus restoration, navigation dismissal, touch interaction, and RTL drawer placement.
+- Hover between desktop sections with different content heights, then move into the panel. Verify that it stays open, resizes to the active section, and reveals the new content. Repeat with reduced motion and verify immediate transitions.
 - Follow a menu destination from `/shop` and check that results update immediately on the same pathname. Verify Back, Forward, and filter removal.
-- Verify representative category, collection, missing-list, and upcoming destinations against published Medusa records. Confirm empty collections are omitted from the automatic menu. Edit the navigation document and verify the storefront updates after cache revalidation.
+- Verify representative category, collection, missing-list, and upcoming destinations against published Medusa records. Change a Medusa handle and verify the link updates after cache revalidation. Reorder draft items, confirm the published order persists, then publish and verify the storefront updates.
 - Check a long homepage product title at phone and desktop widths. Verify the full title can be read by scrolling on phones without growing the card, and is visible in full at desktop widths.
 - Manually verify both labels across shop, collection, and homepage sections, including missing-list products and products without a special type.
 
@@ -55,7 +59,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 ## Backend API Route Used
 
-- Medusa Content `GET /content/storefront-navigation/items/next-pull-storefront-navigation` returns the published navigation document.
+- Strapi `GET /api/storefront-navigation` returns the published navigation document.
 - `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
 
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
@@ -86,8 +90,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - packages/ui-web/src/storefront-navigation.test.tsx
 - apps/public-web/src/lib/catalog/navigation-destinations.ts
 - apps/public-web/src/lib/catalog/storefront-navigation.server.ts
-- apps/backend/src/scripts/seed-storefront-navigation.ts
-- apps/backend/src/scripts/storefront-navigation.json
+- apps/cms/src/api/storefront-navigation/content-types/storefront-navigation/schema.json
+- apps/cms/scripts/import-storefront-navigation.mjs
 - apps/public-web/src/lib/catalog/shop-navigation.server.ts
 - apps/public-web/src/lib/clients/medusa.ts
 - apps/public-web/tests/shop-navigation.test.mjs
