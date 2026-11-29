@@ -42,11 +42,12 @@ export function PublicShell({
     <div
       {...props}
       className={cn(
-        "wax-page min-h-dvh bg-background font-brand text-foreground",
+        "wax-page flex min-h-dvh flex-col bg-background font-brand text-foreground",
         className,
       )}
     >
       <PublicHeader
+        className="w-full shrink-0"
         Link={Link}
         currentPath={currentPath}
         links={links}
@@ -60,8 +61,8 @@ export function PublicShell({
         cartAction={cartAction}
         accountAction={accountAction}
       />
-      <main className={mainClassName}>{children}</main>
-      <PublicFooter legalLinks={legalLinks} />
+      <main className={cn("flex-1", mainClassName)}>{children}</main>
+      <PublicFooter className="shrink-0" legalLinks={legalLinks} />
     </div>
   );
 }

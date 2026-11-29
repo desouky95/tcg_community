@@ -5,6 +5,11 @@
     "key": { "type": "string", "required": true, "regex": "^[a-z0-9-]+$" },
     "labelEn": { "type": "string", "required": true },
     "labelAr": { "type": "string", "required": true },
+    "destination": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": false
+    },
     "groups": {
       "type": "component",
       "component": "navigation.group",

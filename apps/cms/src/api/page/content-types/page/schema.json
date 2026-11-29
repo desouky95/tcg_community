@@ -1,0 +1,17 @@
+{
+  "kind": "collectionType",
+  "collectionName": "pages",
+  "info": {
+    "singularName": "page",
+    "pluralName": "pages",
+    "displayName": "Page"
+  },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "titleEn": { "type": "string", "required": true },
+    "titleAr": { "type": "string", "required": true },
+    "slug": { "type": "uid", "targetField": "titleEn", "required": true },
+    "contentEn": { "type": "blocks", "required": true },
+    "contentAr": { "type": "blocks", "required": true }
+  }
+}

@@ -11,7 +11,11 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Display Medusa product types `Coming Soon` and `Pre-order` on shop, collection, and homepage cards. Keep Coming Soon products browsable; purchase eligibility is enforced by Medusa rather than CMS content.
 
 - The shop presents collection and category links and an all-products listing; category handles open dedicated listings that include products from the category and all descendant categories, without duplicates.
+- One shop compact-mode control sits beside the page title and applies to the title, collections, and categories. It persists in browser localStorage across reloads and never syncs to an account. In compact mode, collections and categories collapse into independent summary rows with item counts; shoppers can expand either row to browse text links. All products follows immediately below.
 - Use the published Strapi Storefront Navigation entry for the navigation structure, order, links, and localized copy. The initial Next Pull menu uses New Releases, Shop, Collections, and Missing Lists. Desktop opens one mega menu at a time. The mobile drawer uses nested single-open accordions.
+- Navigation links can include an optional Strapi image. On desktop, hovering or focusing a section link previews its image in the right-side feature panel; mobile remains text-only. Missing or failed images use the panel fallback.
+- Sections can have an optional destination using the existing path, category, or collection link component. A resolved destination takes precedence over groups and promotions and renders the section label as a direct link on desktop and mobile. Without a valid destination, retain the existing dropdown and empty-section filtering.
+- The shared public shell fills at least the viewport height. Its main content grows between the header and footer on short pages; long pages scroll normally without overlapping the footer.
 - Translate menu copy in English and Arabic. Mirror the navigation and drawer in RTL. Support keyboard activation, visible focus, outside dismissal, and Escape focus restoration on both screen sizes. Preserve the installed account and cart controls.
 - Use a 24 px desktop header gutter, an 84 px logo and account row, and 44 px minimum heights for desktop navigation controls. Align the logo with the first navigation label.
 - Open desktop navigation panels on mouse hover and keep click and keyboard activation. Resize one panel over 320 ms and fade in the selected section over 200 ms when switching. Respect reduced-motion preferences and give hovered subitems an inset outline.
@@ -29,6 +33,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Discovery and product results load independently; missing region pricing is explained with a retry. Discovery rails expose keyboard-accessible horizontal scrolling.
 - Default ordering and pagination use the Store API; price and availability filtering and price ordering evaluate the complete matching set to preserve accurate counts.
 - Unknown collections return 404; empty collections, no matching results and service failures have distinct states.
+- Unknown category handles show “No products found”, “Browse our shop to find available products.”, and a “Browse all products” link to `/shop`, without filters, pagination, or a product query. Existing categories retain their listing empty state; Medusa failures retain “Category unavailable”.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
@@ -37,6 +42,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 ## Acceptance and verification
 
+- Manually publish a section with a path destination and no groups, confirm it stays in section order and navigates on desktop and mobile, and confirm mobile navigation closes. Check category and collection destinations, invalid destinations, mixed dropdown/link sections, keyboard focus, and existing English/Arabic labels. Check short and long shared-layout pages at desktop and mobile widths for footer placement.
+- Manually open an unknown category handle and verify the empty state replaces the 404, with no filters or pagination, and its shop link works. Check an existing empty category, a populated category, and a Medusa outage retain their respective listing and unavailable states.
 - Check all published sections in both languages on desktop and mobile. Verify group-wide links, promo links, keyboard tab order, Escape focus restoration, navigation dismissal, touch interaction, and RTL drawer placement.
 - Hover between desktop sections with different content heights, then move into the panel. Verify that it stays open, resizes to the active section, and reveals the new content. Repeat with reduced motion and verify immediate transitions.
 - Follow a menu destination from `/shop` and check that results update immediately on the same pathname. Verify Back, Forward, and filter removal.

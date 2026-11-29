@@ -3,13 +3,20 @@ import { loadEnv, defineConfig } from "@medusajs/framework/utils";
 
 loadEnv(process.env.NODE_ENV || "development", resolve(process.cwd(), "../.."));
 
-const mailpitUrl = process.env.NODE_ENV === "development" ? process.env.BACKEND_MAILPIT_URL : undefined;
+const mailpitUrl =
+  process.env.NODE_ENV === "development"
+    ? process.env.BACKEND_MAILPIT_URL
+    : undefined;
 const databaseUrl = process.env.BACKEND_DATABASE_URL;
-const localDatabase = process.env.NODE_ENV === "development" && databaseUrl
-  ? new URL(databaseUrl)
-  : undefined;
-const localWithoutSsl = localDatabase?.searchParams.get("sslmode") === "disable" &&
-  ["localhost", "127.0.0.1", "host.docker.internal"].includes(localDatabase.hostname);
+const localDatabase =
+  process.env.NODE_ENV === "development" && databaseUrl
+    ? new URL(databaseUrl)
+    : undefined;
+const localWithoutSsl =
+  localDatabase?.searchParams.get("sslmode") === "disable" &&
+  ["localhost", "127.0.0.1", "host.docker.internal"].includes(
+    localDatabase.hostname,
+  );
 
 // Medusa internals read these native names directly.
 if (process.env.BACKEND_AUTH_MFA_ENCRYPTION_KEY !== undefined) {
@@ -63,20 +70,27 @@ module.exports = defineConfig({
     },
   },
   modules: [
-    ...((mailpitUrl || process.env.BACKEND_RESEND_API_KEY) && process.env.BACKEND_ORDER_EMAIL_FROM
-      ? [{
-          resolve: "@medusajs/medusa/notification",
-          options: { providers: [{
-            resolve: "./src/modules/resend",
-            id: "next-pull-resend",
+    ...((mailpitUrl || process.env.BACKEND_RESEND_API_KEY) &&
+    process.env.BACKEND_ORDER_EMAIL_FROM
+      ? [
+          {
+            resolve: "@medusajs/medusa/notification",
             options: {
-              apiKey: process.env.BACKEND_RESEND_API_KEY,
-              mailpitUrl,
-              channels: ["email"],
-              from: process.env.BACKEND_ORDER_EMAIL_FROM,
+              providers: [
+                {
+                  resolve: "./src/modules/resend",
+                  id: "next-pull-resend",
+                  options: {
+                    apiKey: process.env.BACKEND_RESEND_API_KEY,
+                    mailpitUrl,
+                    channels: ["email"],
+                    from: process.env.BACKEND_ORDER_EMAIL_FROM,
+                  },
+                },
+              ],
             },
-          }] },
-        }]
+          },
+        ]
       : []),
     {
       resolve: "@medusajs/medusa/settings",
@@ -182,7 +196,6 @@ module.exports = defineConfig({
               region: process.env.BACKEND_DO_SPACE_REGION,
               bucket: process.env.BACKEND_DO_SPACE_BUCKET,
               endpoint: process.env.BACKEND_DO_SPACE_ENDPOINT,
-              
             },
           },
         ],
@@ -192,10 +205,6 @@ module.exports = defineConfig({
   plugins: [
     {
       resolve: "medusa-plugin-content",
-      options: {},
-    },
-    {
-      resolve: "@alphabite/medusa-collection-images",
       options: {},
     },
     {

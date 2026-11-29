@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { sdk } from "../clients/medusa";
 import { strapiApiOrigin } from "../clients/strapi.server";
+import { getStrapiURL } from "../cms/homepage.server";
 
 const labels = {
   primary: ["Shop navigation", "التنقّل في المتجر"],
@@ -20,17 +21,29 @@ const labels = {
 } as const;
 
 type Locale = "en" | "ar";
-type Link = { href: string; label: string };
+type Link = { href: string; label: string; image?: string };
 
 const text = z.string().trim().min(1);
 const copy = { labelEn: text, labelAr: text };
+const editorialReference = z.object({
+  slug: z.string().nullish(),
+  titleEn: z.string().nullish(),
+  titleAr: z.string().nullish(),
+});
+const editorialRelation = z.union([
+  editorialReference,
+  z.object({ data: editorialReference.nullable() }),
+]).nullish();
 const link = z.object({
-  kind: z.enum(["path", "category", "collection"]),
+  kind: z.enum(["path", "category", "collection", "page", "blog"]),
   path: z.string().nullish(),
   categoryId: z.string().nullish(),
   collection: z.string().nullish(),
+  page: editorialRelation,
+  blog: editorialRelation,
   labelEn: z.string().nullish(),
   labelAr: z.string().nullish(),
+  image: z.object({ url: z.string() }).nullish(),
 });
 const group = z.object({
   ...copy,
@@ -40,6 +53,7 @@ const group = z.object({
 const section = z.object({
   ...copy,
   key: z.string().regex(/^[a-z0-9-]+$/),
+  destination: link.nullish(),
   groups: z.array(group),
   promo: link.nullish(),
   promoDescriptionEn: z.string().nullish(),
@@ -58,10 +72,21 @@ async function fetchPublishedNavigation() {
   const url = new URL("/api/storefront-navigation", strapiApiOrigin);
   url.search = new URLSearchParams({
     status: "published",
-    "populate[links]": "true",
-    "populate[sections][populate][groups][populate][links]": "true",
-    "populate[sections][populate][groups][populate][viewAll]": "true",
-    "populate[sections][populate][promo]": "true",
+    "populate[links][populate][image]": "true",
+    "populate[links][populate][page]": "true",
+    "populate[links][populate][blog]": "true",
+    "populate[sections][populate][destination][populate][image]": "true",
+    "populate[sections][populate][destination][populate][page]": "true",
+    "populate[sections][populate][destination][populate][blog]": "true",
+    "populate[sections][populate][promo][populate][image]": "true",
+    "populate[sections][populate][promo][populate][page]": "true",
+    "populate[sections][populate][promo][populate][blog]": "true",
+    "populate[sections][populate][groups][populate][viewAll][populate][image]": "true",
+    "populate[sections][populate][groups][populate][viewAll][populate][page]": "true",
+    "populate[sections][populate][groups][populate][viewAll][populate][blog]": "true",
+    "populate[sections][populate][groups][populate][links][populate][image]": "true",
+    "populate[sections][populate][groups][populate][links][populate][page]": "true",
+    "populate[sections][populate][groups][populate][links][populate][blog]": "true",
   }).toString();
   const token = process.env.PUBLIC_WEB_STRAPI_API_TOKEN;
   const response = await fetch(url, {
@@ -134,7 +159,8 @@ export async function getStorefrontNavigation(
 
   const destinations = [
     ...configuration.links,
-    ...configuration.sections.flatMap(({ groups, promo }) => [
+    ...configuration.sections.flatMap(({ groups, promo, destination }) => [
+      destination,
       promo,
       ...groups.flatMap(({ links, viewAll }) => [...links, viewAll]),
     ]),
@@ -170,8 +196,21 @@ export async function getStorefrontNavigation(
     const label = labelOf(entry);
     if (entry.kind === "path") {
       const href = entry.path?.trim();
-      if (href && storefrontPath.test(href)) return { href, label };
+      if (href && storefrontPath.test(href)) return { href, label, image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined };
       return;
+    }
+    if (entry.kind === "page" || entry.kind === "blog") {
+      const value = entry[entry.kind];
+      const record = value && "data" in value ? value.data : value;
+      if (!record) return;
+      const slug = record?.slug?.trim();
+      if (!slug) return;
+      const title = arabic ? record.titleAr?.trim() : record.titleEn?.trim();
+      return {
+        href: `/${entry.kind === "page" ? "pages" : "blog"}/${encodeURIComponent(slug)}`,
+        label: label || title || record.titleEn?.trim() || "",
+        image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined,
+      };
     }
     const category =
       entry.kind === "category"
@@ -192,6 +231,7 @@ export async function getStorefrontNavigation(
         category?.name ||
         collection?.title ||
         "",
+      image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined,
     };
   }
 
@@ -201,9 +241,11 @@ export async function getStorefrontNavigation(
       return resolved?.label ? [resolved] : [];
     });
   const keys = new Set<string>();
-  const sections = configuration.sections.flatMap((section) => {
+  const sections = configuration.sections.flatMap((section): StorefrontNavigation["sections"] => {
     if (keys.has(section.key)) return [];
     keys.add(section.key);
+    const href = resolve(section.destination)?.href;
+    if (href) return [{ id: section.key, label: labelOf(section), href, groups: [] }];
     const groups = section.groups.flatMap((group) => {
       const href = resolve(group.viewAll)?.href;
       const items = resolveLinks(group.links);

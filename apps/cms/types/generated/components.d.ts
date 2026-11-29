@@ -115,13 +115,18 @@ export interface NavigationLink extends Struct.ComponentSchema {
     displayName: 'Navigation Link';
   };
   attributes: {
+    blog: Schema.Attribute.Relation<'manyToOne', 'api::blog.blog'>;
     categoryId: Schema.Attribute.String;
     collection: Schema.Attribute.String &
       Schema.Attribute.CustomField<'global::medusa-collection'>;
-    kind: Schema.Attribute.Enumeration<['path', 'category', 'collection']> &
+    image: Schema.Attribute.Media<'images'>;
+    kind: Schema.Attribute.Enumeration<
+      ['path', 'category', 'collection', 'page', 'blog']
+    > &
       Schema.Attribute.Required;
     labelAr: Schema.Attribute.String;
     labelEn: Schema.Attribute.String;
+    page: Schema.Attribute.Relation<'manyToOne', 'api::page.page'>;
     path: Schema.Attribute.String;
   };
 }
@@ -132,6 +137,7 @@ export interface NavigationSection extends Struct.ComponentSchema {
     displayName: 'Navigation Section';
   };
   attributes: {
+    destination: Schema.Attribute.Component<'navigation.link', false>;
     groups: Schema.Attribute.Component<'navigation.group', true> &
       Schema.Attribute.SetMinMax<
         {

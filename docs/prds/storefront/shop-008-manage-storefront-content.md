@@ -17,6 +17,10 @@ An authorized editor publishes storefront content.
 - Homepage collection products use a two-minute revalidation interval. Missing-list visuals retain the minutes profile, with outage fallback outside the cache.
 
 - Strapi owns editorial content and publication; Next.js displays published content only.
+- Storefront Navigation sections accept an optional destination (path, category, or collection). A valid destination makes the section label a direct link instead of a dropdown, using the section's English and Arabic labels. Leave destination unset for the existing groups and promotion menu.
+- Editors can upload an optional image on each Navigation Link. The desktop menu previews the hovered or keyboard-focused link image; mobile does not display navigation images.
+- Editors create Pages and Blogs with English and Arabic titles and rich-text Blocks content, then select one from a matching Navigation Link type. Pages use `/pages/{slug}` and blog posts use `/blog/{slug}`.
+- The storefront renders only published page and blog content. Navigation references to missing or unpublished entries are omitted.
 - In Dev Compose, the storefront fetches Strapi content over the Compose network and serves browser-facing media URLs using the public Strapi origin.
 - If optional page-transition content is unavailable, the shared storefront layout still renders without transition images.
 - Editors arrange hero and selected-product sections in the homepage dynamic zone. Product details and prices remain owned by Medusa.
@@ -34,6 +38,8 @@ An authorized editor publishes storefront content.
 
 ## Acceptance and verification
 
+- Publish a section containing only a destination and verify its label navigates on desktop and mobile. Verify draft edits remain hidden, destination removal restores a populated dropdown, and invalid destinations retain normal empty-section filtering.
+- Create and publish one Page and one Blog with English and Arabic Blocks content. Select each in a matching Navigation Link and verify the generated route renders the chosen language, hides drafts, and returns not-found for missing or unpublished slugs.
 - Manually run the availability-type seed twice and verify each type exists once, assign each to a published product, and confirm storefront labels and purchasing behavior. Confirm existing product types and assignments are preserved.
 
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
@@ -49,10 +55,13 @@ An authorized editor publishes storefront content.
 - `apps/public-web/app/(shared-layout)/page.tsx` — renders the published homepage.
 - `apps/public-web/app/(shared-layout)/layout.tsx` — uses optional page-transition content.
 - Strapi Content Manager — synced Product records and their thumbnail/sticker media.
+- Strapi Content Manager → Pages and Blogs — create and publish bilingual rich-text content.
+- `apps/public-web/app/pages/[slug]/page.tsx` and `apps/public-web/app/blog/[slug]/page.tsx` — render published editorial content.
 
 ## Backend API Route Used
 
 - `GET /api/storefront-navigation` — returns the published Strapi navigation document. Grant the storefront API token permission to find Storefront Navigation.
+- `GET /api/pages` and `GET /api/blogs` — return published editorial content. Grant the storefront API token permission to find Pages and Blogs.
 - Native Medusa Admin product type and product update APIs — maintain and assign availability types.
 - `POST /api/revalidate/strapi` — expires the published Strapi storefront content cache after an authenticated webhook. Configure the webhook URL in Strapi and subscribe to entry publish, unpublish, and delete. Set its Authorization header to `Bearer <secret>` and set the same value in the storefront runtime as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`.
 - `GET /api/homepage` — retrieves published homepage sections.
@@ -66,6 +75,13 @@ An authorized editor publishes storefront content.
 - apps/cms/scripts/import-storefront-navigation.mjs
 - apps/cms/src/api/storefront-navigation/content-types/storefront-navigation/schema.json
 - apps/cms/src/components/navigation/
+- apps/cms/src/api/page/
+- apps/cms/src/api/blog/
+- apps/public-web/src/lib/cms/editorial.server.ts
+- apps/public-web/src/components/editorial-content.tsx
+- apps/public-web/src/components/editorial-page.tsx
+- apps/public-web/app/pages/[slug]/page.tsx
+- apps/public-web/app/blog/[slug]/page.tsx
 - apps/public-web/src/lib/catalog/storefront-navigation.server.ts
 - apps/public-web/src/components/homepage-product-section.tsx
 - apps/backend/src/migration-scripts/seed-product-availability-types.ts
@@ -100,8 +116,11 @@ An authorized editor publishes storefront content.
 
 ## After Implementation
 
+- For a directly linked section, add its destination component, select `path` and enter an internal path such as `/shop?browse=new` (or select a category/collection destination), then save and publish Storefront Navigation. Section labels supply the visible text; destination labels are optional. A valid destination takes precedence over any groups and promotion stored on that section.
 - On each target environment, run `node scripts/import-storefront-navigation.mjs --preview` from `apps/cms` with that environment's Medusa settings. Run it with `--draft` to import the previous published menu once. The import preserves existing Strapi entries and leaves the Medusa document available for storefront rollback. Review and publish the draft in Content Manager before switching the storefront.
 - Select `path` for a storefront path such as `/shop?browse=new`, `category` for a stable Medusa category ID, or `collection` to choose a collection using the existing picker. Fill the fields for the selected destination. Group-wide links and promotions are optional. A promotion uses the link labels as its titles and the section's promotion description fields for the body.
+- Optionally upload an image on a Navigation Link. Publish Storefront Navigation to show it in the desktop right-side preview when shoppers hover or focus that link.
+- Create and publish a Page or Blog with both language fields, then choose it from a Navigation Link after setting the matching kind. Pages appear at `/pages/{slug}`; Blogs appear at `/blog/{slug}`.
 - Configure `CMS_MEDUSA_BACKEND_URL` and `CMS_MEDUSA_PUBLISHABLE_KEY` for the collection picker. Local development can reuse `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` when the CMS key is unset.
 - Verify the existing publish, unpublish, and delete webhook reaches the storefront. Medusa handles revalidate on the normal cache interval.
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

@@ -4,9 +4,14 @@
   "attributes": {
     "labelEn": { "type": "string" },
     "labelAr": { "type": "string" },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
     "kind": {
       "type": "enumeration",
-      "enum": ["path", "category", "collection"],
+      "enum": ["path", "category", "collection", "page", "blog"],
       "required": true
     },
     "path": { "type": "string" },
@@ -14,6 +19,22 @@
     "collection": {
       "type": "customField",
       "customField": "global::medusa-collection"
+    },
+    "page": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::page.page",
+      "conditions": {
+        "visible": { "==": [{ "var": "kind" }, "page"] }
+      }
+    },
+    "blog": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::blog.blog",
+      "conditions": {
+        "visible": { "==": [{ "var": "kind" }, "blog"] }
+      }
     }
   }
 }

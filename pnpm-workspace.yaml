@@ -134,3 +134,5 @@ catalogs:
 permissions:
   '@tanstack/react-table':
     skills: true
+  fallow:
+    skills: true

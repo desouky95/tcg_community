@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { TextLink } from "@tcg/ui-web/components/primitives";
 import { parseCollectionFilters } from "../../../../../src/lib/catalog/collection-queries";
 import { categoryTreeIds, findCategory, listProductResults } from "../../../../../src/lib/catalog/shop-data.server";
 import { ProductListing } from "../../_components/product-listing";
@@ -9,7 +9,11 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const filters = parseCollectionFilters(await searchParams);
   let category;
   try { category = await findCategory(handle); } catch { return <Unavailable />; }
-  if (!category) notFound();
+  if (!category) return <section className="mx-auto max-w-360 px-gutter py-section text-primary-500">
+    <h1 className="font-display text-3xl font-semibold">No products found</h1>
+    <p className="mt-4">Browse our shop to find available products.</p>
+    <TextLink asChild className="mt-5 inline-block"><Link href="/shop">Browse all products</Link></TextLink>
+  </section>;
   let products;
   try { products = await listProductResults(filters, categoryTreeIds(category)); } catch { return <Unavailable />; }
   return <section className="mx-auto max-w-360 px-gutter pb-24 pt-12 text-primary-500 sm:pt-16">

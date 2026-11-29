@@ -9,6 +9,9 @@ import {
 import { DiscoverySection } from "../_components/discovery-section";
 import { ProductListing } from "../_components/product-listing";
 import { CommerceCustomerLink } from "./commerce-customer-link";
+import { CompactModeControl, ShopCompactMode } from "../_components/compact-preference";
+import { ShopTitle } from "../_components/shop-title";
+import { ShopProductHeading } from "../_components/shop-product-heading";
 
 export const metadata = {
   title: "Shop | Next Pull",
@@ -38,18 +41,12 @@ export default async function ShopPage({
   const title = destination && browseTitle(destination, locale);
   const showCollections = destination === "collections";
   return (
-    <section className="mx-auto max-w-360 px-gutter pb-24 pt-12 text-primary-500 sm:pt-16">
+    <ShopCompactMode><section className="mx-auto max-w-360 px-gutter pb-24 pt-12 text-primary-500 sm:pt-16">
       <CommerceCustomerLink />
-      <header className="max-w-3xl">
-        <h1 className="font-display text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-[1.05] tracking-tight">
-          {title ?? "Find your next pull."}
-        </h1>
-        {!destination && (
-          <p className="mt-4 max-w-2xl text-primary-400">
-            Explore collections and categories, then discover your next release.
-          </p>
-        )}
-      </header>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <ShopTitle title={title ?? "Find your next pull."} description={!destination ? "Explore collections and categories, then discover your next release." : undefined} />
+        <CompactModeControl />
+      </div>
       {(!destination || showCollections) && <Suspense
         fallback={
           <p className="mt-12" role="status">
@@ -59,13 +56,8 @@ export default async function ShopPage({
       >
         <Discovery collectionsOnly={showCollections} />
       </Suspense>}
-      <section className="mt-14" aria-labelledby="all-products">
-        <h2
-          id="all-products"
-          className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
-        >
-          All products
-        </h2>
+      <section className="mt-6" aria-labelledby="all-products">
+        <ShopProductHeading />
         <Suspense
           key={JSON.stringify(filters)}
           fallback={
@@ -77,7 +69,7 @@ export default async function ShopPage({
           <ShopProducts filters={filters} browseLabel={title} />
         </Suspense>
       </section>
-    </section>
+    </section></ShopCompactMode>
   );
 }
 
