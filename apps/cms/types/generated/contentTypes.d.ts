@@ -619,6 +619,40 @@ export interface ApiInteractiveBannerInteractiveBanner
   };
 }
 
+export interface ApiListingBannerListingBanner
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'listing_banners';
+  info: {
+    displayName: 'Listing Banner';
+    pluralName: 'listing-banners';
+    singularName: 'listing-banner';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    categoryId: Schema.Attribute.String;
+    collection: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'global::medusa-collection'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+    kind: Schema.Attribute.Enumeration<['category', 'collection']> &
+      Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::listing-banner.listing-banner'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiPageTransitionPageTransition
   extends Struct.SingleTypeSchema {
   collectionName: 'page_transitions';
@@ -1409,6 +1443,7 @@ declare module '@strapi/strapi' {
       'api::blog.blog': ApiBlogBlog;
       'api::homepage.homepage': ApiHomepageHomepage;
       'api::interactive-banner.interactive-banner': ApiInteractiveBannerInteractiveBanner;
+      'api::listing-banner.listing-banner': ApiListingBannerListingBanner;
       'api::page-transition.page-transition': ApiPageTransitionPageTransition;
       'api::page.page': ApiPagePage;
       'api::product-option-value.product-option-value': ApiProductOptionValueProductOptionValue;

@@ -97,8 +97,6 @@ export default async function Layout({
     getStorefrontNavigation(locale),
   ]);
 
-  console.log({navigation})
-
   const images = (page_transition?.packs ?? []).map((_) => getStrapiURL(_.url));
 
   return (

@@ -15,11 +15,6 @@ import type { LinkComponent } from "../../patterns";
 import NextLink from "next/link";
 import { AnimatedBrandLogo } from "../../primitives";
 import {
-  ShopMenu,
-  MobileShopCategories,
-  type ShopCategory,
-} from "../shop-menu";
-import {
   DesktopStorefrontNavigation,
   MobileStorefrontNavigation,
   type StorefrontNavigation,
@@ -40,7 +35,6 @@ export type PublicHeaderProps = ComponentPropsWithoutRef<"header"> & {
   isNext?: boolean;
   config?: Record<string, boolean>;
   storeNavigation?: boolean;
-  categories?: ShopCategory[];
   navigation?: StorefrontNavigation;
   cartAction?: React.ReactNode;
   accountAction?: React.ReactNode;
@@ -55,7 +49,6 @@ export function PublicHeader({
   isNext = false,
   config = {},
   storeNavigation = false,
-  categories = [],
   navigation,
   cartAction,
   accountAction,
@@ -112,19 +105,15 @@ export function PublicHeader({
       >
         {links.map(({ href, label, flag }) => (
           <Fragment key={href}>
-            {(flag === undefined || (!!flag && config[flag])) &&
-              (href === "/shop" && storeNavigation ? (
-                <ShopMenu categories={categories} />
-              ) : (
-                <Link
-                  key={href}
-                  href={href}
-                  className="focus-ring py-3 font-display font-semibold hover:text-accent-500 aria-[current=page]:text-accent-500 aria-[current=page]:underline"
-                  aria-current={isActive(href) ? "page" : undefined}
-                >
-                  {label}
-                </Link>
-              ))}
+            {(flag === undefined || (!!flag && config[flag])) && (
+              <Link
+                href={href}
+                className="focus-ring py-3 font-display font-semibold hover:text-accent-500 aria-[current=page]:text-accent-500 aria-[current=page]:underline"
+                aria-current={isActive(href) ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            )}
           </Fragment>
         ))}
       </nav>}
@@ -180,25 +169,17 @@ export function PublicHeader({
               {navigation && (
                 <MobileStorefrontNavigation navigation={navigation} onNavigate={() => setMenuOpen(false)} />
               )}
-              {links.map(({ href, label }) =>
-                href === "/shop" && storeNavigation ? (
-                  <MobileShopCategories
-                    key={href}
-                    categories={categories}
-                    onNavigate={() => setMenuOpen(false)}
-                  />
-                ) : (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="focus-ring border-b border-wax-line py-4 font-display text-xl font-semibold aria-[current=page]:text-accent-500"
-                    aria-current={isActive(href) ? "page" : undefined}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {label}
-                  </Link>
-                ),
-              )}
+              {links.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="focus-ring border-b border-wax-line py-4 font-display text-xl font-semibold aria-[current=page]:text-accent-500"
+                  aria-current={isActive(href) ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {label}
+                </Link>
+              ))}
               {storeNavigation && authenticated && (
                 <Link
                   href="/account"

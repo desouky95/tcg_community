@@ -1,6 +1,5 @@
 import type { HttpTypes } from "@medusajs/types";
 import { lowestProductPrice } from "./homepage-product-queries";
-import { browseDestination } from "./navigation-destinations";
 
 export type CollectionFilters = {
   sort: string;
@@ -8,7 +7,9 @@ export type CollectionFilters = {
   max: string;
   availability: string;
   page: number;
-  browse?: string;
+  /** Selected category and collection handles. */
+  category: string[];
+  collection: string[];
 };
 export const PAGE_SIZE = 24;
 export function requiresFullCollection(filters: CollectionFilters) {
@@ -22,7 +23,6 @@ export function requiresFullCollection(filters: CollectionFilters) {
 }
 export function parseCollectionFilters(
   query: Record<string, string | string[] | undefined>,
-  allowBrowse = false,
 ): CollectionFilters {
   const value = (key: string) =>
     typeof query[key] === "string" ? (query[key] as string) : "";
@@ -30,12 +30,15 @@ export function parseCollectionFilters(
     const raw = value(key).trim();
     return raw && Number.isFinite(Number(raw)) && Number(raw) >= 0 ? raw : "";
   };
+  const list = (key: string) => [
+    ...new Set([query[key]].flat().filter((item): item is string => !!item)),
+  ];
   const page = Number(value("page"));
   const sort = value("sort");
   const availability = value("availability");
-  const browse = allowBrowse ? browseDestination(value("browse")) : undefined;
   return {
-    ...(browse ? { browse } : {}),
+    category: list("category"),
+    collection: list("collection"),
     sort: ["newest", "oldest", "title", "-title", "price", "-price"].includes(
       sort,
     )
@@ -48,6 +51,17 @@ export function parseCollectionFilters(
       : "",
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
+}
+export function filterQuery(filters: CollectionFilters) {
+  const query = new URLSearchParams();
+  for (const handle of filters.category) query.append("category", handle);
+  for (const handle of filters.collection) query.append("collection", handle);
+  if (filters.sort !== "newest") query.set("sort", filters.sort);
+  if (filters.min) query.set("min", filters.min);
+  if (filters.max) query.set("max", filters.max);
+  if (filters.availability) query.set("availability", filters.availability);
+  if (filters.page > 1) query.set("page", String(filters.page));
+  return `?${query}`;
 }
 export function stockStatus(
   product: HttpTypes.StoreProduct,

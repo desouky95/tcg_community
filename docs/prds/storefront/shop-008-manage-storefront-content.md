@@ -18,6 +18,7 @@ An authorized editor publishes storefront content.
 
 - Strapi owns editorial content and publication; Next.js displays published content only.
 - Storefront Navigation sections accept an optional destination (path, category, or collection). A valid destination makes the section label a direct link instead of a dropdown, using the section's English and Arabic labels. Leave destination unset for the existing groups and promotion menu.
+- Editors create a Listing Banner per category or collection: `kind`, the Medusa category ID (typed by hand) or a collection from the picker, and an image. Only published entries show; the most recently published one wins.
 - Editors can upload an optional image on each Navigation Link. The desktop menu previews the hovered or keyboard-focused link image; mobile does not display navigation images.
 - Editors create Pages and Blogs with English and Arabic titles and bodies, then select one from a matching Navigation Link type. Pages use rich-text Blocks and appear at `/pages/{slug}`. Blogs support Markdown and appear at `/blog/{slug}`. A Blog must have content in both languages to publish. Each language displays Markdown when supplied, with saved Blocks as a fallback.
 - The shared storefront layout wraps the blog index, blog posts, and editorial pages. The `/blog` index lists all published posts from newest to oldest with titles and dates in the visitor's language.
@@ -58,12 +59,14 @@ An authorized editor publishes storefront content.
 - `apps/public-web/app/(shared-layout)/page.tsx` — renders the published homepage.
 - `apps/public-web/app/(shared-layout)/layout.tsx` — uses optional page-transition content.
 - Strapi Content Manager — synced Product records and their thumbnail/sticker media.
+- Strapi Content Manager → Listing Banner — set category and collection page banners.
 - Strapi Content Manager → Pages and Blogs — create and publish bilingual rich-text content.
 - `apps/public-web/app/(shared-layout)/blog/page.tsx` — lists published blog posts.
 - `apps/public-web/app/(shared-layout)/pages/[slug]/page.tsx` and `apps/public-web/app/(shared-layout)/blog/[slug]/page.tsx` — render published editorial content in the shared layout.
 
 ## Backend API Route Used
 
+- `GET /api/listing-banners` — returns published Listing Banners. Grant the storefront API token permission to find Listing Banner on each environment.
 - `GET /api/storefront-navigation` — returns the published Strapi navigation document. Grant the storefront API token permission to find Storefront Navigation.
 - `GET /api/pages` and `GET /api/blogs` — return published editorial content. Grant the storefront API token permission to find Pages and Blogs.
 - The blog index requests titles, slugs, and publication dates from `GET /api/blogs` in counted pages ordered by publication date.
@@ -80,6 +83,8 @@ An authorized editor publishes storefront content.
 - apps/cms/scripts/import-storefront-navigation.mjs
 - apps/cms/src/api/storefront-navigation/content-types/storefront-navigation/schema.json
 - apps/cms/src/components/navigation/
+- apps/cms/src/api/listing-banner/
+- apps/public-web/src/lib/catalog/listing-banner.server.ts
 - apps/cms/src/api/page/
 - apps/cms/src/api/blog/
 - apps/cms/src/api/blog/content-types/blog/lifecycles.ts
@@ -123,9 +128,9 @@ An authorized editor publishes storefront content.
 
 ## After Implementation
 
-- For a directly linked section, add its destination component, select `path` and enter an internal path such as `/shop?browse=new` (or select a category/collection destination), then save and publish Storefront Navigation. Section labels supply the visible text; destination labels are optional. A valid destination takes precedence over any groups and promotion stored on that section.
+- For a directly linked section, add its destination component, select `path` and enter an internal path such as `/shop?sort=newest` (or select a category/collection destination), then save and publish Storefront Navigation. Section labels supply the visible text; destination labels are optional. A valid destination takes precedence over any groups and promotion stored on that section.
 - On each target environment, run `node scripts/import-storefront-navigation.mjs --preview` from `apps/cms` with that environment's Medusa settings. Run it with `--draft` to import the previous published menu once. The import preserves existing Strapi entries and leaves the Medusa document available for storefront rollback. Review and publish the draft in Content Manager before switching the storefront.
-- Select `path` for a storefront path such as `/shop?browse=new`, `category` for a stable Medusa category ID, or `collection` to choose a collection using the existing picker. Fill the fields for the selected destination. Group-wide links and promotions are optional. A promotion uses the link labels as its titles and the section's promotion description fields for the body.
+- Select `path` for a storefront path such as `/shop?sort=newest`, `category` for a stable Medusa category ID, or `collection` to choose a collection using the existing picker. Fill the fields for the selected destination. Group-wide links and promotions are optional. A promotion uses the link labels as its titles and the section's promotion description fields for the body.
 - Optionally upload an image on a Navigation Link. Publish Storefront Navigation to show it in the desktop right-side preview when shoppers hover or focus that link.
 - Create and publish a Page or Blog with both languages, then choose it from a Navigation Link after setting the matching kind. For Blogs, enter Markdown in `markdownEn` and `markdownAr`. Existing Blocks posts can be converted one language at a time by filling the corresponding Markdown field.
 - Deploy the Strapi schema update before authoring Markdown posts. Strapi adds the Markdown fields during schema synchronization and keeps the existing Blocks fields.

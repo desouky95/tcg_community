@@ -265,6 +265,5 @@ export async function getStorefrontNavigation(
       ? [{ id: section.key, label: labelOf(section), groups, promo }]
       : [];
   });
-  console.log({ links: resolveLinks(configuration.links) });
   return { ...base, sections, links: resolveLinks(configuration.links) };
 }

@@ -79,8 +79,6 @@ Existing evidence pointer: apps/web/src/pages/Landing.tsx. This pointer is not a
 - packages/ui-web/src/components/next/public-shell/index.tsx
 - apps/public-web/src/components/storefront-account-menu.tsx
 - apps/public-web/src/lib/auth/use-storefront-logout.ts
-- packages/ui-web/src/components/next/shop-menu/index.tsx
-- packages/ui-web/src/components/next/shop-menu/shop-menu.css
 - apps/public-web/src/lib/cms/homepage.server.ts
 - apps/public-web/src/lib/catalog/homepage-product-queries.ts
 - apps/public-web/src/lib/catalog/homepage-product-data.ts

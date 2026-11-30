@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { ShopProductCard } from "../../../../src/components/shop-product-card";
 import {
+  filterQuery,
   PAGE_SIZE,
   stockStatus,
   type CollectionFilters,
 } from "../../../../src/lib/catalog/collection-queries";
 import { lowestProductPrice } from "../../../../src/lib/catalog/homepage-product-queries";
 import { getMissingListVisuals } from "../../../../src/lib/catalog/product-card-visuals.server";
-import type { listProductResults } from "../../../../src/lib/catalog/shop-data.server";
-import { FilterDrawer } from "../collections/[handle]/filter-drawer";
+import type {
+  FilterOption,
+  listProductResults,
+} from "../../../../src/lib/catalog/shop-data.server";
+import { FilterDrawer, type Facets } from "./filter-drawer";
 
 type Results = Awaited<ReturnType<typeof listProductResults>>;
 const sortLabels: Record<string, string> = {
@@ -22,11 +26,11 @@ const sortLabels: Record<string, string> = {
 export async function ProductListing({
   result,
   filters,
-  browseLabel,
+  facets,
 }: {
   result: Results;
   filters: CollectionFilters;
-  browseLabel?: string;
+  facets: Facets;
 }) {
   const {
     products,
@@ -42,21 +46,24 @@ export async function ProductListing({
     .filter((product) => product.metadata?.type === "missing_list")
     .map((product) => product.id);
   const visuals = await getMissingListVisuals(missingListIds);
-  function url(overrides: Partial<CollectionFilters>) {
-    const next = { ...filters, ...overrides };
-    const query = new URLSearchParams();
-    if (next.browse) query.set("browse", next.browse);
-    if (next.sort !== "newest") query.set("sort", next.sort);
-    if (next.min) query.set("min", next.min);
-    if (next.max) query.set("max", next.max);
-    if (next.availability) query.set("availability", next.availability);
-    if (next.page > 1) query.set("page", String(next.page));
-    return `?${query}`;
-  }
+  const url = (overrides: Partial<CollectionFilters>) =>
+    filterQuery({ ...filters, ...overrides });
+  const selectionChips = (
+    key: "category" | "collection",
+    options: FilterOption[] = [],
+  ) =>
+    options
+      .filter(({ handle }) => filters[key].includes(handle))
+      .map(({ handle, name }) => ({
+        label: name,
+        href: url({
+          [key]: filters[key].filter((item) => item !== handle),
+          page: 1,
+        }),
+      }));
   const chips = [
-    ...(filters.browse && browseLabel
-      ? [{ label: browseLabel, href: url({ browse: "", page: 1 }) }]
-      : []),
+    ...selectionChips("category", facets.categories),
+    ...selectionChips("collection", facets.collections),
     ...(filters.min
       ? [
           {
@@ -111,6 +118,7 @@ export async function ProductListing({
           <FilterDrawer
             key={JSON.stringify(filters)}
             filters={filters}
+            facets={facets}
             priceAvailable={!pricingUnavailable}
             stockAvailable={stockAvailable || !!filters.availability}
             currency={currency}
@@ -133,7 +141,7 @@ export async function ProductListing({
         >
           {chips.map((chip) => (
             <Link
-              key={chip.label}
+              key={chip.href}
               href={chip.href}
               className="focus-ring rounded-md border border-wax-line px-3 py-2 text-sm"
             >

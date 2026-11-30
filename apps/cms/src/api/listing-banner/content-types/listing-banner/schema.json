@@ -1,0 +1,36 @@
+{
+  "kind": "collectionType",
+  "collectionName": "listing_banners",
+  "info": {
+    "singularName": "listing-banner",
+    "pluralName": "listing-banners",
+    "displayName": "Listing Banner"
+  },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "kind": {
+      "type": "enumeration",
+      "enum": ["category", "collection"],
+      "required": true
+    },
+    "categoryId": {
+      "type": "string",
+      "conditions": {
+        "visible": { "==": [{ "var": "kind" }, "category"] }
+      }
+    },
+    "collection": {
+      "type": "customField",
+      "customField": "global::medusa-collection",
+      "conditions": {
+        "visible": { "==": [{ "var": "kind" }, "collection"] }
+      }
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["images"]
+    }
+  }
+}

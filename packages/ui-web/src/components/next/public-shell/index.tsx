@@ -14,7 +14,6 @@ export type PublicShellProps = ComponentPropsWithoutRef<"div"> &
     | "isNext"
     | "config"
     | "storeNavigation"
-    | "categories"
     | "navigation"
     | "cartAction"
     | "accountAction"
@@ -32,7 +31,6 @@ export function PublicShell({
   isNext = true,
   config = {},
   storeNavigation = false,
-  categories = [],
   navigation,
   cartAction,
   accountAction,
@@ -56,7 +54,6 @@ export function PublicShell({
         isNext
         config={config}
         storeNavigation={storeNavigation}
-        categories={categories}
         navigation={navigation}
         cartAction={cartAction}
         accountAction={accountAction}

@@ -1,26 +1,32 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  collections: vi.fn(), categories: vi.fn(), retrieveCategory: vi.fn(), products: vi.fn(), regions: vi.fn(),
+  collections: vi.fn(), categories: vi.fn(), products: vi.fn(), regions: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ cacheLife: () => {} }));
 vi.mock("../src/lib/clients/medusa", () => ({ sdk: { store: {
-  collection: { list: mocks.collections }, category: { list: mocks.categories, retrieve: mocks.retrieveCategory },
+  collection: { list: mocks.collections }, category: { list: mocks.categories },
   product: { list: mocks.products }, region: { list: mocks.regions },
 } } }));
-import { findCategory, listDiscovery, listProducts } from "../src/lib/catalog/shop-data.server";
+import { listDiscovery, listFilterOptions, listProducts } from "../src/lib/catalog/shop-data.server";
 
 describe("shop data", () => {
   beforeEach(() => { vi.resetAllMocks(); vi.stubEnv("NEXT_PUBLIC_DEFAULT_REGION", "eg"); });
-  it("loads real collection and category handles and resolves exact category", async () => {
+  it("builds a category tree and hides disabled subtrees", async () => {
     mocks.collections.mockResolvedValue({ collections: [{ id: "c", handle: "new", title: "New" }], count: 1 });
-    mocks.categories.mockResolvedValue({ product_categories: [{ id: "cat", handle: "cards", name: "Cards" }], count: 1 });
-    expect(await listDiscovery()).toMatchObject({ collections: [{ handle: "new" }], categories: [{ handle: "cards" }] });
-    mocks.retrieveCategory.mockResolvedValue({ product_category: { id: "cat", handle: "cards", name: "Cards", category_children: [] } });
-    expect((await findCategory("cards")).id).toBe("cat");
-    expect(mocks.retrieveCategory).toHaveBeenCalledWith("cat", { include_descendants_tree: true, fields: "*category_children" });
-    expect(await findCategory("missing")).toBeUndefined();
+    mocks.categories.mockResolvedValue({ product_categories: [
+      { id: "cat", handle: "cards", name: "Cards" },
+      { id: "sub", handle: "packs", name: "Packs", parent_category_id: "cat" },
+      { id: "off", handle: "old", name: "Old", metadata: { disabled: true } },
+      { id: "hidden", handle: "older", name: "Older", parent_category_id: "off" },
+    ], count: 4 });
+    const options = await listFilterOptions();
+    expect(options.categories).toMatchObject([
+      { handle: "cards", depth: 0, ids: ["cat", "sub"] },
+      { handle: "packs", depth: 1, ids: ["sub"] },
+    ]);
+    expect(options.collections).toMatchObject([{ handle: "new", name: "New", ids: ["c"] }]);
   });
   it("passes region pricing, inventory and category through each product page", async () => {
     mocks.regions.mockResolvedValue({ regions: [{ id: "reg_eg", countries: [{ iso_2: "eg" }] }], count: 1 });
@@ -43,7 +49,7 @@ describe("paginated shop results", () => {
     const { listProductResults } = await import("../src/lib/catalog/shop-data.server");
     mocks.regions.mockResolvedValue({ regions: [{ id: "reg_eg", countries: [{ iso_2: "eg" }] }], count: 1 });
     mocks.products.mockResolvedValue({ products: [{ id: "one", variants: [] }], count: 50 });
-    const result = await listProductResults({ sort: "title", min: "", max: "", availability: "", page: 2 }, ["cat"]);
+    const result = await listProductResults({ sort: "title", min: "", max: "", availability: "", page: 2 }, { category_id: ["cat"] });
     expect(result.count).toBe(50);
     expect(mocks.products).toHaveBeenCalledTimes(1);
     expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["cat"], order: "title", offset: 24, limit: 24 }));
@@ -80,19 +86,14 @@ it("does not apply an inverted range and retains it for correction", async () =>
   expect(result.products[0].id).toBe("one");
 });
 
-describe("category descendants", () => {
+describe("category scope", () => {
   beforeEach(() => { vi.resetAllMocks(); vi.stubEnv("NEXT_PUBLIC_DEFAULT_REGION", "reg_eg"); });
-  it("collects nested IDs once and handles a leaf", async () => {
-    const { categoryTreeIds } = await import("../src/lib/catalog/shop-data.server");
-    expect(categoryTreeIds({ id: "root", category_children: [{ id: "child", category_children: [{ id: "grandchild" }, { id: "child" }] }] })).toEqual(["root", "child", "grandchild"]);
-    expect(categoryTreeIds({ id: "leaf", category_children: [] })).toEqual(["leaf"]);
-  });
   it("deduplicates products across categories before sorting, filtering and paging", async () => {
     const { listProductResults } = await import("../src/lib/catalog/shop-data.server");
     const product = (id, price) => ({ id, title: id, created_at: "2026-01-01", variants: [{ calculated_price: { calculated_amount: price, currency_code: "egp" }, manage_inventory: false }] });
     const items = Array.from({ length: 27 }, (_, i) => product(`p${String(i).padStart(2, "0")}`, i + 1));
     mocks.products.mockResolvedValueOnce({ products: [...items.slice(0, 14), items[0]], count: 28 }).mockResolvedValueOnce({ products: items.slice(14), count: 28 });
-    const result = await listProductResults({ sort: "price", min: "3", max: "", availability: "in-stock", page: 2 }, ["root", "child", "grandchild"]);
+    const result = await listProductResults({ sort: "price", min: "3", max: "", availability: "in-stock", page: 2 }, { category_id: ["root", "child", "grandchild"] });
     expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["root", "child", "grandchild"] }));
     expect(result.count).toBe(25);
     expect(result.page).toBe(2);
@@ -101,13 +102,8 @@ describe("category descendants", () => {
   it("returns an empty result for an empty category", async () => {
     const { listProductResults } = await import("../src/lib/catalog/shop-data.server");
     mocks.products.mockResolvedValue({ products: [], count: 0 });
-    const result = await listProductResults({ sort: "newest", min: "", max: "", availability: "", page: 1 }, ["leaf"]);
+    const result = await listProductResults({ sort: "newest", min: "", max: "", availability: "", page: 1 }, { category_id: ["leaf"] });
     expect(result.count).toBe(0);
     expect(result.products).toEqual([]);
-  });
-  it("propagates a category tree retrieval failure", async () => {
-    mocks.categories.mockResolvedValue({ product_categories: [{ id: "cat", handle: "cards" }] });
-    mocks.retrieveCategory.mockRejectedValue(new Error("unavailable"));
-    await expect(findCategory("cards")).rejects.toThrow("unavailable");
   });
 });
