@@ -10,9 +10,29 @@ const editorialEntry = z.object({
   slug: z.string(),
   contentEn: blocks.nullish(),
   contentAr: blocks.nullish(),
+  markdownEn: z.string().nullish(),
+  markdownAr: z.string().nullish(),
 });
 
 export type EditorialEntry = z.infer<typeof editorialEntry>;
+
+const blogPost = editorialEntry.pick({ titleEn: true, titleAr: true, slug: true }).extend({
+  publishedAt: z.iso.datetime(),
+});
+const blogPage = z.object({
+  data: z.array(blogPost),
+  meta: z.object({ pagination: z.object({ pageCount: z.number().int().nonnegative() }) }),
+});
+
+function fetchPublishedEditorial(collection: "pages" | "blogs", params: Record<string, string>) {
+  const url = new URL(`/api/${collection}`, strapiApiOrigin);
+  url.search = new URLSearchParams({ ...params, status: "published" }).toString();
+  const token = process.env.PUBLIC_WEB_STRAPI_API_TOKEN;
+  return fetch(url, {
+    cache: "no-store",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+}
 
 export async function getEditorialEntry(
   kind: "page" | "blog",
@@ -22,20 +42,37 @@ export async function getEditorialEntry(
   cacheLife("hours");
   cacheTag("strapi:storefront-content");
 
-  const url = new URL(`/api/${kind === "page" ? "pages" : "blogs"}`, strapiApiOrigin);
-  url.search = new URLSearchParams({
+  const response = await fetchPublishedEditorial(kind === "page" ? "pages" : "blogs", {
     "filters[slug][$eq]": slug,
-    status: "published",
     "pagination[pageSize]": "1",
-  }).toString();
-  const token = process.env.PUBLIC_WEB_STRAPI_API_TOKEN;
-  const response = await fetch(url, {
-    cache: "no-store",
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Strapi ${kind} request failed (${response.status})`);
 
   const result = z.object({ data: z.array(editorialEntry) }).parse(await response.json());
   return result.data[0] ?? null;
+}
+
+export async function getPublishedBlogPosts() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("strapi:storefront-content");
+
+  const posts: z.infer<typeof blogPost>[] = [];
+  let pageCount = 1;
+  for (let page = 1; page <= pageCount; page++) {
+    const response = await fetchPublishedEditorial("blogs", {
+      fields: "titleEn,titleAr,slug,publishedAt",
+      sort: "publishedAt:desc,slug:asc",
+      "pagination[page]": String(page),
+      "pagination[pageSize]": "100",
+      "pagination[withCount]": "true",
+    });
+    if (!response.ok) throw new Error(`Strapi blog list request failed (${response.status})`);
+    const result = blogPage.parse(await response.json());
+    posts.push(...result.data);
+    pageCount = result.meta.pagination.pageCount;
+  }
+
+  return posts;
 }

@@ -532,14 +532,16 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    contentAr: Schema.Attribute.Blocks & Schema.Attribute.Required;
-    contentEn: Schema.Attribute.Blocks & Schema.Attribute.Required;
+    contentAr: Schema.Attribute.Blocks;
+    contentEn: Schema.Attribute.Blocks;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::blog.blog'> &
       Schema.Attribute.Private;
+    markdownAr: Schema.Attribute.RichText;
+    markdownEn: Schema.Attribute.RichText;
     publishedAt: Schema.Attribute.DateTime;
     slug: Schema.Attribute.UID<'titleEn'> & Schema.Attribute.Required;
     titleAr: Schema.Attribute.String & Schema.Attribute.Required;

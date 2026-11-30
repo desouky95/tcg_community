@@ -1,4 +1,5 @@
 import { createElement, type ReactNode } from "react";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { EditorialEntry } from "../lib/cms/editorial.server";
 
 type Props = { entry: EditorialEntry; locale: "en" | "ar" };
@@ -65,17 +66,32 @@ function renderBlock(block: Block, key: string): ReactNode {
 
 export function EditorialContent({ entry, locale }: Props) {
   const title = locale === "ar" ? entry.titleAr : entry.titleEn;
+  const markdown = locale === "ar" ? entry.markdownAr : entry.markdownEn;
   const content = (locale === "ar" ? entry.contentAr : entry.contentEn) ??
     (locale === "ar" ? entry.contentEn : entry.contentAr) ?? [];
 
   return (
-    <main lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto max-w-360 px-gutter py-12 text-primary-500 sm:py-20">
+    <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto max-w-360 px-gutter py-12 text-foreground sm:py-20">
       <article className="mx-auto max-w-[75ch]">
         <h1 className="mb-10 border-b border-wax-line pb-8 font-display text-4xl font-bold leading-tight sm:text-6xl">{title}</h1>
-        <div className="space-y-5 leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-s-2 [&_blockquote]:border-wax-line [&_blockquote]:ps-5 [&_h2]:pt-6 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:pt-4 [&_h3]:text-2xl [&_h3]:font-semibold [&_li]:ms-5 [&_li]:list-disc [&_ol]:list-decimal [&_ol]:ps-5 [&_strong]:font-semibold [&_ul]:ps-5">
-          {content.map((block, index) => renderBlock(block as Block, String(index)))}
+        <div className="space-y-5 leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-s-2 [&_blockquote]:border-wax-line [&_blockquote]:ps-5 [&_h2]:pt-6 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:pt-4 [&_h3]:text-2xl [&_h3]:font-semibold [&_img]:h-auto [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:ps-5 [&_pre]:overflow-x-auto [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:ps-5">
+          {markdown?.trim() ? (
+            <ReactMarkdown
+              skipHtml
+              components={{ h1: ({ children }) => <h2>{children}</h2> }}
+              urlTransform={(url, key) =>
+                key === "src" && url.startsWith("/uploads/")
+                  ? safeImage(url)
+                  : defaultUrlTransform(url)
+              }
+            >
+              {markdown}
+            </ReactMarkdown>
+          ) : (
+            content.map((block, index) => renderBlock(block as Block, String(index)))
+          )}
         </div>
       </article>
-    </main>
+    </div>
   );
 }

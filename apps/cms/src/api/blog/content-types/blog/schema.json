@@ -11,7 +11,9 @@
     "titleEn": { "type": "string", "required": true },
     "titleAr": { "type": "string", "required": true },
     "slug": { "type": "uid", "targetField": "titleEn", "required": true },
-    "contentEn": { "type": "blocks", "required": true },
-    "contentAr": { "type": "blocks", "required": true }
+    "markdownEn": { "type": "richtext" },
+    "markdownAr": { "type": "richtext" },
+    "contentEn": { "type": "blocks" },
+    "contentAr": { "type": "blocks" }
   }
 }

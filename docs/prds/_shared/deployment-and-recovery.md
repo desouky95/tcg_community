@@ -32,7 +32,7 @@ Dev Compose sets `PUBLIC_WEB_STRAPI_API_URL=http://cms:1337` for server-side CMS
 
 For PostgreSQL running on the Docker Desktop host, use `host.docker.internal` for `API_DB_HOST`, `CMS_DATABASE_HOST`, and the hostname in `BACKEND_DATABASE_URL`. If the local server runs without SSL, set `API_DB_SSL=false` and `CMS_DATABASE_SSL=false` in `.env.dev`, and set the Medusa URL query parameter `sslmode=disable`. If you use `CMS_DATABASE_URL`, update its hostname and SSL mode too. Apply env changes with `docker compose --env-file .env.dev -f infra/compose.dev.yaml up -d api backend cms`.
 
-Medusa honors `sslmode=disable` in development for `host.docker.internal`, `localhost`, and `127.0.0.1`. To run migrations with the service stopped, use `docker compose -f infra/compose.dev.yaml run --rm --no-deps -T backend npx medusa db:migrate`.
+Medusa honors `sslmode=disable` in development for `host.docker.internal`, `localhost`, and `127.0.0.1`. To run migrations with the service stopped, use `docker compose -f infra/compose.dev.yaml run --rm --no-deps -T backend npx medusa db:migrate`. `pnpm migrate:dev` runs the Medusa and Adonis migrations in order with `.env.dev`.
 
 After changing a dependency manifest or the lockfile, refresh the shared volumes for the default `tcg-dev` project. Use the actual project name in the filter if you run Compose with a different project name. The prune filter selects only unused dependency volumes for that project and preserves CMS uploads.
 
@@ -110,7 +110,7 @@ docker compose --env-file .env -f infra/compose.prod.yaml up -d
 
 Set `APP_IMAGE` to the desired registry image/tag first. To use a published image, run `pull` before `up`. Local production Compose keeps CMS uploads in a named volume; this volume is not available on App Platform.
 
-For one-off migrations using the same isolated variables:
+From a workspace checkout, `pnpm migrate:prod` runs Medusa, then Adonis migrations against the root `.env` without Docker. It passes `--skip-scripts`, so Medusa migration scripts in `apps/backend/src/migration-scripts` (initial seed, region store policies, product availability types) do not run. For one-off migrations using the same isolated variables inside the bundle image:
 
 ```bash
 docker compose --env-file .env -f infra/compose.prod.yaml run --rm --workdir /app/.medusa/server bundle /usr/local/bin/run-app BACKEND /app/node_modules/.bin/medusa db:migrate
