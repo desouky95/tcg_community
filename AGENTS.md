@@ -22,6 +22,58 @@ When an implementation changes a UI page, backend API route, or directly related
 
 For work in `apps/api`, follow `apps/api/AGENTS.md`. For UI work in `apps/web` or `apps/public-web`, follow the respective scoped `AGENTS.md`.
 
+## What this is
+
+TCG (trading card game) community platform: public storefront and collector site, signed-in community web app, commerce backend, CMS and a custom API, in one pnpm monorepo.
+
+## Layout
+
+| Path | What it is | Stack |
+|---|---|---|
+| `apps/api` (`@tcg/api`) | Custom backend API (auth, community, collector features) | AdonisJS 7, Lucid, VineJS |
+| `apps/backend` (`@tcg/medusa`) | Commerce backend | Medusa 2.22 |
+| `apps/cms` (`@tcg/strapi`) | Content CMS | Strapi 5.60 |
+| `apps/public-web` (`@tcg/public-web`) | Public site / storefront | Next.js, React 19 |
+| `apps/web` (`@tcg/web`) | Signed-in web app | Vite 8, React 19, Vitest |
+| `apps/mcp` (`@tcg/mcp`) | MCP server | Node / TypeScript |
+| `apps/mock-api` (`@tcg/mock-api`) | Local mock API | Node / TypeScript |
+| `packages/*` | Shared: `api-contracts`, `auth-client`, `design-tokens`, `emails`, `locale`, `react-query`, `strapi-client`, `ui-web` | TypeScript |
+| `infra/` | Docker Compose (dev/build/prod), Dockerfiles, nginx, App Platform start scripts | Docker |
+| `docs/prds/` | Scenario PRDs (see PRD maintenance) | Markdown |
+
+## Commands
+
+Run from the repository root. Node >= 24, pnpm >= 11.24.
+
+| Purpose | Command |
+|---|---|
+| Install | `pnpm install` |
+| Run all (Docker) | `pnpm dev:all` (needs `.env.dev`) |
+| Run one app | `pnpm dev:api`, `pnpm dev:web`, `pnpm dev:public`, `pnpm backend:dev` |
+| Migrate (dev) | `pnpm migrate:dev` |
+| Test | `pnpm test` (only when the user asks; see Testing) |
+| Lint | per app: `pnpm --filter @tcg/api lint`, `pnpm --filter @tcg/web lint`, `pnpm --filter @tcg/medusa lint` |
+| Typecheck | `pnpm typecheck` |
+| Build | `pnpm build` |
+| Code quality | `fallow audit --base <ref>` (see Fallow checks) |
+
+## Local environment
+
+Copy `.env.example` to `.env.dev`. `infra/compose.dev.yaml` starts backend (Medusa), api, web, public-web, cms, cms-uploads and mailpit. `.env.test` holds test settings.
+
+## Do not touch
+
+- `.env`, `.env.dev` or any file with real secrets; never print env values.
+- `pnpm migrate:prod`, `infra/compose.prod.yaml`, `.do/app.yaml` and `.github/workflows/deploy.yml` (pushes to `main` build and push the production image): no runs or edits without the owner's explicit approval.
+- Applied migrations in `apps/api/database/migrations` and Medusa migrations: add new ones instead.
+- Generated output: `apps/backend/.medusa/`, Strapi generated types, `node_modules`.
+
+## Team workflow
+
+- Tasks live in `docs/tasks/NNN-name.md`; read the task file before starting and update its Progress section as you go.
+- One agent writes in a worktree at a time.
+- Never push, merge or deploy without the owner's explicit approval.
+
 ---
 
 <!-- fallow:setup-hooks:start -->
