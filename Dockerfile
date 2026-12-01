@@ -51,6 +51,8 @@ ARG NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
 ARG NEXT_PUBLIC_DEFAULT_REGION
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_STOREFRONT_URL
+# After install so devDependencies stay; keeps load-root-env.mjs off .env.dev.
+ENV NODE_ENV=production
 RUN pnpm --filter @tcg/public-web... --if-present run build
 
 FROM node:24-bookworm-slim AS public-web

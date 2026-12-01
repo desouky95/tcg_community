@@ -100,6 +100,8 @@ export async function getPublishedBlogPosts() {
       "pagination[pageSize]": "100",
       "pagination[withCount]": "true",
     });
+    // CMS without the blog type yet (deploy order): show no posts instead of failing the build.
+    if (response.status === 404) return posts;
     if (!response.ok) throw new Error(`Strapi blog list request failed (${response.status})`);
     const result = blogPage.parse(await response.json());
     posts.push(...result.data);

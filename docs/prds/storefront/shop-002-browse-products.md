@@ -97,7 +97,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Medusa Store API: `POST /store/search` on the `product` index supplies the suggestions and Shop matches. `GET /store/products` hydrates matching IDs for Shop cards and native filters.
 - Medusa Admin API: `GET /admin/product-attributes` lists attributes and their values; `GET` and `POST /admin/products/:id/attributes` read and replace a product's attribute values; `GET /admin/product-attributes/:id` returns one attribute and its values; `POST /admin/product-attributes/values` adds lookup values (manual or CSV); `POST` and `DELETE /admin/product-attribute-values/:id` rename and delete one.
 - Medusa Store API: `POST /store/search` on the `product` index filters and facets on `category`, `collection`, `product_type` and `attributes`. Listings send a `queries` batch for attribute counts and filter attribute selections with `$overlaps`.
-- Medusa Store API: `GET /store/product-attributes` returns attribute handles, labels and rank for filter groups.
+- Medusa Store API: `GET /store/product-attributes` returns attribute handles, labels and rank for filter groups; `?values=true` adds each attribute's lookup values for the CMS navigation filter picker.
 - Strapi Content API: `GET /api/products` provides pack thumbnails and sticker images for the Medusa product IDs.
 - `POST /api/commerce/customer` checks the Adonis session and links the signed-in shopper's account in the background using the browser's CSRF header.
 

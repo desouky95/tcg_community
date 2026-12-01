@@ -2,6 +2,7 @@ import type { ExecArgs } from "@medusajs/framework/types";
 
 import { PRODUCT_ATTRIBUTE_MODULE } from "../modules/product-attribute";
 import type ProductAttributeModuleService from "../modules/product-attribute/service";
+import seedProductAttributes from "./seed-product-attributes";
 
 // Attributes and fixed values the storefront navigation links to (`attr=<handle>:<value>`).
 // Values must match the navigation URLs exactly. Player and team values stay free-form.
@@ -24,6 +25,8 @@ const ATTRIBUTES = [
 ];
 
 export default async function seedNavigationAttributes({ container }: ExecArgs) {
+  // Scripts run alphabetically, so create the base attributes first to keep their ranks.
+  await seedProductAttributes({ container } as ExecArgs);
   const service = container.resolve<ProductAttributeModuleService>(PRODUCT_ATTRIBUTE_MODULE);
   const existing = await service.listProductAttributes({}, { relations: ["values"] });
   let rank = Math.max(-1, ...existing.map((attribute) => attribute.rank)) + 1;

@@ -9,6 +9,8 @@ export default {
    */
   register({ strapi }: { strapi: Core.Strapi }) {
     strapi.customFields.register({ name: "medusa-collection", type: "string" });
+    strapi.customFields.register({ name: "medusa-category", type: "string" });
+    strapi.customFields.register({ name: "medusa-attribute-filters", type: "json" });
   },
 
   /**

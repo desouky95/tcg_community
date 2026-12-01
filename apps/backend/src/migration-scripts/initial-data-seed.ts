@@ -8,18 +8,30 @@ export default async function initial_data_seed({
   container: MedusaContainer;
 }) {
   const email = "admin@nextpull.com";
-  const authService = container.resolve(Modules.AUTH);
-  const { authIdentity, error } = await authService.register("emailpass", {
-    body: { email, password: "1234" },
-  });
+  const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
+  const [user] = await container.resolve(Modules.USER).listUsers({ email });
+  if (user) {
+    logger.info("Admin user already exists.");
+    return;
+  }
 
-  if (error || !authIdentity) {
-    throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, error || "Failed to register admin identity.");
+  // A previous run can stop after registering the identity, so reuse it instead of registering again.
+  const authService = container.resolve(Modules.AUTH);
+  const [provider] = await authService.listProviderIdentities({ entity_id: email, provider: "emailpass" });
+  let authIdentityId = provider?.auth_identity_id;
+  if (!authIdentityId) {
+    const { authIdentity, error } = await authService.register("emailpass", {
+      body: { email, password: "1234" },
+    });
+    if (error || !authIdentity) {
+      throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, error || "Failed to register admin identity.");
+    }
+    authIdentityId = authIdentity.id;
   }
 
   await createUserAccountWorkflow(container).run({
-    input: { authIdentityId: authIdentity.id, userData: { email } },
+    input: { authIdentityId, userData: { email } },
   });
 
-  container.resolve(ContainerRegistrationKeys.LOGGER).info("Admin user created.");
+  logger.info("Admin user created.");
 }

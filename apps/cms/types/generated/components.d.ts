@@ -141,9 +141,12 @@ export interface NavigationLink extends Struct.ComponentSchema {
   };
   attributes: {
     blog: Schema.Attribute.Relation<'manyToOne', 'api::blog.blog'>;
-    categoryId: Schema.Attribute.String;
+    categoryId: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'global::medusa-category'>;
     collection: Schema.Attribute.String &
       Schema.Attribute.CustomField<'global::medusa-collection'>;
+    filters: Schema.Attribute.JSON &
+      Schema.Attribute.CustomField<'global::medusa-attribute-filters'>;
     image: Schema.Attribute.Media<'images'>;
     kind: Schema.Attribute.Enumeration<
       ['path', 'category', 'collection', 'page', 'blog']

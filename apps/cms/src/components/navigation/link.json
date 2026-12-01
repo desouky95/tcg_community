@@ -15,10 +15,20 @@
       "required": true
     },
     "path": { "type": "string" },
-    "categoryId": { "type": "string" },
+    "categoryId": {
+      "type": "customField",
+      "customField": "global::medusa-category"
+    },
     "collection": {
       "type": "customField",
       "customField": "global::medusa-collection"
+    },
+    "filters": {
+      "type": "customField",
+      "customField": "global::medusa-attribute-filters",
+      "conditions": {
+        "visible": { "in": [{ "var": "kind" }, ["path", "category", "collection"]] }
+      }
     },
     "page": {
       "type": "relation",

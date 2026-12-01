@@ -39,6 +39,8 @@ const link = z.object({
   path: z.string().nullish(),
   categoryId: z.string().nullish(),
   collection: z.string().nullish(),
+  // A malformed value drops the filters, not the whole menu.
+  filters: z.array(z.string()).nullish().catch(null),
   page: editorialRelation,
   blog: editorialRelation,
   labelEn: z.string().nullish(),
@@ -63,6 +65,15 @@ const menu = z.object({ links: z.array(link), sections: z.array(section) });
 type Destination = z.infer<typeof link>;
 
 const storefrontPath = /^\/(?![\/\\])[^\\\p{Cc}]*$/u;
+
+/** Appends CMS-picked attribute filters as the listing's `attr` parameters. */
+function withFilters(href: string, filters: string[] | null | undefined) {
+  const values = (filters ?? []).filter((item) => item.indexOf(":") > 0);
+  if (!values.length) return href;
+  const url = new URL(href, "http://storefront.invalid");
+  for (const value of values) url.searchParams.append("attr", value);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
 
 async function fetchPublishedNavigation() {
   "use cache";
@@ -196,7 +207,7 @@ export async function getStorefrontNavigation(
     const label = labelOf(entry);
     if (entry.kind === "path") {
       const href = entry.path?.trim();
-      if (href && storefrontPath.test(href)) return { href, label, image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined };
+      if (href && storefrontPath.test(href)) return { href: withFilters(href, entry.filters), label, image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined };
       return;
     }
     if (entry.kind === "page" || entry.kind === "blog") {
@@ -224,7 +235,10 @@ export async function getStorefrontNavigation(
     if (!record?.handle) return;
     const translated = record.metadata?.name_ar ?? record.metadata?.title_ar;
     return {
-      href: `/${entry.kind === "category" ? "categories" : "collections"}/${encodeURIComponent(record.handle)}`,
+      href: withFilters(
+        `/${entry.kind === "category" ? "categories" : "collections"}/${encodeURIComponent(record.handle)}`,
+        entry.filters,
+      ),
       label:
         label ||
         (arabic && typeof translated === "string" && translated.trim()) ||
