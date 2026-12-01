@@ -70,3 +70,6 @@ Thumbs.db
 **/.DS_Store
 /apps/api/private/
 .fallow/
+
+# graphify knowledge graph output
+graphify-out/

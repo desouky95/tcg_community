@@ -22,7 +22,6 @@ const MedusaAttributeFiltersInput = forwardRef<HTMLSelectElement, Props>(functio
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [handle, setHandle] = useState("");
-  const [choice, setChoice] = useState("");
   const selected = Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
   useEffect(() => {
@@ -77,10 +76,7 @@ const MedusaAttributeFiltersInput = forwardRef<HTMLSelectElement, Props>(functio
             aria-label="Product attribute"
             value={handle}
             disabled={disabled}
-            onChange={(event) => {
-              setHandle(event.target.value);
-              setChoice("");
-            }}
+            onChange={(event) => setHandle(event.target.value)}
           >
             <option value="">Select an attribute</option>
             {attributes.map((entry) => (
@@ -89,29 +85,22 @@ const MedusaAttributeFiltersInput = forwardRef<HTMLSelectElement, Props>(functio
               </option>
             ))}
           </select>
+          {/* Picking a value adds it at once, so a filter is never left unsaved. */}
           <select
-            aria-label="Attribute value"
-            value={choice}
+            aria-label="Add attribute value"
+            value=""
             disabled={disabled || !current}
-            onChange={(event) => setChoice(event.target.value)}
+            onChange={(event) => {
+              if (event.target.value) save([...selected, `${handle}:${event.target.value}`]);
+            }}
           >
-            <option value="">{current && !current.values.length ? "No values yet" : "Select a value"}</option>
+            <option value="">{current && !current.values.length ? "No values yet" : "Add a value"}</option>
             {current?.values.map((entry) => (
               <option key={entry} value={entry} disabled={selected.includes(`${handle}:${entry}`)}>
                 {entry}
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            disabled={disabled || !choice}
-            onClick={() => {
-              save([...selected, `${handle}:${choice}`]);
-              setChoice("");
-            }}
-          >
-            Add filter
-          </button>
         </div>
       )}
       {error && <p role="alert">{typeof error === "string" ? error : error.defaultMessage ?? error.id ?? "Invalid filters"}</p>}
