@@ -3,7 +3,9 @@ import { getPublishedBlogPosts } from "#lib/cms/editorial.server";
 import { FeaturedPost, PostRow } from "./_components/blog-post-entries";
 
 export default async function BlogIndex() {
-  const [posts, cookieStore] = await Promise.all([getPublishedBlogPosts(), cookies()]);
+  // cookies() first makes the page dynamic, so Strapi is read at request time with the runtime token, not at build.
+  const cookieStore = await cookies();
+  const posts = await getPublishedBlogPosts();
   const isArabic = cookieStore.get("i18next")?.value === "ar";
   const date = new Intl.DateTimeFormat(isArabic ? "ar-EG" : "en-GB", {
     dateStyle: "medium",
