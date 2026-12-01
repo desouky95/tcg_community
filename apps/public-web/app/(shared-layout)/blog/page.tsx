@@ -1,43 +1,44 @@
-import { TextLink } from "@tcg/ui-web/components/primitives";
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { getPublishedBlogPosts } from "#lib/cms/editorial.server";
+import { FeaturedPost, PostRow } from "./_components/blog-post-entries";
 
 export default async function BlogIndex() {
   const [posts, cookieStore] = await Promise.all([getPublishedBlogPosts(), cookies()]);
   const isArabic = cookieStore.get("i18next")?.value === "ar";
-  const formatDate = new Intl.DateTimeFormat(isArabic ? "ar-EG" : "en-GB", {
+  const date = new Intl.DateTimeFormat(isArabic ? "ar-EG" : "en-GB", {
     dateStyle: "medium",
     timeZone: "Africa/Cairo",
   });
+  const [featured, ...rest] = posts;
 
   return (
-    <div lang={isArabic ? "ar" : "en"} dir={isArabic ? "rtl" : "ltr"} className="mx-auto max-w-360 px-gutter py-12 sm:py-20">
-      <section aria-labelledby="blog-heading" className="mx-auto max-w-[75ch]">
-        <h1 id="blog-heading" className="mb-8 font-display text-4xl font-bold leading-tight sm:mb-10 sm:text-6xl">
+    <div
+      lang={isArabic ? "ar" : "en"}
+      dir={isArabic ? "rtl" : "ltr"}
+      className="mx-auto max-w-360 px-gutter py-12 text-foreground selection:bg-signature-lime-300 selection:text-primary-500 sm:py-20"
+    >
+      <section aria-labelledby="blog-heading">
+        <h1
+          id="blog-heading"
+          className="mb-10 font-display text-[clamp(3rem,7vw,6rem)] leading-none font-bold tracking-[-0.035em] sm:mb-14"
+        >
           {isArabic ? "المدونة" : "Blog"}
         </h1>
-        {posts.length === 0 ? (
+        {!featured ? (
           <p className="border-t border-wax-line pt-6 text-muted-foreground">
             {isArabic ? "لا توجد مقالات منشورة بعد." : "No posts published yet."}
           </p>
         ) : (
-          <ul className="divide-y divide-wax-line border-y border-wax-line" role="list">
-            {posts.map((post) => (
-              <li key={post.slug} className="flex flex-col items-start gap-2 py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8 sm:py-6">
-                <h2 className="min-w-0 font-display text-xl font-semibold wrap-anywhere sm:text-2xl">
-                  <TextLink asChild>
-                    <Link href={`/blog/${encodeURIComponent(post.slug)}`}>
-                      {isArabic ? post.titleAr : post.titleEn}
-                    </Link>
-                  </TextLink>
-                </h2>
-                <time dateTime={post.publishedAt} className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                  {formatDate.format(new Date(post.publishedAt))}
-                </time>
-              </li>
-            ))}
-          </ul>
+          <>
+            <FeaturedPost post={featured} isArabic={isArabic} date={date} />
+            {rest.length > 0 && (
+              <ul role="list" className="divide-y divide-wax-line border-b border-wax-line">
+                {rest.map((post) => (
+                  <PostRow key={post.slug} post={post} isArabic={isArabic} date={date} />
+                ))}
+              </ul>
+            )}
+          </>
         )}
       </section>
     </div>

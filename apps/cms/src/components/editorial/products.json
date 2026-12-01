@@ -1,0 +1,10 @@
+{
+  "collectionName": "components_editorial_products",
+  "info": { "displayName": "Products", "icon": "shoppingCart" },
+  "options": {},
+  "attributes": {
+    "headingEn": { "type": "string" },
+    "headingAr": { "type": "string" },
+    "products": { "type": "relation", "relation": "oneToMany", "target": "api::product.product" }
+  }
+}

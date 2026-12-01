@@ -1,10 +1,11 @@
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { parseCollectionFilters } from "../../../../src/lib/catalog/collection-queries";
 import { getListingBanner } from "../../../../src/lib/catalog/listing-banner.server";
 import { listFilterOptions } from "../../../../src/lib/catalog/shop-data.server";
 import { ListingHeader } from "./listing-header";
-import { ListingProducts } from "./listing-products";
+import { indexScope, ListingProducts } from "./listing-products";
 
 /** Category and collection pages: the shop listing locked to one of them. */
 export async function ScopedListing({
@@ -29,9 +30,9 @@ export async function ScopedListing({
         <p className="mt-4">
           We couldn’t load this {kind}. Please try again later.
         </p>
-        <Link href="/shop" className="focus-ring mt-5 inline-block underline">
-          Browse the shop
-        </Link>
+        <TextLink asChild className="mt-5">
+          <Link href="/shop">Browse the shop</Link>
+        </TextLink>
       </section>
     );
   }
@@ -68,6 +69,11 @@ export async function ScopedListing({
             ? { category_id: current.ids }
             : { collection_id: current.ids }
         }
+        scopeIndex={indexScope(
+          kind,
+          kind === "category" ? options.categories : options.collections,
+          current.ids,
+        )}
       />
     </section>
   );

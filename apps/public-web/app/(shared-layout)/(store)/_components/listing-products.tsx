@@ -1,20 +1,41 @@
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import {
   filterQuery,
   type CollectionFilters,
 } from "../../../../src/lib/catalog/collection-queries";
-import { listProductResults } from "../../../../src/lib/catalog/shop-data.server";
-import type { Facets } from "./filter-drawer";
+import {
+  listAttributeFacets,
+  listProductResults,
+  type FilterOption,
+  type IndexFilters,
+} from "../../../../src/lib/catalog/shop-data.server";
+import type { Facets } from "./filter-fields";
 import { ProductListing } from "./product-listing";
 
-/** Resolves URL handles to IDs, then renders the listing. Unknown handles are ignored. */
+/** Index filter matching category names or collection titles, since the search index stores those. */
+export function indexScope(
+  field: "category" | "collection",
+  options: FilterOption[],
+  ids: string[],
+): IndexFilters[] {
+  const names = options.filter(({ id }) => ids.includes(id)).map(({ name }) => name);
+  // `category` is an array field in the index, `collection` a single keyword.
+  const operator = field === "category" ? "$overlaps" : "$in";
+  return names.length ? [{ [field]: { [operator]: names } }] : [];
+}
+
+/** Resolves URL handles to IDs, then renders the listing. Unknown handles are ignored; unknown attributes match nothing. */
 export async function ListingProducts({
   filters,
   facets,
   scope = {},
+  scopeIndex = [],
 }: {
   filters: CollectionFilters;
-  facets: Facets;
+  facets: Omit<Facets, "attributes">;
   scope?: { category_id?: string[]; collection_id?: string[] };
+  /** The page scope as search index filters, for attribute counts. */
+  scopeIndex?: IndexFilters[];
 }) {
   const categories = (facets.categories ?? []).filter(({ handle }) =>
     filters.category.includes(handle),
@@ -22,14 +43,23 @@ export async function ListingProducts({
   const collections = (facets.collections ?? []).filter(({ handle }) =>
     filters.collection.includes(handle),
   );
+  const categoryIds = [...new Set(categories.flatMap(({ ids }) => ids))];
+  const collectionIds = collections.map(({ id }) => id);
   const applied = {
     ...filters,
     category: categories.map(({ handle }) => handle),
     collection: collections.map(({ handle }) => handle),
   };
-  const categoryIds = [...new Set(categories.flatMap(({ ids }) => ids))];
-  const collectionIds = collections.map(({ id }) => id);
+  const facetScope = [
+    ...scopeIndex,
+    ...indexScope("category", facets.categories ?? [], categoryIds),
+    ...indexScope("collection", facets.collections ?? [], collectionIds),
+  ];
 
+  // Attribute groups are hidden when facets fail; products still list.
+  const attributesPromise = listAttributeFacets(applied, facetScope).catch(
+    () => [],
+  );
   let result;
   try {
     result = await listProductResults(applied, {
@@ -41,16 +71,17 @@ export async function ListingProducts({
     return (
       <div className="mt-6 border-y border-wax-line py-12">
         <p>Products are temporarily unavailable. Please try again later.</p>
-        <a
-          href={filterQuery(applied)}
-          className="focus-ring mt-4 inline-block font-semibold underline underline-offset-4"
-        >
+        <TextLink href={filterQuery(applied)} className="mt-4">
           Try again
-        </a>
+        </TextLink>
       </div>
     );
   }
   return (
-    <ProductListing result={result} filters={applied} facets={facets} />
+    <ProductListing
+      result={result}
+      filters={applied}
+      facets={{ ...facets, attributes: await attributesPromise }}
+    />
   );
 }

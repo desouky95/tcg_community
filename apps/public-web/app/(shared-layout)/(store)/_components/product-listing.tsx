@@ -1,3 +1,7 @@
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
+import { EmptyStatePanel } from "@tcg/ui-web/components/patterns/empty-state-panel";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { ShopProductCard } from "../../../../src/components/shop-product-card";
 import {
@@ -6,16 +10,19 @@ import {
   stockStatus,
   type CollectionFilters,
 } from "../../../../src/lib/catalog/collection-queries";
-import { lowestProductPrice } from "../../../../src/lib/catalog/homepage-product-queries";
+import { productCardPrice } from "../../../../src/lib/catalog/homepage-product-queries";
 import { getMissingListVisuals } from "../../../../src/lib/catalog/product-card-visuals.server";
 import type {
   FilterOption,
   listProductResults,
 } from "../../../../src/lib/catalog/shop-data.server";
-import { FilterDrawer, type Facets } from "./filter-drawer";
+import { FilterDrawer } from "./filter-drawer";
+import type { Facets } from "./filter-fields";
+import { FilterPanel, ListingFilters, SortSelect } from "./listing-filters";
 
 type Results = Awaited<ReturnType<typeof listProductResults>>;
 const sortLabels: Record<string, string> = {
+  relevance: "Relevance",
   newest: "Newest",
   oldest: "Oldest",
   title: "A–Z",
@@ -23,29 +30,8 @@ const sortLabels: Record<string, string> = {
   price: "Price: low to high",
   "-price": "Price: high to low",
 };
-export async function ProductListing({
-  result,
-  filters,
-  facets,
-}: {
-  result: Results;
-  filters: CollectionFilters;
-  facets: Facets;
-}) {
-  const {
-    products,
-    count,
-    page,
-    currency,
-    pricingUnavailable,
-    stockAvailable,
-    invalidRange,
-  } = result;
-  const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
-  const missingListIds = products
-    .filter((product) => product.metadata?.type === "missing_list")
-    .map((product) => product.id);
-  const visuals = await getMissingListVisuals(missingListIds);
+/** Removable chips for every active filter, each linking to the listing without it. */
+function activeChips(filters: CollectionFilters, facets: Facets, currency?: string) {
   const url = (overrides: Partial<CollectionFilters>) =>
     filterQuery({ ...filters, ...overrides });
   const selectionChips = (
@@ -61,9 +47,20 @@ export async function ProductListing({
           page: 1,
         }),
       }));
-  const chips = [
+  return [
+    ...(filters.q
+      ? [{ label: `Search: ${filters.q}`, href: url({ q: "", page: 1 }) }]
+      : []),
     ...selectionChips("category", facets.categories),
     ...selectionChips("collection", facets.collections),
+    ...filters.attr.map((item) => {
+      const handle = item.slice(0, item.indexOf(":"));
+      const label = facets.attributes?.find((group) => group.handle === handle)?.label ?? handle;
+      return {
+        label: `${label}: ${item.slice(handle.length + 1)}`,
+        href: url({ attr: filters.attr.filter((other) => other !== item), page: 1 }),
+      };
+    }),
     ...(filters.min
       ? [
           {
@@ -90,8 +87,37 @@ export async function ProductListing({
         ]
       : []),
   ];
+}
+export async function ProductListing({
+  result,
+  filters,
+  facets,
+}: {
+  result: Results;
+  filters: CollectionFilters;
+  facets: Facets;
+}) {
+  const {
+    products,
+    count,
+    page,
+    currency,
+    pricingUnavailable,
+    stockAvailable,
+    invalidRange,
+  } = result;
+  const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const missingListIds = products
+    .filter((product) => product.metadata?.type === "missing_list")
+    .map((product) => product.id);
+  const visuals = await getMissingListVisuals(missingListIds);
+  const url = (overrides: Partial<CollectionFilters>) =>
+    filterQuery({ ...filters, ...overrides });
+  const chips = activeChips(filters, facets, currency);
+  const priceAvailable = !pricingUnavailable;
+  const stock = stockAvailable || !!filters.availability;
   return (
-    <div>
+    <ListingFilters filters={filters}>
       {pricingUnavailable && (
         <div
           role="status"
@@ -99,40 +125,39 @@ export async function ProductListing({
         >
           Prices are temporarily unavailable for your region. Products can still
           be browsed.{" "}
-          <a
-            href={url({ page: 1 })}
-            className="focus-ring font-semibold underline underline-offset-4"
-          >
-            Try again
-          </a>
+          <TextLink href={url({ page: 1 })}>Try again</TextLink>
         </div>
       )}
       {invalidRange && (
         <p role="alert" className="mt-4 text-sm font-semibold">
-          Minimum price must not exceed maximum price. Open Filter &amp; Sort to
-          correct it.
+          Minimum price must not exceed maximum price. Correct it in the price
+          filter.
         </p>
       )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-wax-line py-4">
         <div className="flex flex-wrap items-center gap-4">
           <FilterDrawer
             key={JSON.stringify(filters)}
-            filters={filters}
             facets={facets}
-            priceAvailable={!pricingUnavailable}
-            stockAvailable={stockAvailable || !!filters.availability}
+            priceAvailable={priceAvailable}
+            stockAvailable={stock}
             currency={currency}
           />
-          <span className="text-sm">
+          <span className="text-sm lg:hidden">
             Sort:{" "}
             {pricingUnavailable && ["price", "-price"].includes(filters.sort)
-              ? "Newest (price unavailable)"
+              ? `${filters.q ? "Relevance" : "Newest"} (price unavailable)`
               : sortLabels[filters.sort]}
           </span>
         </div>
-        <p className="text-sm text-primary-400">
+        <p className="text-sm text-wax-muted lg:order-first" aria-live="polite">
           {count} {count === 1 ? "product" : "products"}
         </p>
+        <SortSelect
+          id="listing-sort"
+          priceAvailable={priceAvailable}
+          className="hidden items-center gap-3 lg:flex"
+        />
       </div>
       {chips.length > 0 && (
         <div
@@ -140,27 +165,39 @@ export async function ProductListing({
           className="mb-6 flex flex-wrap items-center gap-2"
         >
           {chips.map((chip) => (
-            <Link
+            <Button
               key={chip.href}
-              href={chip.href}
-              className="focus-ring rounded-md border border-wax-line px-3 py-2 text-sm"
+              asChild
+              variant="outline"
+              size="sm"
+              className="wrap-anywhere font-semibold"
             >
-              {chip.label} <span aria-hidden="true">×</span>
-              <span className="sr-only"> (remove filter)</span>
-            </Link>
+              <Link href={chip.href}>
+                {chip.label}
+                <X size={14} aria-hidden="true" />
+                <span className="sr-only">(remove filter)</span>
+              </Link>
+            </Button>
           ))}
-          <Link
-            href="?"
-            className="focus-ring px-2 py-2 text-sm underline underline-offset-4"
-          >
-            Clear all
-          </Link>
+          <TextLink asChild className="px-2 text-sm">
+            <Link href="?">Clear all</Link>
+          </TextLink>
         </div>
       )}
+      <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10 xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <aside className="hidden lg:block">
+        <FilterPanel
+          key={`${filters.min}|${filters.max}`}
+          facets={facets}
+          priceAvailable={priceAvailable}
+          stockAvailable={stock}
+          currency={currency}
+        />
+      </aside>
+      <div className="transition-opacity duration-200 group-data-pending/listing:opacity-50 motion-reduce:transition-none">
       {products.length ? (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-6 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-6 lg:grid-cols-3">
           {products.map((product, index) => {
-            const price = lowestProductPrice(product);
             return (
               <ShopProductCard
                 key={product.id}
@@ -173,39 +210,37 @@ export async function ProductListing({
                 missingListVisuals={visuals[product.id]}
                 soldOut={stockStatus(product) === "out-of-stock"}
                 imageLoading={index < 4 ? "eager" : "lazy"}
-                price={
-                  price
-                    ? new Intl.NumberFormat("en", {
-                        style: "currency",
-                        currency: price.currency_code!,
-                      }).format(price.calculated_amount!)
-                    : undefined
-                }
+                price={productCardPrice(product)}
               />
             );
           })}
         </div>
       ) : (
-        <div className="border-y border-wax-line py-16 text-center">
-          <h2 className="font-display text-xl font-semibold">
-            {chips.length
-              ? "No products match your filters"
-              : "No products here yet"}
-          </h2>
-          <p className="mt-3 text-primary-400">
-            {chips.length
-              ? "Try adjusting or clearing your filters."
-              : "Check back soon for new releases."}
-          </p>
-          {chips.length > 0 && (
-            <Link
-              href="?"
-              className="focus-ring mt-5 inline-block font-semibold underline underline-offset-4"
-            >
-              Clear filters
-            </Link>
-          )}
-        </div>
+        <EmptyStatePanel
+          title={
+            filters.q
+              ? "No products match your search"
+              : chips.length
+                ? "No products match your filters"
+                : "No products here yet"
+          }
+          description={
+            filters.q
+              ? "Try a different search or clear your filters."
+              : chips.length
+                ? "Try adjusting or clearing your filters."
+                : "Check back soon for new releases."
+          }
+          action={
+            chips.length > 0 && (
+              <TextLink asChild>
+                <Link href="?">
+                  {filters.q ? "Clear search and filters" : "Clear filters"}
+                </Link>
+              </TextLink>
+            )
+          }
+        />
       )}
       {pages > 1 && (
         <nav
@@ -213,26 +248,22 @@ export async function ProductListing({
           className="mt-14 flex items-center justify-center gap-6 text-sm font-semibold"
         >
           {page > 1 && (
-            <Link
-              className="focus-ring underline underline-offset-4"
-              href={url({ page: page - 1 })}
-            >
-              Previous
-            </Link>
+            <TextLink asChild>
+              <Link href={url({ page: page - 1 })}>Previous</Link>
+            </TextLink>
           )}
           <span>
             Page {page} of {pages}
           </span>
           {page < pages && (
-            <Link
-              className="focus-ring underline underline-offset-4"
-              href={url({ page: page + 1 })}
-            >
-              Next
-            </Link>
+            <TextLink asChild>
+              <Link href={url({ page: page + 1 })}>Next</Link>
+            </TextLink>
           )}
         </nav>
       )}
-    </div>
+      </div>
+      </div>
+    </ListingFilters>
   );
 }

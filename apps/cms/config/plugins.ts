@@ -79,6 +79,17 @@ const config = ({
   "strapi-typed-client": {
     enabled: true,
   },
+  // Storefront posts comments server-side with a scoped API token; never grant the Public role comment create.
+  comments: {
+    enabled: true,
+    config: {
+      enabledCollections: ["api::blog.blog"],
+      approvalFlow: ["api::blog.blog"],
+      badWords: true,
+      entryLabel: { "api::blog.blog": ["titleEn"] },
+      blockedAuthorProps: ["email"],
+    },
+  },
   "croppable-media": {
     enabled: true,
     config: {

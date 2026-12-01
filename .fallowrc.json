@@ -3,7 +3,19 @@
   "$schema": "./node_modules/fallow/schema.json",
   "entry": [
     "src/index.{ts,tsx,js,jsx}",
-    "src/main.{ts,tsx,js,jsx}"
+    "src/main.{ts,tsx,js,jsx}",
+    // Medusa loads these by file convention, not by import.
+    "apps/backend/src/api/**/route.ts",
+    "apps/backend/src/api/middlewares.ts",
+    "apps/backend/src/admin/routes/**/page.tsx",
+    "apps/backend/src/admin/widgets/*.tsx",
+    "apps/backend/src/links/*.ts",
+    "apps/backend/src/migration-scripts/*.ts",
+    "apps/backend/src/modules/*/index.ts",
+    "apps/backend/src/modules/*/migrations/*.ts",
+    "apps/backend/src/subscribers/*.ts",
+    "apps/backend/src/jobs/*.ts",
+    "apps/backend/src/search/*.ts"
   ],
   "workspaces": {
     "patterns": [
@@ -24,6 +36,8 @@
     //   "**/generated/**"     // OpenAPI, Protobuf codegen
     // ]
   },
+  // Strapi loads plugins by name from config/plugins.ts, not by import.
+  "ignoreDependencies": ["strapi-plugin-comments"],
   "rules": {
     "unused-dependencies": "warn"
   }

@@ -11,7 +11,8 @@
     "titleEn": { "type": "string", "required": true },
     "titleAr": { "type": "string", "required": true },
     "slug": { "type": "uid", "targetField": "titleEn", "required": true },
-    "contentEn": { "type": "blocks", "required": true },
-    "contentAr": { "type": "blocks", "required": true }
+    "sections": { "type": "dynamiczone", "components": ["editorial.markdown", "editorial.products"] },
+    "contentEn": { "type": "blocks" },
+    "contentAr": { "type": "blocks" }
   }
 }

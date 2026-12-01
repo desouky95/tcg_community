@@ -7,6 +7,11 @@ An authorized editor publishes storefront content.
 
 ## Requirements
 
+- The shared storefront footer has a curated list of links to Shop, Blog and Collector Disk. Strapi continues to manage the full header menu.
+- A light order-help strip links to published shipping, returns and pre-order documents. It uses three columns on wider screens and stacked rows on mobile. Below it, a navy section shows the official reversed logo, the signature-green tagline and navigation. Footer links change color on hover and keyboard focus. The layout supports Arabic RTL and minimum 44px link targets. Remaining policies appear once in a wrapping row. Signup, checkout and account links retain their full document names.
+- A first-visit cookie notice, shown in the visitor's language, explains that only necessary cookies are used and links to the cookie policy. Accept stores a `cookie_notice=accepted` cookie for one year and hides the notice. There is no preference center because the cookie policy lists no optional cookies.
+- The footer includes localized links to all nine business-approved legal documents. Version 0.1 in both languages incorporates the owner's 2026-12-01 approved business answers from `docs/legal/review/commercial-decisions.md` and contains no `TODO(confirm)` placeholders or draft banners. Business approval does not establish counsel approval. Unapproved versions, version mismatches and any text containing a placeholder or draft banner stay unavailable.
+
 - Referenced application configuration reads root `.env` names directly: `BACKEND_*`, `CMS_*`, `PUBLIC_WEB_* / NEXT_PUBLIC_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Native Medusa product types `Coming Soon` and `Pre-order` are created idempotently by `seed-product-availability-types.ts` during `medusa db:migrate`; the same file can be run with `medusa exec ./src/migration-scripts/seed-product-availability-types.ts`. Assign these exact type values in Medusa Admin product organization. Product publication remains separate: publish and assign the sales channel to make a product visible. Pre-order variants require available stock or enabled backorders. CMS missing-list metadata and media remain independent of these availability types.
@@ -20,8 +25,12 @@ An authorized editor publishes storefront content.
 - Storefront Navigation sections accept an optional destination (path, category, or collection). A valid destination makes the section label a direct link instead of a dropdown, using the section's English and Arabic labels. Leave destination unset for the existing groups and promotion menu.
 - Editors create a Listing Banner per category or collection: `kind`, the Medusa category ID (typed by hand) or a collection from the picker, and an image. Only published entries show; the most recently published one wins.
 - Editors can upload an optional image on each Navigation Link. The desktop menu previews the hovered or keyboard-focused link image; mobile does not display navigation images.
-- Editors create Pages and Blogs with English and Arabic titles and bodies, then select one from a matching Navigation Link type. Pages use rich-text Blocks and appear at `/pages/{slug}`. Blogs support Markdown and appear at `/blog/{slug}`. A Blog must have content in both languages to publish. Each language displays Markdown when supplied, with saved Blocks as a fallback.
-- The shared storefront layout wraps the blog index, blog posts, and editorial pages. The `/blog` index lists all published posts from newest to oldest with titles and dates in the visitor's language.
+- Editors create Pages and Blogs with English and Arabic titles and bodies, then select one from a matching Navigation Link type. Pages appear at `/pages/{slug}` and Blogs at `/blog/{slug}`. Both have an ordered `sections` dynamic zone of `editorial.markdown` (English and Arabic Markdown) and `editorial.products` (optional English and Arabic heading plus Strapi Product relations). When sections exist they replace the legacy body fields; otherwise each language displays legacy Markdown, then Blocks, then the other language, keeping that language's text direction. Blocks made only of plain-text paragraphs that contain Markdown syntax (pasted Markdown) render as Markdown. A Blog must have English and Arabic content in legacy fields or Markdown sections to publish.
+- Markdown renders GitHub-flavoured syntax (tables, strikethrough, task lists, autolinks, footnotes). Raw HTML is never rendered. Text stays at a 68ch reading measure; product sections break out to the page width as a horizontal, scroll-snapping rail of standard storefront product cards with Medusa prices. Missing products are skipped, an all-missing section is hidden, and a Medusa outage shows a localized unavailable message.
+- Blog posts show the publication date and an estimated read time (200 words per minute, minimum one minute) under the title.
+- Blogs have optional `excerptEn`/`excerptAr` (max 280 characters) and an optional cover image.
+- Signed-in storefront users (existing Adonis session) can comment on blog posts. Comments use `strapi-plugin-comments`, require moderator approval in the Strapi Comments panel, and pass the plugin's English profanity filter. Only approved, unblocked comments display, oldest first, capped at 100 per post. Visitors who are not signed in see sign-in and sign-up links returning to the comments. Blocked accounts cannot post. A user can post once every 30 seconds per storefront instance. Comments are 2–1,000 characters. Strapi stores only the Adonis user id and public username, never the email. The plugin requires `author.email`, so the storefront sends a non-routable placeholder `user-{id}@comments.invalid`.
+- The shared storefront layout wraps the blog index, blog posts, and editorial pages. The `/blog` index lists all published posts from newest to oldest in the visitor's language. The newest post is featured with its cover, title, excerpt and date. Older posts appear as rows with an optional cover thumbnail, title, two-line excerpt and date. Excerpts fall back to the other language.
 - The storefront renders only published page and blog content. Navigation references to missing or unpublished entries are omitted.
 - In Dev Compose, the storefront fetches Strapi content over the Compose network and serves browser-facing media URLs using the public Strapi origin.
 - If optional page-transition content is unavailable, the shared storefront layout still renders without transition images.
@@ -40,10 +49,17 @@ An authorized editor publishes storefront content.
 
 ## Acceptance and verification
 
+- Verify the curated destinations, link hover and focus colors, and footer layout on desktop and mobile in English and Arabic. Publish a menu change and verify the header updates while the footer destinations stay fixed. Verify fallback header navigation when Strapi is unavailable.
+- Verify the cookie notice appears on first visit in English and Arabic, links to the matching cookie policy, and stays hidden after Accept and a reload.
+- Verify all nine footer legal links render once across the order-help strip and legal row, and open their requested language, including when `NEXT_PUBLIC_STOREFRONT_URL` is unset. That optional setting controls canonical metadata, not document availability. Confirm version mismatches and unapproved documents remain unavailable. Confirm no page shows `TODO(confirm)` or a draft banner; counsel review remains pending.
+
 - Publish a section containing only a destination and verify its label navigates on desktop and mobile. Verify draft edits remain hidden, destination removal restores a populated dropdown, and invalid destinations retain normal empty-section filtering.
 - Create and publish a bilingual Page with Blocks and a bilingual Blog with Markdown. Include headings, lists, links, and an image in the post. Verify each language renders, a Blog without content in one language cannot publish, and an existing Blocks-only Blog still renders. Select each in a matching Navigation Link and verify the generated route hides drafts and returns not-found for missing or unpublished slugs.
 - Open `/blog` on desktop and mobile in English and Arabic. Verify publication order, working post links, and the localized empty state. Publish and unpublish a post and verify the index updates after webhook revalidation.
 - With more than 100 published posts, verify the index includes posts beyond the first Strapi response.
+- Publish a Blog and a Page whose sections combine Markdown and Products. Include a table, strikethrough, a task list and a code block. Verify the order in both languages, the product rail on desktop and mobile, a missing product skipped, and a Medusa outage message. Verify a legacy-only post still renders. Verify a Blog whose Markdown sections lack one language cannot publish.
+- Verify the index with and without covers and excerpts, and the post date and read-time line in English and Arabic.
+- Signed out, verify the sign-in prompt returns to `#comments`. Signed in, post a comment and verify the review message, that it stays hidden until approved in Strapi, then appears. Verify rejected and blocked comments never display, a second post within 30 seconds is refused, and a blocked account is refused. Verify the Public role cannot create comments directly in Strapi.
 - Manually run the availability-type seed twice and verify each type exists once, assign each to a published product, and confirm storefront labels and purchasing behavior. Confirm existing product types and assignments are preserved.
 
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
@@ -54,6 +70,9 @@ An authorized editor publishes storefront content.
 
 ## UI Page Used
 
+- Shared storefront footer on every page using `apps/public-web/app/(shared-layout)/layout.tsx`.
+- `apps/public-web/app/(shared-layout)/[legalSlug]/page.tsx` — bilingual business-approved policy documents.
+
 - Strapi Content Manager → Storefront Navigation. Edit the order, English and Arabic labels, destinations, and optional promotional copy. Save a draft, then publish when ready to update the storefront header.
 - Medusa Admin product details — native product type selection under organization.
 - `apps/public-web/app/(shared-layout)/page.tsx` — renders the published homepage.
@@ -61,7 +80,8 @@ An authorized editor publishes storefront content.
 - Strapi Content Manager — synced Product records and their thumbnail/sticker media.
 - Strapi Content Manager → Listing Banner — set category and collection page banners.
 - Strapi Content Manager → Pages and Blogs — create and publish bilingual rich-text content.
-- `apps/public-web/app/(shared-layout)/blog/page.tsx` — lists published blog posts.
+- `apps/public-web/app/(shared-layout)/blog/page.tsx` — featured newest post plus older post rows.
+- Strapi admin → Comments — approve, reject and block blog comments.
 - `apps/public-web/app/(shared-layout)/pages/[slug]/page.tsx` and `apps/public-web/app/(shared-layout)/blog/[slug]/page.tsx` — render published editorial content in the shared layout.
 
 ## Backend API Route Used
@@ -69,7 +89,10 @@ An authorized editor publishes storefront content.
 - `GET /api/listing-banners` — returns published Listing Banners. Grant the storefront API token permission to find Listing Banner on each environment.
 - `GET /api/storefront-navigation` — returns the published Strapi navigation document. Grant the storefront API token permission to find Storefront Navigation.
 - `GET /api/pages` and `GET /api/blogs` — return published editorial content. Grant the storefront API token permission to find Pages and Blogs.
-- The blog index requests titles, slugs, and publication dates from `GET /api/blogs` in counted pages ordered by publication date.
+- The blog index requests titles, slugs, publication dates, excerpts and covers from `GET /api/blogs` in counted pages ordered by publication date. Entry requests populate `sections` (products limited to `medusaId`) and the Blog cover.
+- `GET /api/comments/api::blog.blog:{documentId}/flat` and `POST /api/comments/api::blog.blog:{documentId}` — list approved comments and post a comment server-side with `PUBLIC_WEB_STRAPI_COMMENTS_TOKEN`, a custom token limited to the Comments find and create actions. Do not grant the Public or Authenticated role these permissions.
+- Adonis `GET /auth/me` — resolves the signed-in commenter.
+- Medusa Store API `GET /store/products?id=…` — prices and thumbnails for editorial product rails.
 - Native Medusa Admin product type and product update APIs — maintain and assign availability types.
 - `POST /api/revalidate/strapi` — expires the published Strapi storefront content cache after an authenticated webhook. Configure the webhook URL in Strapi and subscribe to entry publish, unpublish, and delete. Set its Authorization header to `Bearer <secret>` and set the same value in the storefront runtime as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`.
 - `GET /api/homepage` — retrieves published homepage sections.
@@ -79,6 +102,20 @@ An authorized editor publishes storefront content.
 - Medusa Store API: `GET /store/products` — provides product metadata for card classification.
 
 ## Related Files
+
+- packages/ui-web/src/components/patterns/public-footer/index.tsx
+- packages/ui-web/src/components/next/public-shell/index.tsx
+- apps/public-web/app/(shared-layout)/layout.tsx
+- apps/public-web/src/components/footer-navigation.tsx
+- apps/public-web/src/components/cookie-notice.tsx
+- apps/public-web/app/layout.tsx
+- apps/public-web/src/components/legal-links.tsx
+- apps/public-web/src/lib/legal/publication.ts
+- apps/public-web/src/lib/legal/documents.ts
+- docs/legal/review/legal-approval-checklist.md
+- docs/legal/policies/en/*.md
+- docs/legal/policies/ar/*.md
+- apps/public-web/tests/legal-documents.test.mjs
 
 - apps/cms/scripts/import-storefront-navigation.mjs
 - apps/cms/src/api/storefront-navigation/content-types/storefront-navigation/schema.json
@@ -90,6 +127,14 @@ An authorized editor publishes storefront content.
 - apps/cms/src/api/blog/content-types/blog/lifecycles.ts
 - apps/public-web/src/lib/cms/editorial.server.ts
 - apps/public-web/src/components/editorial-content.tsx
+- apps/public-web/src/components/editorial/
+- apps/public-web/app/(shared-layout)/blog/_components/blog-post-entries.tsx
+- apps/public-web/src/lib/cms/comments.server.ts
+- apps/public-web/src/lib/cms/comment-actions.ts
+- apps/public-web/src/lib/clients/adonis.server.ts
+- apps/public-web/.impeccable/surfaces/apps-public-web-app-shared-layout-blog-page-tsx.md
+- apps/cms/src/components/editorial/
+- apps/cms/config/plugins.ts
 - apps/public-web/src/components/editorial-page.tsx
 - apps/public-web/app/(shared-layout)/pages/[slug]/page.tsx
 - apps/public-web/app/(shared-layout)/blog/[slug]/page.tsx
@@ -137,4 +182,7 @@ An authorized editor publishes storefront content.
 - To add the blog index to Storefront Navigation, publish a path destination pointing to `/blog`.
 - Configure `CMS_MEDUSA_BACKEND_URL` and `CMS_MEDUSA_PUBLISHABLE_KEY` for the collection picker. Local development can reuse `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` when the CMS key is unset.
 - Verify the existing publish, unpublish, and delete webhook reaches the storefront. Medusa handles revalidate on the normal cache interval.
+- Deploy the CMS with `strapi-plugin-comments` and the new schema. In Strapi Settings → API Tokens create a custom token with only Comments `find` and `create`, then set it as `PUBLIC_WEB_STRAPI_COMMENTS_TOKEN` on the storefront. Keep the Public and Authenticated roles without Comments permissions. Grant moderators the Comments Read and Moderate admin permissions.
+- Confirm the storefront API token can find Products, so section product relations populate.
+- To migrate a post, add a Markdown section with the existing text and remove the legacy fields when ready. Legacy fields remain as a fallback until then.
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

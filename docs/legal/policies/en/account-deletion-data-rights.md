@@ -1,21 +1,21 @@
 # Account Deletion and Data Rights
 
-**Draft for legal review — not approved for publication** · Version 0.1 · Proposed effective date: 27 November 2026
+Version 0.1 · Effective date: 1 December 2026
 
-The collector app provides controls to request a personal-data export and account deletion. The current deletion implementation anonymizes selected Adonis account fields and cancels pending exports; it does not establish complete deletion from Medusa commerce records, messages, CMS media, vendors, logs or backups.
+You can ask for a copy of your personal data or ask us to delete your account.
 
 ## Request an export or deletion
 
-Use the privacy controls in account settings where available, or contact TODO(confirm): privacy contact. We may ask for information reasonably needed to verify account control. Do not email passwords, one-time codes or full payment credentials.
+Use the privacy controls in your account settings, or email help@next-pull.com. For guest orders, email us from the order email address and include the order number. We will ask only for what is reasonably needed to confirm that you control the account or order. Never email passwords, one-time codes or banking credentials.
 
-Export files are designed to expire after seven days. The actual cleanup operation and export coverage must be confirmed. Protect any downloaded export because it may contain account and activity information.
+Export files expire after seven days. Keep any downloaded export safe because it may contain your account and activity information.
 
 ## What deletion means
 
-After a verified request, Next Pull will process the request under applicable law. Some account fields may be anonymized, and some records may remain where needed for an applicable legal, accounting, dispute, security or other lawful purpose. The current system’s full cross-service deletion behavior, backup lifecycle and retained record categories are not confirmed. We will not promise immediate or universal erasure in this draft.
+After we verify your request, we delete or anonymize your account information. Some records, such as orders, payments and refunds, may be kept where the law requires it or where needed for accounting, disputes or security. Information in backups is not removed immediately and is overwritten over time. Deleting your account does not cancel an order that has already been confirmed.
 
 ## Other rights
 
-You may contact us to ask about access, correction, deletion, objection, withdrawal of consent or other rights available under Egyptian law. The precise rights, exceptions, response steps and deadlines require confirmation against Law 151/2020 and Decree 816/2025. Contact: TODO(confirm): monitored privacy contact and any required regulator details.
+You can contact us about access, correction, deletion, objection, withdrawal of consent or other rights you have under Egypt’s Personal Data Protection Law (Law 151/2020) and its Executive Regulations. We acknowledge requests within two working days and complete them within the period required by law. If you are not satisfied with our response, you may also complain to the Personal Data Protection Center.
 
-**TODO(confirm):** legal operator, contact, identity verification method, request handling workflow, cross-system scope, legal holds, response period, export format and retention schedule. This policy is a draft, not a statement that all rights workflows are already operational.
+**Contact:** help@next-pull.com

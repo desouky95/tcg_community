@@ -17,7 +17,13 @@ export type PublicShellProps = ComponentPropsWithoutRef<"div"> &
     | "navigation"
     | "cartAction"
     | "accountAction"
-  > & { mainClassName?: string; legalLinks?: React.ReactNode };
+    | "search"
+  > & {
+    mainClassName?: string;
+    legalLinks?: React.ReactNode;
+    footerNavigation?: React.ReactNode;
+    footerOrderHelp?: React.ReactNode;
+  };
 
 export function PublicShell({
   children,
@@ -28,12 +34,15 @@ export function PublicShell({
   className,
   mainClassName,
   legalLinks,
+  footerNavigation,
+  footerOrderHelp,
   isNext = true,
   config = {},
   storeNavigation = false,
   navigation,
   cartAction,
   accountAction,
+  search,
   ...props
 }: PublicShellProps) {
   return (
@@ -57,9 +66,16 @@ export function PublicShell({
         navigation={navigation}
         cartAction={cartAction}
         accountAction={accountAction}
+        search={search}
       />
       <main className={cn("flex-1", mainClassName)}>{children}</main>
-      <PublicFooter className="shrink-0" legalLinks={legalLinks} />
+      <PublicFooter
+        className="shrink-0"
+        dir={navigation?.dir}
+        orderHelp={footerOrderHelp}
+        navigationLinks={footerNavigation}
+        legalLinks={legalLinks}
+      />
     </div>
   );
 }

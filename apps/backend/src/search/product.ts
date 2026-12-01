@@ -6,6 +6,7 @@ import {
   search,
 } from "@medusajs/framework/utils";
 
+import { ProductAttributeValueRow, toAttributeValues } from "./helpers/attribute-values";
 import { ProductOptionRow, toOptionValues } from "./helpers/option-values";
 import { loadPricing, priceFields, toProductPricing } from "./helpers/pricing";
 import { resolveProductIds } from "./helpers/resolve-product-ids";
@@ -20,6 +21,10 @@ const PRODUCT_GRAPH_FIELDS = [
   "created_at",
   "sales_channels.id",
   "categories.name",
+  "collection.title",
+  "type.value",
+  "product_attribute_values.value",
+  "product_attribute_values.attribute.handle",
   "tags.value",
   "options.title",
   "options.values.value",
@@ -38,6 +43,9 @@ type ProductRow = {
   categories?: ({ name?: string | null } | null)[] | null;
   tags?: ({ value?: string | null } | null)[] | null;
   options?: ProductOptionRow[] | null;
+  collection?: { title?: string | null } | null;
+  type?: { value?: string | null } | null;
+  product_attribute_values?: ProductAttributeValueRow[] | null;
 };
 
 const productFields = search.define({
@@ -53,6 +61,16 @@ const productFields = search.define({
   created_at: search.date().sortable().retrievable(),
   category: search.keyword().array().filterable().facetable().retrievable(),
   labels: search.keyword().array().filterable().facetable().retrievable(),
+  collection: search.keyword().filterable().facetable().retrievable(),
+  product_type: search.keyword().filterable().facetable().retrievable(),
+  // `"<attribute handle>:<value>"`, e.g. `"team:Liverpool"`, like `option_values`.
+  attributes: search
+    .keyword()
+    .array()
+    .searchable({ weight: 2 })
+    .filterable()
+    .facetable()
+    .retrievable(),
   option_values: search
     .keyword()
     .array()
@@ -92,6 +110,9 @@ function toDocument(
     created_at: product.created_at ?? null,
     category,
     labels,
+    collection: product.collection?.title?.trim() || null,
+    product_type: product.type?.value?.trim() || null,
+    attributes: toAttributeValues(product.product_attribute_values),
     option_values: toOptionValues(product.options),
     ...toProductPricing(pricing),
   };
@@ -120,7 +141,7 @@ const source = {
 /**
  * Everything a document is built from, so a change to any of it re-indexes the
  * products it touches. Only `product.deleted` removes documents: a deleted
- * variant, option, tag or category means the product has to be re-read.
+ * variant, option, tag, category, collection or type means the product has to be re-read.
  *
  * TODO: price lists emit no events (create, update, delete, batch prices).
  * TODO: price lists crossing their start or end date change prices silently.
@@ -144,6 +165,12 @@ const PRODUCT_EVENTS = [
   "product-tag.deleted",
   "product-category.updated",
   "product-category.deleted",
+  "product-collection.updated",
+  "product-collection.deleted",
+  "product-type.updated",
+  "product-type.deleted",
+  // Emitted by the product attribute workflows with the affected product ids.
+  "product-attributes.updated",
   "sales-channel.deleted",
 ];
 

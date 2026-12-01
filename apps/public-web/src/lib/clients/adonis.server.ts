@@ -18,17 +18,21 @@ export function createServerApiClient(query?: QueryInput) {
   });
 }
 
-export async function getStorefrontUserId(cookie: string) {
+export async function getStorefrontUser(cookie: string) {
   const response = await createServerApiClient().http.get<
-    APIResponse<Pick<User, "id">>
+    APIResponse<Pick<User, "id" | "username" | "blocked">>
   >("/auth/me", {
     headers: { cookie },
     maxRedirects: 0,
     validateStatus: (status) => status === 200 || status === 401,
   });
   if (response.status === 401) return null;
-  const id = response.data?.data?.id;
-  if (!Number.isSafeInteger(id))
+  const user = response.data?.data;
+  if (!user || !Number.isSafeInteger(user.id))
     throw new Error("Invalid storefront session response");
-  return id;
+  return user;
+}
+
+export async function getStorefrontUserId(cookie: string) {
+  return (await getStorefrontUser(cookie))?.id ?? null;
 }

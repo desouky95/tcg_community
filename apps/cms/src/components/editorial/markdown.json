@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_editorial_markdowns",
+  "info": { "displayName": "Markdown", "icon": "feather" },
+  "options": {},
+  "attributes": {
+    "bodyEn": { "type": "richtext" },
+    "bodyAr": { "type": "richtext" }
+  }
+}

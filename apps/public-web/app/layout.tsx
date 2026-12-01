@@ -14,6 +14,7 @@ import { PageAnimatePresence } from "@tcg/ui-web/next";
 import "./globals.css";
 import { sdk } from "#lib/clients/medusa";
 import { RegionProvider } from "../src/providers/RegionProvider";
+import { CookieNotice } from "../src/components/cookie-notice";
 initServerI18next(i18nConfig);
 
 export const metadata: Metadata = {
@@ -88,6 +89,7 @@ export default function RootLayout({
             <RegionsServerProvider>{children}</RegionsServerProvider>
           </I18nBoundary>
         </Suspense>
+        <CookieNotice />
       </body>
     </html>
   );

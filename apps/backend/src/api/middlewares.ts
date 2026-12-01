@@ -19,6 +19,11 @@ import {
   GetPaymentInstructionsSchema,
   UpdatePaymentSettingsSchema,
 } from "./admin/payment-settings/validators";
+import { PostProductAttributesSchema } from "./admin/products/[id]/attributes/validators";
+import {
+  PostProductAttributeValueSchema,
+  PostProductAttributeValuesSchema,
+} from "./admin/product-attributes/validators";
 // The product index declares filterable `status` and `sales_channel_ids`, so
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
@@ -46,6 +51,54 @@ export default defineMiddlewares({
       method: "GET",
       middlewares: [
         validateAndTransformQuery(GetPaymentInstructionsSchema, {}),
+      ],
+    },
+    {
+      matcher: "/admin/product-attributes",
+      method: "GET",
+      middlewares: [authenticate("user", ["session", "bearer", "api-key"])],
+    },
+    {
+      matcher: "/admin/product-attributes/:id",
+      method: "GET",
+      middlewares: [authenticate("user", ["session", "bearer", "api-key"])],
+    },
+    {
+      matcher: "/admin/product-attributes/values",
+      method: "POST",
+      policies: [{ resource: "product", operation: "update" }],
+      middlewares: [
+        authenticate("user", ["session", "bearer", "api-key"]),
+        validateAndTransformBody(PostProductAttributeValuesSchema),
+      ],
+    },
+    {
+      matcher: "/admin/product-attribute-values/:id",
+      method: "POST",
+      policies: [{ resource: "product", operation: "update" }],
+      middlewares: [
+        authenticate("user", ["session", "bearer", "api-key"]),
+        validateAndTransformBody(PostProductAttributeValueSchema),
+      ],
+    },
+    {
+      matcher: "/admin/product-attribute-values/:id",
+      method: "DELETE",
+      policies: [{ resource: "product", operation: "update" }],
+      middlewares: [authenticate("user", ["session", "bearer", "api-key"])],
+    },
+    {
+      matcher: "/admin/products/:id/attributes",
+      method: "GET",
+      middlewares: [authenticate("user", ["session", "bearer", "api-key"])],
+    },
+    {
+      matcher: "/admin/products/:id/attributes",
+      method: "POST",
+      policies: [{ resource: "product", operation: "update" }],
+      middlewares: [
+        authenticate("user", ["session", "bearer", "api-key"]),
+        validateAndTransformBody(PostProductAttributesSchema),
       ],
     },
     {

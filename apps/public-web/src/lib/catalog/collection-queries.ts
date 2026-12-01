@@ -2,6 +2,7 @@ import type { HttpTypes } from "@medusajs/types";
 import { lowestProductPrice } from "./homepage-product-queries";
 
 export type CollectionFilters = {
+  q?: string;
   sort: string;
   min: string;
   max: string;
@@ -10,8 +11,11 @@ export type CollectionFilters = {
   /** Selected category and collection handles. */
   category: string[];
   collection: string[];
+  /** Selected product attributes as `"<handle>:<value>"`, the search index format. */
+  attr: string[];
 };
 export const PAGE_SIZE = 24;
+export const PRODUCT_QUERY_LIMIT = 100;
 export function requiresFullCollection(filters: CollectionFilters) {
   return !!(
     filters.min ||
@@ -36,14 +40,17 @@ export function parseCollectionFilters(
   const page = Number(value("page"));
   const sort = value("sort");
   const availability = value("availability");
+  const q = value("q").trim().slice(0, PRODUCT_QUERY_LIMIT);
   return {
+    ...(q ? { q } : {}),
     category: list("category"),
     collection: list("collection"),
-    sort: ["newest", "oldest", "title", "-title", "price", "-price"].includes(
-      sort,
-    )
+    attr: list("attr")
+      .filter((item) => item.indexOf(":") > 0 && item.length <= 200)
+      .slice(0, 30),
+    sort: ["newest", "oldest", "title", "-title", "price", "-price"].includes(sort)
       ? sort
-      : "newest",
+      : q ? "relevance" : "newest",
     min: numeric("min"),
     max: numeric("max"),
     availability: ["in-stock", "out-of-stock"].includes(availability)
@@ -54,14 +61,26 @@ export function parseCollectionFilters(
 }
 export function filterQuery(filters: CollectionFilters) {
   const query = new URLSearchParams();
+  if (filters.q) query.set("q", filters.q);
   for (const handle of filters.category) query.append("category", handle);
   for (const handle of filters.collection) query.append("collection", handle);
-  if (filters.sort !== "newest") query.set("sort", filters.sort);
+  for (const item of filters.attr) query.append("attr", item);
+  if (filters.sort !== "relevance" && (filters.q || filters.sort !== "newest")) {
+    query.set("sort", filters.sort);
+  }
   if (filters.min) query.set("min", filters.min);
   if (filters.max) query.set("max", filters.max);
   if (filters.availability) query.set("availability", filters.availability);
   if (filters.page > 1) query.set("page", String(filters.page));
   return `?${query}`;
+}
+/** Values of one attribute widen results; different attributes narrow them. */
+export function attributeFilter(attr: string[], skipHandle?: string) {
+  const groups = Map.groupBy(attr, (item) => item.slice(0, item.indexOf(":")));
+  groups.delete(skipHandle ?? "");
+  return [...groups.values()].map((values) => ({
+    attributes: { $overlaps: values },
+  }));
 }
 export function stockStatus(
   product: HttpTypes.StoreProduct,
@@ -102,6 +121,7 @@ export function filterCollectionProducts(
       !filters.availability || stockStatus(product) === filters.availability
     );
   });
+  if (filters.sort === "relevance") return filtered;
   filtered.sort((a, b) => {
     if (filters.sort === "price" || filters.sort === "-price") {
       const x = lowestProductPrice(a)?.calculated_amount,

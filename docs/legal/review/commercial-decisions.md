@@ -1,6 +1,64 @@
 # Commercial decisions required before approving Terms
 
-**Internal working document — not customer-facing.** Business decisions below are not decided by repository evidence. Legal counsel should review decisions marked legal.
+**Internal working document — not customer-facing.** The approved business decisions below record the owner's answers and batch approval on 2026-12-01. They are intended operating rules, not evidence of implemented functionality or counsel approval. Public policy drafts still require reconciliation in both languages before publication.
+
+## Approved business answers — 2026-12-01
+
+The owner answered the individual questions and then approved all proposed answers to questions 33–59 with “Approve all”. The same approval accepted leaving evidence-dependent items pending verification. Later answers supersede earlier answers: the InstaPay deadline is two hours, shipping is one nationwide rate, and faulty-product remedies include both replacement and refund.
+
+| Area | Approved answer |
+|---|---|
+| Business identity | Next Pull is not registered and has multiple owners. Owner names are deferred. Do not describe it as a registered company. |
+| Website and contacts | `next-pull.com`; `help@next-pull.com` for customer support, privacy requests, returns, payments, legal notices, account/security issues, delivery, community reports and rights complaints. Domain/email operation still needs verification. |
+| Business model | Own-stock sales at launch. User-to-user swaps are planned for later and unavailable at launch. |
+| Age policy | The owner's intended policy has no age restriction. Minors' eligibility and necessary safeguards remain subject to legal review. |
+| Payments | Cash on delivery and InstaPay at launch. InstaPay payment is due within two hours of ordering; unpaid orders then receive manual review, not automatic cancellation. |
+| InstaPay verification | Check both the customer's receipt and the incoming transfer. Customers email the receipt and order number to support; request only necessary transaction details, never banking passwords or OTPs. |
+| Confirmation | Confirm InstaPay orders after payment verification and cash-on-delivery orders after manual review. Send confirmation and tracking by email. Legal contract-formation wording and actual implementation still need review. |
+| Shipping | Aramex initially, across all Egypt, at EGP 140 per order until courier integration. Estimated delivery is 3–5 working days after confirmation. The proposed working-day definition is Sunday–Thursday excluding Egyptian public holidays; verify Aramex's calendar before publishing it. |
+| Failed delivery | No second delivery attempt. Refund the full prepaid amount, including shipping, after failed delivery. |
+| Refunds | Refund through InstaPay within two working days of approval. If the customer cannot receive InstaPay, agree an alternative transfer method; InstaPay access is not a condition of receiving a refund. |
+| Return requests | Email support with the order number, reason and relevant photos. The owner's original preference was faulty-product-only returns; the approved batch leaves mandatory rights and change-of-mind wording to counsel, without publishing a blanket exclusion. |
+| Faulty-product remedies | The customer may choose replacement or refund, subject to return and inspection. Next Pull pays return shipping and arranges Aramex collection. Complete inspection within 3–5 working days of receipt. |
+| Return destination | Supply the address privately when arranging collection. The actual destination remains to be confirmed internally. |
+| Replacement handling | Next Pull pays replacement delivery charges. If a replacement is unavailable, issue a full refund through InstaPay within two working days of approval. |
+| Product problems | Faulty, damaged, incorrect, counterfeit or materially misdescribed products qualify for review. |
+| Rejected return claim | Email findings and supporting photos. Allow the customer to dispute the decision through support before arranging next steps. |
+| Cancellation | Before dispatch, allow cancellation through support and refund prepaid orders in full within two working days of approval. After dispatch and for change-of-mind returns, apply legally required rights; final wording remains with counsel. |
+| Lost/damaged parcel | Next Pull handles the Aramex claim; offer replacement or full refund after investigation. |
+| Address changes | Allow changes through support before dispatch. After dispatch, handle requests individually without guaranteeing changes. |
+| Unavailable stock | Notify the customer and offer partial fulfillment only with their agreement, or cancellation/refund. No substitutions without consent. |
+| Product descriptions | Disclose sealed/opened condition, known defects and grading status. Do not claim independent authentication unless performed. |
+| Randomized sealed products | Where sold, explain variable contents and guarantee no particular card or value. Publish odds only when supported by the manufacturer. This does not establish the actual launch inventory. |
+| Digital items | No digital products or NFTs at launch. |
+| Pre-orders | Disabled until release estimates, allocation, payment and cancellation rules are defined. Coming-soon products remain unavailable for purchase. This decision is not confirmation that configuration enforces it. |
+| Pricing | Display EGP prices, applicable taxes and the EGP 140 shipping fee before ordering. Add no undisclosed charges afterward. Actual tax treatment and invoicing remain pending. |
+| Payment exceptions | Manually review late, duplicate or unmatched InstaPay payments and contact the customer to reconcile. Refund confirmed duplicates or payments for cancelled orders within two working days of approval. |
+| Guest support | Accept requests using the order email address and order number. Verify identity before disclosing or changing sensitive details. |
+| Support response | Target an initial response within two working days; this is not a resolution deadline. |
+| Future swaps | Publish swap-specific terms and safeguards before enabling user-to-user swaps. |
+| Community and restrictions | Accept reports through support, review manually and prioritize safety issues. Explain restrictions where appropriate, allow email appeals and preserve support for open orders. |
+| Content and intellectual property | Use user content only as needed to operate the service; unrelated advertising use requires permission. Use owned, licensed or otherwise authorized product images. Handle rights complaints through support. |
+| Marketing | Transactional emails only at launch. Before marketing, implement separate optional opt-in and unsubscribe processes. |
+| Privacy requests | Receive requests through support, verify account control and acknowledge within two working days. Complete requests within the legally applicable period; do not promise immediate deletion from all systems or backups. |
+| Optional tracking | No optional analytics/advertising tracking at launch unless separately inventoried, reviewed and given required consent controls. Verify production behavior before making public claims. |
+| Policy changes | Date and archive versions, email affected customers about material changes and obtain renewed acceptance where required. Verify notifications and acceptance recording before claiming they work. |
+
+## Items expressly left pending
+
+- Owner identities, legal address, registration and tax status; actual return destination.
+- Actual invoice process and tax treatment.
+- Live providers, entities, subprocessors, data categories/recipients, countries and transfer arrangements for hosting, databases, storage, email, payments, couriers and other services.
+- Specific retention periods, backup lifecycle, cross-service deletion, legal holds, privacy-request workflow and export coverage/cleanup.
+- Production cookies/storage, optional tracking, social-login providers/scopes, account verification, security practices and privacy incident handling.
+- Operational implementation of the approved promises, including delivery calendar, email delivery, payment handling, refunds, collection, support staffing and policy acceptance/version logging.
+- Counsel review of minors' eligibility, consumer rights and exceptions, lawful bases, international transfers, governing law/forum, dispute process, controlling language and final bilingual wording.
+
+Approval of the decisions does not close these evidence-dependent items, establish counsel approval, or authorize publication of incomplete policies. No production behavior was verified as part of recording the approval.
+
+## Original evidence and review checklist
+
+The following table preserves the earlier audit context. Its statements about missing business decisions are superseded by the approval record above; technical observations are historical and require current verification.
 
 | Decision | Evidence/constraint | Decision owner | Required decision |
 |---|---|---|---|
@@ -28,4 +86,4 @@
 
 ## Prioritized sign-off
 
-Before publication: resolve operator/seller role, age policy, returns and order contract formation, actual payment/shipping/pre-order model, and complaint contacts. Then confirm authentication/guest behavior, sealed product scope, swap role, moderation/IP processes and terms acceptance evidence. Counsel must approve both language versions and checkout presentation.
+Before publication: reconcile the approved decisions into both language drafts, resolve the pending evidence and legal items above, and verify the actual operational flows. Counsel must approve both language versions and checkout presentation. Keep unresolved placeholders and publication gates until their underlying requirements are satisfied.

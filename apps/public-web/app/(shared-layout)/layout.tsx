@@ -1,4 +1,5 @@
-import { LegalLinks } from "../../src/components/legal-links";
+import { FooterLegalLinks, FooterNavigation, FooterOrderHelp } from "../../src/components/footer-navigation";
+import { StorefrontSearch } from "../../src/components/storefront-search";
 import { PublicShell } from "@tcg/ui-web/next";
 import { cookies } from "next/headers";
 import { cacheLife, io } from "next/cache";
@@ -37,6 +38,7 @@ function SharedShell({
   children,
 }: ShellProps) {
   const { links, ...menu } = navigation;
+  const locale = navigation.dir === "rtl" ? "ar" : "en";
   return (
     <PublicShell
       authenticated={authenticated}
@@ -46,13 +48,16 @@ function SharedShell({
       storeNavigation
       navigation={menu}
       cartAction={<CartButton />}
+      search={<StorefrontSearch arabic={navigation.dir === "rtl"} />}
       accountAction={
         authenticated ? (
           <StorefrontAccountMenu username={username} />
         ) : undefined
       }
       links={links}
-      legalLinks={<LegalLinks className="flex flex-wrap gap-x-5 gap-y-2" />}
+      footerOrderHelp={<FooterOrderHelp locale={locale} />}
+      footerNavigation={<FooterNavigation locale={locale} />}
+      legalLinks={<FooterLegalLinks locale={locale} />}
     >
       <SharedPageTransition images={images}>{children}</SharedPageTransition>
     </PublicShell>

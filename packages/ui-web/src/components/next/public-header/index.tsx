@@ -38,6 +38,7 @@ export type PublicHeaderProps = ComponentPropsWithoutRef<"header"> & {
   navigation?: StorefrontNavigation;
   cartAction?: React.ReactNode;
   accountAction?: React.ReactNode;
+  search?: React.ReactNode;
 };
 
 export function PublicHeader({
@@ -52,6 +53,7 @@ export function PublicHeader({
   navigation,
   cartAction,
   accountAction,
+  search,
   ...props
 }: PublicHeaderProps) {
   const Link = NextLink;
@@ -65,6 +67,35 @@ export function PublicHeader({
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, [menuOpen, navigation]);
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      setScrolled(y > 0);
+      // Ignore small jitter (trackpads, iOS bounce) so the header doesn't flicker.
+      if (Math.abs(y - last) < 8) return;
+      setHidden(y > last && y > 120);
+      last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  const isHidden = hidden && !menuOpen;
+  useEffect(() => {
+    // Lets sticky page elements below the header follow it (`in-data-header-hidden:`).
+    document.documentElement.toggleAttribute("data-header-hidden", isHidden);
+    return () => document.documentElement.removeAttribute("data-header-hidden");
+  }, [isHidden]);
   const labels = navigation?.labels;
   const isActive = (path: string) =>
     currentPath === path ||
@@ -84,15 +115,21 @@ export function PublicHeader({
       {...props}
       dir={navigation?.dir ?? props.dir}
       lang={navigation ? (navigation.dir === "rtl" ? "ar" : "en") : props.lang}
+      data-hidden={isHidden || undefined}
       className={cn(
-        "sticky top-0 z-40 mx-auto flex min-h-20   items-center justify-between gap-4 border-b border-wax-line bg-background px-4 text-foreground sm:px-8",
+        "sticky top-0 z-40 mx-auto flex min-h-20 items-center justify-between gap-4 border-b border-wax-line bg-background px-4 text-foreground sm:px-8",
+        "transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none",
+        // Keyboard users tabbing into a hidden header bring it back.
+        "data-hidden:not-focus-within:-translate-y-full data-hidden:duration-300 data-hidden:ease-[cubic-bezier(0.7,0,0.84,0)]",
+        scrolled && "shadow-[0_8px_24px_-16px_rgb(16_27_45/0.35)]",
         navigation && "lg:flex-wrap lg:gap-y-0 lg:px-6",
+        search && "grid grid-cols-[1fr_auto] gap-y-0 lg:grid-cols-[1fr_17rem_auto] lg:[&>nav]:col-span-full",
         className,
       )}
     >
       <Link
         href="/"
-        className={cn("focus-ring flex shrink-0 items-center", navigation && "lg:ps-2.5 xl:ps-3.5")}
+        className={cn("focus-ring flex shrink-0 items-center", navigation && "lg:ps-2.5 xl:ps-3.5", search && "justify-self-start")}
         aria-label={labels?.home ?? "Next Pull home"}
       >
         <div className="w-20">
@@ -117,7 +154,16 @@ export function PublicHeader({
           </Fragment>
         ))}
       </nav>}
-      <div className={cn("flex items-center gap-3", navigation && "lg:min-h-21")}>
+      {search && (
+        <div className="col-span-full row-start-2 min-w-0 pb-3 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pb-0">
+          {search}
+        </div>
+      )}
+      <div className={cn(
+        "flex items-center gap-3",
+        navigation && "lg:min-h-21",
+        search && "col-start-2 row-start-1 min-h-20 justify-self-end lg:col-start-3",
+      )}>
         {cartAction}
         {!authenticated && (
           <Button asChild size="sm" tone="primary">

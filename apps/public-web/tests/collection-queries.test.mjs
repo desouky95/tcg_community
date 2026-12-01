@@ -5,7 +5,7 @@ const product = (id, price, quantity) => ({ id, title: id, created_at: "2026-01-
 
 describe("collection filters", () => {
   it("normalizes invalid URL values", () => {
-    expect(parseCollectionFilters({ sort: "wrong", min: "-3", page: "0", availability: "bad" })).toEqual({ sort: "newest", min: "", max: "", page: 1, availability: "", category: [], collection: [] });
+    expect(parseCollectionFilters({ sort: "wrong", min: "-3", page: "0", availability: "bad" })).toEqual({ sort: "newest", min: "", max: "", page: 1, availability: "", category: [], collection: [], attr: [] });
   });
   it("keeps several category and collection selections in the URL", () => {
     const filters = parseCollectionFilters({ category: ["cards", "stickers", "cards"], collection: "world-cup" });

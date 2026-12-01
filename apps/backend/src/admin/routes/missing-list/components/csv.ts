@@ -1,6 +1,6 @@
 export type DraftCard = { key: string; id?: string; number: string; name: string; price: string; quantity: string; active: boolean }
 
-function parseRows(text: string): string[][] {
+export function parseRows(text: string): string[][] {
   const rows: string[][] = []; let row: string[] = []; let field = ""; let quoted = false; let closed = false
   const input = text.replace(/^\uFEFF/, "")
   for (let i = 0; i < input.length; i++) {

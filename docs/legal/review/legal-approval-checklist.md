@@ -2,6 +2,14 @@
 
 **Internal; complete with Egyptian counsel and responsible business owners.** No item is legally approved by this checklist.
 
+## Business approval record
+
+- **2026-12-01, footer publication instruction:** Asked whether to retain the counsel gate or publish the current bilingual documents using business approval, the owner selected “Publish using my business approval”. This explicitly authorizes publication of the existing version 0.1 drafts, including their remaining draft wording and placeholders. The storefront records a version-level exception for these documents; counsel approval, policy reconciliation and operational verification remain pending.
+
+- **2026-12-01:** The project owner approved the current legal documents: “I Approve on legal documents”. This records business approval of the current English and Arabic drafts in `docs/legal/policies/`.
+- **2026-12-01, subsequent Q&A and batch approval:** The owner supplied business facts and approved all proposed answers to questions 33–59 with “Approve all”. The complete record, including corrections and explicitly deferred items, is in [commercial decisions](commercial-decisions.md#approved-business-answers--2026-12-01).
+- These business approvals do not establish counsel approval or completion of the checklist below. Confirmed answers are recorded in the decision document; bilingual policy reconciliation, remaining facts, operational verification and storefront publication requirements remain pending.
+
 ## Business identity and model
 
 - [ ] Verify legal entity name, legal form, commercial registration, tax details, address, website and monitored customer/privacy/legal contacts.

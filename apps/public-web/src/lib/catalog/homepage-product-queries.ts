@@ -150,3 +150,19 @@ export function lowestProductPrice(product: HttpTypes.StoreProduct) {
     (a, b) => (a.calculated_amount ?? 0) - (b.calculated_amount ?? 0),
   )[0];
 }
+
+/** Card label: lowest variant price, prefixed "From" when variants differ in price. */
+export function productCardPrice(product: HttpTypes.StoreProduct) {
+  const price = lowestProductPrice(product);
+  if (!price) return undefined;
+  const formatted = new Intl.NumberFormat("en", {
+    style: "currency",
+    currency: price.currency_code!,
+  }).format(price.calculated_amount!);
+  const varies = product.variants?.some(
+    (v) =>
+      v.calculated_price?.calculated_amount != null &&
+      v.calculated_price.calculated_amount !== price.calculated_amount,
+  );
+  return varies ? `From ${formatted}` : formatted;
+}

@@ -16,9 +16,11 @@ Migrate manually: `docker compose -f infra/compose.yaml run --rm backend pnpm ex
 
 ## Root Docker targets
 
+Medusa product CSV imports upload directly from the admin browser to Spaces using a presigned PUT URL. The bucket CORS rule must include the full admin origin, including scheme and port (for development, `http://localhost:9000`), allow `PUT`, and allow the `Content-Type` request header. A hostname without a scheme does not match the browser origin. Keep CSV objects private; CORS does not replace signed upload authorization. On 2026-12-01, the `nextpullstorage` development Medusa rule was corrected from `localhost:9000` to `http://localhost:9000` and given the `Content-Type` allowed header; other bucket rules were preserved.
+
 Build each image from the repository root with `docker build --target backend -t tcg-backend .`, replacing `backend` with `public-web`, `web`, `api`, or `cms` for the other targets. The images listen on ports 9000, 3000, 80, 3333, and 1337 respectively. Provide each app's runtime environment with an environment file or deployment secrets; databases and Redis are external. Run Medusa migrations separately before starting an updated service; Strapi runs its internal migrations on startup. Medusa also requires `BACKEND_VITE_CARD_CATALOG_URL` and `BACKEND_VITE_CARD_CATALOG_API_KEY` at runtime.
 
-The storefront embeds public configuration at build time. Pass `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STRAPI_API_URL`, `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_DEFAULT_REGION`, and `NEXT_PUBLIC_APP_URL` using `--build-arg` as needed. Collector web embeds `VITE_API_URL` and `VITE_PUBLIC_WEB_URL`; never pass secrets as Vite build arguments. Keep server-only tokens and secrets in runtime environment variables, not build arguments.
+The storefront embeds public configuration at build time. Pass `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STRAPI_API_URL`, `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_DEFAULT_REGION`, `NEXT_PUBLIC_APP_URL`, and `NEXT_PUBLIC_STOREFRONT_URL` (sitemap and legal canonical URLs) using `--build-arg` as needed. Collector web embeds `VITE_API_URL` and `VITE_PUBLIC_WEB_URL`; never pass secrets as Vite build arguments. Keep server-only tokens and secrets in runtime environment variables, not build arguments.
 
 Mount persistent storage at `/app/public/uploads` for CMS uploads when using local file storage. Use external persistent storage for any CMS database or uploaded files required across deployments.
 
@@ -66,7 +68,7 @@ GitHub Actions retains the existing Docker Hub publication flow on pushes to `ma
 
 The workflow removes unused SDKs and cached tools from the GitHub-hosted runner before the combined image build. The `Free disk space for Docker build` step reports available space before and after cleanup. If the build log ends mid-step, check the run summary annotations for `No space left on device`.
 
-Set these GitHub repository variables before building: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STRAPI_API_URL`, `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_DEFAULT_REGION`, `NEXT_PUBLIC_APP_URL`, `VITE_API_URL`, and `VITE_PUBLIC_WEB_URL`. They are public build inputs. Private tokens must never be added as build arguments. A frontend URL change requires a new image; runtime variables cannot rewrite already-built browser JavaScript.
+Set these GitHub repository variables before building: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STRAPI_API_URL`, `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`, `NEXT_PUBLIC_DEFAULT_REGION`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_STOREFRONT_URL`, `VITE_API_URL`, `VITE_PUBLIC_WEB_URL`, and optionally `ADMIN_AUTH_TYPE`. They are public build inputs. Private tokens must never be added as build arguments. A frontend URL change requires a new image; runtime variables cannot rewrite already-built browser JavaScript.
 
 Copy `.env.example` to `.env` only if no root `.env` exists. Preserve existing credentials and signing keys. The root file is ignored by Git and excluded from image builds. Keep permissions at `0600`. Local production Compose reads this file; App Platform does not read repository env files, so import the runtime values into the component settings and mark credentials as encrypted secrets.
 

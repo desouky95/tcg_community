@@ -1,19 +1,29 @@
 # Shipping and Delivery Policy
 
-**Draft for legal review — not approved for publication** · Version 0.1 · Proposed effective date: 27 November 2026
+Version 0.1 · Effective date: 1 December 2026
 
-**Seller/operator:** TODO(confirm): legal identity · **Service area:** TODO(confirm): current delivery locations · **Delivery support:** TODO(confirm)
+**Seller:** Next Pull · **Service area:** all of Egypt · **Delivery support:** help@next-pull.com
 
-At checkout, Next Pull collects recipient name, phone number and delivery address and uses the Medusa commerce flow to select an available delivery option. The repository does not identify the production courier, delivery coverage, shipping charges, delivery estimates, tracking method or failed-delivery process.
+At checkout we collect the recipient’s name, phone number and delivery address so we can deliver your order.
 
 ## Delivery information
 
-Before an order is accepted, the storefront should show the available delivery method, cost, destination and estimated date or period confirmed for that order. The estimate must not be presented as a guarantee unless the seller can honor it. Your order confirmation should preserve the selected items, amount, destination and delivery estimate.
+- **Courier:** orders are delivered by Aramex.
+- **Coverage:** we deliver across Egypt. We do not currently ship outside Egypt.
+- **Cost:** one nationwide shipping rate of EGP 140 per order, shown at checkout before you order.
+- **Estimated delivery:** 3–5 working days after your order is confirmed. Working days are Sunday to Thursday, excluding Egyptian public holidays. This is an estimate, not a guaranteed date.
+- **Confirmation and tracking:** we email your order confirmation and tracking details.
 
-**TODO(confirm before publication:** delivery cities/governorates, courier(s), price calculation, delivery ranges, tracking and contact, remote-area rules, failed delivery/re-delivery, address changes, loss/damage process, and whether deliveries occur outside Egypt.)
+## Address changes
 
-Keep your contact and address details accurate. We may need to share the minimum delivery details with the courier or fulfillment provider actually used. See the Privacy Policy for the unresolved provider list.
+You can change the delivery address by emailing help@next-pull.com before your order is dispatched. After dispatch, we will try to help but cannot guarantee a change.
 
-If a delivery date is agreed, it applies to that order. If none is agreed, statutory consumer protections apply. Cancellation, withdrawal, refund and return rights are described in the Refund and Return Policy and are not reduced by this document.
+## Failed delivery
 
-**Legal review:** confirm required pre-sale disclosures and delayed-delivery rights under the current consolidated Egyptian Consumer Protection Law and regulations.
+We do not make a second delivery attempt. If a delivery fails, the order is cancelled and we refund the full amount you prepaid, including shipping.
+
+## Lost or damaged parcels
+
+If your parcel is missing, damaged or seriously delayed, email help@next-pull.com with your order number and photos where relevant. We handle the claim with Aramex and, after investigation, offer you a replacement or a full refund.
+
+We share only the delivery details Aramex needs. See the Privacy Policy. Your cancellation, refund and return rights are described in the Refund and Return Policy and are not reduced by this policy.

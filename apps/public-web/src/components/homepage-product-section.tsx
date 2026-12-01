@@ -2,7 +2,7 @@ import { Badge } from "@tcg/ui-web";
 import Link from "next/link";
 import { ShopProductCard } from "./shop-product-card";
 import { getMissingListVisuals } from "../lib/catalog/product-card-visuals.server";
-import { lowestProductPrice } from "../lib/catalog/homepage-product-queries";
+import { lowestProductPrice, productCardPrice } from "../lib/catalog/homepage-product-queries";
 import { getProductsByCollection } from "../lib/catalog/homepage-product-data";
 import type { HomepageState } from "../lib/cms/homepage.server";
 
@@ -81,14 +81,7 @@ export async function ProductSection({
                     href={`/shop/${product.id}`}
                     title={product.title}
                     image={product.thumbnail}
-                    price={
-                      price
-                        ? new Intl.NumberFormat("en", {
-                            style: "currency",
-                            currency: price.currency_code!,
-                          }).format(price.calculated_amount!)
-                        : undefined
-                    }
+                    price={productCardPrice(product)}
                     productType={product.type?.value}
                     isMissingList
                     missingListVisuals={visuals[product.id]}
@@ -117,10 +110,7 @@ export async function ProductSection({
                     )}
                     {price && (
                       <p className="mx-5 mt-1 text-sm">
-                        {new Intl.NumberFormat("en", {
-                          style: "currency",
-                          currency: price.currency_code!,
-                        }).format(price.calculated_amount!)}
+                        {productCardPrice(product)}
                       </p>
                     )}
                   </Link>

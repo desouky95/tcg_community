@@ -1,70 +1,72 @@
 # Privacy Policy
 
-**Draft for legal review — not approved for publication**  
-Version 0.1 · Proposed effective date: 27 November 2026  
-**Service:** Next Pull · **Operator:** TODO(confirm): full legal name and legal form · **Country:** Egypt  
-**Website:** TODO(confirm): canonical production domain · **Privacy contact:** TODO(confirm): monitored privacy email and postal/contact details
+Version 0.1 · Effective date: 1 December 2026  
+**Service:** Next Pull · **Operator:** Next Pull, a business run by its owners in Egypt (not a registered company) · **Country:** Egypt  
+**Website:** next-pull.com · **Privacy contact:** help@next-pull.com
 
-This draft describes processing evidenced in the application repository. Production providers, locations and operational practices must be confirmed before publication. It is not a legal opinion.
+This policy explains how Next Pull handles personal information when you use our website, collector app and shop.
 
 ## 1. Who is responsible
 
-TODO(confirm): identify the legal entity that operates Next Pull and whether it is the seller, marketplace operator, or both. That entity is the controller for the purposes it determines. Service providers may process information on its behalf. Some sellers, payment providers, social sign-in providers or delivery providers may act independently; their roles depend on the actual arrangement.
+Next Pull is responsible for the personal information it processes to run the service and its own-stock shop. Service providers that host, store, deliver or process information for us act on our behalf. Some providers, such as social sign-in, payment or delivery providers, may also process information under their own policies.
 
 ## 2. Information we process
 
-Depending on your use of Next Pull, the service may process:
+Depending on how you use Next Pull, we may process:
 
-- **Account and sign-in information:** username, name, email, mobile number, password verifier, account status, language, governorate, profile preferences, verification and last-login information. Passwords are represented in the API model through a password-hashing mechanism.
-- **Social sign-in information:** provider account identifier and profile claims returned by Google or Facebook if you choose those configured sign-in options. The exact live providers, claims and scopes require confirmation.
-- **Orders and delivery:** guest or account email, recipient name, phone, address, city, country, cart, products, order and payment-state information needed to complete a purchase or delivery.
-- **Collector and community information:** collection/checklist progress, reviews, messages, conversations, swap proposals and swap status. Messages may include personal details you choose to share.
-- **Preferences and technical records:** privacy/communication preferences, session and cart identifiers, access-token metadata, request/operational records and information needed to protect and operate the service. The complete log and telemetry inventory is not yet verified.
-- **Content and media:** content or images you submit, or staff upload to the CMS. Do not submit another person’s personal information or material you lack permission to share.
+- **Account and sign-in information:** username, name, email, mobile number, a protected (hashed) form of your password, account status, language, governorate, profile preferences, verification and last-login information.
+- **Social sign-in information:** the account identifier and basic profile details returned by Google or Facebook if you choose to sign in with them.
+- **Orders and delivery:** guest or account email, recipient name, phone, address, city, country, cart, products, order and payment status, and InstaPay receipts you send us to verify payment.
+- **Collector and community information:** collection and checklist progress, reviews, messages and conversations. Messages may include personal details you choose to share.
+- **Preferences and technical records:** privacy and communication preferences, session and cart identifiers, access-token details, and technical records needed to operate and protect the service.
+- **Content and media:** content or images you submit. Do not submit another person’s personal information or material you do not have permission to share.
 
-The service supports guest checkout; a guest does not need an account for every purchase. Checkout data is still personal information.
+You can check out as a guest without creating an account. Checkout details are still personal information and are protected under this policy.
 
 ## 3. Why we use information
 
-The implementation uses or is designed to use information to create and secure accounts; provide profiles, collections, messaging and swaps; maintain carts; accept and fulfil orders; arrange delivery and payment; respond to requests; operate, troubleshoot and protect the services; and meet applicable legal obligations. We will state the applicable purpose and legal basis at collection once confirmed by the operator and Egyptian counsel.
+We use information to create and secure accounts; provide profiles, collections and messaging; maintain carts; accept, confirm and deliver orders; verify payments and issue refunds; respond to support, return and privacy requests; operate, troubleshoot and protect the service; and meet legal obligations, in accordance with Egypt’s Personal Data Protection Law (Law 151/2020) and its Executive Regulations.
 
-**TODO(confirm):** approve a purpose-by-purpose lawful-basis schedule under Egypt’s Personal Data Protection Law, Law 151/2020 and its Executive Regulations, Decree 816/2025. Do not use account or checkout data for direct marketing merely because it was collected for service delivery.
+At launch we send transactional emails only, such as order confirmations, tracking and support replies. We will not send marketing emails unless you separately opt in, and every marketing email will let you unsubscribe.
 
 ## 4. Sharing
 
-Information may be shared as needed with the Next Pull services that handle accounts, commerce, content and storage, and with providers actually engaged for hosting, databases, object storage, social sign-in, payment, delivery, email, support or security. The repository evidences configurable Google/Facebook sign-in, S3-compatible storage (including DigitalOcean Spaces configuration), databases, an offline InstaPay payment module and optional Redis/event processing. It does not establish which providers are live, their legal entities, or all recipients.
+We share information only as needed to run the service, including with:
 
-We may also disclose information where required by applicable law or a valid legal process, or to protect users and the service, subject to legal review.
+- **Aramex**, our delivery partner, which receives the recipient name, phone, address and order details needed to deliver your parcel or collect a return;
+- **InstaPay and banks**, for payments and refunds you make or receive;
+- **Google or Facebook**, if you choose to sign in with them;
+- providers we use for hosting, databases, file storage and email.
 
-**TODO(confirm before publication):** name live processors/independent recipients, purposes, data categories, locations and links to their notices; confirm courier, bank/payment, email and hosting providers.
+We do not sell personal information. We may also disclose information where required by law or valid legal process, or where needed to protect users and the service.
 
 ## 5. International processing
 
-Some configured services may process information outside Egypt. Actual countries, provider entities and transfer arrangements have not been confirmed. Cross-border processing will be described and handled in accordance with applicable Egyptian requirements, including any required authorization, permit or safeguards. **TODO(confirm):** complete the transfer map and obtain Egyptian counsel approval before publication.
+Some of our hosting, storage, email or sign-in providers may process information outside Egypt. Where that happens, we handle the transfer in accordance with applicable Egyptian requirements. Contact help@next-pull.com for more information.
 
 ## 6. Retention
 
-We retain information for as long as needed for the purpose for which it is processed and any applicable legal, accounting, dispute or security requirement. We do not yet have verified retention periods for accounts, orders, messages, logs, backups or most media. Privacy export files are designed to expire after seven days; operational cleanup must be confirmed. **TODO(confirm):** publish a reviewed category-by-category schedule; do not interpret account deletion as immediate removal from every backup or legally retained transaction record.
+We keep information only for as long as needed for the purpose it was collected for, and for any applicable legal, accounting, dispute or security requirement. Order and payment records may be kept after an account is closed where the law requires it. Personal-data export files expire after seven days. Deleting an account does not immediately remove information from every backup; backups are overwritten over time.
 
 ## 7. Your choices and requests
 
-The collector app contains controls to update certain profile/preferences, request a personal-data export and request account deletion. Current implementation anonymizes some account fields and does not prove deletion across every commerce, content, message, backup or provider system. Requests may be subject to applicable legal exceptions and identity checks that are proportionate to the request.
+In the collector app you can update certain profile details and preferences, request a copy of your personal data and request account deletion. You may also email **help@next-pull.com** to ask about access, correction, deletion, objection, withdrawal of consent or other rights you have under Egyptian law.
 
-Contact **TODO(confirm): privacy contact** to ask about access, correction, deletion, objection, consent withdrawal or other applicable rights. Egyptian counsel must confirm the complete rights and process under Law 151/2020 and Decree 816/2025, including response timelines and any required regulator contact.
+We verify that you control the account (or, for guest orders, the order email and order number) before acting on a request. We acknowledge requests within two working days and complete them within the period required by law. Some requests may be limited by legal exceptions. See the Account Deletion and Data Rights policy for details.
 
 ## 8. Cookies and similar technologies
 
-The application uses cookies for sessions, authentication state and shopping-cart continuity. A cookie can contain or relate to an identifier. We have not confirmed every cookie deployed in production or whether external analytics/advertising tags are injected. See the separate Cookie Policy draft. Browser storage and tracking inventory require production verification.
+We use cookies for sign-in sessions, security and keeping your shopping cart. We do not use optional analytics or advertising tracking at launch. See the Cookie Policy.
 
 ## 9. Children
 
-The service has no age gate evidenced in the reviewed code. Egyptian law treats persons under 18 as children for purposes of the Child Law, but the correct age, guardian, data-consent and transaction rules for this service require legal confirmation. **TODO(confirm):** decide whether minors may register, buy, message or swap; implement the resulting safeguards before launch. Do not knowingly collect children’s data contrary to applicable requirements.
+Next Pull does not set a minimum age. If you are under 18, please use Next Pull with the knowledge and involvement of a parent or guardian, especially before placing an order or sharing personal details in messages. A parent or guardian who believes a child has shared personal information with us can contact help@next-pull.com.
 
 ## 10. Security
 
-Next Pull uses application controls for password hashing, authentication sessions, access tokens and request protections. No policy can guarantee absolute security. This draft makes no claim of certification, encryption coverage, incident-free operation or specific security standard. **TODO(confirm):** have the operator approve an accurate security summary and privacy incident contact.
+We protect accounts and data with measures such as password hashing, secure sessions, access tokens and request protections. No system is completely secure. Never send us your password, one-time codes or banking credentials. If you suspect unauthorized access to your account or a privacy incident, email help@next-pull.com.
 
 ## 11. Changes and contact
 
-We will update this policy when processing changes. Complete the legal operator, production domain and privacy contact above before publication.  
-**Contact:** TODO(confirm): approved privacy/contact details.
+We date and version this policy. If we make a material change, we will email affected customers and, where required, ask for renewed agreement.  
+**Contact:** help@next-pull.com

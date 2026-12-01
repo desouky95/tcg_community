@@ -88,6 +88,7 @@
   - [PLAT-005: Verify database setup](platform/plat-005-verify-database-setup.md)
   - [PLAT-006: Configure swap operations](platform/plat-006-configure-swap-operations.md)
   - [PLAT-008: Maintain Medusa admin session](platform/plat-008-maintain-medusa-admin-session.md)
+  - [PLAT-009: Export Medusa products](platform/plat-009-export-medusa-products.md)
 - **reviews**
   - [REV-001: View collector reviews](reviews/rev-001-view-collector-reviews.md)
   - [REV-002: Check review eligibility](reviews/rev-002-check-review-eligibility.md)

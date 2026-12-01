@@ -22,8 +22,8 @@ export default async function ShopPage({
     <section className="mx-auto max-w-360 px-gutter pb-24 pt-12 text-primary-500 sm:pt-16">
       <CommerceCustomerLink />
       <ListingHeader title="Shop" />
+      {/* Unkeyed: on filter changes the old results stay, dimmed, while the new ones load. */}
       <Suspense
-        key={JSON.stringify(filters)}
         fallback={
           <p className="mt-6" role="status">
             Loading products…

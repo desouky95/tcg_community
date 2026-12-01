@@ -1,151 +1,141 @@
 # Next Pull Terms and Conditions
 
-**Draft for business and Egyptian legal review — not approved for publication**  
-Version 0.1 · Proposed effective date: 27 November 2026  
-**Operator:** TODO(confirm): full legal name, legal form and commercial registration · **Country:** Egypt  
-**Website:** TODO(confirm): production domain · **Customer contact:** TODO(confirm): monitored contact details
-
-These draft terms describe features evidenced in the repository. They are not legal advice or a final offer. Complete every `TODO(confirm)` and have Egyptian counsel approve the Arabic controlling text, consumer terms and business identity before presenting these terms to users.
+Version 0.1 · Effective date: 1 December 2026  
+**Operator:** Next Pull, a business run by its owners in Egypt (not a registered company) · **Country:** Egypt  
+**Website:** next-pull.com · **Customer contact:** help@next-pull.com
 
 ## 1. About these terms
 
-These Terms apply when you use the Next Pull website, collector application, account, catalogue, checkout, collection tools, conversations, reviews or swap features. They should be presented clearly before account creation or order acceptance, with a record of the version accepted. **TODO(confirm):** identify the actual acceptance mechanism and version-recording capability. Merely publishing this document does not prove that a user accepted it.
+These Terms apply when you use the Next Pull website, collector app, account, catalogue, checkout, collection tools, conversations or reviews. By creating an account or placing an order, you agree to the version of these Terms shown at that time.
 
-“Next Pull”, “we” and “us” mean the operator identified above, once confirmed. “You” means a visitor, account holder, buyer, collector or other person using the service. “Consumer” has the meaning provided by applicable Egyptian consumer law.
+“Next Pull”, “we” and “us” mean the operator identified above. “You” means a visitor, account holder, buyer, collector or other person using the service. “Consumer” has the meaning given by Egyptian consumer law.
 
 ## 2. Service and business role
 
-Next Pull includes an online card catalogue/store with cart and checkout; individual-card or missing-list purchases; collector accounts and collection progress; reviews and conversations; and card swap proposals, including postal or in-person deal states. Availability can depend on product stock, configuration and service settings.
+Next Pull includes an online card catalogue and shop with cart and checkout; individual-card and missing-list purchases; collector accounts and collection progress; and reviews and conversations.
 
-The repository does not establish whether the operator is the seller of record for every product, operates a third-party marketplace, or facilitates peer-to-peer trades. **TODO(confirm):** specify the role for each transaction type and identify third-party sellers. These Terms must not make the operator’s legal role narrower than it is in practice.
+At launch, Next Pull sells its own stock and is the seller for every order placed in the shop. User-to-user swaps are not available at launch. We will publish swap-specific terms before enabling them.
 
-No NFT, blockchain-based collectible, digital ownership certificate, paid membership or subscription feature was evidenced. These Terms do not offer such a feature. **Business approval:** confirm that these offerings are not currently sold or enabled.
+We do not offer NFTs, blockchain collectibles, digital ownership certificates, paid memberships or subscriptions.
 
 ## 3. Eligibility and accounts
 
-You must provide accurate information and use the service lawfully. The application supports account registration and sign-in using email/mobile identifiers and password; configured social sign-in may also be available. Mobile OTP routes are currently wired to a disabled handler in repository source, and local email verification was not evidenced. Do not represent either verification method as active until confirmed.
+You must give accurate information and use the service lawfully. You can register and sign in with your email or mobile number and a password, or with Google or Facebook where offered.
 
-The service has no age gate in the reviewed code. Egyptian law treats persons under 18 as children, but the age at which a person may independently create an account, buy, message or swap requires legal advice. **TODO(confirm):** decide whether minors may use each feature and the guardian/consent safeguards. Until approved, do not state an unsupported minimum age or claim parental verification exists.
+Next Pull does not set a minimum age. If you are under 18, please use Next Pull with the knowledge and involvement of a parent or guardian, especially before placing an order.
 
-You are responsible for keeping your credentials private and for activity through your account, to the extent permitted by law. Tell TODO(confirm): account-security contact if you suspect unauthorized access. Do not share passwords or one-time codes. We may ask you to verify account control when reasonably needed to protect the account.
+Keep your password private. You are responsible for activity through your account to the extent permitted by law. If you suspect unauthorized access, email help@next-pull.com. Never share passwords or one-time codes. We may ask you to verify that you control the account when needed to protect it.
 
-Guest checkout is supported by the public storefront; a guest may provide contact and delivery information without creating a collector account. Order lookup, guest account rights and post-order access details require business confirmation.
+You can also check out as a guest without creating an account. For help with a guest order, email us from the order email address and include the order number.
 
 ## 4. Products, cards and listings
 
-We aim to show accurate product name, set, edition, language, condition, price, availability and other material details. Before ordering, review the specific listing and checkout total. Product images may be illustrative where the listing says so; any difference that could affect the purchase must be disclosed clearly.
+We aim to show accurate product name, set, edition, language, condition, price and availability. Review the listing and checkout total before ordering. Where images are illustrative, the listing will say so.
 
-Individual cards and cards in a missing-list product can be sold as separate items through the catalog/checkout flow. An item is available only if the listing and checkout indicate it can be purchased. The system has a “Coming Soon” product state that blocks purchase; a coming-soon listing is not an order or promise of availability.
+Individual cards and cards from a missing list can be bought as separate items. An item is available only if the listing and checkout let you buy it. “Coming Soon” products cannot be purchased; a coming-soon listing is not an offer or a promise of availability.
 
-Prices, currency, taxes, delivery charges and any other mandatory fee must be shown as required by law before you commit. Product availability and price can change before order acceptance, but a confirmed order is handled under the accepted offer and applicable law. **TODO(confirm):** identify the legal seller, invoice process, tax treatment, currency display and correction process.
+Prices are shown in Egyptian pounds (EGP), together with any applicable taxes and the EGP 140 shipping fee, before you place your order. We do not add undisclosed charges afterwards. If we find a price or listing error, we will contact you before processing the order.
 
 ### Authenticity and condition
 
-Listings should accurately identify a card’s edition/variant and condition, disclose known defects, and avoid unsupported claims of authentication, grading or provenance. The repository does not establish an independent authentication or professional grading service. A card described as genuine or graded must be supported by the seller’s evidence and the listing’s stated basis. **Business approval:** adopt a condition scale and counterfeit/complaint process.
+Listings state whether a product is sealed or opened, any known defects, and whether a card is graded. We do not claim independent authentication unless it has actually been performed.
 
 ### Sealed products and randomized contents
 
-If a listing is for an unopened sealed trading-card product, its contents may be randomized by the manufacturer. No particular player, card, rarity, insert or value is promised unless the listing expressly says so. This clause does not permit inaccurate descriptions, tampering or misrepresentation, and does not remove statutory rights for a defective, opened, counterfeit or misdescribed product. **TODO(confirm):** confirm whether sealed randomized products are currently sold and describe any product-specific odds only when verified by the product source.
+Where we sell unopened sealed trading-card products, their contents are randomized by the manufacturer. No particular player, card, rarity, insert or value is guaranteed. We publish odds only when the manufacturer provides them. This does not affect your rights for a defective, tampered, counterfeit or misdescribed product.
 
-### Collection tools and digital items
+### Collection tools
 
-Collection/checklist progress records items you mark or track; it is not proof of ownership, authentication, insurance or custody. No digital collectible or tokenized ownership functionality is evidenced. Do not infer that a collection entry transfers rights in physical or digital property.
+Collection and checklist progress records the items you mark or track. It is not proof of ownership, authentication, insurance or custody, and it does not transfer any rights in physical or digital property.
 
 ## 5. Orders, acceptance and cancellation
 
-Submitting an order is an offer to buy the listed items on the displayed terms. The repository supports cart and order placement, but the exact order acceptance message and order-review/correction process require confirmation. **TODO(confirm):** specify when a contract is formed and ensure order confirmation is sent in a durable form with the agreed items, price, delivery information and terms.
+Placing an order is an offer to buy the listed items on the terms shown. A contract is formed when we confirm your order by email:
 
-If an item is unavailable, a price or listing error is discovered, or payment cannot be confirmed, the seller should contact you and explain the available lawful options, including cancellation and refund where due. We will not retain payment for an order we cannot fulfil except where lawfully owed. This clause does not limit mandatory consumer protections.
+- **InstaPay orders** are confirmed after we verify your payment.
+- **Cash-on-delivery orders** are confirmed after a manual review.
 
-You may request cancellation through TODO(confirm): customer contact/channel. Whether cancellation is available after acceptance depends on applicable law, order status and the nature of the item. No blanket cancellation exclusion is created for opened products, pre-orders or digital content.
+The confirmation email lists the items, price, delivery details and these Terms; tracking details follow by email.
+
+If an item is unavailable, we will contact you. We will only send a partial order with your agreement; otherwise we cancel and refund. We never substitute items without your consent.
+
+You can cancel before dispatch by emailing help@next-pull.com, and prepaid orders are refunded in full within two working days of approval. After dispatch, your rights under Egyptian law apply.
 
 ## 6. Payment
 
-The codebase configures a custom offline payment provider for InstaPay/EGP. Other payment methods may appear only if enabled in the live checkout. The actual production payment methods and instructions must be confirmed. **TODO(confirm):** payment provider identity, currency, payment deadline, reconciliation, failed/duplicate payment handling, refund route and customer support contact.
+We accept **cash on delivery** and **InstaPay**.
 
-Follow the payment instructions shown for your order. Do not send full card or bank credentials through chat or support. An order may remain pending until payment is confirmed. If payment fails, is duplicated, or cannot be matched, contact TODO(confirm): payment support with the order reference, never a password or OTP. Applicable refund rights remain unaffected.
+For InstaPay, pay within two hours of ordering, then email your receipt and order number to help@next-pull.com. We check both your receipt and the incoming transfer. If payment arrives late, we review the order manually rather than cancelling it automatically.
+
+We will only ask for the transaction details needed to verify payment. Never send banking passwords, card details or one-time codes. If a payment is late, duplicated or cannot be matched, we will contact you to resolve it. Confirmed duplicate payments, and payments for cancelled orders, are refunded within two working days of approval.
 
 ## 7. Shipping, delivery and damaged shipments
 
-Checkout collects recipient name, phone and address and presents available fulfillment options. The production courier, destinations, charges, delivery ranges, tracking and damage/loss procedure are not established by repository evidence. The applicable listing and checkout should state the method, cost and delivery estimate before acceptance.
+We deliver across Egypt with Aramex for a flat EGP 140 per order. Estimated delivery is 3–5 working days (Sunday to Thursday, excluding Egyptian public holidays) after confirmation. This is an estimate, not a guaranteed date.
 
-Provide an accurate delivery address and contact number. We may share necessary recipient/order details with the delivery provider actually used. Report a missing, damaged or materially delayed parcel through TODO(confirm): delivery support channel, including the order reference and relevant evidence. This does not shorten any statutory right or delay remedy.
+Give an accurate delivery address and phone number. We share only the details Aramex needs. You can change the address before dispatch through support; after dispatch we will try to help but cannot guarantee a change.
 
-For agreed or estimated delivery dates and delayed delivery rights, applicable Egyptian consumer law controls. See the separate Shipping and Delivery Policy draft.
+We do not make a second delivery attempt. If delivery fails, we refund the full prepaid amount, including shipping. If a parcel is lost or damaged, email help@next-pull.com with your order number and photos; we handle the Aramex claim and offer a replacement or full refund after investigation. See the Shipping and Delivery Policy.
 
 ## 8. Refunds, returns and exchanges
 
-Consumer return, exchange, refund, defect, replacement and delay rights are governed by applicable Egyptian law, including the current Consumer Protection Law and regulations. The 2018 law text contains a general 14-day return/exchange right (Article 17), a 30-day remedy for defective/non-conforming goods (Article 21), and separate distance-contract rules (Articles 40–41). The return-cost interaction and applicability of exceptions require Egyptian counsel confirmation. The separate Refund and Return Policy must be read with the law and cannot waive mandatory rights.
+Your return, exchange, refund, defect, replacement and delay rights are governed by Egyptian consumer law, including the Consumer Protection Law and its regulations. Nothing in these Terms reduces those rights.
 
-No blanket exclusion applies to opened trading-card products, pre-orders, digital products or refunds under these Terms. Statutory packaging or other exceptions may apply only where the current law and product facts support them; verify each exception with counsel. Exchange or replacement may be required by law; no additional commercial exchange promise is made here.
-
-**TODO(confirm):** approved return request channel, destination, costs, inspection process, payment-specific refund steps and customer service details. Do not publish this section until it matches the operational process and the current amended Arabic law.
+For a faulty, damaged, incorrect, counterfeit or misdescribed product, email help@next-pull.com with your order number, the reason and photos. We arrange Aramex collection at our cost, inspect the product within 3–5 working days of receiving it, and give you the choice of a replacement or a refund. Refunds are paid by InstaPay, or another agreed transfer method, within two working days of approval. See the Refund and Return Policy.
 
 ## 9. Pre-orders
 
-Some catalog items may be designated as pre-order or coming soon. “Coming Soon” items cannot be purchased through the configured checkout workflow. Where an actual pre-order can be placed, its listing must state expected release/dispatch timing, item details, price, payment/deposit terms and what happens if supply or timing changes.
+Pre-orders are not available at launch, and “Coming Soon” products cannot be purchased. See the Pre-order Policy.
 
-No deposit, release estimate, non-refundable payment, cancellation restriction or guaranteed date is created by these Terms. Pre-orders remain subject to mandatory cancellation, delay, refund and consumer rights. See the separate Pre-order Policy. **TODO(confirm):** confirm the currently enabled pre-order flow and per-listing commercial rules.
+## 10. Collector swaps
 
-## 10. Collector swaps and disputes
-
-The collector API supports conversations and swap deals, including postal/in-person types, acceptance, shipment tracking/photo fields, receipt confirmation and QR scan states. These features help participants coordinate; repository evidence does not establish that Next Pull holds cards, guarantees delivery, authenticates cards, collects swap payment, insures shipments or adjudicates disputes.
-
-Before agreeing, participants should confirm the items, condition, exchange, delivery method, costs and contact arrangements. Share delivery details privately and only as needed. Do not send a card until you understand the other participant’s proposal. For a dispute, contact TODO(confirm): community support/reporting channel. Any platform review or mediation is available only if the operator confirms it; no outcome is guaranteed here.
-
-**TODO(confirm):** state whether swaps are user-to-user, what moderation/support is actually provided, and whether postal labels, insurance or in-person safety features exist. Do not present tracking/photo or QR deal states as proof of successful delivery or authenticity.
+User-to-user swaps are not available at launch. Any swap-related screens are not an offer of a swap service. We will publish swap terms and safety guidance before enabling swaps.
 
 ## 11. User content and conduct
 
-You retain rights you hold in content you submit. You give the operator a limited, non-exclusive permission to host, reproduce, display and transmit that content only as reasonably needed to operate the features you use, subject to your settings and applicable law. **Counsel review required:** confirm this license, duration, territory, sublicense to infrastructure providers, and treatment after deletion. This draft grants no advertising or unrelated commercial use.
+You keep the rights you hold in content you submit. You give us a limited, non-exclusive permission to host, reproduce, display and transmit that content only as needed to operate the features you use. We will not use your content for unrelated advertising without your permission.
 
-Do not post unlawful, infringing, counterfeit, fraudulent, harassing, threatening, exploitative or privacy-invasive content; impersonate others; misuse another person’s data; manipulate listings or reviews; spam or scam collectors; interfere with service security; or use the service for unsafe contact, particularly with children. See the separate Acceptable Use Policy and Community Guidelines.
+Do not post unlawful, infringing, counterfeit, fraudulent, harassing, threatening, exploitative or privacy-invasive content; impersonate others; misuse another person’s data; manipulate listings or reviews; spam or scam collectors; interfere with service security; or use the service for unsafe contact, particularly with children. See the Acceptable Use Policy and Community Guidelines.
 
-The application supports reviews, messages, swaps and CMS media. The repository does not establish a complete report, moderation, appeals or takedown workflow. **TODO(confirm):** contact/report method, review process, urgent child-safety escalation, content retention, and enforcement discretion before promising them.
+Report content or behavior to help@next-pull.com. We review reports manually and handle safety issues first.
 
 ## 12. Intellectual property
 
-Next Pull and its licensors retain rights in the service software, branding and original site materials. Product names, card artwork, publisher/league/team names, logos and third-party marks may belong to their respective owners. Their appearance identifies products or rights-holders and does not imply endorsement or a partnership unless expressly stated.
+Next Pull and its licensors keep their rights in the service software, branding and original site materials. Product names, card artwork, publisher, league and team names, logos and other marks belong to their owners. Their appearance identifies products and does not imply endorsement or partnership unless stated. We use product images that we own, have licensed, or are otherwise authorized to use.
 
-You must have permission to upload or use images, scans, artwork and other content. Report suspected infringement to TODO(confirm): rights-holder contact, with identification of the work and listing. **TODO(confirm):** identify Next Pull-owned marks and approved image sources; establish a rights-notice process with counsel. This clause does not determine statutory intermediary liability.
+You must have permission to upload images, scans, artwork and other content. Report suspected infringement to help@next-pull.com, identifying the work and the listing.
 
 ## 13. Privacy
 
-Personal information is handled as described in the separate Privacy Policy, Cookie Policy and Account Deletion and Data Rights Policy drafts. Those documents remain drafts with unconfirmed operator, processors, locations, retention periods and contact details. Do not treat these Terms as consent to unrelated processing or marketing.
+We handle personal information as described in the Privacy Policy, Cookie Policy and Account Deletion and Data Rights policy. These Terms are not consent to unrelated processing or marketing.
 
 ## 14. Suspension and termination
 
-We may restrict access where reasonably necessary to address suspected fraud, security threats, unlawful conduct, serious policy violations or legal requirements, and should provide an explanation and review route where appropriate and lawful. The repository does not evidence a complete suspension, notice, appeal or termination procedure. **TODO(confirm):** define grounds, notice, urgent exceptions, review and treatment of open orders/swaps.
+We may restrict access where reasonably necessary to deal with suspected fraud, security threats, unlawful conduct, serious policy violations or legal requirements. Where appropriate, we will explain the restriction, and you can appeal by emailing help@next-pull.com. A restriction will not stop us from supporting your open orders.
 
-You may stop using the service and request account deletion using the available account controls or the contact in the account-rights policy. Account deletion does not automatically cancel an accepted order or establish erasure of records that must lawfully be retained. Consumer rights continue after account closure.
+You can stop using the service and request account deletion at any time. Deleting your account does not cancel a confirmed order, and some records may be kept where the law requires it. Your consumer rights continue after your account closes.
 
 ## 15. Service changes and availability
 
-Features may be changed or unavailable because of maintenance, stock, configuration or operational needs. We do not promise uninterrupted availability. Where a change materially affects an accepted order or a user’s rights, we will handle it under the contract and applicable law. **TODO(confirm):** identify notification channels and process for material changes; repository evidence does not establish email/push notice capability for terms updates.
+Features may change or be unavailable because of maintenance, stock or operational needs. We do not promise uninterrupted availability. If a change materially affects a confirmed order or your rights, we will handle it under your order and the law.
 
 ## 16. Liability and mandatory rights
 
-Nothing in these Terms excludes or limits a right or liability that cannot lawfully be excluded or limited, including mandatory consumer remedies. Subject to that rule, the operator is responsible for obligations imposed on it by applicable law and the specific accepted transaction.
+Nothing in these Terms excludes or limits a right or liability that cannot lawfully be excluded or limited, including your mandatory consumer remedies. We are responsible for the obligations the law and your confirmed order place on us.
 
-We do not warrant that collector records prove ownership, that a card will increase in value, that a swap participant will perform, or that a third-party service will remain available. These statements do not remove responsibility for our own representations, statutory duties, or a seller’s obligations.
-
-**Egyptian counsel must draft and approve any further liability cap, damages exclusions, indemnity or warranty disclaimer.** No monetary cap or broad exclusion is inserted because the operator identity, business model and enforceability have not been established.
+We do not promise that collection records prove ownership, that a card will increase in value, or that a third-party service will always be available. This does not remove our responsibility for our own statements or legal duties.
 
 ## 17. Governing law and disputes
 
-Egypt is Next Pull’s primary target market, but the legal operator and chosen forum have not been identified. These Terms are intended to operate subject to mandatory laws applicable to the transaction and consumer. **TODO(confirm):** Egyptian counsel to select governing-law wording, competent courts, complaint escalation and any legally valid dispute process. No arbitration or class-action waiver is included.
+These Terms are governed by the laws of the Arab Republic of Egypt. If you have a complaint, email help@next-pull.com first; we aim to reply within two working days. This does not affect your right to contact the Egyptian Consumer Protection Agency or the competent Egyptian courts.
 
 ## 18. Changes to these Terms
 
-We should date and version material changes and show the current version before users accept an order or continue using an affected account feature. Whether users must re-accept depends on the change and applicable law. **TODO(confirm):** approved notice channel, lead time, re-consent mechanism, archived versions and acceptance logs; do not claim notices are sent until implemented.
+We date and version these Terms and keep earlier versions. If we make a material change, we will email affected customers and, where required, ask you to accept the new version before you continue.
 
 ## 19. Other provisions and contact
 
-If one clause cannot be enforced, the remaining clauses continue only to the extent permitted by law. These Terms, the listing and the order confirmation should be read together, with mandatory law prevailing over inconsistent wording.
+If any clause cannot be enforced, the rest of these Terms continue to apply as far as the law allows. These Terms, the product listing and your order confirmation should be read together; mandatory law prevails over any inconsistent wording. If the Arabic and English versions differ, the Arabic version prevails.
 
-**Operator/legal name:** TODO(confirm)  
-**Commercial registration / address:** TODO(confirm as required)  
-**Customer support:** TODO(confirm)  
-**Legal notices:** TODO(confirm)
-
-**Publication gate:** complete all confirmations; reconcile these Terms with all policies in `docs/legal/policies/`; obtain Egyptian legal review of Arabic and English texts and the consumer checkout flow.
+**Operator:** Next Pull  
+**Customer support, payments, returns and legal notices:** help@next-pull.com

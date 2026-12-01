@@ -86,6 +86,7 @@ export async function resolveProductIds(
 
   switch (entity) {
     case "product":
+    case "product-attributes":
       return ids;
     case "product-variant":
       return relatedProductIds(
@@ -118,6 +119,24 @@ export async function resolveProductIds(
       return relatedProductIds(
         query,
         "product_tag",
+        ["products.id"],
+        ids,
+        (row) => (row.products ?? []).map((product: any) => product?.id),
+        deleted,
+      );
+    case "product-collection":
+      return relatedProductIds(
+        query,
+        "product_collection",
+        ["products.id"],
+        ids,
+        (row) => (row.products ?? []).map((product: any) => product?.id),
+        deleted,
+      );
+    case "product-type":
+      return relatedProductIds(
+        query,
+        "product_type",
         ["products.id"],
         ids,
         (row) => (row.products ?? []).map((product: any) => product?.id),

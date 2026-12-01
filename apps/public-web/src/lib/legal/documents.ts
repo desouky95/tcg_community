@@ -19,7 +19,7 @@ export async function legalDocument(slug: LegalSlug, locale: LegalLocale, previe
   const title = markdown.match(/^# (.+)$/m)?.[1];
   const version = markdown.match(/(?:Version|الإصدار)\s+([\d.]+)/)?.[1];
   if (!title || !version) throw new Error(`Invalid legal document: ${slug}/${locale}`);
-  const publishable = !!approved && !!process.env.NEXT_PUBLIC_STOREFRONT_URL && version === approved.version && !/TODO\(confirm\)|غير معتمدة للنشر|not approved for publication/i.test(markdown);
+  const publishable = !!approved && version === approved.version && !/TODO\(confirm\)|غير معتمدة للنشر|not approved for publication/i.test(markdown);
   if (!allowPreview && !publishable) return null;
   const sections = [...markdown.matchAll(/^## (.+)$/gm)].map((match, index) => ({
     id: `section-${index + 1}`,

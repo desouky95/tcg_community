@@ -1,21 +1,23 @@
 # Acceptable Use Policy
 
-**Draft for legal review — not approved for publication** · Version 0.1 · Proposed effective date: 27 November 2026
+Version 0.1 · Effective date: 1 December 2026
 
-This policy applies when using Next Pull accounts, collections, reviews, messages, swaps, marketplace and uploads. TODO(confirm): identify the legal operator and support/reporting contact.
+This policy applies when you use Next Pull accounts, collections, reviews, messages, the shop and uploads. Report problems to help@next-pull.com.
 
 You must not:
 
 - break applicable law or infringe another person’s rights;
-- impersonate a person, seller, rights-holder or Next Pull, or provide materially deceptive account/listing information;
-- list or trade counterfeit, stolen, unsafe or materially misdescribed cards/items;
-- upload or distribute content without the necessary rights, or content that is unlawful, threatening, harassing, abusive, exploitative or exposes another person’s private information;
-- use messaging or swap features for spam, scams, coercion, unwanted solicitation or unsafe contact, especially with children;
-- interfere with service security or availability, access another person’s account, evade access controls, scrape restricted data, or send malware;
-- misuse personal information received through a transaction, message or swap.
+- impersonate a person, rights-holder or Next Pull, or give materially false account information;
+- offer or trade counterfeit, stolen, unsafe or misdescribed cards or items;
+- upload or share content without the necessary rights, or content that is unlawful, threatening, harassing, abusive, exploitative or exposes someone’s private information;
+- use messaging for spam, scams, pressure, unwanted solicitation or unsafe contact, especially with children;
+- interfere with the security or availability of the service, access another person’s account, get around access controls, scrape restricted data or send malware;
+- misuse personal information you receive through an order or a message.
 
-Share only information needed for a transaction. Do not post payment credentials, passwords, one-time codes, identity documents, or another person’s address/phone publicly. Use official order/payment instructions; Next Pull’s repository currently evidences an offline InstaPay option, but live methods must be confirmed.
+Share only the information you need to. Do not post payment credentials, passwords, one-time codes, identity documents, or anyone’s address or phone number publicly. Pay only using the official payment instructions shown for your order (cash on delivery or InstaPay).
 
-We may review reports and take proportionate action, including removing content or restricting access, subject to applicable law and fair review. The repository does not establish a complete reporting, appeals, moderation or enforcement process. **TODO(confirm):** reporting channels, urgent safety process, appeal method, response commitments and seller verification model.
+## Reports and enforcement
 
-This policy does not reduce consumer rights or determine Next Pull’s legal responsibility for user content. Governing law, dispute process and operator identity require counsel confirmation.
+Send reports to help@next-pull.com. We review reports manually and handle safety issues first. We may remove content or restrict accounts in proportion to the problem and, where appropriate, explain why. You can appeal a restriction by emailing help@next-pull.com. A restriction will not prevent us from supporting your open orders.
+
+This policy does not reduce your consumer rights.

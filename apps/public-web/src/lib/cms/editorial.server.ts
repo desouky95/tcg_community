@@ -4,10 +4,35 @@ import { z } from "zod";
 import { strapiApiOrigin } from "../clients/strapi.server";
 
 const blocks = z.array(z.record(z.string(), z.unknown()));
+const media = z.object({
+  url: z.string(),
+  alternativeText: z.string().nullish(),
+  width: z.number().nullish(),
+  height: z.number().nullish(),
+});
+const section = z.discriminatedUnion("__component", [
+  z.object({
+    __component: z.literal("editorial.markdown"),
+    id: z.number(),
+    bodyEn: z.string().nullish(),
+    bodyAr: z.string().nullish(),
+  }),
+  z.object({
+    __component: z.literal("editorial.products"),
+    id: z.number(),
+    headingEn: z.string().nullish(),
+    headingAr: z.string().nullish(),
+    products: z.array(z.object({ medusaId: z.string() })).nullish(),
+  }),
+]);
 const editorialEntry = z.object({
+  documentId: z.string(),
   titleEn: z.string(),
   titleAr: z.string(),
   slug: z.string(),
+  publishedAt: z.iso.datetime().nullish(),
+  cover: media.nullish(),
+  sections: z.array(section).nullish(),
   contentEn: blocks.nullish(),
   contentAr: blocks.nullish(),
   markdownEn: z.string().nullish(),
@@ -16,9 +41,12 @@ const editorialEntry = z.object({
 
 export type EditorialEntry = z.infer<typeof editorialEntry>;
 
-const blogPost = editorialEntry.pick({ titleEn: true, titleAr: true, slug: true }).extend({
+const blogPost = editorialEntry.pick({ titleEn: true, titleAr: true, slug: true, cover: true }).extend({
   publishedAt: z.iso.datetime(),
+  excerptEn: z.string().nullish(),
+  excerptAr: z.string().nullish(),
 });
+export type BlogPostSummary = z.infer<typeof blogPost>;
 const blogPage = z.object({
   data: z.array(blogPost),
   meta: z.object({ pagination: z.object({ pageCount: z.number().int().nonnegative() }) }),
@@ -45,6 +73,9 @@ export async function getEditorialEntry(
   const response = await fetchPublishedEditorial(kind === "page" ? "pages" : "blogs", {
     "filters[slug][$eq]": slug,
     "pagination[pageSize]": "1",
+    "populate[sections][on][editorial.markdown]": "true",
+    "populate[sections][on][editorial.products][populate][products][fields][0]": "medusaId",
+    ...(kind === "blog" && { "populate[cover][fields]": "url,alternativeText,width,height" }),
   });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Strapi ${kind} request failed (${response.status})`);
@@ -62,7 +93,8 @@ export async function getPublishedBlogPosts() {
   let pageCount = 1;
   for (let page = 1; page <= pageCount; page++) {
     const response = await fetchPublishedEditorial("blogs", {
-      fields: "titleEn,titleAr,slug,publishedAt",
+      fields: "titleEn,titleAr,slug,publishedAt,excerptEn,excerptAr",
+      "populate[cover][fields]": "url,alternativeText,width,height",
       sort: "publishedAt:desc,slug:asc",
       "pagination[page]": String(page),
       "pagination[pageSize]": "100",

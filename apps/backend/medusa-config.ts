@@ -78,6 +78,11 @@ module.exports = defineConfig({
             options: {
               providers: [
                 {
+                  resolve: "@medusajs/medusa/notification-local",
+                  id: "local",
+                  options: { channels: ["feed"] },
+                },
+                {
                   resolve: "./src/modules/resend",
                   id: "next-pull-resend",
                   options: {
@@ -175,6 +180,9 @@ module.exports = defineConfig({
         baseUrl: process.env.BACKEND_VITE_CARD_CATALOG_URL,
         apiKey: process.env.BACKEND_VITE_CARD_CATALOG_API_KEY,
       },
+    },
+    {
+      resolve: "./src/modules/product-attribute",
     },
     {
       resolve: "./src/modules/nextpull-user",

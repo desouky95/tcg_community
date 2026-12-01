@@ -6,7 +6,9 @@ import type { HttpTypes } from "@medusajs/types";
 import { sdk } from "../clients/medusa";
 import { getCachedStoreRegion } from "./product-detail.server";
 import { listDefaultBrowseProducts } from "./product-browse.server";
+import { searchProducts } from "./product-search";
 import {
+  attributeFilter,
   filterCollectionProducts,
   PAGE_SIZE,
   requiresFullCollection,
@@ -113,7 +115,44 @@ export async function listFilterOptions() {
   };
 }
 
-/** Price and inventory filtering must see every product; native ordering can page at the API. */
+const indexedOrders: Record<string, NonNullable<HttpTypes.StoreSearchQuery["pagination"]>["order"]> = {
+  newest: { created_at: "DESC" },
+  oldest: { created_at: "ASC" },
+  title: { title: "ASC" },
+  "-title": { title: "DESC" },
+};
+
+export type IndexFilters = NonNullable<HttpTypes.StoreSearchQuery["filters"]>;
+
+async function listIndexedProducts(
+  index: IndexFilters,
+  base: Pick<HttpTypes.StoreProductListParams, "category_id" | "collection_id" | "region_id" | "fields">,
+  sort: string,
+  take: number,
+  skip: number,
+) {
+  const { hits, metadata } = await searchProducts<{ id: string }>({
+    fields: ["id"],
+    filters: index,
+    pagination: { take, skip, order: indexedOrders[sort] },
+    search_options: { count: "exact" },
+  });
+  const ids = hits.map(({ id }) => id);
+  const products = ids.length
+    ? (await sdk.store.product.list({ ...base, id: ids, limit: ids.length })).products
+    : [];
+  const byId = new Map(products.map((product) => [product.id, product]));
+  return {
+    products: ids.flatMap((id) => {
+      const product = byId.get(id);
+      return product ? [product] : [];
+    }),
+    count: metadata.count ?? skip + hits.length,
+    scanned: hits.length,
+  };
+}
+
+/** Price, inventory and native scope filters need the full set of matching products. */
 export async function listProductResults(
   filters: import("./collection-queries").CollectionFilters,
   scope: { category_id?: string[]; collection_id?: string[] } = {},
@@ -133,11 +172,18 @@ export async function listProductResults(
         min: "",
         max: "",
         sort: ["price", "-price"].includes(filters.sort)
-          ? "newest"
+          ? filters.q ? "relevance" : "newest"
           : filters.sort,
       }
     : filters;
-  const requiresAll = !invalidRange && requiresFullCollection(effective);
+  const { q } = effective;
+  const and = attributeFilter(effective.attr);
+  const index: IndexFilters | undefined =
+    q || and.length ? { ...(q ? { q } : {}), ...(and.length ? { $and: and } : {}) } : undefined;
+  // Index hits are narrowed again by the Store API scope, so a page of hits can shrink.
+  const requiresAll =
+    (!invalidRange && requiresFullCollection(effective)) ||
+    (index && (scope.category_id?.length || scope.collection_id?.length));
   const fields = region
     ? "*variants.calculated_price,+variants.inventory_quantity,+metadata,*type"
     : "+variants.inventory_quantity,+metadata,*type";
@@ -152,19 +198,21 @@ export async function listProductResults(
   if (requiresAll) {
     const all: HttpTypes.StoreProduct[] = [];
     for (let offset = 0; ;) {
-      const result = await sdk.store.product.list({
-        ...base,
-        limit: 100,
-        offset,
-      });
+      const result = index
+        ? await listIndexedProducts(index, base, effective.sort, 100, offset)
+        : await sdk.store.product.list({ ...base, limit: 100, offset });
       all.push(...result.products);
-      offset += result.products.length;
-      if (!result.products.length || offset >= result.count) break;
+      const scanned = "scanned" in result ? result.scanned : result.products.length;
+      offset += scanned;
+      if (!scanned || offset >= result.count) break;
     }
     const unique = [
       ...new Map(all.map((product) => [product.id, product])).values(),
     ];
-    const matched = filterCollectionProducts(unique, effective);
+    const matched = filterCollectionProducts(
+      unique,
+      invalidRange ? { ...effective, min: "", max: "", availability: "" } : effective,
+    );
     const page = Math.min(
       effective.page,
       Math.max(1, Math.ceil(matched.length / PAGE_SIZE)),
@@ -198,24 +246,25 @@ export async function listProductResults(
         "-title": "-title",
       } as Record<string, string>
     )[effective.sort] ?? "-created_at";
-  let page = effective.page;
-  let result = page === 1 && effective.sort === "newest" && !invalidRange
-    ? await listDefaultBrowseProducts(base)
-    : await sdk.store.product.list({
+  const loadPage = (page: number) => {
+    const offset = (page - 1) * PAGE_SIZE;
+    if (index) return listIndexedProducts(index, base, effective.sort, PAGE_SIZE, offset);
+    if (page === 1 && effective.sort === "newest" && !invalidRange) {
+      return listDefaultBrowseProducts(base);
+    }
+    return sdk.store.product.list({
         ...base,
         order,
         limit: PAGE_SIZE,
-        offset: (page - 1) * PAGE_SIZE,
+        offset,
       });
+  };
+  let page = effective.page;
+  let result = await loadPage(page);
   const lastPage = Math.max(1, Math.ceil(result.count / PAGE_SIZE));
   if (page > lastPage) {
     page = lastPage;
-    result = await sdk.store.product.list({
-      ...base,
-      order,
-      limit: PAGE_SIZE,
-      offset: (page - 1) * PAGE_SIZE,
-    });
+    result = await loadPage(page);
   }
   return {
     products: result.products,
@@ -236,4 +285,63 @@ export async function listProductResults(
     ),
     invalidRange,
   };
+}
+
+export type AttributeFacet = {
+  handle: string;
+  label: string;
+  values: { value: string; count: number }[];
+};
+
+async function listAttributeDefinitions() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  const { product_attributes } = await sdk.client.fetch<{
+    product_attributes: { handle: string; label: string }[];
+  }>("/store/product-attributes");
+  return product_attributes;
+}
+
+/**
+ * Attribute values with product counts for the current search and scope. Each
+ * attribute with a selection is counted without its own selection, so sibling
+ * values stay visible; all queries go in one `/store/search` round-trip.
+ * shortcut: the index stores category names and collection titles, so scope matches by name; index IDs if names collide.
+ */
+export async function listAttributeFacets(
+  filters: import("./collection-queries").CollectionFilters,
+  scope: IndexFilters[],
+): Promise<AttributeFacet[]> {
+  const definitions = await listAttributeDefinitions();
+  if (!definitions.length) return [];
+  const selected = [...new Set(filters.attr.map((item) => item.slice(0, item.indexOf(":"))))];
+  const query = (skip?: string) => {
+    const and = [...scope, ...attributeFilter(filters.attr, skip)];
+    return {
+      entity: "product",
+      fields: ["id"],
+      filters: { ...(filters.q ? { q: filters.q } : {}), ...(and.length ? { $and: and } : {}) },
+      pagination: { take: 1 },
+      search_options: { facets: [{ field: "attributes", limit: 1000, sort: "count" as const }] },
+    };
+  };
+  const { results } = await sdk.client.fetch<HttpTypes.StoreSearchResponse<{ id: string }>>(
+    "/store/search",
+    { method: "POST", body: { queries: [query(), ...selected.map(query)] } },
+  );
+  const counts = new Map<string, { value: string; count: number }[]>();
+  results.forEach((result, position) => {
+    const own = selected[position - 1];
+    const facet = result.facets?.attributes;
+    for (const { value, count } of facet?.type === "value" ? facet.values : []) {
+      const handle = value.slice(0, value.indexOf(":"));
+      // Unselected attributes read the fully filtered query; selected ones read their own.
+      if (own ? handle !== own : selected.includes(handle)) continue;
+      counts.set(handle, [...(counts.get(handle) ?? []), { value: value.slice(handle.length + 1), count }]);
+    }
+  });
+  return definitions.flatMap(({ handle, label }) => {
+    const values = counts.get(handle);
+    return values?.length ? [{ handle, label, values }] : [];
+  });
 }

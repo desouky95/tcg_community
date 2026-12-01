@@ -1,8 +1,11 @@
-import { createElement, type ReactNode } from "react";
-import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
+import { createElement, Suspense, type ReactNode } from "react";
 import type { EditorialEntry } from "../lib/cms/editorial.server";
+import { EditorialMarkdown, proseClassName } from "./editorial/editorial-markdown";
+import { ProductRail, ProductRailFallback } from "./editorial/product-rail";
+import { safeHref, safeImage } from "./editorial/safe-url";
 
-type Props = { entry: EditorialEntry; locale: "en" | "ar" };
+type Locale = "en" | "ar";
+type Props = { entry: EditorialEntry; locale: Locale; kind: "page" | "blog"; comments?: ReactNode };
 type Block = {
   type: string;
   text?: string;
@@ -12,25 +15,6 @@ type Block = {
   children?: Block[];
   image?: { url: string; alternativeText?: string | null; width?: number; height?: number };
 };
-
-function safeHref(value: string) {
-  if (value.startsWith("/") && !value.startsWith("//")) return value;
-  try {
-    const url = new URL(value);
-    return ["https:", "http:", "mailto:"].includes(url.protocol) ? url.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function safeImage(value: string) {
-  try {
-    const url = new URL(value, process.env.NEXT_PUBLIC_STRAPI_API_URL || "http://localhost:1337");
-    return ["https:", "http:"].includes(url.protocol) ? url.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 function renderBlock(block: Block, key: string): ReactNode {
   const children = block.children?.map((child, index) => renderBlock(child, `${key}-${index}`));
@@ -64,34 +48,128 @@ function renderBlock(block: Block, key: string): ReactNode {
   }
 }
 
-export function EditorialContent({ entry, locale }: Props) {
+function blockText(blocks: Block[]): string {
+  return blocks.map((b) => b.text ?? blockText(b.children ?? [])).join(" ");
+}
+
+/** Locale value when it has content, otherwise the other locale's. */
+function pick<T>(locale: Locale, en: T | null | undefined, ar: T | null | undefined, filled: (v: T) => boolean) {
+  const [first, second] = locale === "ar" ? [ar, en] : [en, ar];
+  return first != null && filled(first) ? first : second != null && filled(second) ? second : undefined;
+}
+const hasText = (v: string) => v.trim().length > 0;
+
+const markdownLine = /^\s*(#{1,6}\s|[-*+]\s|>\s?|\d+\.\s|\||```|---\s*$)/;
+
+/** Editors paste Markdown into the Blocks editor; it arrives as plain-text paragraphs, one per line. */
+function pastedMarkdown(blocks: Block[]) {
+  const lines = blocks.map((b) =>
+    b.type === "paragraph" && b.children?.every((c) => c.type === "text" && Object.keys(c).every((k) => k === "type" || k === "text"))
+      ? b.children.map((c) => c.text ?? "").join("")
+      : null,
+  );
+  if (lines.some((l) => l === null) || !lines.some((l) => markdownLine.test(l!))) return undefined;
+  return lines.join("\n");
+}
+
+/** Language a picked value came from, so fallback text keeps its own lang/dir. */
+function sourceLocale(locale: Locale, value: unknown, en: unknown): Locale {
+  return value === en ? "en" : value === undefined ? locale : "ar";
+}
+
+function legacyBody(entry: EditorialEntry, locale: Locale): { md?: string; blocks?: Block[]; lang: Locale } {
+  const other: Locale = locale === "ar" ? "en" : "ar";
+  const of = (l: Locale) => l === "ar"
+    ? { md: entry.markdownAr, blocks: entry.contentAr }
+    : { md: entry.markdownEn, blocks: entry.contentEn };
+  const asBody = (blocks: Block[], lang: Locale) => {
+    const md = pastedMarkdown(blocks);
+    return md ? { md, lang } : { blocks, lang };
+  };
+  for (const lang of [locale, other]) {
+    const { md, blocks } = of(lang);
+    if (md && hasText(md)) return { md, lang };
+    if (blocks?.length) return asBody(blocks as Block[], lang);
+  }
+  return { blocks: [], lang: locale };
+}
+
+function readMinutes(text: string) {
+  return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 200));
+}
+
+function readTimeLabel(minutes: number, locale: Locale) {
+  if (locale === "en") return `${minutes} min read`;
+  const n = new Intl.NumberFormat("ar-EG").format(minutes);
+  if (minutes === 1) return "قراءة في دقيقة";
+  if (minutes === 2) return "قراءة في دقيقتين";
+  return `قراءة في ${n} ${minutes <= 10 ? "دقائق" : "دقيقة"}`;
+}
+
+export function EditorialContent({ entry, locale, kind, comments }: Props) {
   const title = locale === "ar" ? entry.titleAr : entry.titleEn;
-  const markdown = locale === "ar" ? entry.markdownAr : entry.markdownEn;
-  const content = (locale === "ar" ? entry.contentAr : entry.contentEn) ??
-    (locale === "ar" ? entry.contentEn : entry.contentAr) ?? [];
+  const sections = entry.sections ?? [];
+  const legacy = sections.length ? undefined : legacyBody(entry, locale);
+
+  const readingText = legacy
+    ? legacy.md ?? blockText(legacy.blocks ?? [])
+    : sections.map((s) => (s.__component === "editorial.markdown" ? pick(locale, s.bodyEn, s.bodyAr, hasText) ?? "" : "")).join(" ");
+  const published = kind === "blog" && entry.publishedAt ? new Date(entry.publishedAt) : undefined;
 
   return (
-    <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto max-w-360 px-gutter py-12 text-foreground sm:py-20">
-      <article className="mx-auto max-w-[75ch]">
-        <h1 className="mb-10 border-b border-wax-line pb-8 font-display text-4xl font-bold leading-tight sm:text-6xl">{title}</h1>
-        <div className="space-y-5 leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-s-2 [&_blockquote]:border-wax-line [&_blockquote]:ps-5 [&_h2]:pt-6 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:pt-4 [&_h3]:text-2xl [&_h3]:font-semibold [&_img]:h-auto [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:ps-5 [&_pre]:overflow-x-auto [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:ps-5">
-          {markdown?.trim() ? (
-            <ReactMarkdown
-              skipHtml
-              components={{ h1: ({ children }) => <h2>{children}</h2> }}
-              urlTransform={(url, key) =>
-                key === "src" && url.startsWith("/uploads/")
-                  ? safeImage(url)
-                  : defaultUrlTransform(url)
-              }
-            >
-              {markdown}
-            </ReactMarkdown>
-          ) : (
-            content.map((block, index) => renderBlock(block as Block, String(index)))
+    <div
+      lang={locale}
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      className="mx-auto max-w-360 px-gutter py-12 text-foreground selection:bg-signature-lime-300 selection:text-primary-500 sm:py-20"
+    >
+      <article>
+        <header className="mx-auto mb-12 max-w-[68ch] border-b border-wax-line pb-8 sm:mb-14 sm:pb-10">
+          <h1 className="font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.02] font-bold tracking-[-0.03em] text-balance wrap-anywhere">
+            {title}
+          </h1>
+          {published && (
+            <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-sm font-semibold text-muted-foreground tabular-nums">
+              <time dateTime={entry.publishedAt!}>
+                {new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+                  dateStyle: "long",
+                  timeZone: "Africa/Cairo",
+                }).format(published)}
+              </time>
+              <span aria-hidden="true" className="size-1 rounded-full bg-current" />
+              <span>{readTimeLabel(readMinutes(readingText), locale)}</span>
+            </p>
           )}
-        </div>
+        </header>
+
+        {legacy ? (
+          <div lang={legacy.lang} dir={legacy.lang === "ar" ? "rtl" : "ltr"} className={`mx-auto max-w-[68ch] ${proseClassName}`}>
+            {legacy.md ? <EditorialMarkdown>{legacy.md}</EditorialMarkdown> : legacy.blocks?.map((b, i) => renderBlock(b, String(i)))}
+          </div>
+        ) : (
+          sections.map((section) => {
+            if (section.__component === "editorial.markdown") {
+              const body = pick(locale, section.bodyEn, section.bodyAr, hasText);
+              const lang = sourceLocale(locale, body, section.bodyEn);
+              return body ? (
+                <div key={`md-${section.id}`} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`mx-auto max-w-[68ch] not-first:mt-6 ${proseClassName}`}>
+                  <EditorialMarkdown>{body}</EditorialMarkdown>
+                </div>
+              ) : null;
+            }
+            const ids = (section.products ?? []).map((p) => p.medusaId);
+            return ids.length ? (
+              <Suspense key={`products-${section.id}`} fallback={<ProductRailFallback />}>
+                <ProductRail
+                  heading={pick(locale, section.headingEn, section.headingAr, hasText)}
+                  medusaIds={ids}
+                  locale={locale}
+                />
+              </Suspense>
+            ) : null;
+          })
+        )}
       </article>
+      {comments}
     </div>
   );
 }

@@ -1,5 +1,30 @@
 import type { Schema, Struct } from '@strapi/strapi';
 
+export interface EditorialMarkdown extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_markdowns';
+  info: {
+    displayName: 'Markdown';
+    icon: 'feather';
+  };
+  attributes: {
+    bodyAr: Schema.Attribute.RichText;
+    bodyEn: Schema.Attribute.RichText;
+  };
+}
+
+export interface EditorialProducts extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_products';
+  info: {
+    displayName: 'Products';
+    icon: 'shoppingCart';
+  };
+  attributes: {
+    headingAr: Schema.Attribute.String;
+    headingEn: Schema.Attribute.String;
+    products: Schema.Attribute.Relation<'oneToMany', 'api::product.product'>;
+  };
+}
+
 export interface GeneralPageTransition extends Struct.ComponentSchema {
   collectionName: 'components_general_page_transitions';
   info: {
@@ -172,6 +197,8 @@ export interface SliderHeroSlider extends Struct.ComponentSchema {
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
+      'editorial.markdown': EditorialMarkdown;
+      'editorial.products': EditorialProducts;
       'general.page-transition': GeneralPageTransition;
       'homepage.banner-strip': HomepageBannerStrip;
       'homepage.collection-section': HomepageCollectionSection;
