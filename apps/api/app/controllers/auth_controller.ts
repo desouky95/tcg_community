@@ -1,7 +1,9 @@
 import User from '#models/user'
 import {
   requestOtpValidator,
+  confirmPasswordResetValidator,
   confirmSignupEmailValidator,
+  requestPasswordResetValidator,
   requestSignupEmailValidator,
   signupValidator,
   usernameAvailabilityValidator,
@@ -25,6 +27,8 @@ import db from '@adonisjs/lucid/services/db'
 import app from '@adonisjs/core/services/app'
 import { pendingFacebook } from '#services/facebook_identity_service'
 import { confirmSignupEmail, requestSignupEmail } from '#services/signup_email_service'
+import { confirmPasswordReset, requestPasswordReset } from '#services/password_reset_service'
+import { errors as vineErrors } from '@vinejs/vine'
 
 export default class AuthController {
   async mobileVerificationDisabled({ response }: HttpContext) {
@@ -164,6 +168,40 @@ export default class AuthController {
       return response.status(422).json(errorBody('invalid_email_verification', 'This verification link is invalid or expired'))
     }
     return response.json({ data: { verified: true } })
+  }
+
+  async requestPasswordReset({ request, response, logger }: HttpContext) {
+    const input = await request.validateUsing(requestPasswordResetValidator).catch((error) => {
+      if (!(error instanceof vineErrors.E_VALIDATION_ERROR)) throw error
+      return null
+    })
+    if (input) {
+      // Keep account lookup, challenge creation, and delivery off the response path.
+      void requestPasswordReset(input.email).catch((error) => {
+        if (!(error instanceof OtpCooldownError))
+          logger.warn('Password reset request could not be processed')
+      })
+    }
+    return response.status(202).json({ data: { accepted: true } })
+  }
+
+  async confirmPasswordReset({ request, response }: HttpContext) {
+    const input = await request.validateUsing(confirmPasswordResetValidator).catch((error) => {
+      if (
+        error instanceof vineErrors.E_VALIDATION_ERROR &&
+        Array.isArray(error.messages) &&
+        error.messages.some(({ field }) => ['user', 'token'].includes(field))
+      ) {
+        return null
+      }
+      throw error
+    })
+    if (!input || !(await confirmPasswordReset(input.user, input.token, input.password))) {
+      return response
+        .status(422)
+        .json(errorBody('invalid_password_reset', 'This password reset link is invalid or expired'))
+    }
+    return response.json({ data: { passwordReset: true } })
   }
 
   /**

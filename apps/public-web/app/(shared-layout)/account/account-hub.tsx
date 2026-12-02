@@ -480,7 +480,7 @@ export function AccountHub() {
                 <Surface className="rounded-xl p-6">
                   <p className="font-semibold">Password and sign-in</p>
                   <p className="mt-2 text-sm leading-6 text-wax-muted">
-                    Password recovery is temporarily unavailable.
+                    <TextLink asChild><Link href="/forgot-password">Reset your password by email</Link></TextLink>
                   </p>
                   <div className="mt-6 border-t border-wax-line pt-6">
                     <Button

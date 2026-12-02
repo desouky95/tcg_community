@@ -294,6 +294,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['verifySignupEmail']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'auth.password_reset_request': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/password-reset/request'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user').requestPasswordResetValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user').requestPasswordResetValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['requestPasswordReset']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['requestPasswordReset']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['requestPasswordReset']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'auth.password_reset_confirm': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/password-reset/confirm'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user').confirmPasswordResetValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user').confirmPasswordResetValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['confirmPasswordReset']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['confirmPasswordReset']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['confirmPasswordReset']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'auth.verify_otp': {
     methods: ["POST"]
     pattern: '/api/v1/auth/verify-otp'

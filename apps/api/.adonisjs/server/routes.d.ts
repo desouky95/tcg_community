@@ -6,6 +6,8 @@ export type ScannedRoutes = {
   ALL: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'auth.request_otp': { paramsTuple?: []; params?: {} }
+    'auth.password_reset_request': { paramsTuple?: []; params?: {} }
+    'auth.password_reset_confirm': { paramsTuple?: []; params?: {} }
     'auth.verify_otp': { paramsTuple?: []; params?: {} }
     'auth.oauth_signup': { paramsTuple: [ParamValue]; params: {'provider': ParamValue} }
     'auth.oauth_verify': { paramsTuple: [ParamValue]; params: {'provider': ParamValue} }
@@ -23,6 +25,8 @@ export type ScannedRoutes = {
   }
   POST: {
     'auth.request_otp': { paramsTuple?: []; params?: {} }
+    'auth.password_reset_request': { paramsTuple?: []; params?: {} }
+    'auth.password_reset_confirm': { paramsTuple?: []; params?: {} }
     'auth.verify_otp': { paramsTuple?: []; params?: {} }
     'auth.oauth_signup': { paramsTuple: [ParamValue]; params: {'provider': ParamValue} }
     'auth.oauth_verify': { paramsTuple: [ParamValue]; params: {'provider': ParamValue} }

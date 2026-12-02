@@ -1,58 +1,44 @@
 # AUTH-007: Recover forgotten password
 
-> Temporary mobile-verification suspension: this policy supersedes the OTP behavior described below until verification is restored. Password signup creates an unverified account (201), issues no challenge, and sends the user to password login. Password login permits unverified accounts while retaining password, blocked-account, and active-status checks. Mobile edits clear verification without issuing a challenge. OTP issuance, verification, sign-in, recovery, and social signup/verification routes return 410; recovery never bypasses ownership proof. Existing verification flags are not bulk changed.
-
-
-
 ## Outcome and scope
 
-A verified account can set a new password and revoke old sessions.
+An active, unblocked user can request a password reset email and set a new password by proving access to their current mailbox. Reset revokes previous web sessions and API access tokens. Mobile OTP recovery remains suspended.
 
 ## Requirements
 
-- Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
-- Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
-- Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
-- Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- Match the address case-insensitively and return the same 202 acknowledgement for every request. Deliver only to eligible accounts with an email address, including accounts with unverified email.
+- Share the signup-email send budget of 30 per minute and enforce a 60-second resend cooldown per account. Issuing a new link invalidates the previous link. Failed delivery invalidates its link.
+- Use a hashed, single-use, 30-minute token bound to the user and their current email. Put the proof in the storefront URL fragment and use HTTPS outside development. The storefront keeps the proof in memory and removes the fragment from the current history entry when the form loads.
+- Apply the signup password rules and require confirmation. Consume the proof, save the password and increment user version, and delete all access tokens in one transaction. A password fingerprint mismatch rejects prior web sessions.
+- Provide localized email, neutral request feedback, and a storefront recovery action for an expired or invalid link.
 
 ## Acceptance and verification
 
-- Check that the desktop authentication panel uses readable light text on Signal Navy, with lime emphasis on the headline and visible focus on the logo link.
-
-- Manual verification for the temporary policy: signup returns 201 without an OTP challenge; the storefront goes to login; valid passwords work for unverified active accounts; wrong passwords and blocked accounts remain denied. Disabled OTP routes return 410 without writes. Mobile edits do not issue a challenge or redirect to verification. Existing OTP tests describe the suspended behavior and need revision when testing is authorized.
-
-- The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
-- Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
-
-Existing evidence pointer: No current implementation. This pointer is not a fresh implementation audit.
+- Request from Collector Disk and the storefront. Confirm the same acknowledgement for eligible, unknown, blocked, and inactive addresses, with delivery only for the eligible address and no duplicate during cooldown.
+- Follow the email link, confirm the new password, and sign in. Check that the old password, an existing web session, and old access tokens are rejected.
+- Check that expired, reused, mismatched-user, and tampered links return 422. The storefront offers a new-link action. The old mobile route returns 410.
 
 ## UI Page Used
-- Collector Disk `/forgot-password` explains the temporary suspension and links to sign-in.
-- The storefront account page explains the suspension without offering a recovery action.
+
+- Collector Disk `/forgot-password` requests a reset email and links back to sign-in.
+- Storefront `/login` and `/account` link to `/forgot-password`. The email opens storefront `/reset-password?lang=<locale>`, which returns to storefront `/login` after success.
 
 ## Backend API Route Used
-- POST `/api/v1/auth/password-recovery` (Tuyau: `auth.password_recovery`; returns 410 during the suspension).
+
+- POST `/api/v1/auth/password-reset/request` (`auth.password_reset_request`) accepts `email` and returns 202 with `data.accepted`.
+- POST `/api/v1/auth/password-reset/confirm` (`auth.password_reset_confirm`) accepts `user`, `token`, `password`, and `passwordConfirmation`. Success returns 200 with `data.passwordReset`. Invalid proofs return 422 with `invalid_password_reset`.
+- POST `/api/v1/auth/password-recovery` (`auth.password_recovery`) returns 410.
 
 ## Related Files
-- apps/web/src/pages/Recovery.tsx
-- `packages/emails/src/account.tsx` supplies a localized password-reset link template. The recovery route does not send it yet.
-- apps/api/start/routes/v1/auth.routes.ts
-- apps/api/app/controllers/auth_controller.ts
-- apps/api/app/controllers/identity_controller.ts
-- packages/api-contracts/src/types.ts
-- apps/public-web/src/components/SignupForm.tsx
-- apps/public-web/src/components/LoginForm.tsx
-- apps/public-web/app/(auth)/signup/page.tsx
-- apps/public-web/app/(auth)/verify-otp/page.tsx
-- apps/public-web/app/(auth)/login/otp/page.tsx
-- apps/public-web/app/(shared-layout)/account/account-hub.tsx
-- apps/web/src/pages/ProfileEdit.tsx
-- apps/web/src/pages/Signup.tsx
-- apps/api/start/routes/v1/auth.routes.ts
-- apps/api/start/routes/v1/users.routes.ts
-- apps/api/app/controllers/auth_controller.ts
-- apps/api/app/controllers/identity_controller.ts
-- apps/web/src/pages/Login.tsx
+
+- `apps/api/start/routes/v1/auth.routes.ts`, `apps/api/app/controllers/auth_controller.ts`, and `apps/api/app/validators/user.ts`
+- `apps/api/app/services/password_reset_service.ts`, `identity_service.ts`, `signup_email_service.ts`, and `verification_mail_service.ts` in the same services directory
+- `apps/api/app/middleware/auth_middleware.ts` and `admin_middleware.ts` in the same middleware directory
+- `apps/api/.adonisjs/client/registry/`, `packages/api-contracts/src/client.ts`, and `packages/emails/src/account.tsx`
+- `apps/web/src/pages/Recovery.tsx`
+- `apps/public-web/app/(auth)/forgot-password/page.tsx` and `apps/public-web/app/(auth)/reset-password/page.tsx`
+- `apps/public-web/src/components/PasswordRecoveryPage.tsx`, `PasswordRecoveryForms.tsx`, and `LoginForm.tsx` in the same components directory
+- `apps/public-web/app/(shared-layout)/account/account-hub.tsx`
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

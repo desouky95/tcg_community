@@ -199,6 +199,10 @@ export function createApiClient(options: ApiClientOptions) {
       http.post<APIResponse<{ verified: true }>>("/auth/email-verification/confirm", { user, token }),
     resendSignupEmail: (email: string) =>
       http.post<APIResponse<{ accepted: true }>>("/auth/email-verification/resend", { email }),
+    requestPasswordReset: (email: string) =>
+      http.post<Pick<APIResponse<{ accepted: true }>, "data">>("/auth/password-reset/request", { email }),
+    confirmPasswordReset: (data: { user: number; token: string; password: string; passwordConfirmation: string }) =>
+      http.post<Pick<APIResponse<{ passwordReset: true }>, "data">>("/auth/password-reset/confirm", data),
     logout: (requestOptions?: ApiRequestOptions) =>
       http.post<AuthResponse>(
         "/auth/logout",
