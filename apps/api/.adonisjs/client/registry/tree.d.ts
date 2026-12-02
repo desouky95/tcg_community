@@ -39,6 +39,8 @@ export interface ApiDefinition {
     signup: typeof routes['auth.signup']
     resendSignupEmail: typeof routes['auth.resend_signup_email']
     verifySignupEmail: typeof routes['auth.verify_signup_email']
+    passwordResetRequest: typeof routes['auth.password_reset_request']
+    passwordResetConfirm: typeof routes['auth.password_reset_confirm']
     verifyOtp: typeof routes['auth.verify_otp']
     login: typeof routes['auth.login']
     oauthSignup: typeof routes['auth.oauth_signup']

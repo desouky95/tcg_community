@@ -140,6 +140,18 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"email-verification"],[0,"confirm"]],
     types: placeholder as Registry['auth.verify_signup_email']['types'],
   },
+  'auth.password_reset_request': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/password-reset/request',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"password-reset"],[0,"request"]],
+    types: placeholder as Registry['auth.password_reset_request']['types'],
+  },
+  'auth.password_reset_confirm': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/password-reset/confirm',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"password-reset"],[0,"confirm"]],
+    types: placeholder as Registry['auth.password_reset_confirm']['types'],
+  },
   'auth.verify_otp': {
     methods: ["POST"],
     pattern: '/api/v1/auth/verify-otp',

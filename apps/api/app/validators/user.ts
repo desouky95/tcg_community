@@ -64,6 +64,17 @@ export const confirmSignupEmailValidator = vine.create({
   token: vine.string().regex(/^[A-Za-z0-9_-]{43}$/),
 })
 
+export const requestPasswordResetValidator = vine.create({
+  email: vine.string().trim().email().maxLength(254),
+})
+
+export const confirmPasswordResetValidator = vine.create({
+  user: vine.number().range([1, 2147483647]).withoutDecimals(),
+  token: vine.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  password: password(),
+  passwordConfirmation: password().sameAs('password'),
+})
+
 /**
  * Validator for email or mobile/password login
  */

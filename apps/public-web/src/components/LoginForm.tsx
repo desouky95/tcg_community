@@ -1,6 +1,7 @@
 "use client";
 
 import { AxiosError } from "@tcg/api-contracts";
+import Link from "next/link";
 import type { AuthDestination } from "../lib/auth/auth-destination";
 import { useAuthRedirect } from "../lib/auth/use-auth-redirect";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +10,7 @@ import { useAuth } from "@tcg/react-query";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { LockKeyhole, Mail } from "lucide-react";
-import { AuthField, AuthInput, Button } from "@tcg/ui-web";
+import { AuthField, AuthInput, Button, TextLink } from "@tcg/ui-web";
 import styles from "./LoginForm.module.css";
 
 const loginSchema = z.object({
@@ -102,18 +103,9 @@ export function LoginForm({
         />
       </AuthField>
 
-      {/* <div className="flex flex-wrap justify-between gap-3 text-sm">
-        {process.env.NEXT_PUBLIC_APP_URL && (
-          <a
-            href={new URL(
-              "/forgot-password",
-              process.env.NEXT_PUBLIC_APP_URL,
-            ).toString()}
-          >
-            Forgot password?
-          </a>
-        )}
-      </div> */}
+      <div className="text-sm">
+        <TextLink asChild><Link href="/forgot-password">Forgot password?</Link></TextLink>
+      </div>
       {/* {process.env.NEXT_PUBLIC_APP_URL && (
         <a
           href={new URL(
