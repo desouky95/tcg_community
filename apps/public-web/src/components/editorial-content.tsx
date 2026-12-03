@@ -3,6 +3,7 @@ import type { EditorialEntry } from "../lib/cms/editorial.server";
 import { EditorialMarkdown, proseClassName } from "./editorial/editorial-markdown";
 import { ProductRail, ProductRailFallback } from "./editorial/product-rail";
 import { safeHref, safeImage } from "./editorial/safe-url";
+import { BlogShare } from "./editorial/blog-share";
 
 type Locale = "en" | "ar";
 type Props = { entry: EditorialEntry; locale: Locale; kind: "page" | "blog"; comments?: ReactNode };
@@ -168,6 +169,7 @@ export function EditorialContent({ entry, locale, kind, comments }: Props) {
             ) : null;
           })
         )}
+        {kind === "blog" && <BlogShare path={`/blog/${entry.slug}`} title={title} locale={locale} />}
       </article>
       {comments}
     </div>

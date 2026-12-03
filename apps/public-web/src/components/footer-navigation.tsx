@@ -1,5 +1,6 @@
 import { CalendarDays, ChevronRight, RotateCcw, Truck } from "lucide-react";
 import Link from "next/link";
+import { siFacebook, siInstagram, siTiktok, siX, siYoutube } from "simple-icons";
 import { publishedLegalSlugs, type LegalLocale, type LegalSlug } from "../lib/legal/publication";
 import { LegalLinks } from "./legal-links";
 
@@ -25,11 +26,49 @@ const footerGroups = [
   },
 ];
 
-export function FooterNavigation({ locale }: { locale: LegalLocale }) {
+type SocialNetwork = "facebook" | "instagram" | "tiktok" | "youtube" | "x";
+type SupportContact = { phone: string | null; email: string | null; social?: Partial<Record<SocialNetwork, string | null>> };
+
+const socialIcons = { facebook: siFacebook, instagram: siInstagram, tiktok: siTiktok, youtube: siYoutube, x: siX };
+
+export function FooterSocialLinks({ locale, social = {} }: { locale: LegalLocale; social?: SupportContact["social"] }) {
   const arabic = locale === "ar";
+  const links = (Object.keys(socialIcons) as SocialNetwork[]).flatMap((network) => {
+    const href = social[network];
+    return href ? [{ href, icon: socialIcons[network] }] : [];
+  });
+  if (!links.length) return null;
 
   return (
-    <nav aria-label={arabic ? "التنقّل في تذييل الصفحة" : "Footer navigation"} className="grid grid-cols-2 gap-5 sm:gap-10">
+    <ul aria-label={arabic ? "تابعنا" : "Follow us"} className="-mx-3 flex flex-wrap items-center">
+      {links.map(({ href, icon }) => (
+        <li key={icon.slug}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={arabic ? `نيكست بول على ${icon.title} (تفتح في نافذة جديدة)` : `Next Pull on ${icon.title} (opens in a new tab)`}
+            className="grid size-11 place-items-center rounded-sm transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wax-gold"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-current">
+              <path d={icon.path} />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function FooterNavigation({ locale, support }: { locale: LegalLocale; support: SupportContact }) {
+  const arabic = locale === "ar";
+  const contacts = [
+    support.phone && { href: `tel:${support.phone.replace(/[^\d+]/g, "")}`, value: support.phone },
+    support.email && { href: `mailto:${support.email}`, value: support.email },
+  ].filter((contact) => !!contact);
+
+  return (
+    <nav aria-label={arabic ? "التنقّل في تذييل الصفحة" : "Footer navigation"} className="grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-10">
       {footerGroups.map(({ title, arabic: arabicTitle, links }) => (
         <div key={title}>
           <h2 className="mb-1 font-display text-base font-semibold">{arabic ? arabicTitle : title}</h2>
@@ -44,6 +83,20 @@ export function FooterNavigation({ locale }: { locale: LegalLocale }) {
           </ul>
         </div>
       ))}
+      {contacts.length > 0 && (
+        <div className="min-w-0">
+          <h2 className="mb-1 font-display text-base font-semibold">{arabic ? "الدعم" : "Support"}</h2>
+          <ul>
+            {contacts.map(({ href, value }) => (
+              <li key={href}>
+                <a href={href} dir="ltr" className="inline-flex min-h-11 max-w-full items-center py-2 [overflow-wrap:anywhere]">
+                  {value}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </nav>
   );
 }
@@ -75,8 +128,9 @@ export function FooterOrderHelp({ locale }: { locale: LegalLocale }) {
   );
 }
 
-export function FooterLegalLinks({ locale }: { locale: LegalLocale }) {
-  const slugs = publishedLegalSlugs().filter((slug) => !orderHelp.some((link) => link.slug === slug));
+// Order-help policies stay in the compact list unless the order-help band already shows them.
+export function FooterLegalLinks({ locale, withoutOrderHelp = false }: { locale: LegalLocale; withoutOrderHelp?: boolean }) {
+  const slugs = publishedLegalSlugs().filter((slug) => !withoutOrderHelp || !orderHelp.some((link) => link.slug === slug));
 
   return <LegalLinks compact locale={locale} slugs={slugs} className="flex flex-wrap gap-x-5" />;
 }

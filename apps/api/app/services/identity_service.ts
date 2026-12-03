@@ -6,7 +6,16 @@ import User from '#models/user'
 import app from '@adonisjs/core/services/app'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 
-export type OtpPurpose = 'signup' | 'facebook_signup' | 'google_signup' | 'login' | 'password_recovery' | 'mobile_change' | 'guest_checkout' | 'signup_email'
+export type OtpPurpose =
+  | 'signup'
+  | 'facebook_signup'
+  | 'google_signup'
+  | 'login'
+  | 'password_recovery'
+  | 'mobile_change'
+  | 'guest_checkout'
+  | 'signup_email'
+  | 'password_reset'
 
 export function sessionFingerprint(password: string | null) {
   return createHash('sha256').update(password ?? '').digest('hex')
@@ -19,6 +28,32 @@ export class OtpCooldownError extends Error {
   constructor(public retryAfterSeconds: number) {
     super('Please wait before requesting another code')
   }
+}
+
+export function emailLinkTarget(userId: number, email: string, token: string) {
+  return createHash('sha256').update(`${userId}:${email}:${token}`).digest('base64url').slice(0, 20)
+}
+
+export async function reserveEmailLinkSend(trx: TransactionClientContract) {
+  await trx.rawQuery(
+    "select pg_advisory_xact_lock(hashtextextended('signup-email-send-budget', 0))"
+  )
+  const recent = await trx
+    .from('otp_challenges')
+    .whereIn('purpose', ['signup_email', 'password_reset'])
+    .where('created_at', '>', DateTime.utc().minus({ minutes: 1 }).toJSDate())
+    .select('id')
+    .limit(30)
+  if (recent.length >= 30) throw new OtpCooldownError(60)
+}
+
+export async function invalidateOtpChallenge(challengeId: number) {
+  const now = DateTime.utc().toJSDate()
+  await db
+    .from('otp_challenges')
+    .where('id', challengeId)
+    .whereNull('consumed_at')
+    .update({ consumed_at: now, updated_at: now })
 }
 
 export function requestMeta(request: { header(name: string): string | undefined }) {
@@ -60,32 +95,51 @@ export async function createOtpChallenge(
   checkoutCartId?: string,
   code = randomInt(100000, 1000000).toString()
 ) {
+  const accountScoped = ['signup_email', 'password_reset'].includes(purpose)
   // Serialize issuance for this account so overlapping requests cannot leave two active challenges.
   if (userId !== undefined) await trx.from('users').where('id', userId).forUpdate().first()
   if (cooldownSeconds > 0) {
-    const latest = await trx.from('otp_challenges').where('purpose', purpose)
+    const latest = await trx
+      .from('otp_challenges')
+      .where('purpose', purpose)
       .where((query) => {
         query.where('mobile', mobile)
         if (checkoutCartId) query.orWhere('checkout_cart_id', checkoutCartId)
-        if (purpose === 'signup_email' && userId !== undefined) query.orWhere('user_id', userId)
-      }).orderBy('created_at', 'desc').first()
+        if (accountScoped && userId !== undefined) query.orWhere('user_id', userId)
+      })
+      .orderBy('created_at', 'desc')
+      .first()
     if (latest) {
-      const createdAt = latest.created_at instanceof Date ? DateTime.fromJSDate(latest.created_at) : DateTime.fromSQL(String(latest.created_at), { zone: 'utc' })
-      const remaining = Math.ceil(createdAt.plus({ seconds: cooldownSeconds }).diff(DateTime.utc(), 'seconds').seconds)
+      const createdAt =
+        latest.created_at instanceof Date
+          ? DateTime.fromJSDate(latest.created_at)
+          : DateTime.fromSQL(String(latest.created_at), { zone: 'utc' })
+      const remaining = Math.ceil(
+        createdAt.plus({ seconds: cooldownSeconds }).diff(DateTime.utc(), 'seconds').seconds
+      )
       if (remaining > 0) throw new OtpCooldownError(remaining)
     }
   }
   const outstanding = trx.from('otp_challenges').where('purpose', purpose).whereNull('consumed_at')
   if (checkoutCartId) outstanding.where('checkout_cart_id', checkoutCartId)
-  else if (purpose === 'signup_email' && userId !== undefined) outstanding.where('user_id', userId)
+  else if (accountScoped && userId !== undefined) outstanding.where('user_id', userId)
   else outstanding.where('mobile', mobile)
   await outstanding.update({ consumed_at: DateTime.utc().toSQL() })
-  const [{ id: challengeId }] = await trx.table('otp_challenges').returning('id').insert({
-    user_id: userId ?? null, mobile, purpose, code_hash: await hash.make(code),
-    ...(checkoutCartId ? { checkout_cart_id: checkoutCartId } : {}),
-    attempts: 0, max_attempts: 5, expires_at: DateTime.utc().plus({ minutes: ttlMinutes }).toSQL(),
-    created_at: DateTime.utc().toSQL(), updated_at: DateTime.utc().toSQL(),
-  })
+  const [{ id: challengeId }] = await trx
+    .table('otp_challenges')
+    .returning('id')
+    .insert({
+      user_id: userId ?? null,
+      mobile,
+      purpose,
+      code_hash: await hash.make(code),
+      ...(checkoutCartId ? { checkout_cart_id: checkoutCartId } : {}),
+      attempts: 0,
+      max_attempts: 5,
+      expires_at: DateTime.utc().plus({ minutes: ttlMinutes }).toSQL(),
+      created_at: DateTime.utc().toSQL(),
+      updated_at: DateTime.utc().toSQL(),
+    })
   return { code, challengeId: Number(challengeId), expiresInSeconds: ttlMinutes * 60 }
 }
 

@@ -27,6 +27,18 @@ export default () => {
         })
         .prefix('email-verification')
       router
+        .post('password-reset/request', [
+          () => import('#controllers/auth_controller'),
+          'requestPasswordReset',
+        ])
+        .as('auth.password_reset_request')
+      router
+        .post('password-reset/confirm', [
+          () => import('#controllers/auth_controller'),
+          'confirmPasswordReset',
+        ])
+        .as('auth.password_reset_confirm')
+      router
         .post('verify-otp', [() => import('#controllers/auth_controller'), 'mobileVerificationDisabled'])
         .as('auth.verify_otp')
       router.post('login', [() => import('#controllers/auth_controller'), 'login'])

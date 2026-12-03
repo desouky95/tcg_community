@@ -1,5 +1,6 @@
-import { FooterLegalLinks, FooterNavigation, FooterOrderHelp } from "../../src/components/footer-navigation";
+import { FooterLegalLinks, FooterNavigation, FooterOrderHelp, FooterSocialLinks } from "../../src/components/footer-navigation";
 import { StorefrontSearch } from "../../src/components/storefront-search";
+import { CommerceRoute } from "../../src/components/commerce-route";
 import { PublicShell } from "@tcg/ui-web/next";
 import { cookies } from "next/headers";
 import { cacheLife, io } from "next/cache";
@@ -8,14 +9,33 @@ import { SharedPageTransition } from "./shared-page-transition";
 import { createServerApiClient } from "../../src/lib/clients/adonis.server";
 import { getPageTransition, getStrapiURL } from "#lib/cms/homepage.server";
 import { CartButton } from "../../src/providers/CartProvider";
+import { WishlistLink } from "../../src/components/wishlist";
 import { getStorefrontNavigation } from "../../src/lib/catalog/storefront-navigation.server";
 import type { APIResponse, User } from "@tcg/api-contracts";
 import { StorefrontAccountMenu } from "../../src/components/storefront-account-menu";
+import { sdk } from "../../src/lib/clients/medusa";
 
 async function getPublicConfig() {
   "use cache";
   cacheLife("hours");
   return (await createServerApiClient().getConfig()).data;
+}
+
+type SupportContact = {
+  phone: string | null;
+  email: string | null;
+  social?: Record<"facebook" | "instagram" | "tiktok" | "youtube" | "x", string | null>;
+};
+
+async function getSupportContact(): Promise<SupportContact> {
+  "use cache";
+  cacheLife("hours");
+  try {
+    return await sdk.client.fetch<SupportContact>("/store/support-contact");
+  } catch {
+    // Support is optional; the footer omits it when Medusa is unavailable.
+    return { phone: null, email: null };
+  }
 }
 
 type ShellProps = {
@@ -24,6 +44,7 @@ type ShellProps = {
   applink?: string;
   config: Awaited<ReturnType<typeof getPublicConfig>>;
   navigation: Awaited<ReturnType<typeof getStorefrontNavigation>>;
+  support: SupportContact;
   images: string[];
   children: React.ReactNode;
 };
@@ -34,6 +55,7 @@ function SharedShell({
   applink,
   config,
   navigation,
+  support,
   images,
   children,
 }: ShellProps) {
@@ -47,7 +69,7 @@ function SharedShell({
       config={config}
       storeNavigation
       navigation={menu}
-      cartAction={<CartButton />}
+      cartAction={<><WishlistLink /><CartButton /></>}
       search={<StorefrontSearch arabic={navigation.dir === "rtl"} />}
       accountAction={
         authenticated ? (
@@ -55,9 +77,15 @@ function SharedShell({
         ) : undefined
       }
       links={links}
-      footerOrderHelp={<FooterOrderHelp locale={locale} />}
-      footerNavigation={<FooterNavigation locale={locale} />}
-      legalLinks={<FooterLegalLinks locale={locale} />}
+      footerOrderHelp={<CommerceRoute commerce={<FooterOrderHelp locale={locale} />} />}
+      footerNavigation={<FooterNavigation locale={locale} support={support} />}
+      legalLinks={
+        <CommerceRoute
+          commerce={<FooterLegalLinks locale={locale} withoutOrderHelp />}
+          other={<FooterLegalLinks locale={locale} />}
+        />
+      }
+      footerSocialLinks={<FooterSocialLinks locale={locale} social={support.social} />}
     >
       <SharedPageTransition images={images}>{children}</SharedPageTransition>
     </PublicShell>
@@ -96,10 +124,11 @@ export default async function Layout({
   await io();
   const applink = process.env.NEXT_PUBLIC_APP_URL;
   const locale = (await cookies()).get("i18next")?.value === "ar" ? "ar" : "en";
-  const [config, page_transition, navigation] = await Promise.all([
+  const [config, page_transition, navigation, support] = await Promise.all([
     getPublicConfig(),
     getPageTransition(),
     getStorefrontNavigation(locale),
+    getSupportContact(),
   ]);
 
   const images = (page_transition?.packs ?? []).map((_) => getStrapiURL(_.url));
@@ -112,6 +141,7 @@ export default async function Layout({
           authenticated={false}
           config={config}
           navigation={navigation}
+          support={support}
           images={images}
         >
           <section
@@ -127,6 +157,7 @@ export default async function Layout({
         applink={applink}
         config={config}
         navigation={navigation}
+          support={support}
         images={images}
       >
         {children}

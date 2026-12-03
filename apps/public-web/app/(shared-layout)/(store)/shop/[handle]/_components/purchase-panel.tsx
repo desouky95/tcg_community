@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { HttpTypes } from "@medusajs/types";
 import { useCart } from "../../../../../../src/providers/CartProvider";
+import { SaveToWishlistButton } from "../../../../../../src/components/wishlist";
 
 function availability(variant: HttpTypes.StoreProductVariant | undefined) {
   if (!variant) return "unavailable";
@@ -51,5 +52,6 @@ export function PurchasePanel({ productId, productType, variants, regionId }: { 
       </div>
     </div>
     {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
+    <SaveToWishlistButton variantId={selectedId} />
   </form>;
 }

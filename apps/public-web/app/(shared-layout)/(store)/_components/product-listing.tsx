@@ -7,6 +7,7 @@ import { ShopProductCard } from "../../../../src/components/shop-product-card";
 import {
   filterQuery,
   PAGE_SIZE,
+  quickAddVariant,
   stockStatus,
   type CollectionFilters,
 } from "../../../../src/lib/catalog/collection-queries";
@@ -211,6 +212,8 @@ export async function ProductListing({
                 soldOut={stockStatus(product) === "out-of-stock"}
                 imageLoading={index < 4 ? "eager" : "lazy"}
                 price={productCardPrice(product)}
+                wishlistVariantId={product.variants?.[0]?.id}
+                quickAdd={quickAddVariant(product)}
               />
             );
           })}

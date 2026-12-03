@@ -6,11 +6,13 @@ export function PublicFooter({
   legalLinks,
   navigationLinks,
   orderHelp,
+  socialLinks,
   ...props
 }: ComponentPropsWithoutRef<"footer"> & {
   legalLinks?: React.ReactNode;
   navigationLinks?: React.ReactNode;
   orderHelp?: React.ReactNode;
+  socialLinks?: React.ReactNode;
 }) {
   const arabic = props.dir === "rtl";
 
@@ -40,7 +42,10 @@ export function PublicFooter({
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 border-t border-wax-paper/20 pt-2 [&_a]:text-wax-paper [&_a:hover]:text-wax-gold [&_a:focus-visible]:text-wax-gold">
             {legalLinks}
-            <span className="py-2 text-xs leading-relaxed text-wax-paper/80">© 2026 · {arabic ? "مصر أولًا، ولهواة الجمع في كل مكان." : "Egypt first, collectors everywhere."}</span>
+            <div className="flex flex-wrap items-center gap-x-6">
+              <span className="py-2 text-xs leading-relaxed text-wax-paper/80">© 2026 · {arabic ? "مصر أولًا، ولهواة الجمع في كل مكان." : "Egypt first, collectors everywhere."}</span>
+              {socialLinks}
+            </div>
           </div>
         </div>
       </div>

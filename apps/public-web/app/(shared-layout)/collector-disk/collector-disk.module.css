@@ -61,7 +61,7 @@
 .page[data-journey-pair~="1"] [data-featured-anchor="1"],
 .page[data-journey-pair~="2"] [data-featured-anchor="2"],
 .page[data-journey-pair~="3"] [data-featured-anchor="3"] { visibility: hidden; }
-.journeyCard { position: absolute; inset: 0 auto auto 0; transform-origin: center; z-index: 3; pointer-events: none; }
+.journeyCard { position: absolute; inset: 0 auto auto 0; transform-origin: center; z-index: 3; pointer-events: none; will-change: transform, opacity; }
 .scene { width: 100%; }
 .collectionStage, .swapStage, .listingStage { position: relative; min-height: 360px; display: flex; align-items: center; justify-content: center; gap: clamp(.75rem, 3vw, 2rem); }
 .collectionStage { padding: 2rem; background: #e9effa; border-radius: 16px; }

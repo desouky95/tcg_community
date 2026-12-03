@@ -55,6 +55,10 @@ export default class CommerceController {
   async order(ctx: HttpContext) {
     return this.send(ctx, { operation: 'order', id: ctx.params.id })
   }
+  /** Short-lived Medusa customer token for the storefront server's customer-scoped calls. */
+  async token(ctx: HttpContext) {
+    return this.send(ctx, { operation: 'token' })
+  }
   async addresses(ctx: HttpContext) {
     return this.send(ctx, { operation: 'addresses' })
   }

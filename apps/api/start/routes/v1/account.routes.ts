@@ -10,6 +10,7 @@ export default () => {
           router.get('/orders', [() => import('#controllers/commerce_controller'), 'orders'])
           router.get('/orders/:id', [() => import('#controllers/commerce_controller'), 'order'])
           router.get('/addresses', [() => import('#controllers/commerce_controller'), 'addresses'])
+          router.get('/token', [() => import('#controllers/commerce_controller'), 'token'])
           router.post('/addresses', [() => import('#controllers/commerce_controller'), 'createAddress'])
           router.put('/addresses/:id', [() => import('#controllers/commerce_controller'), 'updateAddress'])
           router.delete('/addresses/:id', [() => import('#controllers/commerce_controller'), 'deleteAddress'])

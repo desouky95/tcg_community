@@ -8,7 +8,9 @@ An authorized editor publishes storefront content.
 ## Requirements
 
 - The shared storefront footer has a curated list of links to Shop, Blog and Collector Disk. Strapi continues to manage the full header menu.
-- A light order-help strip links to published shipping, returns and pre-order documents. It uses three columns on wider screens and stacked rows on mobile. Below it, a navy section shows the official reversed logo, the signature-green tagline and navigation. Footer links change color on hover and keyboard focus. The layout supports Arabic RTL and minimum 44px link targets. Remaining policies appear once in a wrapping row. Signup, checkout and account links retain their full document names.
+- A Support column beside the footer navigation shows the support phone (`tel:`) and email (`mailto:`) from Medusa store metadata `support_phone` and `support_email`, edited in the Customer support widget on Medusa Admin > Settings > Store, which validates both values. Saving an empty field removes that key. A missing value hides its row; when both are missing the column is hidden. Contact values render left-to-right in Arabic. The storefront caches them for hours.
+- The footer's bottom row ends with icon links to the Facebook, Instagram, TikTok, YouTube and X profiles stored in store metadata `social_facebook`, `social_instagram`, `social_tiktok`, `social_youtube` and `social_x`. Admins edit them in the same widget, which accepts only full `https://` links; the Store API drops any other value. Each icon is a 44px target labelled with the network name in English or Arabic and opens in a new tab. Unset networks are hidden, and the row is hidden when none are set. Icons come from `simple-icons`.
+- A light order-help strip links to published shipping, returns and pre-order documents. It shows only on the home page and commerce routes (`/`, `/shop`, `/categories`, `/collections`, `/checkout`, `/wishlist`, `/account/orders` and their subpaths). On every other route those three policies move into the compact legal row instead. The strip uses three columns on wider screens and stacked rows on mobile. Below it, a navy section shows the official reversed logo, the signature-green tagline and navigation. Footer links change color on hover and keyboard focus. The layout supports Arabic RTL and minimum 44px link targets. Remaining policies appear once in a wrapping row. Signup, checkout and account links retain their full document names.
 - A first-visit cookie notice, shown in the visitor's language, explains that only necessary cookies are used and links to the cookie policy. Accept stores a `cookie_notice=accepted` cookie for one year and hides the notice. There is no preference center because the cookie policy lists no optional cookies.
 - The footer includes localized links to all nine business-approved legal documents. Version 0.1 in both languages incorporates the owner's 2026-12-01 approved business answers from `docs/legal/review/commercial-decisions.md` and contains no `TODO(confirm)` placeholders or draft banners. Business approval does not establish counsel approval. Unapproved versions, version mismatches and any text containing a placeholder or draft banner stay unavailable.
 
@@ -30,6 +32,8 @@ An authorized editor publishes storefront content.
 - Markdown renders GitHub-flavoured syntax (tables, strikethrough, task lists, autolinks, footnotes). Raw HTML is never rendered. Text stays at a 68ch reading measure; product sections break out to the page width as a horizontal, scroll-snapping rail of standard storefront product cards with Medusa prices. Missing products are skipped, an all-missing section is hidden, and a Medusa outage shows a localized unavailable message.
 - Blog posts show the publication date and an estimated read time (200 words per minute, minimum one minute) under the title.
 - Blogs have optional `excerptEn`/`excerptAr` (max 280 characters) and an optional cover image.
+- Blog posts end with a localized "Share this post" row: Facebook, X and WhatsApp share links (new tab), a copy-link button that announces success or failure, and the device share sheet where the browser supports it. Controls are 44px and labelled in English or Arabic. The shared link is the post's canonical URL, using `NEXT_PUBLIC_STOREFRONT_URL` when set and the browser's origin otherwise.
+- Blog posts publish Open Graph and X card metadata: title, excerpt as description, cover image, publication time, locale and, when `NEXT_PUBLIC_STOREFRONT_URL` is set, the canonical URL. Metadata follows the visitor's language cookie.
 - Signed-in storefront users (existing Adonis session) can comment on blog posts. Comments use `strapi-plugin-comments`, require moderator approval in the Strapi Comments panel, and pass the plugin's English profanity filter. Only approved, unblocked comments display, oldest first, capped at 100 per post. Visitors who are not signed in see sign-in and sign-up links returning to the comments. Blocked accounts cannot post. A user can post once every 30 seconds per storefront instance. Comments are 2–1,000 characters. Strapi stores only the Adonis user id and public username, never the email. The plugin requires `author.email`, so the storefront sends a non-routable placeholder `user-{id}@comments.invalid`.
 - The shared storefront layout wraps the blog index, blog posts, and editorial pages. The `/blog` index lists all published posts from newest to oldest in the visitor's language. The newest post is featured with its cover, title, excerpt and date. Older posts appear as rows with an optional cover thumbnail, title, two-line excerpt and date. Excerpts fall back to the other language. If Strapi returns 404 for `/api/blogs` (CMS deployed without the Blog type), the index shows the empty state instead of failing the build. The index reads cookies before Strapi, so it renders at request time with the runtime Strapi token; the Docker build has no token and Strapi returns 403 there.
 - The storefront renders only published page and blog content. Navigation references to missing or unpublished entries are omitted.
@@ -50,12 +54,14 @@ An authorized editor publishes storefront content.
 
 ## Acceptance and verification
 
+- Set the phone and email in the Store settings Customer support widget, try invalid values, and verify the footer Support column in English and Arabic, then clear each and confirm its row, and finally the column, disappears. Add social links, confirm a non-https value is rejected, and verify the icons at the end of the footer in English and Arabic on desktop and mobile, including keyboard focus and new-tab opening.
 - Verify the curated destinations, link hover and focus colors, and footer layout on desktop and mobile in English and Arabic. Publish a menu change and verify the header updates while the footer destinations stay fixed. Verify fallback header navigation when Strapi is unavailable.
 - Verify the cookie notice appears on first visit in English and Arabic, links to the matching cookie policy, and stays hidden after Accept and a reload.
-- Verify all nine footer legal links render once across the order-help strip and legal row, and open their requested language, including when `NEXT_PUBLIC_STOREFRONT_URL` is unset. That optional setting controls canonical metadata, not document availability. Confirm version mismatches and unapproved documents remain unavailable. Confirm no page shows `TODO(confirm)` or a draft banner; counsel review remains pending.
+- Verify all nine footer legal links render once across the order-help strip and legal row on `/shop` and in the legal row alone on `/blog`, and open their requested language, including when `NEXT_PUBLIC_STOREFRONT_URL` is unset. That optional setting controls canonical metadata, not document availability. Confirm version mismatches and unapproved documents remain unavailable. Confirm no page shows `TODO(confirm)` or a draft banner; counsel review remains pending.
 
 - Publish a section containing only a destination and verify its label navigates on desktop and mobile. Verify draft edits remain hidden, destination removal restores a populated dropdown, and invalid destinations retain normal empty-section filtering.
 - Create and publish a bilingual Page with Blocks and a bilingual Blog with Markdown. Include headings, lists, links, and an image in the post. Verify each language renders, a Blog without content in one language cannot publish, and an existing Blocks-only Blog still renders. Select each in a matching Navigation Link and verify the generated route hides drafts and returns not-found for missing or unpublished slugs.
+- On a blog post, share to Facebook, X and WhatsApp, copy the link, and use the device share sheet on mobile, in English and Arabic. Check the link preview (title, excerpt, cover) with each network's debugger once deployed, including a post without a cover or excerpt.
 - Open `/blog` on desktop and mobile in English and Arabic. Verify publication order, working post links, and the localized empty state. Publish and unpublish a post and verify the index updates after webhook revalidation.
 - With more than 100 published posts, verify the index includes posts beyond the first Strapi response.
 - Publish a Blog and a Page whose sections combine Markdown and Products. Include a table, strikethrough, a task list and a code block. Verify the order in both languages, the product rail on desktop and mobile, a missing product skipped, and a Medusa outage message. Verify a legacy-only post still renders. Verify a Blog whose Markdown sections lack one language cannot publish.
@@ -87,6 +93,8 @@ An authorized editor publishes storefront content.
 
 ## Backend API Route Used
 
+- Native Medusa Admin `GET /admin/stores/:id` and `POST /admin/stores/:id` — the store settings widget reads and writes the support metadata.
+- Medusa Store API `GET /store/support-contact` — returns `{ phone, email, social: { facebook, instagram, tiktok, youtube, x } }` from store metadata, `null` when unset or, for social links, not `https://`.
 - `GET /api/listing-banners` — returns published Listing Banners. Grant the storefront API token permission to find Listing Banner on each environment.
 - `GET /api/storefront-navigation` — returns the published Strapi navigation document. Grant the storefront API token permission to find Storefront Navigation.
 - `GET /api/pages` and `GET /api/blogs` — return published editorial content. Grant the storefront API token permission to find Pages and Blogs.
@@ -108,6 +116,10 @@ An authorized editor publishes storefront content.
 - packages/ui-web/src/components/next/public-shell/index.tsx
 - apps/public-web/app/(shared-layout)/layout.tsx
 - apps/public-web/src/components/footer-navigation.tsx
+- apps/public-web/src/components/commerce-route.tsx
+- apps/backend/src/api/store/support-contact/route.ts
+- apps/backend/src/admin/widgets/store-support-contact.tsx
+- packages/ui-web/src/components/next/public-shell/index.tsx
 - apps/public-web/src/components/cookie-notice.tsx
 - apps/public-web/app/layout.tsx
 - apps/public-web/src/components/legal-links.tsx

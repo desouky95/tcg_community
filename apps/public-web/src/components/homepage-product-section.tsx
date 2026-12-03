@@ -1,6 +1,8 @@
 import { Badge } from "@tcg/ui-web";
 import Link from "next/link";
+import { ProductCardActions } from "./product-card-actions";
 import { ShopProductCard } from "./shop-product-card";
+import { quickAddVariant } from "../lib/catalog/collection-queries";
 import { getMissingListVisuals } from "../lib/catalog/product-card-visuals.server";
 import { lowestProductPrice, productCardPrice } from "../lib/catalog/homepage-product-queries";
 import { getProductsByCollection } from "../lib/catalog/homepage-product-data";
@@ -85,10 +87,11 @@ export async function ProductSection({
                     productType={product.type?.value}
                     isMissingList
                     missingListVisuals={visuals[product.id]}
+                    wishlistVariantId={product.variants?.[0]?.id}
                   />
                 ) : (
+                  <div key={product.id} className="group/card @container/card relative">
                   <Link
-                    key={product.id}
                     href={`/shop/${product.id}`}
                     className={`group focus-ring block overflow-hidden rounded-xl ${dark ? "bg-paper-50" : "bg-paper-200 "} p-2 pb-5 text-primary-500 hover:bg-signature-lime-300`}
                   >
@@ -114,6 +117,15 @@ export async function ProductSection({
                       </p>
                     )}
                   </Link>
+                  {/* Inset to the card's p-2 so the overlay squares up with the artwork. */}
+                  <div className="pointer-events-none absolute inset-x-2 top-2">
+                    <ProductCardActions
+                      title={product.title}
+                      wishlistVariantId={product.variants?.[0]?.id}
+                      quickAdd={quickAddVariant(product)}
+                    />
+                  </div>
+                  </div>
                 )
               );
             })}

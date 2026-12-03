@@ -26,7 +26,10 @@ type CartContextValue = {
     productId: string,
     variantId: string,
     quantity: number,
+    options?: { openDrawer?: boolean },
   ) => Promise<string | undefined>;
+  changeItem: (lineId: string, quantity?: number) => Promise<string | undefined>;
+  lineFor: (variantId: string) => { id: string; quantity: number } | undefined;
   addMany: (
     productId: string,
     items: { variantId: string; quantity: number }[],
@@ -100,6 +103,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     productId: string,
     variantId: string,
     quantity: number,
+    { openDrawer = true }: { openDrawer?: boolean } = {},
   ) => {
     if (pendingRef.current) return "Please wait for the current request.";
     returnFocus.current =
@@ -116,7 +120,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       });
       if (result.kind === "error") return result.message;
       setMutationError("");
-      setOpen(true);
+      if (openDrawer) setOpen(true);
       return undefined;
     } catch {
       return "We couldn’t add this item. Please try again.";
@@ -151,25 +155,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
       pendingRef.current = false;
     }
   };
+  /** Updates a line, or removes it without a quantity. Returns the error shown, if any. */
   const changeItem = async (lineId: string, quantity?: number) => {
-    if (pendingRef.current) return;
+    if (pendingRef.current) return "Please wait for the current request.";
     pendingRef.current = true;
     setMutationError("");
+    let message: string | undefined;
     try {
       const result = await mutation.mutateAsync(
         quantity === undefined
           ? { kind: "remove", lineId }
           : { kind: "update", lineId, quantity },
       );
-      if (result.kind === "error") setMutationError(result.message);
+      if (result.kind === "error") message = result.message;
       else if (result.kind !== "ready" && result.kind !== "empty")
-        setMutationError("Your cart could not be refreshed. Please try again.");
+        message = "Your cart could not be refreshed. Please try again.";
     } catch {
-      setMutationError("Couldn’t update your cart. Please try again.");
+      message = "Couldn’t update your cart. Please try again.";
     } finally {
       pendingRef.current = false;
     }
+    if (message) setMutationError(message);
+    return message;
   };
+  const lineFor = (variantId: string) =>
+    cart?.items?.find((item) => item.variant_id === variantId);
   const openCart = () => {
     returnFocus.current =
       document.activeElement instanceof HTMLElement
@@ -179,7 +189,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!pendingRef.current) void cartQuery.refetch();
   };
   return (
-    <CartContext.Provider value={{ add, addMany, openCart, count, pending }}>
+    <CartContext.Provider value={{ add, addMany, changeItem, lineFor, openCart, count, pending }}>
       {children}
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Content
@@ -345,7 +355,8 @@ export function CartButton() {
       <span
         aria-live="polite"
         aria-atomic="true"
-        className="absolute -inset-e-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-xs font-bold text-primary-500"
+        // Stays mounted for the live region; an empty cart shows no "0" badge, matching the wishlist.
+        className={`absolute -inset-e-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-xs font-bold text-primary-500 ${count ? "" : "sr-only"}`}
       >
         {count}
       </span>

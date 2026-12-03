@@ -29,6 +29,15 @@ export async function getCachedStoreRegion() {
   return resolveStoreRegion();
 }
 
+export async function getCachedStoreCurrency() {
+  "use cache";
+  cacheLife("hours");
+  const regionId = await resolveStoreRegion();
+  if (!regionId) return undefined;
+  const { region } = await sdk.store.region.retrieve(regionId, { fields: "id,currency_code" });
+  return { regionId, currencyCode: region.currency_code };
+}
+
 export async function getProductDetail(identifier: string) {
   try {
     let regionId: string | undefined;
