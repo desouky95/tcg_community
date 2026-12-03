@@ -103,7 +103,8 @@ An authorized editor publishes storefront content.
 - Adonis `GET /auth/me` — resolves the signed-in commenter.
 - Medusa Store API `GET /store/products?id=…` — prices and thumbnails for editorial product rails.
 - Native Medusa Admin product type and product update APIs — maintain and assign availability types.
-- `POST /api/revalidate/strapi` — expires the published Strapi storefront content cache after an authenticated webhook. Configure the webhook URL in Strapi and subscribe to entry publish, unpublish, and delete. Set its Authorization header to `Bearer <secret>` and set the same value in the storefront runtime as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`.
+- `POST /api/revalidate/strapi` — expires the published Strapi storefront content cache after an authenticated webhook. Configure the webhook URL in Strapi and subscribe to entry publish, unpublish, and delete. Set its Authorization header to `Bearer <secret>` and set the same value in the storefront runtime as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`. It responds with `{ event, revalidated }` so the Strapi delivery log shows whether the cache was expired.
+- `POST /api/revalidate` — expires every cached storefront page and `use cache` entry, including Medusa store data such as support contact. Use the same `Bearer <secret>` header; meant for manual operator use.
 - `GET /api/homepage` — retrieves published homepage sections.
 - `POST /admin/products/:id/sync-cms` — synchronizes one product to Strapi.
 - Medusa product lifecycle events — synchronize product type and catalog fields.
@@ -159,6 +160,8 @@ An authorized editor publishes storefront content.
 - apps/backend/src/modules/collection-sale/service.ts
 - apps/public-web/app/(shared-layout)/checklists/page.tsx
 - apps/public-web/app/api/revalidate/strapi/route.ts
+- apps/public-web/app/api/revalidate/route.ts
+- apps/public-web/src/lib/revalidate-auth.server.ts
 - apps/public-web/src/lib/catalog/product-card-visuals.server.ts
 - .env.example
 - apps/public-web/src/lib/cms/homepage.server.ts
