@@ -43,22 +43,43 @@ export function AuthShell({
       {...props}
       className={cn("min-h-dvh bg-background text-foreground", className)}
     >
-      <div className="mx-auto grid min-h-dvh lg:grid-cols-[minmax(20rem,0.8fr)_minmax(0,1.2fr)]">
-        <aside className="relative hidden min-h-full flex-col justify-between gap-10 bg-primary-500 p-8 text-wax-paper lg:flex xl:p-16">
-          <div
-            className="pointer-events-none absolute inset-4 border border-primary-400"
-            aria-hidden="true"
-          />
+      <div
+        className={cn(
+          "mx-auto grid min-h-dvh",
+          quiet
+            ? "lg:grid-cols-[minmax(18rem,0.55fr)_minmax(0,1fr)]"
+            : "lg:grid-cols-[minmax(20rem,0.8fr)_minmax(0,1.2fr)]",
+        )}
+      >
+        <aside
+          className={cn(
+            "relative hidden min-h-full flex-col justify-between gap-10 bg-primary-500 text-wax-paper lg:flex",
+            quiet ? "p-10 xl:p-14" : "p-8 xl:p-16",
+          )}
+        >
+          {!quiet && (
+            <div
+              className="pointer-events-none absolute inset-4 border border-primary-400"
+              aria-hidden="true"
+            />
+          )}
           <div className="relative">
             <Link href="/" className="focus-ring inline-flex lg:[--ring:var(--color-wax-gold)]">
               <img
                 src="/brand/next-pull-logo-white.svg"
                 alt="Next Pull"
-                className="h-auto w-40"
+                className={quiet ? "h-auto w-32" : "h-auto w-40"}
               />
             </Link>
             <div className="mt-10 max-w-sm xl:mt-10">
-              <h2 className="my-6 font-display text-display font-bold leading-[1.05] xl:text-7xl">
+              <h2
+                className={cn(
+                  "font-display",
+                  quiet
+                    ? "mb-4 text-4xl font-semibold leading-[1.1] tracking-[-0.02em] xl:text-5xl"
+                    : "my-6 text-display font-bold leading-[1.05] xl:text-7xl",
+                )}
+              >
                 Find your
                 <br />
                 <em className="text-wax-gold not-italic">next pull.</em>
@@ -68,6 +89,19 @@ export function AuthShell({
               </p>
             </div>
           </div>
+          {quiet ? (
+            <ul className="relative grid list-none gap-3">
+              {asideItems.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-3 text-sm text-primary-100"
+                >
+                  <Check className="size-4 shrink-0 text-primary-200" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          ) : (
           <div className="relative">
             <div className="grid gap-1.5 bg-primary-400 px-4 py-3.5">
               <strong className="font-display text-lg uppercase">
@@ -98,6 +132,7 @@ export function AuthShell({
               Cairo / Alexandria / everywhere
             </div>
           </div>
+          )}
         </aside>
         <section
           className={cn(
@@ -107,7 +142,7 @@ export function AuthShell({
         >
           <div className="flex items-center justify-between gap-3">
             <IconButton
-              variant="outline"
+              variant={quiet ? "ghost" : "outline"}
               type="button"
               onClick={() => {
                 if (onBack) onBack();
@@ -126,41 +161,42 @@ export function AuthShell({
               <img
                 src="/brand/next-pull-logo-navy.svg"
                 alt="Next Pull"
-                className="h-auto w-28 dark:hidden"
+                className={cn("h-auto dark:hidden", quiet ? "w-20" : "w-28")}
               />
               <img
                 src="/brand/next-pull-logo-white.svg"
                 alt="Next Pull"
-                className="hidden h-auto w-28 dark:block"
+                className={cn("hidden h-auto dark:block", quiet ? "w-20" : "w-28")}
               />
             </Link>
-            <span className="text-xs font-semibold text-wax-muted">
-              NEXT PULL / 2026
-            </span>
+            {quiet ? (
+              <span className="size-control-sm" aria-hidden="true" />
+            ) : (
+              <span className="text-xs font-semibold text-wax-muted">
+                NEXT PULL / 2026
+              </span>
+            )}
           </div>
           <div
             className={cn(
               "m-auto w-full",
-              quiet ? "max-w-[38rem] py-[1.1rem]" : "max-w-xl py-12 sm:py-16",
+              quiet ? "max-w-lg py-10" : "max-w-xl py-12 sm:py-16",
             )}
           >
             <header
-              className={quiet ? "mb-[0.88rem] text-center" : "mb-8 sm:mb-10"}
+              className={quiet ? "mb-8 text-center" : "mb-8 sm:mb-10"}
             >
-              <p
-                className={cn(
-                  "mb-3 text-xs font-semibold uppercase tracking-[0.08em]",
-                  quiet ? "text-wax-muted" : "text-accent-600 dark:text-accent-200",
-                )}
-              >
-                {eyebrow}
-              </p>
+              {!quiet && (
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-accent-600 dark:text-accent-200">
+                  {eyebrow}
+                </p>
+              )}
               <h1
                 className={cn(
-                  "font-display font-bold [&_em]:not-italic",
+                  "font-display [&_em]:not-italic",
                   quiet
-                    ? "my-3 text-[clamp(2.25rem,4vw,3.25rem)] leading-[1.1]"
-                    : "my-4 text-5xl leading-[1.05] sm:text-display [&_em]:text-accent-600 dark:[&_em]:text-accent-200",
+                    ? "mb-2 text-[clamp(1.75rem,3vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-balance"
+                    : "my-4 text-5xl font-bold leading-[1.05] sm:text-display [&_em]:text-accent-600 dark:[&_em]:text-accent-200",
                 )}
               >
                 {title}
@@ -168,7 +204,7 @@ export function AuthShell({
               <p
                 className={cn(
                   "max-w-md leading-relaxed text-wax-muted",
-                  quiet && "mx-auto",
+                  quiet && "mx-auto text-sm text-pretty",
                 )}
               >
                 {description}
@@ -177,16 +213,18 @@ export function AuthShell({
             {children}
             <div
               className={cn(
-                "border-t border-wax-line pt-6 text-center text-sm text-wax-muted",
-                quiet ? "mt-4" : "mt-10",
+                "text-center text-sm text-wax-muted",
+                quiet ? "mt-8" : "mt-10 border-t border-wax-line pt-6",
               )}
             >
               {footer}
             </div>
           </div>
-          <p className="mt-auto text-center text-xs font-semibold uppercase tracking-[0.08em] text-wax-muted">
-            Private collection space · Secure session
-          </p>
+          {!quiet && (
+            <p className="mt-auto text-center text-xs font-semibold uppercase tracking-[0.08em] text-wax-muted">
+              Private collection space · Secure session
+            </p>
+          )}
         </section>
       </div>
     </main>

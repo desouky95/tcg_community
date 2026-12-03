@@ -23,6 +23,7 @@ export type PublicShellProps = ComponentPropsWithoutRef<"div"> &
     legalLinks?: React.ReactNode;
     footerNavigation?: React.ReactNode;
     footerOrderHelp?: React.ReactNode;
+    footerSocialLinks?: React.ReactNode;
   };
 
 export function PublicShell({
@@ -36,6 +37,7 @@ export function PublicShell({
   legalLinks,
   footerNavigation,
   footerOrderHelp,
+  footerSocialLinks,
   isNext = true,
   config = {},
   storeNavigation = false,
@@ -75,6 +77,7 @@ export function PublicShell({
         orderHelp={footerOrderHelp}
         navigationLinks={footerNavigation}
         legalLinks={legalLinks}
+        socialLinks={footerSocialLinks}
       />
     </div>
   );

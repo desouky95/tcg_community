@@ -32,6 +32,8 @@ const editorialEntry = z.object({
   slug: z.string(),
   publishedAt: z.iso.datetime().nullish(),
   cover: media.nullish(),
+  excerptEn: z.string().nullish(),
+  excerptAr: z.string().nullish(),
   sections: z.array(section).nullish(),
   contentEn: blocks.nullish(),
   contentAr: blocks.nullish(),
@@ -41,10 +43,8 @@ const editorialEntry = z.object({
 
 export type EditorialEntry = z.infer<typeof editorialEntry>;
 
-const blogPost = editorialEntry.pick({ titleEn: true, titleAr: true, slug: true, cover: true }).extend({
+const blogPost = editorialEntry.pick({ titleEn: true, titleAr: true, slug: true, cover: true, excerptEn: true, excerptAr: true }).extend({
   publishedAt: z.iso.datetime(),
-  excerptEn: z.string().nullish(),
-  excerptAr: z.string().nullish(),
 });
 export type BlogPostSummary = z.infer<typeof blogPost>;
 const blogPage = z.object({

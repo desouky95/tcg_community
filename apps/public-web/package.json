@@ -39,6 +39,7 @@
     "react-markdown": "9.1.0",
     "react-use": "catalog:",
     "remark-gfm": "4.0.1",
+    "simple-icons": "^16.39.0",
     "strapi-typed-client": "^2.4.0",
     "zod": "^4.6.5"
   },
