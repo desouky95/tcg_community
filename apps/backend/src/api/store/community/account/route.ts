@@ -5,7 +5,7 @@ import type {
   OrderDetailDTO,
   OrderDTO,
 } from "@medusajs/framework/types";
-import { Modules } from "@medusajs/framework/utils";
+import { ContainerRegistrationKeys, generateJwtToken, Modules } from "@medusajs/framework/utils";
 import { z } from "@medusajs/framework/zod";
 import {
   createCustomerAddressesWorkflow,
@@ -42,6 +42,7 @@ const inputSchema = z.discriminatedUnion("operation", [
     .object({ operation: z.literal("order"), customer_id: field, id: field })
     .strict(),
   z.object({ operation: z.literal("addresses"), customer_id: field }).strict(),
+  z.object({ operation: z.literal("token"), customer_id: field }).strict(),
   z
     .object({
       operation: z.literal("create_address"),
@@ -159,6 +160,19 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     Modules.CUSTOMER,
   ) as ICustomerModuleService;
   const [existing] = await customer.listCustomers({ id: input.customer_id });
+
+  if (input.operation === "token") {
+    if (!existing?.has_account) return res.status(404).json({ message: "Not found" });
+    // Storefront sign-in lives in Adonis, so it never gets a Medusa login; this short-lived
+    // customer token lets customer-scoped store routes (wishlists) see the linked customer.
+    const { http } = req.scope.resolve(ContainerRegistrationKeys.CONFIG_MODULE).projectConfig;
+    const expiresIn = 60 * 60;
+    const token = generateJwtToken(
+      { actor_id: existing.id, actor_type: "customer", auth_identity_id: "", app_metadata: {} },
+      { secret: http.jwtSecret, expiresIn, jwtOptions: http.jwtOptions },
+    );
+    return res.json({ token, expires_in: expiresIn });
+  }
 
   const orders = req.scope.resolve(Modules.ORDER) as IOrderModuleService;
   if (input.operation === "orders" || input.operation === "order") {

@@ -63,8 +63,8 @@ export function createHomepageProductQueries(
   async function priceOptions() {
     const region = await regionId();
     return region
-      ? { region_id: region, fields: "*variants.calculated_price,+variants.metadata,+metadata,*type" }
-      : { fields: "+variants.metadata,+metadata,*type" };
+      ? { region_id: region, fields: "*variants.calculated_price,+variants.metadata,+variants.inventory_quantity,+metadata,*type" }
+      : { fields: "+variants.metadata,+variants.inventory_quantity,+metadata,*type" };
   }
   async function getProducts(
     collection: string,

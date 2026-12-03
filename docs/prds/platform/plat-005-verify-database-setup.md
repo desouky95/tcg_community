@@ -27,7 +27,6 @@ A developer or deployment operator can reproduce a clean backend setup.
 ## Related Files
 - apps/api/database/migrations
 - apps/api/database/seeders
-- apps/backend/src/scripts/seed-demo-products.ts
 - apps/cms/config
 
 ## After Implementation

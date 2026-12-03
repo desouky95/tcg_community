@@ -20,7 +20,6 @@ export function MissingListProductCard({
   soldOut?: boolean;
   imageLoading?: "eager" | "lazy";
 }) {
-  console.log({image})
   const canOpen = !!image && stickers.length > 0;
 
   return (
@@ -61,7 +60,7 @@ export function MissingListProductCard({
             Pack cover unavailable
           </div>
         )}
-        <span className="pointer-events-none absolute start-3 top-3 z-40 rounded-md bg-primary-500 px-2.5 py-1.5 text-xs font-bold text-white">
+        <span className="pointer-events-none absolute start-3 top-3 z-40 transition-opacity group-has-[[data-opened=true]]:opacity-0 rounded-md bg-primary-500 px-2.5 py-1.5 text-xs font-bold text-white">
           Missing list
         </span>
         {soldOut && (

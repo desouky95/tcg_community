@@ -109,6 +109,7 @@
   - [SHOP-008: Manage storefront content](storefront/shop-008-manage-storefront-content.md)
   - [SHOP-009: Manage saved addresses](storefront/shop-009-manage-saved-addresses.md)
   - [SHOP-010: Browse inventory by product](storefront/shop-010-browse-inventory-by-product.md)
+  - [SHOP-011: Save products to wishlist](storefront/shop-011-save-to-wishlist.md)
 - **swaps**
   - [SWAP-001: Find matching collectors](swaps/swap-001-find-matching-collectors.md)
   - [SWAP-002: Inspect a match](swaps/swap-002-inspect-a-match.md)

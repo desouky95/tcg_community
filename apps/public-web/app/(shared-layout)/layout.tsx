@@ -1,5 +1,6 @@
 import { FooterLegalLinks, FooterNavigation, FooterOrderHelp, FooterSocialLinks } from "../../src/components/footer-navigation";
 import { StorefrontSearch } from "../../src/components/storefront-search";
+import { CommerceRoute } from "../../src/components/commerce-route";
 import { PublicShell } from "@tcg/ui-web/next";
 import { cookies } from "next/headers";
 import { cacheLife, io } from "next/cache";
@@ -8,6 +9,7 @@ import { SharedPageTransition } from "./shared-page-transition";
 import { createServerApiClient } from "../../src/lib/clients/adonis.server";
 import { getPageTransition, getStrapiURL } from "#lib/cms/homepage.server";
 import { CartButton } from "../../src/providers/CartProvider";
+import { WishlistLink } from "../../src/components/wishlist";
 import { getStorefrontNavigation } from "../../src/lib/catalog/storefront-navigation.server";
 import type { APIResponse, User } from "@tcg/api-contracts";
 import { StorefrontAccountMenu } from "../../src/components/storefront-account-menu";
@@ -67,7 +69,7 @@ function SharedShell({
       config={config}
       storeNavigation
       navigation={menu}
-      cartAction={<CartButton />}
+      cartAction={<><WishlistLink /><CartButton /></>}
       search={<StorefrontSearch arabic={navigation.dir === "rtl"} />}
       accountAction={
         authenticated ? (
@@ -75,9 +77,14 @@ function SharedShell({
         ) : undefined
       }
       links={links}
-      footerOrderHelp={<FooterOrderHelp locale={locale} />}
+      footerOrderHelp={<CommerceRoute commerce={<FooterOrderHelp locale={locale} />} />}
       footerNavigation={<FooterNavigation locale={locale} support={support} />}
-      legalLinks={<FooterLegalLinks locale={locale} />}
+      legalLinks={
+        <CommerceRoute
+          commerce={<FooterLegalLinks locale={locale} withoutOrderHelp />}
+          other={<FooterLegalLinks locale={locale} />}
+        />
+      }
       footerSocialLinks={<FooterSocialLinks locale={locale} social={support.social} />}
     >
       <SharedPageTransition images={images}>{children}</SharedPageTransition>

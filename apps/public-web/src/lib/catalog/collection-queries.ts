@@ -107,6 +107,26 @@ export function stockStatus(
     return "out-of-stock";
   return undefined;
 }
+/**
+ * The variant a listing card can add straight to the cart, with its quantity cap.
+ * Only single-variant, priced, purchasable products qualify; missing lists and Coming Soon never do.
+ */
+export function quickAddVariant(product: HttpTypes.StoreProduct) {
+  const [variant, ...rest] = product.variants ?? [];
+  if (
+    !variant ||
+    rest.length ||
+    product.metadata?.type === "missing_list" ||
+    product.type?.value === "Coming Soon" ||
+    variant.calculated_price?.calculated_amount == null
+  )
+    return undefined;
+  const tracked = variant.manage_inventory !== false && !variant.allow_backorder;
+  const max = tracked
+    ? Math.min(99, typeof variant.inventory_quantity === "number" ? variant.inventory_quantity : 0)
+    : 99;
+  return max > 0 ? { productId: product.id, variantId: variant.id, max } : undefined;
+}
 export function filterCollectionProducts(
   products: HttpTypes.StoreProduct[],
   filters: CollectionFilters,

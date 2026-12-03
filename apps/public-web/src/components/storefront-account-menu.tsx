@@ -16,13 +16,14 @@ export function StorefrontAccountMenu({
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label={`Account menu for ${username}`}
-        className="group focus-ring inline-flex h-11 items-center gap-2 rounded-md bg-wax-navy px-2.5 text-sm font-semibold text-wax-paper sm:px-3"
+        className="group focus-ring inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md bg-wax-navy px-2.5 text-sm font-semibold text-wax-paper sm:px-3"
       >
         <UserRound aria-hidden="true" className="size-5 shrink-0" />
         <span className="hidden max-w-28 truncate sm:block">{username}</span>
+        {/* Phones show a square icon that matches the rest of the header icons. */}
         <ChevronDown
           aria-hidden="true"
-          className="size-4 shrink-0 group-data-[state=open]:rotate-180 motion-safe:transition-transform"
+          className="hidden size-4 shrink-0 group-data-[state=open]:rotate-180 motion-safe:transition-transform sm:block"
         />
       </DropdownMenu.Trigger>
       <DropdownMenu.Content align="end">

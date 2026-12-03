@@ -128,8 +128,9 @@ export function FooterOrderHelp({ locale }: { locale: LegalLocale }) {
   );
 }
 
-export function FooterLegalLinks({ locale }: { locale: LegalLocale }) {
-  const slugs = publishedLegalSlugs().filter((slug) => !orderHelp.some((link) => link.slug === slug));
+// Order-help policies stay in the compact list unless the order-help band already shows them.
+export function FooterLegalLinks({ locale, withoutOrderHelp = false }: { locale: LegalLocale; withoutOrderHelp?: boolean }) {
+  const slugs = publishedLegalSlugs().filter((slug) => !withoutOrderHelp || !orderHelp.some((link) => link.slug === slug));
 
   return <LegalLinks compact locale={locale} slugs={slugs} className="flex flex-wrap gap-x-5" />;
 }

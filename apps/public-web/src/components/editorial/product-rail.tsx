@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ShopProductCard } from "../shop-product-card";
 import { getHomepageProducts } from "../../lib/catalog/homepage-product-data";
 import { productCardPrice } from "../../lib/catalog/homepage-product-queries";
-import { stockStatus } from "../../lib/catalog/collection-queries";
+import { quickAddVariant, stockStatus } from "../../lib/catalog/collection-queries";
 import { getMissingListVisuals } from "../../lib/catalog/product-card-visuals.server";
 
 type Props = { heading?: string | null; medusaIds: string[]; locale: "en" | "ar" };
@@ -52,6 +52,8 @@ export async function ProductRail({ heading, medusaIds, locale }: Props) {
                   soldOut={stockStatus(product) === "out-of-stock"}
                   imageLoading="lazy"
                   price={productCardPrice(product)}
+                  wishlistVariantId={product.variants?.[0]?.id}
+                  quickAdd={quickAddVariant(product)}
                 />
               </li>
             );

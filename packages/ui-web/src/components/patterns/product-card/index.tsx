@@ -35,7 +35,37 @@ export function ProductCard({
         className,
       )}
     >
-      <div className="relative isolate aspect-square overflow-hidden rounded-xl bg-accent-500">
+      <ProductCardArt image={image} imageLoading={imageLoading} soldOut={soldOut} />
+      <div className="flex flex-1 flex-col px-1 pb-2 pt-4">
+        <h2 className="font-display text-sm font-semibold leading-snug [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-4 group-focus-visible:underline sm:text-base">
+          {title}
+        </h2>
+        {price && (
+          <p className="mt-auto pt-3 font-display text-base font-semibold tabular-nums sm:text-lg">
+            {price}
+          </p>
+        )}
+      </div>
+    </CardLink>
+  );
+}
+
+/** The card's artwork field. `fluid` sizes padding and the spark in percentages, so it scales evenly at any size. */
+export function ProductCardArt({
+  image,
+  imageLoading = "lazy",
+  soldOut = false,
+  fluid = false,
+  className,
+}: {
+  image?: string | null;
+  imageLoading?: "eager" | "lazy";
+  soldOut?: boolean;
+  fluid?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={cn("relative isolate aspect-square overflow-hidden rounded-xl bg-accent-500", className)}>
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-signature-lime-500 [clip-path:polygon(0_0,63%_0,0_64%)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:-translate-y-2 motion-safe:group-focus-visible:-translate-y-2"
@@ -46,16 +76,22 @@ export function ProductCard({
         />
         <div
           aria-hidden="true"
-          className="absolute start-4 top-4 size-5 bg-primary-500 [clip-path:polygon(50%_0,61%_37%,100%_50%,61%_63%,50%_100%,39%_63%,0_50%,39%_37%)]"
+          className={cn(
+            "absolute start-4 top-4 size-5 bg-primary-500 [clip-path:polygon(50%_0,61%_37%,100%_50%,61%_63%,50%_100%,39%_63%,0_50%,39%_37%)]",
+            fluid && "start-[6%] top-[6%] size-[8%]",
+          )}
         />
         {image ? (
           <img
             src={image}
             alt=""
             loading={imageLoading}
-            className="relative h-full w-full object-contain p-5 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105 sm:p-7"
+            className={cn(
+              "relative h-full w-full object-contain p-5 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105 sm:p-7",
+              fluid && "p-[9%] sm:p-[9%]",
+            )}
           />
-        ) : (
+        ) : fluid ? null : (
           <div className="relative grid h-full place-items-center p-6 text-center text-sm font-semibold text-primary-500">
             <span className="rounded-md bg-paper-50 px-3 py-2">
               Image unavailable
@@ -68,16 +104,5 @@ export function ProductCard({
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col px-1 pb-2 pt-4">
-        <h2 className="font-display text-sm font-semibold leading-snug [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-4 group-focus-visible:underline sm:text-base">
-          {title}
-        </h2>
-        {price && (
-          <p className="mt-auto pt-3 font-display text-base font-semibold tabular-nums sm:text-lg">
-            {price}
-          </p>
-        )}
-      </div>
-    </CardLink>
   );
 }

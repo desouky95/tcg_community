@@ -28,6 +28,7 @@ A shopper can add an available product variant and manage quantities or remove i
 ## UI Page Used
 
 - Product detail page and storefront header — cart drawer.
+- Listing cards — quick add and quantity stepper (see SHOP-002); quick add does not open the drawer.
 
 ## Backend API Route Used
 
@@ -42,6 +43,7 @@ A shopper can add an available product variant and manage quantities or remove i
 - apps/public-web/src/lib/clients/medusa.ts
 - apps/public-web/app/api/cart/add/route.ts
 - apps/public-web/src/providers/CartProvider.tsx
+- apps/public-web/src/components/product-card-actions.tsx
 - apps/public-web/tests/product-cart.test.mjs
 - packages/ui-web/src/cart-drawer.test.jsx
 - apps/backend/src/modules/card-catalog/service.ts

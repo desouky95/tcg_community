@@ -27,7 +27,6 @@ An authorized operator configures the middleman service.
 ## Related Files
 - apps/api/database/migrations
 - apps/api/database/seeders
-- apps/backend/src/scripts/seed-demo-products.ts
 - apps/cms/config
 
 ## After Implementation

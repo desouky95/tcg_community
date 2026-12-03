@@ -1074,6 +1074,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['addresses']>>>
     }
   }
+  'commerce.token': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/account/commerce/token'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['token']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['token']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['token']>>>
+    }
+  }
   'commerce.create_address': {
     methods: ["POST"]
     pattern: '/api/v1/account/commerce/addresses'

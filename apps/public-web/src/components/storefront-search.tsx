@@ -87,7 +87,7 @@ function SearchForm({ arabic, query = "" }: { arabic: boolean; query?: string })
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
         maxLength={PRODUCT_QUERY_LIMIT}
-        className="ps-12 text-start lg:min-h-control-sm"
+        className="ps-12 text-start md:min-h-control-sm"
       />
       <IconButton
         type="submit"

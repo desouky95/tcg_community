@@ -325,7 +325,7 @@ export function MobileStorefrontNavigation({
           prefetch={false}
           onNavigate={onNavigate}
           className={cn(
-            "focus-ring flex min-h-11 items-center border-b border-wax-line py-4 font-display text-lg font-semibold hover:underline",
+            "focus-ring flex min-h-16 items-center border-b border-wax-line font-display text-xl font-semibold",
             section.id === "offers" && "text-accent-600",
           )}
         >
@@ -339,20 +339,20 @@ export function MobileStorefrontNavigation({
         >
           <Accordion.Trigger
             className={cn(
-              "font-display text-lg data-[state=open]:bg-wax-line/20 data-[state=open]:[&_svg]:rotate-90 rtl:data-[state=closed]:[&_svg]:rotate-180",
+              "min-h-16 rounded-none px-0 font-display text-xl font-semibold data-[state=open]:[&_svg]:rotate-90 rtl:data-[state=closed]:[&_svg]:rotate-180",
               section.id === "offers" && "text-accent-600",
             )}
           >
             {section.label}
           </Accordion.Trigger>
-          <Accordion.Content className="text-foreground">
+          <Accordion.Content className="px-0 pb-5 text-foreground">
             <Accordion.Root type="single" collapsible dir={dir}>
               {section.groups.map((group) => (
                 <Accordion.Item key={group.label} value={group.label}>
-                  <Accordion.Trigger className="data-[state=open]:[&_svg]:rotate-90 rtl:data-[state=closed]:[&_svg]:rotate-180">
+                  <Accordion.Trigger className="min-h-12 px-0 text-base font-semibold data-[state=open]:[&_svg]:rotate-90 rtl:data-[state=closed]:[&_svg]:rotate-180">
                     {group.label}
                   </Accordion.Trigger>
-                  <Accordion.Content className="border-s border-wax-line">
+                  <Accordion.Content className="ms-1 border-s border-wax-line px-0 ps-3 pb-2">
                     <DestinationList
                       group={group}
                       viewAll={labels.viewAll}

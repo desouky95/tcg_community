@@ -48,7 +48,6 @@ A user can authenticate with their AdonisJS account across the storefront and Co
 - apps/api/app/services/commerce_customer_service.ts
 - apps/api/app/validators/commerce_customer.ts
 - apps/backend/src/api/store/community/customer-link/route.ts
-- apps/backend/src/scripts/seed-demo-products.ts
 - apps/cms/config
 
 Facebook and Google sign-in use Ally with a state-protected callback. An existing account must sign in with its password and explicitly confirm linking; a new account is created and linked only after mobile verification. Pending identities expire after 20 minutes and no identity is linked by email alone. Provider access tokens are not stored. Production signup remains blocked until OTP delivery is configured.

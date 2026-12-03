@@ -72,7 +72,8 @@ export const PackOpening2D: React.FC<PackOpening2DProps> = ({
 
   return (
     <div
-      className={`relative h-full w-full select-none ${className}`}
+      data-opened={isOpened}
+      className={`@container relative h-full w-full select-none ${className}`}
       style={{ transform: "translateZ(100px)", transformStyle: "preserve-3d" }}
     >
       <div
@@ -289,9 +290,13 @@ export const PackOpening2D: React.FC<PackOpening2DProps> = ({
             )}
           </motion.div>
 
-          {/* Embossed Crimped Edges (Visual Flourish) */}
-          <div className="absolute inset-x-0 top-0 h-[5%] z-40 bg-black/10 backdrop-blur-[1px] border-b border-white/10" />
-          <div className="absolute inset-x-0 bottom-0 h-[5%] z-40 bg-black/10 backdrop-blur-[1px] border-t border-white/10" />
+          {/* Embossed Crimped Edges: skipped on cards, where the contained pack art leaves them as stray bars over the background. */}
+          {variant !== "product-card" && (
+            <>
+              <div className="absolute inset-x-0 top-0 h-[5%] z-40 bg-black/10 backdrop-blur-[1px] border-b border-white/10" />
+              <div className="absolute inset-x-0 bottom-0 h-[5%] z-40 bg-black/10 backdrop-blur-[1px] border-t border-white/10" />
+            </>
+          )}
         </motion.div>
 
         <style
@@ -309,14 +314,16 @@ export const PackOpening2D: React.FC<PackOpening2DProps> = ({
       {openButtonLabel && (
         <Button
           size="sm"
-          className="absolute end-3 bottom-3 z-50 shadow-soft md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+          className="absolute end-2 bottom-2 z-50 shadow-soft sm:end-3 sm:bottom-3 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:group-focus-within:opacity-100"
           aria-label={isOpened ? "Close pack" : openButtonLabel}
           onClick={() => {
             if (isOpened) handleReset();
             else handleRip();
           }}
         >
-          {isOpened ? "Close pack" : openButtonLabel}
+          {/* Narrow artwork gets a one-word label so the card's bottom-start controls keep their place. */}
+          <span className="@max-[11.5rem]:hidden">{isOpened ? "Close pack" : openButtonLabel}</span>
+          <span aria-hidden="true" className="@min-[11.5rem]:hidden">{isOpened ? "Close" : "Open"}</span>
         </Button>
       )}
     </div>

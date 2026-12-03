@@ -500,6 +500,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"commerce"],[0,"addresses"]],
     types: placeholder as Registry['commerce.addresses']['types'],
   },
+  'commerce.token': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/account/commerce/token',
+    tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"commerce"],[0,"token"]],
+    types: placeholder as Registry['commerce.token']['types'],
+  },
   'commerce.create_address': {
     methods: ["POST"],
     pattern: '/api/v1/account/commerce/addresses',

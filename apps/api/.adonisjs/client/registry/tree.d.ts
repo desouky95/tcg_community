@@ -56,6 +56,7 @@ export interface ApiDefinition {
     orders: typeof routes['commerce.orders']
     order: typeof routes['commerce.order']
     addresses: typeof routes['commerce.addresses']
+    token: typeof routes['commerce.token']
     createAddress: typeof routes['commerce.create_address']
     updateAddress: typeof routes['commerce.update_address']
     deleteAddress: typeof routes['commerce.delete_address']

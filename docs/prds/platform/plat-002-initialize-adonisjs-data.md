@@ -27,7 +27,6 @@ A clean AdonisJS database can be migrated and seeded.
 ## Related Files
 - apps/api/database/migrations
 - apps/api/database/seeders
-- apps/backend/src/scripts/seed-demo-products.ts
 - apps/cms/config
 
 ## After Implementation

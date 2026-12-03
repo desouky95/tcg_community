@@ -352,7 +352,8 @@ export function CardJourney() {
   const reduced = useReducedMotion();
   const { scrollY } = useScroll();
   const handoff = useMotionValue<Handoff>(emptyHandoff);
-  const position = useTransform(() => {
+  // Width/height, not scale: scale would also scale the 14px radius away from the scene cards.
+  const card = () => {
     const route = handoff.get();
     const progress = Math.max(
       0,
@@ -367,12 +368,12 @@ export function CardJourney() {
       { left: 0, top: 0, width: 0, height: 0 },
       progress,
     );
-  });
-  const x = useTransform(() => position.get().x);
-  const y = useTransform(() => position.get().y);
-  const width = useTransform(() => position.get().width);
-  const height = useTransform(() => position.get().height);
-  const rotate = useTransform(() => position.get().rotation);
+  };
+  const width = useTransform(() => card().width);
+  const height = useTransform(() => card().height);
+  const x = useTransform(() => card().x);
+  const y = useTransform(() => card().y);
+  const rotate = useTransform(() => card().rotation);
   const opacity = useTransform(() => (handoff.get().visible ? 1 : 0));
   const onScrollRef = useRef<(scroll: number) => void>(() => {});
   useMotionValueEvent(scrollY, "change", (value) => onScrollRef.current(value));
@@ -391,9 +392,15 @@ export function CardJourney() {
     let pair = "";
     let disposed = false;
     let needsMeasure = true;
+    // handoff.set paints the bridge card next frame; swap anchors in that same render step to avoid a blank or doubled frame.
+    const showPair = (value: string) =>
+      frame.render(() => {
+        if (value) root.setAttribute("data-journey-pair", value);
+        else root.removeAttribute("data-journey-pair");
+      });
     const clear = () => {
+      if (pair) showPair("");
       pair = "";
-      root.removeAttribute("data-journey-pair");
       handoff.set(emptyHandoff);
     };
     const update = () => {
@@ -405,10 +412,12 @@ export function CardJourney() {
           const element = section!;
           const rect = element.getBoundingClientRect();
           const top = rect.top + scroll;
+          // Sticky inner releases when its own bottom meets the section's, not the viewport's (it can be shorter than 100vh).
+          const stage = element.firstElementChild as HTMLElement;
           if (element.dataset.storyMotion === "true")
             return {
               start: top,
-              end: Math.max(top, top + rect.height - viewport),
+              end: Math.max(top, top + rect.height - stage.offsetHeight),
             };
           const center = top + rect.height / 2 - viewport / 2;
           return { start: center, end: center };
@@ -446,9 +455,9 @@ export function CardJourney() {
         end,
         visible: true,
       });
+      if (nextPair !== pair) showPair(nextPair);
       pair = nextPair;
       needsMeasure = false;
-      root.setAttribute("data-journey-pair", pair);
     };
     const schedule = () => frame.postRender(update);
     const invalidate = () => {
@@ -488,7 +497,9 @@ export function CardJourney() {
       window.removeEventListener("resize", invalidate);
       window.visualViewport?.removeEventListener("resize", invalidate);
       onScrollRef.current = () => {};
-      clear();
+      pair = "";
+      root.removeAttribute("data-journey-pair");
+      handoff.set(emptyHandoff);
     };
   }, [reduced, handoff]);
   return (
