@@ -5,7 +5,32 @@ import { CommerceCustomerLink } from "../commerce-customer-link";
 import { ProductGallery } from "./_components/product-gallery";
 import { PurchasePanel } from "./_components/purchase-panel";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
-import { getProductDetail } from "#lib/catalog/product-detail.server";
+import { getProductDetail as fetchProductDetail } from "#lib/catalog/product-detail.server";
+import type { Metadata } from "next";
+import { cache } from "react";
+
+// Shared by generateMetadata and the page so the product loads once per request.
+const getProductDetail = cache(fetchProductDetail);
+
+// Open Graph tags give shared links a title, summary and product image on Facebook, X and WhatsApp.
+export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
+  const result = await getProductDetail((await params).handle);
+  if (result.kind !== "ready") return {};
+  const { product } = result;
+  const title = product.title;
+  const description = product.description?.trim() || undefined;
+  const origin = process.env.NEXT_PUBLIC_STOREFRONT_URL;
+  const url = origin ? new URL(`/shop/${product.handle}`, origin).toString() : undefined;
+  const images = [...new Set([product.thumbnail, ...(product.images ?? []).map((image) => image.url)].filter((image): image is string => !!image))]
+    .map((image) => ({ url: origin ? new URL(image, origin).toString() : image, alt: title }));
+  return {
+    title: `${title} | Next Pull`,
+    description,
+    alternates: url ? { canonical: url } : undefined,
+    openGraph: { type: "website", siteName: "Next Pull", title, description, url, images },
+    twitter: { card: images.length ? "summary_large_image" : "summary", title, description, images: images.map((image) => image.url) },
+  };
+}
 
 export default async function ProductPage({
   params,

@@ -16,6 +16,7 @@ A shopper can inspect a product before purchase.
 - Medusa search and workflow integrations retain typed query and logger dependencies during production builds.
 
 - Show product images, description, selected variant, region-calculated price and availability from Medusa. Product IDs and handles both resolve; unknown products return 404.
+- Product pages emit Open Graph and Twitter metadata (title, description, canonical URL, product thumbnail and gallery images as absolute URLs) so links shared on Facebook, X and WhatsApp show a product preview.
 - Request `+variants.metadata` with product details so Medusa Variant Images can read per-variant image metadata.
 - Present product images in a swipeable gallery with a selectable, horizontally scrollable thumbnail strip. Size the gallery to keep the image and thumbnails together in the initial viewport when space permits.
 - Group the product title and purchase controls beside the gallery on wide screens and below it on smaller screens; place the full description after the purchase controls.
@@ -42,6 +43,7 @@ A shopper can inspect a product before purchase.
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
 - Verify the main flow, validation and failure handling, including retries and concurrent changes where applicable.
 - Verify integration with the owning service and its persisted state.
+- Verify the product page HTML includes `og:image` with an absolute product image URL, and the Facebook Sharing Debugger shows the image after a re-scrape.
 - Verify gallery selection, swipe and keyboard interaction, unavailable images, and zero, one, or many images across mobile, desktop, and short landscape viewports.
 - Verify the product and purchase information remains readable and usable with long titles and descriptions, multiple variants, and unavailable products at desktop and mobile sizes.
 - Verify populated, multiline, empty, and whitespace-only product descriptions.
