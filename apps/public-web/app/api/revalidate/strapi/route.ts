@@ -1,20 +1,16 @@
-import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
+import { rejectUnauthorized } from "#lib/revalidate-auth.server";
+
+const contentEvents = new Set(["entry.publish", "entry.unpublish", "entry.delete"]);
 
 export async function POST(request: Request) {
-  const secret = process.env.PUBLIC_WEB_STRAPI_WEBHOOK_SECRET;
-  if (!secret) return new Response(null, { status: 503 });
-
-  const expected = Buffer.from(`Bearer ${secret}`);
-  const received = Buffer.from(request.headers.get("authorization") ?? "");
-  if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
-    return new Response(null, { status: 401 });
-  }
+  const rejected = rejectUnauthorized(request);
+  if (rejected) return rejected;
 
   const event = request.headers.get("x-strapi-event");
-  if (event === "entry.publish" || event === "entry.unpublish" || event === "entry.delete") {
-    revalidateTag("strapi:storefront-content", { expire: 0 });
-  }
+  const revalidated = contentEvents.has(event ?? "");
+  if (revalidated) revalidateTag("strapi:storefront-content", { expire: 0 });
 
-  return new Response(null, { status: 204 });
+  // Echo the outcome so Strapi's delivery log shows whether the cache was expired.
+  return Response.json({ event, revalidated });
 }

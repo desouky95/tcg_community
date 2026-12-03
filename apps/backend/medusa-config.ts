@@ -204,6 +204,11 @@ module.exports = defineConfig({
               region: process.env.BACKEND_DO_SPACE_REGION,
               bucket: process.env.BACKEND_DO_SPACE_BUCKET,
               endpoint: process.env.BACKEND_DO_SPACE_ENDPOINT,
+              // aws-sdk >=3.729 adds CRC32 checksums to presigned URLs; DO Spaces rejects them
+              additional_client_config: {
+                requestChecksumCalculation: "WHEN_REQUIRED",
+                responseChecksumValidation: "WHEN_REQUIRED",
+              },
             },
           },
         ],
