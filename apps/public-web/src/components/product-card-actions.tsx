@@ -32,7 +32,7 @@ export function ProductCardActions({
   const line = quickAdd ? lineFor(quickAdd.variantId) : undefined;
   return (
     <MotionConfig reducedMotion="user">
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-50 aspect-square">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-40 aspect-square">
         {wishlistVariantId && (
           <WishlistToggle
             title={title}

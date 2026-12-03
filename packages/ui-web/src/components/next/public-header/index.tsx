@@ -117,7 +117,7 @@ export function PublicHeader({
       lang={navigation ? (navigation.dir === "rtl" ? "ar" : "en") : props.lang}
       data-hidden={isHidden || undefined}
       className={cn(
-        "sticky top-0 z-60 mx-auto flex min-h-20 items-center justify-between gap-4 border-b border-wax-line bg-background px-4 text-foreground sm:px-8",
+        "sticky top-0 z-50 mx-auto flex min-h-20 items-center justify-between gap-4 border-b border-wax-line bg-background px-4 text-foreground sm:px-8",
         "transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none",
         // Keyboard users tabbing into a hidden header bring it back.
         "data-hidden:not-focus-within:-translate-y-full data-hidden:duration-300 data-hidden:ease-[cubic-bezier(0.7,0,0.84,0)]",
