@@ -105,6 +105,7 @@ An authorized editor publishes storefront content.
 - Native Medusa Admin product type and product update APIs — maintain and assign availability types.
 - `POST /api/revalidate/strapi` — expires the published Strapi storefront content cache after an authenticated webhook. Configure the webhook URL in Strapi and subscribe to entry publish, unpublish, and delete. Set its Authorization header to `Bearer <secret>` and set the same value in the storefront runtime as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`. It responds with `{ event, revalidated }` so the Strapi delivery log shows whether the cache was expired.
 - `POST /api/revalidate` — expires every cached storefront page and `use cache` entry, including Medusa store data such as support contact. Use the same `Bearer <secret>` header; meant for manual operator use.
+- Medusa `POST /admin/storefront-cache` — admin-only proxy behind the Clear cache button on Settings > Store. Calls the storefront `POST /api/revalidate` with `BACKEND_STOREFRONT_REVALIDATE_SECRET` (same value as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`) against `BACKEND_STOREFRONT_URL`.
 - `GET /api/homepage` — retrieves published homepage sections.
 - `POST /admin/products/:id/sync-cms` — synchronizes one product to Strapi.
 - Medusa product lifecycle events — synchronize product type and catalog fields.
@@ -162,6 +163,8 @@ An authorized editor publishes storefront content.
 - apps/public-web/app/api/revalidate/strapi/route.ts
 - apps/public-web/app/api/revalidate/route.ts
 - apps/public-web/src/lib/revalidate-auth.server.ts
+- apps/backend/src/api/admin/storefront-cache/route.ts
+- apps/backend/src/admin/widgets/store-storefront-cache.tsx
 - apps/public-web/src/lib/catalog/product-card-visuals.server.ts
 - .env.example
 - apps/public-web/src/lib/cms/homepage.server.ts
