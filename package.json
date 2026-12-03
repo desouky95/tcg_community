@@ -34,6 +34,6 @@
     "dev:all": "docker compose --env-file .env.dev -f infra/compose.dev.yaml up --build",
     "dev:exec": "docker compose --env-file .env.dev -f infra/compose.dev.yaml exec",
     "migrate:dev": "docker compose --env-file .env.dev -f infra/compose.dev.yaml run --rm --no-deps -T backend npx medusa db:migrate --skip-scripts && docker compose --env-file .env.dev -f infra/compose.dev.yaml run --rm --no-deps -T api node ace migration:run",
-    "migrate:prod": "pnpm --filter @tcg/medusa exec env NODE_ENV=production node --env-file=../../.env ./node_modules/@medusajs/cli/cli.js db:migrate --skip-scripts && pnpm --filter @tcg/api exec env NODE_ENV=production node ace migration:run --force"
+    "migrate:prod": "pnpm --filter @tcg/medusa exec env NODE_ENV=production node --env-file=\"$PWD/.env\" ./node_modules/@medusajs/cli/cli.js db:migrate --skip-scripts && pnpm --filter @tcg/api exec env NODE_ENV=production node ace migration:run --force"
   }
 }
