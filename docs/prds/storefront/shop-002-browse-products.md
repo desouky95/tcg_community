@@ -20,6 +20,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Unknown or disabled values in the URL are ignored. Disabled categories hide their subcategories. If filter options cannot load, `/shop` hides those groups and still lists products.
 - Category and collection pages show a navy banner when a published Strapi Listing Banner has an image for the record; the image is shown whole. Otherwise, or when the image is broken or Strapi is down, they show the plain title and description. Names and descriptions come from Medusa. Parent banners are not inherited.
 - Listing copy is English only.
+- Collection pages emit Open Graph and Twitter metadata (title, description, canonical URL and one absolute image) so links shared on Facebook, X and WhatsApp show a preview. The image is the collection's Medusa `metadata.image`, set in the Collection image widget on the Medusa Admin collection page (JPG, PNG or WebP up to 10 MB, uploaded through Medusa's file storage; Remove clears the key). Without it, the published Strapi Listing Banner image is used.
+
 - Products carry filter attributes from the `productAttribute` Medusa module: Manufacturer, Competition, Season, Format, Player, Team and Condition, seeded by a migration script. A second migration script adds the navigation attributes Franchise, Card Characteristics (`trait`), Release and Deal, and seeds the fixed values that storefront navigation links use (`attr=<handle>:<value>`) for Manufacturer, Competition and the new attributes. A product can hold several values per attribute; values are shared across products and matched case-insensitively. Admins set them in the product page Attributes widget, typing a new value or picking an existing one. Category, collection and product type stay native Medusa fields. A third migration script creates the navigation category tree (Football Cards, Football Stickers, Entertainment and Missing Lists, each with its listed subcategories) by handle. Existing categories keep their name and rank; a listed subcategory that sits at the top level is moved under its parent. A fourth migration script creates the navigation collections (Match Attax, Premier League Flagship, Chrome, Merlin, Adrenalyn XL, Prizm, World Cup Stickers, Premier League Stickers) by handle, leaving existing ones untouched.
 - Attribute values are lookup data managed in Medusa Admin. The Product attributes page shows one card per attribute with its value count; a card opens that attribute's view, which has an add-value input, a CSV import with a downloadable sample, and a searchable table of values with rename and delete. The CSV has one column with header `value`; the attribute is the one being viewed. Imports validate every row before sending, skip values that already exist in any casing, and report created and skipped counts. Renaming to an existing value is rejected. Deleting a value removes it from every product after confirmation. Renames and deletes re-index the affected products through the `product-attributes.updated` event without triggering product subscribers.
 - The `product` search index exposes `category`, `collection`, `product_type` and `attributes` (`"<handle>:<value>"`, e.g. `team:Liverpool`) as filterable facets; `attributes` is also searchable. Saving attributes re-indexes the product. The storefront filters use `attributes`.
@@ -64,6 +66,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 - Manually publish a section with a path destination and no groups, confirm it stays in section order and navigates on desktop and mobile, and confirm mobile navigation closes. Check category and collection destinations, invalid destinations, mixed dropdown/link sections, keyboard focus, and existing English/Arabic labels. Check short and long shared-layout pages at desktop and mobile widths for footer placement.
 - Open an unknown and a disabled category and collection handle and verify 404. Check an empty and a populated category, and a Medusa outage.
+- Upload a collection image in Medusa Admin, verify the `/collections/[handle]` HTML has `og:image` with that absolute URL and the Facebook Sharing Debugger shows it after a re-scrape. Remove it and verify the Listing Banner image is used, or no image when there is no banner.
 - On `/shop`, select two categories and one collection, verify results, chips, pagination, Back, Forward and chip removal.
 - Open `/shop` with a product whose variants have different prices; verify its card reads `From` plus the lowest price, and a single-price product shows the price alone.
 - At desktop width on `/shop`, a category page and a collection page, select two values of one attribute and one of another; verify results widen within an attribute and narrow across attributes, counts update, focus stays on the checkbox, Sort by and Apply price work, and chips remove single values. Repeat in the phone drawer with Apply. In a group with more than eight values, search with different casing and accents, check the no-match message, tick a match, clear the search and verify the tick remains. Verify Clear all on a category page stays on that page.
@@ -97,6 +100,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
 
+- Native Medusa Admin `POST /admin/uploads` and `POST /admin/collections/:id` — the Collection image widget uploads the file and saves its URL to `metadata.image`.
 - Medusa Store API: `GET /store/collections`, `GET /store/product-categories` and `GET /store/products`, plus `GET /store/regions` for country-to-region resolution.
 - Medusa Store API: `GET /store/products` includes product metadata for card classification.
 - Medusa Store API: `POST /store/search` on the `product` index supplies the suggestions and Shop matches. `GET /store/products` hydrates matching IDs for Shop cards and native filters.
@@ -139,6 +143,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - apps/public-web/src/lib/catalog/shop-data.server.ts
 - apps/public-web/tests/shop-data.test.mjs
 - apps/public-web/app/(shared-layout)/(store)/collections/[handle]/page.tsx
+- apps/backend/src/admin/widgets/collection-image.tsx
+- apps/public-web/src/lib/catalog/shop-data.server.ts
 - apps/public-web/app/(shared-layout)/(store)/_components/filter-drawer.tsx
 - apps/public-web/app/(shared-layout)/(store)/_components/filter-fields.tsx
 - apps/public-web/app/(shared-layout)/(store)/_components/listing-filters.tsx

@@ -71,6 +71,8 @@ export type FilterOption = {
   handle: string;
   name: string;
   description?: string;
+  /** Collection share image from Medusa `metadata.image`. */
+  image?: string;
   depth: number;
   /** Own ID plus every descendant ID. */
   ids: string[];
@@ -100,13 +102,15 @@ export async function listFilterOptions() {
     categories: branch(null, 0),
     collections: collections.flatMap((item): FilterOption[] => {
       if (!item.handle || item.metadata?.disabled) return [];
-      const description = item.metadata?.description;
+      const { description, image } = item.metadata ?? {};
       return [
         {
           id: item.id,
           handle: item.handle,
           name: item.title,
           description: typeof description === "string" ? description : undefined,
+          // Optional; ignore hand-edited values that are not absolute URLs so pages never throw.
+          image: typeof image === "string" && URL.canParse(image) ? image : undefined,
           depth: 0,
           ids: [item.id],
         },
