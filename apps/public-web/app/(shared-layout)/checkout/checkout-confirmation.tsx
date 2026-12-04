@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button, TextLink } from "@tcg/ui-web";
 import { LegalLinks } from "../../../src/components/legal-links";
+import { GuestAccountForm } from "./guest-account-form";
 
+// fallow-ignore-next-line complexity -- checkout friction flow (docs/tasks/002-checkout-friction.md); split later.
 export function CheckoutConfirmation({
   headingRef,
   orderReference,
@@ -14,6 +16,7 @@ export function CheckoutConfirmation({
   summary,
   paymentMethod,
   whatsappNumber,
+  accountPassword,
 }: {
   headingRef: Ref<HTMLHeadingElement>;
   orderReference?: string;
@@ -24,6 +27,8 @@ export function CheckoutConfirmation({
   summary: ReactNode;
   paymentMethod?: string;
   whatsappNumber?: string;
+  /** Set when the guest asked for an account at Contact; it is created now that the order exists. */
+  accountPassword?: string;
 }) {
   const details = [
     ["Order reference", orderReference && `#${orderReference}`],
@@ -75,11 +80,12 @@ export function CheckoutConfirmation({
               )}
             </section>
           )}
+          {accountPassword && <GuestAccountForm password={accountPassword} />}
           <div className="mt-6">
             <TextLink asChild><Link href="/shop">Continue shopping</Link></TextLink>
           </div>
         </div>
-        <div className="relative aspect-[16/9] bg-paper-200 md:aspect-auto">
+        <div className="relative aspect-video bg-paper-200 md:aspect-auto">
           <Image
             src="/checkout/order-placed.jpg"
             alt=""

@@ -55,6 +55,21 @@ export const signupValidator = vine.create({
   locale: vine.enum(['en', 'ar'] as const).optional(),
 })
 
+/** Account created from a just-placed guest order; email, name and phone come from the order. */
+export const guestAccountValidator = vine.create({
+  password: password(),
+  passwordConfirmation: password().sameAs('password'),
+})
+
+/** The order phone is kept on the guest account only when it is a valid, unused EG mobile. */
+export const guestMobileValidator = vine.create({
+  mobile: vine
+    .string()
+    .mobile({ locale: ['ar-EG'] })
+    .maxLength(20)
+    .unique({ table: 'users', column: 'mobile' }),
+})
+
 export const usernameAvailabilityValidator = vine.create({ username: username() })
 
 export const requestSignupEmailValidator = vine.create({ email: email() })

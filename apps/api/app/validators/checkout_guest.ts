@@ -1,12 +1,13 @@
 import vine from '@vinejs/vine'
 
-const contact = {
+export const guestContactValidator = vine.create({
   email: vine.string().trim().toLowerCase().maxLength(254).email(),
   cart_id: vine.string().trim().maxLength(255).regex(/^cart_[a-zA-Z0-9]+$/),
-}
+  create_account: vine.boolean().optional(),
+  phone: vine.string().trim().maxLength(40).optional(),
+})
 
-export const requestCheckoutCodeValidator = vine.create(contact)
-export const verifyCheckoutCodeValidator = vine.create({
-  ...contact,
-  code: vine.string().trim().regex(/^\d{6}$/),
+export const guestAvailabilityValidator = vine.create({
+  email: vine.string().trim().toLowerCase().maxLength(254).email().optional(),
+  phone: vine.string().trim().maxLength(40).optional(),
 })

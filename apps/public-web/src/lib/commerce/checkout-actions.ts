@@ -45,8 +45,8 @@ export async function checkoutCart() {
   }
 }
 
-/** Verified guest email for the current cart, so a reload can skip a second code. Medusa still checks the proof at completion. */
-export async function verifiedGuestEmail() {
+/** Guest email already linked to the current cart, so a reload reopens at Delivery. Medusa still checks the proof at completion. */
+export async function guestCheckoutEmail() {
   const id = await cartId();
   if (!id) return null;
   try {
@@ -320,7 +320,7 @@ export async function placeOrder(
         (!customer?.metadata?.next_pull_guest_id || !cart.metadata?.next_pull_guest_checkout)) {
       return {
         kind: "error" as const,
-        message: "Verify your checkout email before placing your order.",
+        message: "Enter your contact details before placing your order.",
       };
     }
     if (

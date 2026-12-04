@@ -20,7 +20,7 @@ import {
   selectShipping,
   selectPayment,
   placeOrder,
-  verifiedGuestEmail,
+  guestCheckoutEmail,
   type CheckoutAddress,
 } from "../../../src/lib/commerce/checkout-actions";
 
@@ -101,7 +101,9 @@ export function money(value: number | null | undefined, currency: string) {
 type SavedAddress = CheckoutAddress & { id: string };
 type CheckoutForm = {
   email: string;
-  code: string;
+  createAccount: boolean;
+  password: string;
+  passwordConfirmation: string;
   address: CheckoutAddress;
   shippingId: string;
   providerId: string;
@@ -124,10 +126,28 @@ function checkoutContactError(error: unknown, fallback: string) {
   return typeof message === "string" ? message : fallback;
 }
 
-async function submitGuestCode(action: "request" | "verify", email: string, code?: string) {
-  await axios.post(`/api/commerce/customer?guest=${action}`, { email, code });
+async function submitGuestContact(email: string, phone?: string) {
+  await axios.post("/api/commerce/customer?guest=contact", {
+    email,
+    create_account: phone !== undefined,
+    phone,
+  });
 }
 
+/** Field errors from the guest-contact account check, keyed by checkout form field. */
+function contactFieldErrors(error: unknown) {
+  const details = axios.isAxiosError<{ error?: { details?: unknown } }>(error)
+    ? error.response?.data?.error?.details
+    : undefined;
+  if (!Array.isArray(details)) return [];
+  return details.flatMap((item: { field?: string; message?: string }) =>
+    item.message && (item.field === "email" || item.field === "phone")
+      ? [[item.field === "phone" ? "address.phone" : "email", item.message] as const]
+      : [],
+  );
+}
+
+// fallow-ignore-next-line complexity -- checkout friction flow (docs/tasks/002-checkout-friction.md); split later.
 export function useCheckout() {
   const [cart, setCart] = useState<HttpTypes.StoreCart>();
   const [load, setLoad] = useState<
@@ -146,11 +166,14 @@ export function useCheckout() {
     getFieldState,
     setValue,
     clearErrors,
+    setError: setFieldError,
     formState: { errors },
   } = useForm<CheckoutForm>({
     defaultValues: {
       email: "",
-      code: "",
+      createAccount: false,
+      password: "",
+      passwordConfirmation: "",
       address: blank,
       shippingId: "",
       providerId: "",
@@ -158,12 +181,14 @@ export function useCheckout() {
     shouldUnregister: false,
   });
   const email = useWatch({ control, name: "email" });
+  const createAccount = useWatch({ control, name: "createAccount" });
   const address = useWatch({ control, name: "address" });
   const providerId = useWatch({ control, name: "providerId" });
   const accountEmail = useRef("");
   const cartReady = useRef(false);
-  const verifiedEmail = useRef<string | null>(null);
+  const guestEmail = useRef<string | null>(null);
   const restored = useRef(false);
+  const accountContact = useRef(false);
   const confirmedShipping = useRef("");
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [shipping, setShipping] = useState<HttpTypes.StoreCartShippingOption[]>(
@@ -181,11 +206,45 @@ export function useCheckout() {
     whatsappNumber: string;
   } | null>(null);
   const [isSignedIn, setIsSignedIn] = useState<boolean | null>(null);
-  const [codeSent, setCodeSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const [order, setOrder] = useState<number | string | null>(null);
+  const availabilityRun = useRef(0);
+  const phone = address?.phone ?? "";
+
+  // With Create an account ticked, flag an email or phone an account already uses as it is typed.
+  useEffect(() => {
+    if (isSignedIn !== false || step !== 0) return;
+    const run = ++availabilityRun.current;
+    const clear = () =>
+      (["email", "address.phone"] as const).forEach((name) => {
+        if (getFieldState(name).error?.type === "availability") clearErrors(name);
+      });
+    const value = email.trim();
+    const params = {
+      email: /^\S+@\S+\.\S+$/.test(value) ? value : undefined,
+      phone: phone.trim() || undefined,
+    };
+    if (!createAccount || (!params.email && !params.phone)) return clear();
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await api.http.get<{
+          data: { conflicts: { field: string; message: string }[] };
+        }>("/auth/commerce/guest/availability", { params });
+        if (run !== availabilityRun.current) return;
+        clear();
+        for (const { field, message } of data.data.conflicts)
+          setFieldError(field === "phone" ? "address.phone" : "email", {
+            type: "availability",
+            message,
+          });
+      } catch {
+        // Continue re-checks on the server.
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [createAccount, email, phone, isSignedIn, step]); // eslint-disable-line react-hooks/exhaustive-deps -- form helpers are stable
   const locked = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const stepTrigger = useRef<HTMLButtonElement>(null);
@@ -223,11 +282,11 @@ export function useCheckout() {
             setValue(`address.${key}`, result.cart.shipping_address[key] ?? "");
         }
       }
-      // A guest who verified before reloading keeps Contact unlocked.
-      verifiedEmail.current = await verifiedGuestEmail();
-      if (verifiedEmail.current && !restored.current) {
+      // A guest who completed Contact before reloading reopens at Delivery.
+      guestEmail.current = await guestCheckoutEmail();
+      if (guestEmail.current && !restored.current) {
         restored.current = true;
-        setValue("email", verifiedEmail.current);
+        setValue("email", guestEmail.current);
         setFurthestStep((current) => Math.max(current, 1));
         stepUrl("delivery", true);
       }
@@ -262,6 +321,30 @@ export function useCheckout() {
     });
   }, [getFieldState, getValues, setValue]);
   useEffect(() => {
+    // Signed-in shoppers skip Contact: their verified account email is used for the cart.
+    if (!isSignedIn || load !== "ready" || accountContact.current || !accountEmail.current)
+      return;
+    accountContact.current = true;
+    locked.current = true;
+    setBusy(true);
+    void (async () => {
+      try {
+        if ((await syncCheckoutCustomer()) !== "account") return;
+        const result = await saveContact(accountEmail.current);
+        if (result.kind !== "ready") return;
+        setCart(result.cart);
+        setValue("email", accountEmail.current);
+        setFurthestStep((current) => Math.max(current, 1));
+        stepUrl("delivery", true);
+      } catch {
+        // Contact stays open so the shopper can continue manually.
+      } finally {
+        locked.current = false;
+        setBusy(false);
+      }
+    })();
+  }, [isSignedIn, load, setValue]);
+  useEffect(() => {
     if (initialized.current)
       (order === null ? stepTrigger.current : heading.current)?.focus();
     else initialized.current = true;
@@ -269,29 +352,7 @@ export function useCheckout() {
 
   function editContact() {
     invalidateAfter(0);
-    setCodeSent(false);
-    setValue("code", "");
-    clearErrors("code");
     setError("");
-  }
-
-  async function resendCode() {
-    if (locked.current) return;
-    locked.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      await axios.get("/api/commerce/customer");
-      await submitGuestCode("request", getValues("email"));
-      setValue("code", "", { shouldValidate: false });
-      clearErrors("code");
-    } catch (error) {
-      console.log("DEBUG::STOREFRONT",{error})
-      setError(checkoutContactError(error, "We couldn’t send your code. Try again shortly."));
-    } finally {
-      locked.current = false;
-      setBusy(false);
-    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -305,7 +366,12 @@ export function useCheckout() {
     locked.current = true;
     const names =
       step === 0
-        ? ["email" as const, ...(codeSent ? ["code" as const] : [])]
+        ? [
+            "email" as const,
+            ...(isSignedIn
+              ? []
+              : (["address.phone", "password", "passwordConfirmation"] as const)),
+          ]
         : step === 1
           ? shipping.length
             ? ["shippingId" as const]
@@ -323,24 +389,16 @@ export function useCheckout() {
       const customer = step === 0 || step === 3 ? await syncCheckoutCustomer() : null;
       if (step === 0 && customer === "guest") {
         const email = getValues("email").trim().toLowerCase();
-        if (!codeSent && email === verifiedEmail.current) {
-          setValue("email", email);
-          advanceTo(1);
-          return;
-        }
-        await submitGuestCode(codeSent ? "verify" : "request", email, codeSent ? getValues("code") : undefined);
-        if (!codeSent) {
-          setCodeSent(true);
-          return;
-        }
+        // With Create an account, always re-check that the email and phone are free.
+        if (getValues("createAccount"))
+          await submitGuestContact(email, getValues("address.phone"));
+        else if (email !== guestEmail.current) await submitGuestContact(email);
         const result = await checkoutCart();
         if (result.kind !== "ready") {
           setError("Your cart is temporarily unavailable. Try again shortly.");
           return;
         }
-        setCodeSent(false);
-        setValue("code", "");
-        verifiedEmail.current = email;
+        guestEmail.current = email;
         setCart(result.cart);
         setValue("email", email);
         advanceTo(1);
@@ -408,7 +466,12 @@ export function useCheckout() {
         }
       }
     } catch (error) {
-      setError(checkoutContactError(error, "Something went wrong. Please try again."));
+      const fieldErrors = step === 0 ? contactFieldErrors(error) : [];
+      fieldErrors.forEach(([name, message], index) =>
+        setFieldError(name, { type: "availability", message }, { shouldFocus: index === 0 }),
+      );
+      if (!fieldErrors.length)
+        setError(checkoutContactError(error, "Something went wrong. Please try again."));
     } finally {
       locked.current = false;
       setBusy(false);
@@ -426,9 +489,9 @@ export function useCheckout() {
     errors,
     email,
     isSignedIn,
-    codeSent,
     editContact,
-    resendCode,
+    createAccount,
+    getValues,
     address,
     savedAddresses,
     shipping,

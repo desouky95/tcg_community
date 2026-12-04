@@ -38,6 +38,8 @@
     "@medusajs/ui": "catalog:",
     "@radix-ui/react-collapsible": "^1.2.1",
     "@tcg/emails": "workspace:*",
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
     "medusa-plugin-content": "^0.2.6",
     "medusa-variant-images": "^1.1.4",
     "multer": "^2.5.0",

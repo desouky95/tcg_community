@@ -9,6 +9,7 @@ import {
 } from "@medusajs/framework/http";
 
 import { PostAdminCardSaleSchema } from "./admin/collection-sale/validators";
+import { PushDeviceSchema } from "./admin/push-devices/validators";
 
 import { PostCardSaleItemsSchema } from "./store/carts/[id]/card-sale-items/validators";
 import {
@@ -33,6 +34,16 @@ export default defineMiddlewares({
       method: "POST",
       middlewares: [authorizeCheckout],
     },
+    ...(["POST", "DELETE"] as const).map((method) => ({
+      matcher: "/admin/push-devices",
+      method,
+      // Devices belong to a person: no API keys. Alerts carry customer data, so order:read is required.
+      policies: [{ resource: "order", operation: "read" }],
+      middlewares: [
+        authenticate("user", ["session", "bearer"]),
+        validateAndTransformBody(PushDeviceSchema),
+      ],
+    })),
     {
       matcher: "/admin/payment-settings",
       method: "GET",

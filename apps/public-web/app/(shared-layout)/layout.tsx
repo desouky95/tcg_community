@@ -2,6 +2,7 @@ import { FooterLegalLinks, FooterNavigation, FooterOrderHelp, FooterSocialLinks 
 import { StorefrontSearch } from "../../src/components/storefront-search";
 import { CommerceRoute } from "../../src/components/commerce-route";
 import { PublicShell } from "@tcg/ui-web/next";
+import { WhatsAppButton } from "@tcg/ui-web";
 import { cookies } from "next/headers";
 import { cacheLife, io } from "next/cache";
 import { Suspense } from "react";
@@ -88,6 +89,19 @@ function SharedShell({
       footerSocialLinks={<FooterSocialLinks locale={locale} social={support.social} />}
     >
       <SharedPageTransition images={images}>{children}</SharedPageTransition>
+      {support.phone ? (
+        <WhatsAppButton
+          phone={support.phone}
+          title="Next Pull"
+          {...(locale === "ar" && {
+            greeting: "أهلاً 👋 كيف نقدر نساعدك؟",
+            placeholder: "اكتب رسالتك…",
+            startLabel: "ابدأ المحادثة",
+            label: "تواصل معنا عبر واتساب",
+            closeLabel: "إغلاق",
+          })}
+        />
+      ) : null}
     </PublicShell>
   );
 }

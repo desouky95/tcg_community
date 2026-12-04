@@ -32,20 +32,26 @@ export async function GET(request: NextRequest) {
 }
 
 /** Server-only proxy: browser code never receives the Medusa service credential. */
+// fallow-ignore-next-line complexity -- checkout friction flow (docs/tasks/002-checkout-friction.md); split later.
 export async function POST(request: NextRequest) {
   const cookie = request.headers.get("cookie") ?? "";
   const cartId = request.cookies.get("next_pull_cart")?.value;
   const action = request.nextUrl.searchParams.get("guest");
-  const guest = action === "request" || action === "verify" ? action : null;
+  const guest = action === "contact" || action === "account" ? action : null;
   let response: Response;
   try {
     const userId = await getStorefrontUserId(cookie);
-    if (guest && (userId !== null || !cartId))
+    // The account step runs after the order, when the cart cookie is already gone.
+    if (guest && (userId !== null || (guest === "contact" && !cartId)))
       return NextResponse.json(
-        { error: "This cart is unavailable for guest checkout." },
+        {
+          error: guest === "contact"
+            ? "This cart is unavailable for guest checkout."
+            : "You are already signed in.",
+        },
         { status: 409 },
       );
-    if (userId === null) {
+    if (userId === null && guest !== "account") {
       if (cartId) {
         const { customer } = await retrieveCartWithCustomer(
           cartId,
@@ -61,9 +67,16 @@ export async function POST(request: NextRequest) {
     }
 
     const path = guest ? `guest/${guest}` : "customer";
-    const input: { email?: unknown; code?: unknown } | null = guest
-      ? await request.json()
-      : null;
+    const input: Record<string, unknown> = guest ? await request.json() : {};
+    const body =
+      guest === "account"
+        ? { password: input.password, passwordConfirmation: input.passwordConfirmation }
+        : {
+            email: input.email,
+            cart_id: cartId,
+            create_account: input.create_account === true,
+            phone: input.phone,
+          };
     response = await fetch(`${API_URL.replace(/\/$/, "")}/auth/commerce/${path}`, {
       method: "POST",
       headers: {
@@ -71,7 +84,7 @@ export async function POST(request: NextRequest) {
         "content-type": "application/json",
         "x-xsrf-token": request.headers.get("x-xsrf-token") ?? "",
       },
-      body: JSON.stringify({ email: input?.email, code: input?.code, cart_id: cartId }),
+      body: JSON.stringify(body),
       cache: "no-store",
       redirect: "manual",
     });

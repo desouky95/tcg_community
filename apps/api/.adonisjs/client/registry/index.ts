@@ -104,17 +104,23 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"customer"]],
     types: placeholder as Registry['commerce.customer']['types'],
   },
-  'commerce.request_guest_code': {
+  'commerce.guest_contact': {
     methods: ["POST"],
-    pattern: '/api/v1/auth/commerce/guest/request',
-    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"guest"],[0,"request"]],
-    types: placeholder as Registry['commerce.request_guest_code']['types'],
+    pattern: '/api/v1/auth/commerce/guest/contact',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"guest"],[0,"contact"]],
+    types: placeholder as Registry['commerce.guest_contact']['types'],
   },
-  'commerce.verify_guest_code': {
+  'commerce.guest_account': {
     methods: ["POST"],
-    pattern: '/api/v1/auth/commerce/guest/verify',
-    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"guest"],[0,"verify"]],
-    types: placeholder as Registry['commerce.verify_guest_code']['types'],
+    pattern: '/api/v1/auth/commerce/guest/account',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"guest"],[0,"account"]],
+    types: placeholder as Registry['commerce.guest_account']['types'],
+  },
+  'commerce.guest_availability': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/auth/commerce/guest/availability',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"guest"],[0,"availability"]],
+    types: placeholder as Registry['commerce.guest_availability']['types'],
   },
   'auth.username_availability': {
     methods: ["GET","HEAD"],

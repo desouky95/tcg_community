@@ -216,30 +216,43 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['customer']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'commerce.request_guest_code': {
+  'commerce.guest_contact': {
     methods: ["POST"]
-    pattern: '/api/v1/auth/commerce/guest/request'
+    pattern: '/api/v1/auth/commerce/guest/contact'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/checkout_guest').requestCheckoutCodeValidator)>>
+      body: ExtractBody<InferInput<(typeof import('#validators/checkout_guest').guestContactValidator)>>
       paramsTuple: []
       params: {}
-      query: ExtractQuery<InferInput<(typeof import('#validators/checkout_guest').requestCheckoutCodeValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['requestGuestCode']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['requestGuestCode']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['requestGuestCode']>>> | { status: 422; response: { errors: SimpleError[] } }
+      query: ExtractQuery<InferInput<(typeof import('#validators/checkout_guest').guestContactValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestContact']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestContact']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestContact']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'commerce.verify_guest_code': {
+  'commerce.guest_account': {
     methods: ["POST"]
-    pattern: '/api/v1/auth/commerce/guest/verify'
+    pattern: '/api/v1/auth/commerce/guest/account'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/checkout_guest').verifyCheckoutCodeValidator)>>
+      body: ExtractBody<InferInput<(typeof import('#validators/user').guestAccountValidator)>>
       paramsTuple: []
       params: {}
-      query: ExtractQuery<InferInput<(typeof import('#validators/checkout_guest').verifyCheckoutCodeValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['verifyGuestCode']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['verifyGuestCode']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['verifyGuestCode']>>> | { status: 422; response: { errors: SimpleError[] } }
+      query: ExtractQuery<InferInput<(typeof import('#validators/user').guestAccountValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestAccount']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestAccount']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestAccount']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'commerce.guest_availability': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/auth/commerce/guest/availability'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/checkout_guest').guestAvailabilityValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestAvailability']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestAvailability']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestAvailability']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'auth.username_availability': {

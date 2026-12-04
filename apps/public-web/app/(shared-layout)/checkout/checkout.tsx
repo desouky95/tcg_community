@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   Accordion,
   Button,
+  Checkbox,
   Field,
   Input,
   TextLink,
@@ -35,9 +36,10 @@ export function Checkout() {
     errors,
     email,
     isSignedIn,
-    codeSent,
     editContact,
-    resendCode,
+    createAccount,
+    getValues,
+    setValue,
     address,
     savedAddresses,
     shipping,
@@ -135,16 +137,12 @@ export function Checkout() {
         summary={summary}
         paymentMethod={paymentMethod}
         whatsappNumber={providerId === "pp_instapay_offline" ? instapay?.whatsapp_number : undefined}
+        accountPassword={isSignedIn === false && createAccount ? getValues("password") : undefined}
       />
     );
   }
-  const contactSubmitLabel = codeSent
-    ? "Verify email"
-    : isSignedIn || furthestStep > 0
-      ? "Continue to delivery"
-      : isSignedIn === false
-        ? "Send verification code"
-        : "Continue";
+  const contactSubmitLabel =
+    isSignedIn !== null || furthestStep > 0 ? "Continue to delivery" : "Continue";
 
   const panels = [
     <>
@@ -162,28 +160,81 @@ export function Checkout() {
           }),
         }}
       />
-      {codeSent && (
-        <div className="mt-6 max-w-xl space-y-3">
-          <p role="status" className="text-wax-muted">
-            Enter the 6-digit code sent to your email.
-          </p>
-          <Field label="Verification code" htmlFor="checkout-code" error={errors.code?.message}>
-            <Input
-              id="checkout-code"
-              autoFocus
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              maxLength={6}
+      {isSignedIn === false && (
+        <Field
+          label="Phone number"
+          htmlFor="checkout-phone"
+          error={errors.address?.phone?.message}
+          className="mt-4 max-w-xl"
+        >
+          <Input
+            id="checkout-phone"
+            type="tel"
+            autoComplete="tel"
+            required
+            disabled={busy}
+            {...register("address.phone", {
+              validate: (value: string) =>
+                value.trim() ? true : "Enter phone number.",
+              onChange: editContact,
+            })}
+          />
+        </Field>
+      )}
+      {isSignedIn === false && (
+        <div className="mt-6 max-w-xl space-y-4">
+          <label htmlFor="checkout-create-account" className="flex min-h-11 items-center gap-3">
+            <Checkbox
+              id="checkout-create-account"
+              checked={createAccount}
               disabled={busy}
-              {...register("code", {
-                required: "Enter your verification code.",
-                pattern: { value: /^\d{6}$/, message: "Enter the 6-digit code." },
-              })}
+              onCheckedChange={(checked) => setValue("createAccount", checked === true)}
             />
-          </Field>
-          <Button type="button" variant="ghost" disabled={busy} onClick={() => void resendCode()}>
-            Resend code
-          </Button>
+            Create an account to track this order
+          </label>
+          {createAccount && (
+            <>
+              <p className="text-sm text-wax-muted">
+                We’ll create it when you place your order, using your email, name and phone. You can verify your email and change your username later.
+              </p>
+              <Field label="Password" htmlFor="checkout-password" error={errors.password?.message}>
+                <Input
+                  id="checkout-password"
+                  type="password"
+                  autoComplete="new-password"
+                  disabled={busy}
+                  {...register("password", {
+                    validate: (value, values) =>
+                      !values.createAccount || (value.length >= 8 && value.length <= 32)
+                        ? true
+                        : "Use 8 to 32 characters.",
+                  })}
+                />
+              </Field>
+              <Field
+                label="Confirm password"
+                htmlFor="checkout-password-confirmation"
+                error={errors.passwordConfirmation?.message}
+              >
+                <Input
+                  id="checkout-password-confirmation"
+                  type="password"
+                  autoComplete="new-password"
+                  disabled={busy}
+                  {...register("passwordConfirmation", {
+                    validate: (value, values) =>
+                      !values.createAccount || value === values.password
+                        ? true
+                        : "Passwords don’t match.",
+                  })}
+                />
+              </Field>
+              <p className="text-xs text-wax-muted">
+                By creating an account you agree to our terms and privacy policy.
+              </p>
+              <LegalLinks slugs={["terms-and-conditions", "privacy-policy"]} className="flex flex-wrap gap-4 text-sm" />
+            </>
+          )}
         </div>
       )}
     </>,

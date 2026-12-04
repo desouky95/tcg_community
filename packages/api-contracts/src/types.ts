@@ -56,7 +56,7 @@ export type User = {
   username: string;
   email: string | null;
   emailVerified?: boolean;
-  mobile: string;
+  mobile: string | null;
   role: "admin" | "user" | "super_admin";
   blocked: boolean;
   points: number;

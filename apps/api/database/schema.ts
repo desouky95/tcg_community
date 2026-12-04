@@ -576,7 +576,7 @@ export class UserSchema extends BaseModel {
   @column()
   declare locale: string
   @column()
-  declare mobile: string
+  declare mobile: string | null
   @column()
   declare notReadyForSwap: boolean
   @column()

@@ -71,7 +71,7 @@ export default class IdentityController {
       const user = await User.query().where('mobile', data.mobile).first()
       if (user?.isVerified && !user.blocked && user.status === 'active') {
         try {
-          await issueOtp(user.mobile, 'password_recovery', user.id, 10, OTP_RESEND_COOLDOWN_SECONDS)
+          await issueOtp(data.mobile, 'password_recovery', user.id, 10, OTP_RESEND_COOLDOWN_SECONDS)
         } catch (error) {
           if (error instanceof OtpCooldownError) {
             response.header('Retry-After', String(error.retryAfterSeconds))
@@ -85,7 +85,7 @@ export default class IdentityController {
     const result = await db.transaction(async (trx) => {
       const user = await User.query({ client: trx }).where('mobile', data.mobile).forUpdate().first()
       if (!user || !user.isVerified || user.blocked || user.status !== 'active') return false
-      const verified = await consumeOtp(user.mobile, 'password_recovery', data.otp!, trx)
+      const verified = await consumeOtp(data.mobile, 'password_recovery', data.otp!, trx)
       if (!verified.ok) return false
       user.password = data.password!
       user.version += 1

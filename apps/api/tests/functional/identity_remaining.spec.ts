@@ -299,13 +299,13 @@ test.group('Remaining identity flows', (group) => {
       await client
         .post('/api/v1/auth/deactivated-privacy-deletion')
         .withCsrfToken()
-        .json({ mobile: user.mobile, password: 'wrongpassword', confirmation: 'DELETE' })
+        .json({ mobile: user.mobile!, password: 'wrongpassword', confirmation: 'DELETE' })
     ).assertStatus(401)
     ;(
       await client
         .post('/api/v1/auth/deactivated-privacy-deletion')
         .withCsrfToken()
-        .json({ mobile: user.mobile, password: 'password123', confirmation: 'DELETE' })
+        .json({ mobile: user.mobile!, password: 'password123', confirmation: 'DELETE' })
     ).assertStatus(200)
     assert.equal((await db.from('users').where('id', user.id).first()).status, 'anonymized')
   })

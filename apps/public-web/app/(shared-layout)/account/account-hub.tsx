@@ -163,7 +163,7 @@ function ProfileForm({
               id="account-mobile"
               name="mobile"
               type="tel"
-              defaultValue={user.mobile}
+              defaultValue={user.mobile ?? ""}
               required
               autoComplete="tel"
             />

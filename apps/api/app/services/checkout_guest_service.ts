@@ -1,15 +1,12 @@
-import { createHash } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import db from '@adonisjs/lucid/services/db'
-import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import { DateTime } from 'luxon'
 import CheckoutGuest from '#models/checkout_guest'
+import User from '#models/user'
+import { EGYPT_GOVERNORATES } from '#validators/user'
 import env from '#start/env'
-import { consumeOtp, createOtpChallenge, OtpCooldownError, OTP_RESEND_COOLDOWN_SECONDS } from './identity_service.ts'
-import { sendVerificationEmail } from './verification_mail_service.ts'
 
 type Contact = { email: string; cart_id: string }
-
-const OTP_SENDS_PER_MINUTE = 30
+export type GuestOrder = { id: string; first_name: string; last_name: string; phone: string; province: string }
 
 function medusaConfig() {
   const url = env.get('API_MEDUSA_INTERNAL_URL')?.replace(/\/$/, '')
@@ -19,17 +16,25 @@ function medusaConfig() {
   return { url, serviceKey, publishableKey }
 }
 
-function otpTarget(email: string) {
-  // The shared OTP table indexes its target in a 20-character legacy mobile column.
-  return createHash('sha256').update(email).digest('base64url').slice(0, 20)
+function medusaPost(path: string, body: Record<string, unknown>) {
+  const { url, serviceKey, publishableKey } = medusaConfig()
+  return fetch(`${url}${path}`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-next-pull-service-key': serviceKey,
+      'x-publishable-api-key': publishableKey,
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
+  })
 }
 
-async function lockContact(trx: TransactionClientContract, email: string, cartId: string) {
-  await trx.rawQuery('select pg_advisory_xact_lock(hashtextextended(?, 0))', [`checkout-cart:${cartId}`])
-  await trx.rawQuery('select pg_advisory_xact_lock(hashtextextended(?, 0))', [`checkout-email:${email}`])
-}
-
-export async function sendCheckoutCode({ email, cart_id: cartId }: Contact) {
+/**
+ * Links an open guest cart to the checkout guest for this email. The email is not verified,
+ * so the guest identity grants no account access and never attaches orders to an account.
+ */
+export async function linkCheckoutGuest({ email, cart_id: cartId }: Contact) {
   const { url, publishableKey } = medusaConfig()
   const response = await fetch(`${url}/store/carts/${cartId}?fields=id,completed_at,*customer,*items`, {
     headers: { 'x-publishable-api-key': publishableKey },
@@ -43,62 +48,92 @@ export async function sendCheckoutCode({ email, cart_id: cartId }: Contact) {
   if (!cart?.items?.length || cart.completed_at || (cart.customer && cart.customer.has_account !== false))
     return false
 
-  const { code, challengeId } = await db.transaction(async (trx) => {
-    await lockContact(trx, email, cartId)
-    await trx.rawQuery("select pg_advisory_xact_lock(hashtextextended('checkout-otp-send-budget', 0))")
-    const recentSends = await trx.from('otp_challenges')
-      .where('purpose', 'guest_checkout')
-      .where('created_at', '>', DateTime.utc().minus({ minutes: 1 }).toJSDate())
-      .select('id')
-      .limit(OTP_SENDS_PER_MINUTE)
-    if (recentSends.length >= OTP_SENDS_PER_MINUTE) throw new OtpCooldownError(60)
-
-    return createOtpChallenge(
-      trx, otpTarget(email), 'guest_checkout', undefined, 10, OTP_RESEND_COOLDOWN_SECONDS, cartId
-    )
+  const guest = await db.transaction(async (trx) => {
+    await trx.rawQuery('select pg_advisory_xact_lock(hashtextextended(?, 0))', [`checkout-email:${email}`])
+    return CheckoutGuest.firstOrCreate({ email }, {}, { client: trx })
   })
 
-  try {
-    await sendVerificationEmail(email, { verification: { code }, expiresInMinutes: 10 })
-  } catch (error) {
-    // Keep the send reservation so provider failures still count toward the budget.
-    const now = DateTime.utc().toJSDate()
-    await db.from('otp_challenges').where('id', challengeId).whereNull('consumed_at')
-      .update({ consumed_at: now, updated_at: now })
-    throw error
-  }
+  const link = await medusaPost('/store/community/customer-link', {
+    guest: true, external_id: String(guest.id), email, cart_id: cartId,
+  })
+  if (link.status === 409) return false
+  if (!link.ok) throw new Error('Guest customer link failed')
+  const payload = (await link.json()) as { customer?: { id?: unknown } }
+  const customerId = payload.customer?.id
+  if (typeof customerId !== 'string' || !customerId) throw new Error('Invalid customer link')
+  if (guest.medusaCustomerId !== customerId)
+    await CheckoutGuest.query().where('id', guest.id).update({ medusaCustomerId: customerId })
   return true
 }
 
-export async function verifyCheckoutCode({ email, cart_id: cartId, code }: Contact & { code: string }) {
-  const { url, serviceKey, publishableKey } = medusaConfig()
-  const guestId = await db.transaction(async (trx) => {
-    await lockContact(trx, email, cartId)
-    const result = await consumeOtp(otpTarget(email), 'guest_checkout', code, trx, cartId)
-    if (!result.ok) return null
-    if (result.checkoutGuestId !== null) return result.checkoutGuestId
+/** Contact fields an existing account already uses, for a guest who wants an account. */
+export async function accountConflicts(email?: string, phone?: string) {
+  // Same normalization as the account created after the order.
+  const mobile = phone?.replace(/[\s()-]/g, '')
+  const [byEmail, byMobile] = await Promise.all([
+    email ? User.query().where('email', email).select('id').first() : null,
+    mobile ? User.query().where('mobile', mobile).select('id').first() : null,
+  ])
+  return [
+    ...(byEmail ? [{ field: 'email', message: 'An account already uses this email. Sign in instead.', code: 'unique' }] : []),
+    ...(byMobile ? [{ field: 'phone', message: 'An account already uses this phone number.', code: 'unique' }] : []),
+  ]
+}
 
-    const guest = await CheckoutGuest.firstOrCreate({ email }, {}, { client: trx })
-    await trx.from('otp_challenges').where('id', result.challengeId)
-      .update({ checkout_guest_id: guest.id })
-    return guest.id
-  })
-  if (guestId === null) return false
+/** The recent guest order placed from this cart, or null when it cannot be claimed. */
+export async function guestOrder({ email, cart_id: cartId }: Contact) {
+  const response = await medusaPost('/store/community/order-claim', { cart_id: cartId, email })
+  if (response.status === 404 || response.status === 409) return null
+  if (!response.ok) throw new Error('Order lookup failed')
+  const { order } = (await response.json()) as { order: GuestOrder }
+  return order
+}
 
-  const response = await fetch(`${url}/store/community/customer-link`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-next-pull-service-key': serviceKey,
-      'x-publishable-api-key': publishableKey,
-    },
-    body: JSON.stringify({ guest: true, external_id: String(guestId), email, cart_id: cartId }),
-    signal: AbortSignal.timeout(10000),
-  })
-  if (!response.ok) throw new Error('Guest customer link failed')
-  const payload = (await response.json()) as { customer?: { id?: unknown } }
-  const customerId = payload.customer?.id
-  if (typeof customerId !== 'string' || !customerId) throw new Error('Invalid customer link')
-  await CheckoutGuest.query().where('id', guestId).update({ medusaCustomerId: customerId })
-  return true
+/** Moves only the claimed guest order to the account customer. Safe to retry. */
+export async function moveGuestOrder({ email, cart_id: cartId }: Contact, customerId: string) {
+  const response = await medusaPost('/store/community/order-claim', { cart_id: cartId, email, customer_id: customerId })
+  if (!response.ok) throw new Error('Order move failed')
+}
+
+function usernameFrom(name: string) {
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20)
+  return `${base.length >= 3 ? base : 'collector'}_${randomBytes(4).toString('hex')}`
+}
+
+/** Unverified account for a guest order: temporary username, details from the order. */
+export async function createGuestAccount(
+  email: string,
+  order: GuestOrder,
+  input: { mobile: string | null; password: string }
+) {
+  let mobile = input.mobile
+  const fullName = [order.first_name, order.last_name].map((part) => part.trim()).filter(Boolean).join(' ')
+  const governorate = EGYPT_GOVERNORATES.find((name) => name.toLowerCase() === order.province.trim().toLowerCase())
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await User.create({
+        fullName: fullName || email.split('@')[0],
+        username: usernameFrom(fullName),
+        email,
+        mobile,
+        password: input.password,
+        governorate: governorate ?? null,
+        role: 'user',
+        blocked: false,
+        isVerified: false,
+        otpCode: null,
+        status: 'active',
+        locale: 'en',
+        theme: 'system',
+        version: 1,
+      })
+    } catch (error) {
+      const constraint = (error as { constraint?: string }).constraint
+      if (attempt >= 2) throw error
+      // Phone taken since validation: keep the account, drop the phone.
+      if (constraint === 'users_mobile_unique') mobile = null
+      // Regenerate only on a rare temporary-username collision.
+      else if (constraint !== 'users_username_unique') throw error
+    }
+  }
 }

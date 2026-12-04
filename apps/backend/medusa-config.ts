@@ -7,6 +7,11 @@ const mailpitUrl =
   process.env.NODE_ENV === "development"
     ? process.env.BACKEND_MAILPIT_URL
     : undefined;
+const orderEmail = Boolean(
+  (mailpitUrl || process.env.BACKEND_RESEND_API_KEY) &&
+    process.env.BACKEND_ORDER_EMAIL_FROM,
+);
+const fcmServiceAccount = process.env.BACKEND_FCM_SERVICE_ACCOUNT;
 const databaseUrl = process.env.BACKEND_DATABASE_URL;
 const localDatabase =
   process.env.NODE_ENV === "development" && databaseUrl
@@ -70,8 +75,7 @@ module.exports = defineConfig({
     },
   },
   modules: [
-    ...((mailpitUrl || process.env.BACKEND_RESEND_API_KEY) &&
-    process.env.BACKEND_ORDER_EMAIL_FROM
+    ...(orderEmail || fcmServiceAccount
       ? [
           {
             resolve: "@medusajs/medusa/notification",
@@ -82,21 +86,35 @@ module.exports = defineConfig({
                   id: "local",
                   options: { channels: ["feed"] },
                 },
-                {
-                  resolve: "./src/modules/resend",
-                  id: "next-pull-resend",
-                  options: {
-                    apiKey: process.env.BACKEND_RESEND_API_KEY,
-                    mailpitUrl,
-                    channels: ["email"],
-                    from: process.env.BACKEND_ORDER_EMAIL_FROM,
-                  },
-                },
+                ...(orderEmail
+                  ? [
+                      {
+                        resolve: "./src/modules/resend",
+                        id: "next-pull-resend",
+                        options: {
+                          apiKey: process.env.BACKEND_RESEND_API_KEY,
+                          mailpitUrl,
+                          channels: ["email"],
+                          from: process.env.BACKEND_ORDER_EMAIL_FROM,
+                        },
+                      },
+                    ]
+                  : []),
+                ...(fcmServiceAccount
+                  ? [
+                      {
+                        resolve: "./src/modules/fcm",
+                        id: "next-pull-fcm",
+                        options: { serviceAccount: fcmServiceAccount, channels: ["push"] },
+                      },
+                    ]
+                  : []),
               ],
             },
           },
         ]
       : []),
+    { resolve: "./src/modules/admin-push" },
     {
       resolve: "@medusajs/medusa/settings",
       options: {

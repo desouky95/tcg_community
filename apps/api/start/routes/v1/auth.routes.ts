@@ -14,8 +14,9 @@ export default () => {
           router
             .post('customer', [() => import('#controllers/commerce_controller'), 'customer'])
             .use(middleware.auth())
-          router.post('guest/request', [() => import('#controllers/commerce_controller'), 'requestGuestCode'])
-          router.post('guest/verify', [() => import('#controllers/commerce_controller'), 'verifyGuestCode'])
+          router.post('guest/contact', [() => import('#controllers/commerce_controller'), 'guestContact'])
+          router.post('guest/account', [() => import('#controllers/commerce_controller'), 'guestAccount'])
+          router.get('guest/availability', [() => import('#controllers/commerce_controller'), 'guestAvailability'])
         })
         .prefix('commerce')
       router.get('username-availability', [() => import('#controllers/auth_controller'), 'usernameAvailability'])

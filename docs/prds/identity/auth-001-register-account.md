@@ -12,7 +12,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 
 - Signed-in shoppers with an unverified email are redirected to email verification when opening the store. They can request a new link and use Continue to store to retry the original page after verifying.
 
-- Password signup sends a branded verification link to the submitted email in the selected storefront language. The link expires after 30 minutes and requires confirmation on the storefront. Resending replaces any earlier link. Guests verifying checkout use a separate code and do not create a user account.
+- Password signup sends a branded verification link to the submitted email in the selected storefront language. The link expires after 30 minutes and requires confirmation on the storefront. Resending replaces any earlier link. Guest checkout uses no email code. A guest who ticks Create an account in checkout Contact gets an unverified account created after the order is placed with a temporary username and sign the shopper in (SHOP-005); it sends this same verification link. Its mobile comes from the delivery phone and is left empty when that phone is invalid or already used; `users.mobile` is nullable for this case, while password signup still requires a unique mobile.
 - Successful confirmation records email ownership separately from mobile verification. Password sign-in remains available before email verification. Users can request a replacement link if delivery fails or the link expires.
 
 - Show published legal links during registration. Draft links stay hidden. Version-aware terms acceptance requires the backend work in `docs/legal/implementation/backend-requirements.md`.
@@ -62,6 +62,8 @@ A guest creates an unverified account and a signup verification challenge, then 
 
 ## Backend API Route Used
 
+- `POST /api/v1/auth/commerce/guest/account` — creates an unverified account from the order just placed in this browser (SHOP-005).
+
 - `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
 - GET /api/v1/auth/csrf
 - `/api/v1/auth/oauth/{facebook,google}/{redirect,callback,pending,link}` supports social sign-in and account linking. Social completion directs new users to password signup during the suspension.
@@ -78,6 +80,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 - `apps/public-web/app/(auth)/verify-email/page.tsx` and `verify-email-form.tsx` handle confirmation and resend.
 - `apps/api/app/services/signup_email_service.ts` issues and consumes verification links. `verification_mail_service.ts` renders and sends the email through Adonis Mail.
 - `apps/api/database/migrations/1793200000000_add_user_email_verification.ts` adds the email verification timestamp.
+- `apps/api/database/migrations/1793300000000_make_user_mobile_optional.ts` makes `users.mobile` nullable for guest-order accounts.
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
