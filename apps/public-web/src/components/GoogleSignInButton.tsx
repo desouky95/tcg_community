@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { AuthDestination } from "../lib/auth/auth-destination";
-import { googleClientId, prepareGoogle, setGoogleTarget } from "../lib/auth/google-identity";
+import { googleClientId, prepareGoogle, setGoogleTarget, type GoogleId } from "../lib/auth/google-identity";
 
 /**
  * Google's Sign in with Google button. The ID token goes to the API, which signs in, links a
@@ -19,11 +19,10 @@ export function GoogleSignInButton({
 }) {
   const container = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // One Tap on this page should also honour this page's destination.
-    setGoogleTarget({ destination, returnTo });
     let cancelled = false;
-    void prepareGoogle().then((google) => {
-      if (cancelled || !google || !container.current) return;
+    const renderButton = (google: GoogleId) => {
+      if (cancelled || !container.current) return;
+      container.current.replaceChildren();
       google.renderButton(container.current, {
         type: "standard",
         theme: "outline",
@@ -33,6 +32,11 @@ export function GoogleSignInButton({
         logo_alignment: "center",
         width: Math.min(400, container.current.offsetWidth || 400),
       });
+    };
+    // One Tap on this page should also honour this page's destination.
+    setGoogleTarget({ destination, returnTo, renderButton });
+    void prepareGoogle().then((google) => {
+      if (google) renderButton(google);
     });
     return () => {
       cancelled = true;

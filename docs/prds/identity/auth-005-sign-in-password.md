@@ -19,7 +19,7 @@ Valid credentials create an authenticated session.
 
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
-- Storefront login and signup do not offer social sign-in or code-based sign-in; existing backend routes remain available. Registration and recovery verification codes remain supported.
+- Storefront login and signup offer Google sign-in when configured. The button and One Tap share a session-bound nonce. Registration and recovery verification codes remain supported.
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
@@ -52,12 +52,13 @@ Existing evidence pointer: apps/web/src/pages/Login.tsx; apps/api AuthController
 
 - `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
 - GET /api/v1/auth/csrf
-- `/api/v1/auth/oauth/{facebook,google}/{redirect,callback,pending,link}` supports social sign-in and account linking. Social completion directs new users to password signup during the suspension.
+- `GET /api/v1/auth/oauth/google/nonce` and `POST /api/v1/auth/oauth/google/token` support Google sign-in. `/api/v1/auth/oauth/{facebook,google}/{pending,link}` supports account linking. See [AUTH-001](./auth-001-register-account.md) for Google completion and retry behavior.
 - The disabled social signup and verification POST routes use Tuyau names `auth.oauth_signup` and `auth.oauth_verify`.
 - POST /api/v1/auth/login
 
 ## Related Files
 
+- `apps/public-web/src/lib/auth/google-identity.ts` shares Google initialization and refreshes the nonce and button on failure.
 - `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/app/controllers/auth_controller.ts

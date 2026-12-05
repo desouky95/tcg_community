@@ -18,7 +18,11 @@ export const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 const scriptSrc = "https://accounts.google.com/gsi/client";
 
 // Where a Google sign-in returns; a mounted button sets it, otherwise the current page.
-let target: { destination: AuthDestination; returnTo: string } | null = null;
+let target: {
+  destination: AuthDestination;
+  returnTo: string;
+  renderButton: (google: GoogleId) => void;
+} | null = null;
 export const setGoogleTarget = (value: typeof target) => {
   target = value;
 };
@@ -47,17 +51,19 @@ async function handleCredential({ credential }: { credential: string }) {
     window.location.assign(data.status === "signed_in" ? data.redirectTo : "/login/social?provider=google");
   } catch {
     toast.error("Google sign-in could not be completed. Please try again.");
-    void prepareGoogle(); // the API consumed the nonce; arm a fresh one for the next try
+    initialization = undefined;
+    void prepareGoogle().then((google) => {
+      if (google) target?.renderButton(google);
+    });
   }
 }
 
 async function init() {
   await loadScript();
-  // Fresh single-use nonce each time; null means the visitor is signed in.
+  // Null means the visitor is signed in.
   const { data } = await api.http.get<{ nonce: string | null }>("/auth/oauth/google/nonce");
   const google = window.google?.accounts.id;
   if (!data.nonce || !google) return null;
-  // Google keeps only the last initialize call, so the newest nonce always matches the session.
   google.initialize({
     client_id: googleClientId,
     nonce: data.nonce,
@@ -68,11 +74,12 @@ async function init() {
   return google;
 }
 
-let chain: Promise<GoogleId | null> = Promise.resolve(null);
-/** Serialized so overlapping callers (button + One Tap) never initialize with a stale nonce. */
+let initialization: Promise<GoogleId | null> | undefined;
+/** Share the nonce across One Tap, buttons, and client-side navigation. */
 export function prepareGoogle(): Promise<GoogleId | null> {
   if (!googleClientId) return Promise.resolve(null);
-  const run = () => init().catch(() => null);
-  chain = chain.then(run, run);
-  return chain;
+  return (initialization ??= init().catch(() => null).then((google) => {
+    if (!google) initialization = undefined;
+    return google;
+  }));
 }
