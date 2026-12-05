@@ -1,4 +1,4 @@
-import { Routes, Route, Outlet, useLocation } from "react-router-dom";
+import { Routes, Route, Outlet, useLocation, Navigate } from "react-router-dom";
 import { buildLoginUrl } from "@tcg/auth-client";
 import { ThemeProvider } from "./components/ThemeProvider";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -16,7 +16,7 @@ import AccountSettings from "./pages/AccountSettings";
 import DeleteDeactivated from "./pages/DeleteDeactivated";
 import SharedCollection from "./pages/SharedCollection";
 import Swapping from "./pages/Swapping";
-import Chat from "./pages/Chat";
+import MyCollections from "./pages/MyCollections";
 
 function RedirectToLogin() {
   const location = useLocation();
@@ -156,6 +156,7 @@ function App() {
                     <Route element={<ProtectedRoute />}>
                       <Route path="/" element={<Dashboard />} />
                       <Route path="/dashboard" element={<Dashboard />} />
+                      <Route path="/my-collections" element={<MyCollections />} />
                       <Route path="/test" element={<Test />} />
                       <Route path="/checklists/*" element={<Checklists />} />
                       <Route
@@ -177,8 +178,7 @@ function App() {
                       <Route path="/settings" element={<AccountSettings />} />
                       <Route path="/profile/:id" element={<Profile />} />
                       <Route path="/swapping" element={<Swapping />} />
-                      <Route path="/chat" element={<Chat />} />
-                      <Route path="/chat/:id" element={<Chat />} />
+                      <Route path="/chat/*" element={<Navigate to="/" replace />} />
                     </Route>
 
                     {/* Admin Routes */}

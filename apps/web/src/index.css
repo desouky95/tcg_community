@@ -3,3 +3,10 @@
 @import "tailwindcss";
 
 @import "@tcg/ui-web/styles.css";
+
+/* Dev-only React Query Devtools button: sit above MobileNav (hidden at xl). */
+@media (width < 80rem) {
+  .tsqd-open-btn-container {
+    bottom: calc(4rem + env(safe-area-inset-bottom) + 0.75rem) !important;
+  }
+}

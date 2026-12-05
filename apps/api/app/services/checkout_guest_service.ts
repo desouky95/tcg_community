@@ -95,7 +95,7 @@ export async function moveGuestOrder({ email, cart_id: cartId }: Contact, custom
   if (!response.ok) throw new Error('Order move failed')
 }
 
-function usernameFrom(name: string) {
+export function usernameFrom(name: string) {
   const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20)
   return `${base.length >= 3 ? base : 'collector'}_${randomBytes(4).toString('hex')}`
 }

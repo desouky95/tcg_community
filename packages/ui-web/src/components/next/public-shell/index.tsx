@@ -57,6 +57,7 @@ export function PublicShell({
     >
       <PublicHeader
         className="w-full shrink-0"
+        sticky={false}
         Link={Link}
         currentPath={currentPath}
         links={links}

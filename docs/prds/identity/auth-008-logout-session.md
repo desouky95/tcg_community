@@ -11,6 +11,7 @@ The current token is revoked and the browser session is cleared.
 
 - The storefront account security section signs out the current session, clears all server-side session data and cached account data, and returns to sign-in. The shared storefront header determines authentication from the Adonis session validity response, forwarding the session ID cookie and its matching session-data cookie. An expired session is treated as signed out; other failures allow a retry.
 - The signed-in storefront header offers the same sign-out action through the username menu. The menu also links to the account page and keeps a failed sign-out available for retry.
+- `GET /api/v1/auth/me` includes the user's reputation `points` (from model extras), which the apps/web header shows.
 - Successful or expired-session storefront sign-out clears the local cart cookie so later guest activity starts with a fresh cart.
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.

@@ -118,18 +118,15 @@ export async function lockCollection(
   trx: TransactionClientContract,
   userId: number,
   checklistId: number,
-  _expectedVersion: number
+  expectedVersion: number
 ) {
-  // await Checklist.query({ client: trx }).where('id', checklistId).forUpdate().first()
-
   const collection = await UserChecklist.query({ client: trx })
     .where({ userId, checklistId })
     .forUpdate()
-    .firstOrFail()
-
-  // if (!collection) throw new CollectionError(404, 'Collection not found')
-  // if (collection.version !== expectedVersion)
-  //   throw new CollectionError(409, 'Collection changed; refresh and try again')
+    .first()
+  if (!collection) throw new CollectionError(404, 'Collection not found')
+  if (collection.version !== expectedVersion)
+    throw new CollectionError(409, 'Collection changed; refresh and try again')
   return collection
 }
 export async function applyEntries(
@@ -178,7 +175,7 @@ export async function applyEntries(
     wantedQuantity > 0 ? wanted.set(number, wantedQuantity) : wanted.delete(number)
     entry.quantity > 0 ? held.set(number, entry.quantity) : held.delete(number)
     entry.offeredQuantity > 0 ? offered.set(number, entry.offeredQuantity) : offered.delete(number)
-    UserChecklistCard.updateOrCreate(
+    await UserChecklistCard.updateOrCreate(
       {
         userChecklistId: collection.id,
         checklistId: collection.checklistId,
@@ -187,7 +184,7 @@ export async function applyEntries(
       {
         quantity: entry.quantity,
         offeredQuantity: entry.offeredQuantity,
-        // duplicates: entry.offeredQuantity,
+        wantedQuantity,
       },
       {
         client: trx,
@@ -208,16 +205,16 @@ export async function applyEntries(
     { client: trx }
   )
 
-  await recomputeCollectionCounts(trx, collection.checklistId)
+  await recomputeCollectionCounts(trx, collection.checklistId!)
   return collection.version + 1
 }
 export async function setVisibility(
   trx: TransactionClientContract,
-  collection: any,
+  collection: UserChecklist,
   visibility: string
 ) {
   const token =
-    visibility === 'unlisted' ? (collection.share_token ?? randomBytes(32).toString('hex')) : null
+    visibility === 'unlisted' ? (collection.shareToken ?? randomBytes(32).toString('hex')) : null
   await trx
     .from('user_checklists')
     .where('id', collection.id)
@@ -227,7 +224,7 @@ export async function setVisibility(
       version: collection.version + 1,
       updated_at: DateTime.utc().toSQL(),
     })
-  await recomputeCollectionCounts(trx, collection.checklist_id)
+  await recomputeCollectionCounts(trx, collection.checklistId!)
   return { visibility, shareToken: token, version: collection.version + 1 }
 }
 export async function recomputeCollectionCounts(
@@ -237,20 +234,15 @@ export async function recomputeCollectionCounts(
   const collections = await trx
     .from('user_checklists as uc')
     .join('users as u', 'u.id', 'uc.user_id')
+    // Totals are anonymous aggregates, so private collections count too; banned/inactive users do not.
     .where({
       'uc.checklist_id': checklistId,
-      'uc.visibility': 'public',
       'u.status': 'active',
       'u.blocked': false,
     })
-    .select('uc.missing_list', 'uc.collected_list', 'uc.duplicates_list', 'u.privacy_preferences')
+    .select('uc.missing_list', 'uc.collected_list', 'uc.duplicates_list')
   const counts = new Map<string, { need: number; hold: number; offer: number }>()
   for (const collection of collections) {
-    const privacy = JSON.parse(collection.privacy_preferences ?? '{}') as {
-      showProfile?: boolean
-      showCollection?: boolean
-    }
-    if (privacy.showProfile === false || privacy.showCollection === false) continue
     for (const [field, kind] of [
       ['missing_list', 'need'],
       ['collected_list', 'hold'],

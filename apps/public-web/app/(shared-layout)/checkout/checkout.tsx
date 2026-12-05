@@ -17,6 +17,7 @@ import {
   CheckoutSummary,
 } from "@tcg/ui-web";
 import { LegalLinks } from "../../../src/components/legal-links";
+import { GoogleSignInButton } from "../../../src/components/GoogleSignInButton";
 import { money, stepKeys, steps, useCheckout } from "./use-checkout";
 import { CheckoutConfirmation } from "./checkout-confirmation";
 import { checkoutBindings } from "./checkout-bindings";
@@ -146,6 +147,11 @@ export function Checkout() {
 
   const panels = [
     <>
+      {isSignedIn === false && (
+        <div className="mb-6 max-w-xl space-y-4">
+          <GoogleSignInButton destination="public" returnTo="/checkout" divider="or continue as a guest" />
+        </div>
+      )}
       <CheckoutContact
         error={errors.email?.message}
         input={{

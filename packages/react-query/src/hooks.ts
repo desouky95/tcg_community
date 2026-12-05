@@ -244,6 +244,9 @@ export function useChecklistCards(
       getQueryKey(defaultQuery, requestOptions),
     ),
     enabled: Boolean(id),
+    // Keep the current rows while a new sort/search loads, but never show another checklist's cards.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2] === id ? previous : undefined,
     queryFn: async () => {
       try {
         return (await client.getChecklistCards(id!, requestOptions)).data;

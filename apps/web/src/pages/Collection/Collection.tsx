@@ -1,29 +1,28 @@
 import { Link } from "react-router-dom";
 import {
+  ArrowDown,
+  ArrowUp,
   ArrowUpDown,
   ChevronRight,
   Edit3,
   FileSpreadsheet,
-  Filter,
 } from "lucide-react";
 
 import {
   Button,
   DataTable,
   EmptyStatePanel,
-  Field,
   Input,
   PublicShell,
-  Select,
   Skeleton,
   TextLink,
   buttonStyles,
-  textLinkStyles,
 } from "@tcg/ui-web";
 import Layout from "../../components/Layout";
 
 import React from "react";
 import { useCollectionPage } from "./collection.hook";
+import { centeredColumns } from "./collection.table";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import useStore from "../../store/useStore";
 
@@ -36,13 +35,12 @@ export function Collection() {
     collection,
     isLoading,
     query,
-    filters,
     handleDownloadExcel,
     id,
     breadcrumb,
     table,
-    meta,
     isLoadingCards,
+    isRefreshingCards,
   } = useCollectionPage();
 
   const { scrollY } = useScroll();
@@ -85,9 +83,6 @@ export function Collection() {
     );
   }
 
-  const hasActiveFilters =
-    query.length > 0 || Object.values(filters).some(Boolean);
-
   return (
     <Layout>
       <div className="wax-collection-page pb-0">
@@ -113,7 +108,7 @@ export function Collection() {
           </span>
         </nav>
 
-        <header className="wax-collection-header grid items-stretch gap-2.5 bg-wax-paper py-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-x-4 md:gap-y-2 lg:py-3">
+        <header className="wax-collection-header grid items-stretch gap-2.5 bg-background py-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-x-4 md:gap-y-2 lg:py-3">
           <div className="min-w-0 self-center">
             <p className="mb-0.5 font-mono text-[0.6875rem] font-bold tracking-[0.08em] text-wax-red uppercase">
               {collection.category?.name} - {collection.year}
@@ -190,34 +185,7 @@ export function Collection() {
         </header>
 
         <section className="wax-collection-index" aria-label="Card index">
-          <details className="wax-collection-advanced max-sm:m-2 max-sm:hidden max-sm:p-0 max-sm:border-0">
-            <summary className="focus-ring">
-              <Filter aria-hidden="true" /> Filters
-            </summary>
-            <div className="flex">
-              {meta?.filters?.map((filter) => (
-                <Field label={filter.display} key={filter.name}>
-                  <Select.Root>
-                    <Select.Trigger>
-                      <Select.Value />
-                    </Select.Trigger>
-                    <Select.Content position="popper" className="max-h-64">
-                      {filter.options.map((option) => (
-                        <Select.Item
-                          key={option.value}
-                          value={option.value.toString()}
-                        >
-                          {option.display}
-                        </Select.Item>
-                      ))}
-                    </Select.Content>
-                  </Select.Root>
-                </Field>
-              ))}
-            </div>
-          </details>
-
-          <div className="z-50 my-2 md:mt-0">
+          <div className="sticky top-0 z-40 -mx-1 flex items-center gap-3 bg-background px-1 py-2 md:mt-0 lg:static">
             <label htmlFor="collection-search" className="sr-only">
               Search card index
             </label>
@@ -227,121 +195,151 @@ export function Collection() {
               placeholder="Search number, card, type, or section"
               value={table.state.globalFilter}
               onChange={(e) => table.setGlobalFilter(e.target.value)}
+              className="min-w-0 flex-1"
             />
+            <span
+              className="shrink-0 font-mono text-xs text-wax-muted tabular-nums"
+              aria-live="polite"
+            >
+              {table.getRowModel().rows.length} cards
+            </span>
           </div>
-          <DataTable.Root
-            className="lg:h-[60vh]"
-            scrollLabel="Scrollable card index"
-            viewportClassName="overscroll-auto lg:overscroll-contain"
-          >
-            {isLoadingCards && (
-              <div
-                className="grid min-h-64 gap-3 p-4"
-                role="status"
-                aria-label="Loading card index"
-              >
-                <span className="sr-only">Loading card index</span>
-                <Skeleton className="h-12" aria-hidden="true" />
-                <Skeleton className="h-12" aria-hidden="true" />
-                <Skeleton className="h-12" aria-hidden="true" />
-                <Skeleton className="h-12" aria-hidden="true" />
-              </div>
-            )}
-            {!isLoadingCards && (
-              <DataTable.Table className="min-w-245">
-                <DataTable.Header sticky>
-                  {table.getHeaderGroups().map((headerGroup) => (
-                    <DataTable.Row key={headerGroup.id}>
-                      {headerGroup.headers.map((header) => {
-                        const canSort = header.column.getCanSort();
-                        const sortDirection = header.column.getIsSorted();
+          {(isLoadingCards || table.getRowModel().rows.length > 0) && (
+            <DataTable.Root
+              className="lg:h-[60vh]"
+              scrollLabel="Scrollable card index"
+              viewportClassName="overscroll-auto lg:overscroll-contain"
+            >
+              {isLoadingCards && (
+                <div
+                  className="grid min-h-64 gap-3 p-4"
+                  role="status"
+                  aria-label="Loading card index"
+                >
+                  <span className="sr-only">Loading card index</span>
+                  <Skeleton className="h-12" aria-hidden="true" />
+                  <Skeleton className="h-12" aria-hidden="true" />
+                  <Skeleton className="h-12" aria-hidden="true" />
+                  <Skeleton className="h-12" aria-hidden="true" />
+                </div>
+              )}
+              {!isLoadingCards && (
+                <DataTable.Table
+                  className="md:min-w-176"
+                  aria-busy={isRefreshingCards}
+                >
+                  <DataTable.Header sticky>
+                    {table.getHeaderGroups().map((headerGroup) => (
+                      <DataTable.Row key={headerGroup.id}>
+                        {headerGroup.headers.map((header) => {
+                          const canSort = header.column.getCanSort();
+                          const sortDirection = header.column.getIsSorted();
 
-                        return (
-                          <DataTable.Head
-                            key={header.id}
-                            className="align-baseline"
-                            align={header.index >= 4 ? "center" : "start"}
-                            aria-sort={
-                              !canSort || !sortDirection
-                                ? canSort
-                                  ? "none"
+                          return (
+                            <DataTable.Head
+                              key={header.id}
+                              className={`align-baseline ${header.column.id === "number" ? "w-20" : ""} ${centeredColumns.has(header.column.id) ? "hidden md:table-cell" : ""}`}
+                              align={
+                                centeredColumns.has(header.column.id)
+                                  ? "center"
+                                  : "start"
+                              }
+                              aria-sort={
+                                !canSort || !sortDirection
+                                  ? canSort
+                                    ? "none"
+                                    : undefined
+                                  : sortDirection === "asc"
+                                    ? "ascending"
+                                    : "descending"
+                              }
+                            >
+                              {canSort ? (
+                                <button
+                                  type="button"
+                                  onClick={header.column.getToggleSortingHandler()}
+                                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-sm text-start [text-transform:inherit] outline-none focus-visible:ring-3 focus-visible:ring-wax-gold ${sortDirection ? "text-wax-ink" : ""}`}
+                                >
+                                  <table.FlexRender header={header} />
+                                  {sortDirection === "asc" ? (
+                                    <ArrowUp
+                                      className="size-4"
+                                      aria-hidden="true"
+                                    />
+                                  ) : sortDirection === "desc" ? (
+                                    <ArrowDown
+                                      className="size-4"
+                                      aria-hidden="true"
+                                    />
+                                  ) : (
+                                    <ArrowUpDown
+                                      className="size-4 opacity-40"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                </button>
+                              ) : (
+                                <span className="flex min-h-11 items-center">
+                                  <table.FlexRender header={header} />
+                                </span>
+                              )}
+                            </DataTable.Head>
+                          );
+                        })}
+                      </DataTable.Row>
+                    ))}
+                  </DataTable.Header>
+
+                  <DataTable.Body>
+                    {table.getRowModel().rows.map((row) => (
+                      <DataTable.Row key={row.id}>
+                        {row.getVisibleCells().map((cell) => {
+                          return (
+                            <DataTable.Cell
+                              key={cell.id}
+                              align={
+                                centeredColumns.has(cell.column.id)
+                                  ? "center"
+                                  : "start"
+                              }
+                              className={
+                                centeredColumns.has(cell.column.id)
+                                  ? "hidden md:table-cell"
                                   : undefined
-                                : sortDirection === "asc"
-                                  ? "ascending"
-                                  : "descending"
-                            }
-                          >
-                            {canSort ? (
-                              <button
-                                type="button"
-                                onClick={header.column.getToggleSortingHandler()}
-                                className="flex min-h-8 w-full items-center justify-between gap-2 rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-wax-gold"
-                              >
-                                <table.FlexRender header={header} />
-                                <ArrowUpDown aria-hidden="true" />
-                              </button>
-                            ) : (
-                              <span className="flex min-h-8 items-center">
-                                <table.FlexRender header={header} />
-                              </span>
-                            )}
-                          </DataTable.Head>
-                        );
-                      })}
-                    </DataTable.Row>
-                  ))}
-                </DataTable.Header>
+                              }
+                            >
+                              <table.FlexRender cell={cell} />
+                            </DataTable.Cell>
+                          );
+                        })}
+                      </DataTable.Row>
+                    ))}
+                  </DataTable.Body>
+                </DataTable.Table>
+              )}
+            </DataTable.Root>
+          )}
 
-                <DataTable.Body>
-                  {table.getRowModel().rows.map((row) => (
-                    <DataTable.Row
-                      key={row.id}
-                      className="hover:bg-primary-500/6"
-                    >
-                      {row.getVisibleCells().map((cell, index) => {
-                        return (
-                          <DataTable.Cell
-                            key={cell.id}
-                            align={index >= 4 ? "center" : "start"}
-                          >
-                            <table.FlexRender cell={cell} />
-                          </DataTable.Cell>
-                        );
-                      })}
-                    </DataTable.Row>
-                  ))}
-                </DataTable.Body>
-              </DataTable.Table>
-            )}
-          </DataTable.Root>
-
-          {table.getRowModel().rows.length === 0 && (
+          {!isLoadingCards && table.getRowModel().rows.length === 0 && (
             <EmptyStatePanel
               className="wax-collection-empty"
               title={t("collection.no_match")}
-              description="Clear the current search and filters to return to the full card index."
+              description={
+                query
+                  ? `No card number, name, type, or section contains “${query}”.`
+                  : "This catalogue has no cards yet."
+              }
               action={
-                <TextLink asChild>
-                  <button type="button" onClick={resetFilters}>
-                    Reset filters
-                  </button>
-                </TextLink>
+                query ? (
+                  <TextLink asChild>
+                    <button type="button" onClick={resetFilters}>
+                      Show all cards
+                    </button>
+                  </TextLink>
+                ) : undefined
               }
             />
           )}
-
-          <footer className="wax-collection-index-footer p-2 min-h-fit border-0">
-            <span>{table.getRowModel().rows.length} cards displayed</span>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className={textLinkStyles()}
-              >
-                Reset all filters
-              </button>
-            )}
-          </footer>
         </section>
       </div>
     </Layout>

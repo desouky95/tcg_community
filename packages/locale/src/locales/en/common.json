@@ -11,7 +11,17 @@
     "chats": "Chats",
     "settings": "Settings",
     "welcome_guest": "Welcome, Guest!",
-    "guest_account": "Guest Account"
+    "guest_account": "Guest Account",
+    "desk": "Desk",
+    "my_collections": "My collections",
+    "collections_short": "Collections",
+    "swaps_soon": "Swaps (soon)",
+    "swaps_soon_short": "Swaps soon",
+    "messages": "Messages",
+    "messages_soon": "Messages (soon)",
+    "messages_soon_short": "Messages soon",
+    "workspace": "Collector workspace",
+    "workspace_mobile": "Mobile collector workspace"
   },
   "landing": {
     "hero": {

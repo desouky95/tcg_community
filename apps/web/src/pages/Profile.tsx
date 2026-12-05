@@ -2,9 +2,8 @@ import { useCallback, useMemo, useState } from "react";
 import { useProfile, useUserInfo } from "../hooks/useUsers";
 import { useReviews, useAddReview } from "../hooks/useReviews";
 import { useStore, type UserChecklist } from "../store/useStore";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import Layout from "../components/Layout";
-import { useFindOrCreateConversation } from "../hooks/useConversations";
 import {
   ThumbsUp,
   ThumbsDown,
@@ -104,19 +103,6 @@ export default function Profile() {
   const { data: reviews = [], isLoading: reviewsLoading } =
     useReviews(targetId);
   const addReview = useAddReview();
-
-  const navigate = useNavigate();
-  const createConversation = useFindOrCreateConversation();
-
-  const handleMessageClick = async () => {
-    if (!profileUser?.id) return;
-    try {
-      const conv = await createConversation.mutateAsync(Number(profileUser.id));
-      navigate(`/chat/${conv.id}`);
-    } catch {
-      toast.error(t("profile.start_conversation_error"));
-    }
-  };
 
   // Review form state
   const [reviewType, setReviewType] = useState<"positive" | "negative">(
@@ -317,13 +303,12 @@ export default function Profile() {
                   </Link>
                 ) : (
                   <button
-                    onClick={handleMessageClick}
-                    disabled={createConversation.isPending}
-                    className="flex items-center justify-center gap-2 px-6 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-primary-500/20"
+                    disabled
+                    className="flex cursor-not-allowed items-center justify-center gap-2 px-6 py-2 bg-primary-500 text-white rounded-xl text-xs font-black uppercase tracking-wider opacity-60"
                   >
                     <MessageCircle className="w-4 h-4" />
                     <span className="text-[10px] font-black uppercase tracking-widest">
-                      {createConversation.isPending ? "..." : "Message"}
+                      {t("nav.messages_soon")}
                     </span>
                   </button>
                 )}

@@ -11,6 +11,7 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { LockKeyhole, Mail } from "lucide-react";
 import { AuthField, AuthInput, Button, TextLink } from "@tcg/ui-web";
+import { GoogleSignInButton } from "./GoogleSignInButton";
 import styles from "./LoginForm.module.css";
 
 const loginSchema = z.object({
@@ -24,11 +25,9 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export function LoginForm({
   destination,
   returnTo,
-  socialError,
 }: {
   destination: AuthDestination;
   returnTo: string;
-  socialError: boolean;
 }) {
   const { login } = useAuth();
   const redirectAfterAuth = useAuthRedirect();
@@ -58,12 +57,7 @@ export function LoginForm({
   const loading = login.isPending;
   return (
     <form onSubmit={handleSubmit(onLoginSubmit)} className={styles.form}>
-      {socialError && (
-        <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">
-          Social sign-in could not be completed. Please try again or sign in
-          with your password.
-        </p>
-      )}
+      <GoogleSignInButton destination={destination} returnTo={returnTo} divider="or sign in with your account" />
       <AuthField
         id="login-uid"
         label="Email, username, or mobile"

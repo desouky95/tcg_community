@@ -15,6 +15,7 @@ Wanted state becomes available to matching. This is an established capability; p
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- Public and shared views read missing and duplicate counts from `missing_list` / `duplicates_list`; details and export read wanted counts from `missing_list`. Saves also persist per-card `wanted_quantity`.
 
 ## Acceptance and verification
 

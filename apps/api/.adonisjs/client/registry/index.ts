@@ -170,23 +170,17 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"login"]],
     types: placeholder as Registry['auth.login']['types'],
   },
-  'facebook_auth.redirect': {
+  'facebook_auth.google_nonce': {
     methods: ["GET","HEAD"],
-    pattern: '/api/v1/auth/oauth/:provider/redirect',
-    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"oauth"],[1,"provider"],[0,"redirect"]],
-    types: placeholder as Registry['facebook_auth.redirect']['types'],
+    pattern: '/api/v1/auth/oauth/google/nonce',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"oauth"],[0,"google"],[0,"nonce"]],
+    types: placeholder as Registry['facebook_auth.google_nonce']['types'],
   },
-  'facebook_auth.finish': {
-    methods: ["GET","HEAD"],
-    pattern: '/api/v1/auth/oauth/:provider/finish',
-    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"oauth"],[1,"provider"],[0,"finish"]],
-    types: placeholder as Registry['facebook_auth.finish']['types'],
-  },
-  'facebook_auth.callback': {
-    methods: ["GET","HEAD"],
-    pattern: '/api/v1/auth/oauth/:provider/callback',
-    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"oauth"],[1,"provider"],[0,"callback"]],
-    types: placeholder as Registry['facebook_auth.callback']['types'],
+  'facebook_auth.google_token': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/oauth/google/token',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"oauth"],[0,"google"],[0,"token"]],
+    types: placeholder as Registry['facebook_auth.google_token']['types'],
   },
   'auth.oauth_signup': {
     methods: ["POST"],

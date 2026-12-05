@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import useStore, { type Card } from "../../store/useStore";
+import useStore from "../../store/useStore";
 import { useMemo, useState } from "react";
 import { saveAs } from "file-saver";
 import {
@@ -27,7 +27,11 @@ export const useCollectionPage = () => {
     setQuery(value);
   }, 500);
 
-  const { data: cardsData, isLoading: isLoadingCards } = useChecklistCards(id, {
+  const {
+    data: cardsData,
+    isLoading: isLoadingCards,
+    isFetching: isRefreshingCards,
+  } = useChecklistCards(id, {
     withParams: true,
     query: {
       search: query,
@@ -42,6 +46,8 @@ export const useCollectionPage = () => {
 
   const table = useCollectionTable({
     data: cardsData?.data ?? [],
+    // The API only attaches userCard for collectors (not admins); hide "Mine" when absent.
+    visibleColumns: { mine: cards.some((card) => "userCard" in card) },
     filters,
     sorting,
     onSortingChange: (updater) => {
@@ -58,27 +64,6 @@ export const useCollectionPage = () => {
     },
   });
 
-  const uniqueValues = (key: keyof Card) =>
-    Array.from(new Set(cards.map((card) => String(card[key] ?? ""))))
-      .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-
-  const filteredAndSortedCards = useMemo(() => {
-    const normalizedQuery = "";
-    const result = cards.filter((card) => {
-      const matchesQuery =
-        normalizedQuery.length === 0 ||
-        [card.number, card.name, card.type, card.section].some((value) =>
-          String(value ?? "")
-            .toLowerCase()
-            .includes(normalizedQuery),
-        );
-
-      return matchesQuery;
-    });
-    return result;
-  }, [cards]);
-
   const stats = useMemo(
     () => ({
       cards: collection?.totalCards ?? 0,
@@ -89,7 +74,12 @@ export const useCollectionPage = () => {
     [collection],
   );
 
-  const resetFilters = () => {};
+  const resetFilters = () => {
+    setQueryUI("");
+    setQuery("");
+    setSorting([]);
+    setColumnFilters([]);
+  };
 
   const handleDownloadExcel = () => {
     download(undefined, {
@@ -116,8 +106,6 @@ export const useCollectionPage = () => {
     currentUser,
     query: queryUI,
     filters,
-    uniqueValues,
-    filteredAndSortedCards,
     stats,
     resetFilters,
     handleDownloadExcel,
@@ -127,5 +115,6 @@ export const useCollectionPage = () => {
     sorting,
     meta: cardsData?.meta,
     isLoadingCards,
+    isRefreshingCards,
   };
 };

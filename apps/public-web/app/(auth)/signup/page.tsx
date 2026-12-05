@@ -31,7 +31,7 @@ export default async function SignupPage({
       asideItems={[
         "A profile made for collecting",
         "Local context, global community",
-        "Sign in with your password",
+        "Sign in with Google or your password",
       ]}
       footer={
         <>

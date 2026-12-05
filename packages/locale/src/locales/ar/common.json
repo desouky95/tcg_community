@@ -11,7 +11,17 @@
     "chats": "الدردشات",
     "settings": "الإعدادات",
     "welcome_guest": "مرحباً بك!",
-    "guest_account": "حساب زائر"
+    "guest_account": "حساب زائر",
+    "desk": "المكتب",
+    "my_collections": "مجموعاتي",
+    "collections_short": "مجموعاتي",
+    "swaps_soon": "المقايضة (قريبًا)",
+    "swaps_soon_short": "المقايضة قريبًا",
+    "messages": "الرسائل",
+    "messages_soon": "الرسائل (قريبًا)",
+    "messages_soon_short": "الرسائل قريبًا",
+    "workspace": "مساحة عمل الجامع",
+    "workspace_mobile": "مساحة عمل الجامع على الجوال"
   },
   "landing": {
     "hero": {
@@ -101,7 +111,7 @@
     "download_excel": "تحميل إكسل",
     "edit_my_list": "تعديل قائمتي",
     "filter_placeholder": "تصفية {{label}}...",
-    "no_match": "لا توجد بطاقات تطابق التصفية.",
+    "no_match": "لا توجد بطاقات تطابق البحث.",
     "total_displayed": "إجمالي المعروض: {{count}}",
     "total_in_collection": "إجمالي المجموعة: {{count}}",
     "columns": {

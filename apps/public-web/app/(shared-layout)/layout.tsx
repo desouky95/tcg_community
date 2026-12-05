@@ -93,6 +93,8 @@ function SharedShell({
         <WhatsAppButton
           phone={support.phone}
           title="Next Pull"
+          // Lift above the mobile missing-list add-to-cart dock while it is shown.
+          className="max-lg:[body:has([data-selection-dock])_&]:bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"
           {...(locale === "ar" && {
             greeting: "أهلاً 👋 كيف نقدر نساعدك؟",
             placeholder: "اكتب رسالتك…",

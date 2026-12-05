@@ -6,17 +6,20 @@ import {
   useUpdateUserChecklist,
 } from "../hooks/useUserChecklists";
 import Layout from "../components/Layout";
-import { Save, FileSpreadsheet } from "lucide-react";
+import { Save, FileSpreadsheet, Settings2, X } from "lucide-react";
 import { BackButton } from "../components/common/BackButton";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-hot-toast";
 import { api } from "../lib/api";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMediaQuery } from "@reactuses/core";
 import CollectionControls from "../components/collections/CollectionControls";
 import {
   Button,
   Checkbox,
+  Dialog,
   Field,
+  IconButton,
   PageHeading,
   Skeleton,
   Surface,
@@ -56,6 +59,8 @@ export default function CollectionEdit() {
     treatEmptyAsMissing: boolean;
   }>();
   const [importPending, setImportPending] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 64rem)", true);
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   useEffect(() => {
     setMissingList(userProgress?.data?.missingList);
@@ -173,6 +178,97 @@ export default function CollectionEdit() {
     );
   }
 
+  const tools = (
+    <>
+      <Surface
+        role="region"
+        aria-label={t("collection_edit.import_excel")}
+        className="grid gap-4 rounded-xl p-5 sm:p-7"
+      >
+        <h2 className="font-display text-xl font-bold text-wax-ink">
+          {t("collection_edit.import_excel")}
+        </h2>
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleExcelImport}
+          accept=".xlsx, .xls"
+          className="hidden"
+        />
+        <Button
+          variant="outline"
+          className="w-fit"
+          onClick={() => fileInputRef.current?.click()}
+          loading={importPending}
+        >
+          <FileSpreadsheet className="size-4" aria-hidden="true" />
+          {t("collection_edit.import_excel")}
+        </Button>
+        <label
+          htmlFor="treatEmptyAsMissing"
+          className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-wax-ink"
+        >
+          <Checkbox
+            id="treatEmptyAsMissing"
+            checked={treatEmptyAsMissing}
+            onCheckedChange={(checked) =>
+              setTreatEmptyAsMissing(checked === true)
+            }
+          />
+          {t("collection_edit.treat_empty_as_missing")}
+        </label>
+      </Surface>
+
+      {preview && (
+        <Surface
+          role="region"
+          className="grid gap-3 rounded-xl p-5"
+          aria-label="Import preview"
+        >
+          <h2 className="font-display text-lg font-bold">Import preview</h2>
+          <p className="text-sm text-wax-muted">
+            {preview.entries.length} valid rows; {preview.issues.length} errors.
+          </p>
+          {preview.issues.length > 0 && (
+            <ul className="grid gap-1 text-sm">
+              {preview.issues.map((issue, index) => (
+                <li key={`${issue.row}-${index}`}>
+                  Row {issue.row}: {issue.message}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              disabled={importPending || preview.issues.length > 0}
+              onClick={commitImport}
+            >
+              Import valid preview
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={importPending}
+              onClick={() => setPreview(undefined)}
+            >
+              Cancel
+            </Button>
+          </div>
+        </Surface>
+      )}
+      {id && (
+        <CollectionControls
+          id={id}
+          revision={revision}
+          onChanged={() => {
+            void refetchProgress();
+          }}
+        />
+      )}
+    </>
+  );
+
   return (
     <Layout>
       <div className="wax-workspace-view mx-auto grid w-full max-w-screen-2xl gap-8">
@@ -184,16 +280,28 @@ export default function CollectionEdit() {
             title={t("collection_edit.title")}
             description={checklist.name}
             actions={
-              <Button
-                type="submit"
-                form="collection-edit-form"
-                loading={updateMutation.isPending}
-              >
-                <Save className="size-4" aria-hidden="true" />
-                {updateMutation.isPending
-                  ? t("common.loading")
-                  : t("collection_edit.save")}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                {!isDesktop && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setToolsOpen(true)}
+                  >
+                    <Settings2 className="size-4" aria-hidden="true" />
+                    Import & controls
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  form="collection-edit-form"
+                  loading={updateMutation.isPending}
+                >
+                  <Save className="size-4" aria-hidden="true" />
+                  {updateMutation.isPending
+                    ? t("common.loading")
+                    : t("collection_edit.save")}
+                </Button>
+              </div>
             }
           />
         </div>
@@ -241,94 +349,33 @@ export default function CollectionEdit() {
                 </Field>
               </form>
             </Surface>
-
-            <Surface className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-xl p-4 sm:p-5">
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleExcelImport}
-                accept=".xlsx, .xls"
-                className="hidden"
-              />
-              <Button
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                loading={importPending}
-              >
-                <FileSpreadsheet className="size-4" aria-hidden="true" />
-                {t("collection_edit.import_excel")}
-              </Button>
-              <label
-                htmlFor="treatEmptyAsMissing"
-                className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-wax-ink"
-              >
-                <Checkbox
-                  id="treatEmptyAsMissing"
-                  checked={treatEmptyAsMissing}
-                  onCheckedChange={(checked) =>
-                    setTreatEmptyAsMissing(checked === true)
-                  }
-                />
-                {t("collection_edit.treat_empty_as_missing")}
-              </label>
-            </Surface>
-
-            {preview && (
-              <Surface
-                role="region"
-                className="grid gap-3 rounded-xl p-5"
-                aria-label="Import preview"
-              >
-                <h2 className="font-display text-lg font-bold">
-                  Import preview
-                </h2>
-                <p className="text-sm text-wax-muted">
-                  {preview.entries.length} valid rows; {preview.issues.length}{" "}
-                  errors.
-                </p>
-                {preview.issues.length > 0 && (
-                  <ul className="grid gap-1 text-sm">
-                    {preview.issues.map((issue, index) => (
-                      <li key={`${issue.row}-${index}`}>
-                        Row {issue.row}: {issue.message}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="flex flex-wrap gap-3">
-                  <Button
-                    type="button"
-                    disabled={importPending || preview.issues.length > 0}
-                    onClick={commitImport}
-                  >
-                    Import valid preview
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={importPending}
-                    onClick={() => setPreview(undefined)}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </Surface>
-            )}
           </div>
 
-          <aside className="min-w-0 wrap-anywhere">
-            {id && (
-              <CollectionControls
-                id={id}
-                revision={revision}
-                onChanged={() => {
-                  void refetchProgress();
-                }}
-              />
-            )}
-          </aside>
+          {isDesktop && (
+            <aside className="sticky top-6 grid min-w-0 gap-6 wrap-anywhere">
+              {tools}
+            </aside>
+          )}
         </div>
       </div>
+      {!isDesktop && (
+        <Dialog.Root open={toolsOpen} onOpenChange={setToolsOpen}>
+          <Dialog.Content placement="end" className="gap-5 p-4">
+            <header className="flex items-center justify-between gap-3">
+              <Dialog.Title className="text-xl">Import & controls</Dialog.Title>
+              <Dialog.Close asChild>
+                <IconButton variant="outline" aria-label="Close">
+                  <X aria-hidden="true" className="size-5" />
+                </IconButton>
+              </Dialog.Close>
+            </header>
+            <Dialog.Description className="sr-only">
+              Import a spreadsheet and manage collection settings.
+            </Dialog.Description>
+            {tools}
+          </Dialog.Content>
+        </Dialog.Root>
+      )}
     </Layout>
   );
 }

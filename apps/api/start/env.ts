@@ -27,7 +27,6 @@ export default await Env.create(envRoot, {
   // App
   API_APP_KEY: Env.schema.secret(),
   API_APP_URL: Env.schema.string({ format: 'url', tld: false }),
-  API_SOCIAL_AUTH_BRIDGE_SECRET: Env.schema.string.optional(),
   API_PUBLIC_WEB_URL: Env.schema.string.optional({ format: 'url', tld: false }),
   API_COLLECTOR_APP_URL: Env.schema.string.optional({ format: 'url', tld: false }),
   API_WEB_ORIGINS: Env.schema.string.optional(),

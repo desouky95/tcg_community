@@ -6,6 +6,7 @@ import PendingExternalIdentity, { type PendingSignupData } from '#models/pending
 import ExternalIdentity from '#models/external_identity'
 import User from '#models/user'
 import { consumeOtp, createOtpChallenge } from '#services/identity_service'
+import { usernameFrom } from '#services/checkout_guest_service'
 
 export const facebookBinding = (session: HttpContext['session']) => {
   const nonce = session.get('facebook_pending_nonce')
@@ -117,6 +118,54 @@ export async function linkSocialIdentity(
     await pending.delete()
     return returnTo
   })
+}
+
+/**
+ * New account from a provider-verified email. Returns null when the email is already
+ * used (that owner must link with their password), so an email never takes over an account.
+ */
+export async function createSocialUser(
+  provider: SocialProvider,
+  providerSubject: string,
+  email: string,
+  name: string | null
+) {
+  const fullName = name?.trim() || email.split('@')[0]
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await db.transaction(async (trx) => {
+        if (
+          await User.query({ client: trx })
+            .whereRaw('lower(email) = ?', [email.toLowerCase()])
+            .first()
+        )
+          return null
+        const user = await User.create(
+          {
+            fullName,
+            username: usernameFrom(fullName),
+            email,
+            emailVerifiedAt: DateTime.now(),
+            password: null,
+            isVerified: true,
+            lastLoginAt: DateTime.now(),
+          },
+          { client: trx }
+        )
+        await ExternalIdentity.create(
+          { provider, providerSubject, userId: user.id },
+          { client: trx }
+        )
+        return user
+      })
+    } catch (error) {
+      const constraint = (error as { constraint?: string }).constraint
+      // Concurrent signup took the email: treat as existing account.
+      if (constraint === 'users_email_unique') return null
+      // Rare generated-username collision: retry with a new suffix.
+      if (constraint !== 'users_username_unique' || attempt >= 2) throw error
+    }
+  }
 }
 
 export function safeFacebookReturn(value: unknown) {

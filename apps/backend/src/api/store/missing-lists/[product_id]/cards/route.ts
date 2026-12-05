@@ -17,6 +17,9 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   const page = Number(req.query.page ?? 1);
   const limit = Number(req.query.limit ?? 24);
   const search = String(req.query.search ?? "").trim().toLocaleLowerCase();
+  // album=1 returns every card (no images) so the storefront can resolve pasted numbers and draw the album grid.
+  const album = req.query.album === "1";
+  const inStock = req.query.in_stock === "1";
   if (
     !Number.isSafeInteger(page) || page < 1 || page > 100_000 ||
     !Number.isSafeInteger(limit) || limit < 1 || limit > 48 || search.length > 100
@@ -52,9 +55,10 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   const { data: variants } = await query.graph({
     entity: "product_variant",
     fields: [
-      "id", "title", "metadata",
+      "id", "title", "metadata", "prices.amount", "prices.currency_code",
       "inventory_items.inventory.location_levels.location_id",
       "inventory_items.inventory.location_levels.stocked_quantity",
+      "inventory_items.inventory.location_levels.reserved_quantity",
     ],
     filters: { product_id: product.id },
     pagination: { take: 5000, skip: 0 },
@@ -62,11 +66,17 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   const collectionId = String(product.metadata.catalog_collection_id ?? "");
   let catalog: CardCatalogService | undefined;
   let checklistOrder = new Map<string, number>();
+  let checklistSection = new Map<string, string>();
   if (/^[1-9]\d*$/.test(collectionId)) {
     try {
       catalog = req.scope.resolve<CardCatalogService>(CARD_CATALOG_MODULE);
       const { cards: checklistCards } = await catalog.getCollectionCards(collectionId);
       checklistOrder = new Map(checklistCards.map((card, index) => [card.id, index]));
+      // Catalog uses "-" (and blanks) for "no section"; leave those to the storefront's fallback grouping.
+      checklistSection = new Map(checklistCards.flatMap((card) => {
+        const section = card.section?.trim();
+        return section && section !== "-" ? [[card.id, section] as const] : [];
+      }));
     } catch {
       // Keep cards available in number order if the checklist service is down.
     }
@@ -78,10 +88,12 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       const availableQuantity = (variant.inventory_items ?? [])
         .flatMap((item: any) => item.inventory?.location_levels ?? [])
         .filter((level: any) => level.location_id === locationId)
-        .reduce((sum: number, level: any) => sum + Number(level.stocked_quantity ?? 0), 0);
+        // Match cart checks: reserved units (pending orders) are not sellable.
+        .reduce((sum: number, level: any) => sum + Number(level.stocked_quantity ?? 0) - Number(level.reserved_quantity ?? 0), 0);
       const number = String(metadata.card_number ?? "");
       const name = String(metadata.card_name ?? "");
-      const price = Number(metadata.price);
+      // Cart charges the variant's real EGP price, not the metadata copy.
+      const price = Number((variant.prices ?? []).find((p: any) => p.currency_code === "egp")?.amount);
       return {
         variantId: variant.id,
         catalogCardId: metadata.catalog_card_id ? String(metadata.catalog_card_id) : null,
@@ -89,11 +101,12 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
         name,
         price: Number.isFinite(price) && price > 0 ? price : null,
         currencyCode: "egp",
-        availableQuantity: metadata.active === true ? availableQuantity : 0,
+        availableQuantity: metadata.active === true ? Math.max(0, availableQuantity) : 0,
       };
     })
     .filter((card: any) =>
-      !search || card.number.toLocaleLowerCase().includes(search) || card.name.toLocaleLowerCase().includes(search),
+      (!inStock || (card.availableQuantity > 0 && card.price !== null)) &&
+      (!search || card.number.toLocaleLowerCase().includes(search) || card.name.toLocaleLowerCase().includes(search)),
     )
     .sort((a: any, b: any) => {
       const orderA = a.catalogCardId ? checklistOrder.get(a.catalogCardId) : undefined;
@@ -106,9 +119,18 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       return a.number.localeCompare(b.number, undefined, { numeric: true, sensitivity: "base" });
     });
 
+  if (search) {
+    // Stable sort keeps checklist order within each tier: exact number, number prefix, then the rest.
+    const rank = (card: any) => {
+      const number = card.number.toLocaleLowerCase();
+      return number === search ? 2 : number.startsWith(search) ? 1 : 0;
+    };
+    cards.sort((a: any, b: any) => rank(b) - rank(a));
+  }
+
   const offset = (page - 1) * limit;
-  const visibleCards = cards.slice(offset, offset + limit);
-  const catalogIds = [...new Set(visibleCards.flatMap((card: any) => card.catalogCardId ? [card.catalogCardId] : []))];
+  const visibleCards = album ? cards : cards.slice(offset, offset + limit);
+  const catalogIds = album ? [] : [...new Set(visibleCards.flatMap((card: any) => card.catalogCardId ? [card.catalogCardId] : []))];
   let catalogImages = new Map<string, string | null>();
   if (catalogIds.length && !catalog) {
     try {
@@ -132,12 +154,13 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       number: card.number,
       name: card.name,
       image: card.catalogCardId ? catalogImages.get(card.catalogCardId) ?? null : null,
+      section: card.catalogCardId ? checklistSection.get(card.catalogCardId) ?? null : null,
       price: card.price,
       currencyCode: card.currencyCode,
       availableQuantity: card.availableQuantity,
     })),
     total: cards.length,
-    page,
-    limit,
+    page: album ? 1 : page,
+    limit: album ? Math.max(1, cards.length) : limit,
   });
 }

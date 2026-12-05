@@ -35,16 +35,22 @@ export default class Checklist extends ChecklistSchema {
 
   @computed()
   get needs() {
-    return this.cards ? this.cards.reduce((prev, curr) => prev + (curr.needCount ?? 0), 0) : 0
+    return this.cards
+      ? this.cards.reduce((prev, curr) => prev + (curr.needCount ?? 0), 0)
+      : Number(this.$extras.needs ?? 0)
   }
 
   @computed()
   get holds() {
-    return this.cards ? this.cards.reduce((prev, curr) => prev + (curr.holdCount ?? 0), 0) : 0
+    return this.cards
+      ? this.cards.reduce((prev, curr) => prev + (curr.holdCount ?? 0), 0)
+      : Number(this.$extras.holds ?? 0)
   }
 
   @computed()
   get offers() {
-    return this.cards ? this.cards.reduce((prev, curr) => prev + (curr.offerCount ?? 0), 0) : 0
+    return this.cards
+      ? this.cards.reduce((prev, curr) => prev + (curr.offerCount ?? 0), 0)
+      : Number(this.$extras.offers ?? 0)
   }
 }

@@ -115,7 +115,7 @@ describe("Collection", () => {
       within(sortableHeader).getByRole("button", { name: "Number" }),
     ).toBeVisible();
 
-    const staticHeader = screen.getByRole("columnheader", { name: "Name" });
+    const staticHeader = screen.getByRole("columnheader", { name: "Card" });
     expect(staticHeader).not.toHaveAttribute("aria-sort");
     expect(within(staticHeader).queryByRole("button")).not.toBeInTheDocument();
   });

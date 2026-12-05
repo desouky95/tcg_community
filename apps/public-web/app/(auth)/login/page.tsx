@@ -2,7 +2,7 @@ import Link from "next/link";
 import { authDestination, authQuery, destinationPath } from "../../../src/lib/auth/auth-destination";
 import { AuthShell, TextLink } from "@tcg/ui-web";
 import { LoginForm } from "../../../src/components/LoginForm";
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; destination?: string; social_error?: string; facebook_error?: string; google_error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; destination?: string }> }) {
   const params = await searchParams;
   const destination = authDestination(params.destination);
   const returnTo = destinationPath(destination, params.returnTo);
@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </>
       }
     >
-      <LoginForm destination={destination} returnTo={returnTo} socialError={Boolean(params.social_error || params.facebook_error || params.google_error)} />
+      <LoginForm destination={destination} returnTo={returnTo} />
     </AuthShell>
   );
 }

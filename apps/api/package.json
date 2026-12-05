@@ -57,7 +57,6 @@
     "youch": "catalog:"
   },
   "dependencies": {
-    "@tcg/emails": "workspace:*",
     "@adonisjs/ally": "^6.3.2",
     "@adonisjs/auth": "catalog:",
     "@adonisjs/core": "catalog:",
@@ -69,12 +68,14 @@
     "@adonisjs/session": "catalog:",
     "@adonisjs/shield": "catalog:",
     "@japa/api-client": "catalog:",
+    "@tcg/emails": "workspace:*",
     "@tuyau/core": "catalog:",
     "@vinejs/vine": "catalog:",
     "axios": "catalog:",
     "better-sqlite3": "catalog:",
     "cheerio": "catalog:",
     "exceljs": "catalog:",
+    "jose": "^6.2.19",
     "luxon": "catalog:",
     "pg": "^8.20.0",
     "reflect-metadata": "catalog:",

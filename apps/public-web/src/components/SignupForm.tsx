@@ -6,6 +6,7 @@ import { AxiosError } from "@tcg/api-contracts";
 import { useAuth, useUsernameAvailability } from "@tcg/react-query";
 import { AuthField, AuthInput, AuthSelect, Button, SignupUsernameField } from "@tcg/ui-web";
 import { LegalLinks } from "./legal-links";
+import { GoogleSignInButton } from "./GoogleSignInButton";
 import { authQuery, type AuthDestination } from "../lib/auth/auth-destination";
 
 const governorates = [
@@ -96,6 +97,7 @@ export function SignupForm({
   return (
     <>
       <form onSubmit={submit} className="grid gap-5">
+        <GoogleSignInButton destination={destination} returnTo={returnTo} divider="or sign up with your email" />
         <div className="grid gap-5 sm:grid-cols-2">
           <AuthField id="signup-name" label="Full name">
             <AuthInput

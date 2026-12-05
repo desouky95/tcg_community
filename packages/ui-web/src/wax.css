@@ -615,6 +615,16 @@
     background: color-mix(in srgb, var(--wax-gold) 22%, transparent);
     color: #6f5200;
   }
+  .dark .wax-count-wanted {
+    color: #ff9a97;
+  }
+  .dark .wax-count-held {
+    background: color-mix(in srgb, var(--color-primary-500, #2979ff) 22%, transparent);
+    color: #b8d1ff;
+  }
+  .dark .wax-count-offered {
+    color: #f3d27a;
+  }
   .wax-collection-empty {
     border-top: 0;
   }

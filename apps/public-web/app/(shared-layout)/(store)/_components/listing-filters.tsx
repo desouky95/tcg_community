@@ -130,7 +130,7 @@ export function FilterPanel({
     <form
       method="get"
       aria-label="Filters"
-      className="sticky top-36 max-h-[calc(100dvh-10rem)] transition-[top] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] in-data-header-hidden:top-8 overflow-y-auto overscroll-contain pe-2 [scrollbar-width:thin]"
+      className="sticky top-8 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain pe-2 [scrollbar-width:thin]"
       onKeyDown={keepSearchFromSubmitting}
       onSubmit={(event) => {
         event.preventDefault();

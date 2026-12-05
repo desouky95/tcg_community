@@ -20,6 +20,7 @@ export type CardCatalogModuleOptions = {
   
     image_url?: string | null
     rarity?: string | null
+    section?: string | null
   
     metadata?: Record<string, unknown> | null
   }

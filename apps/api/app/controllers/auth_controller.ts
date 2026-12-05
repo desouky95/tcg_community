@@ -314,7 +314,12 @@ export default class AuthController {
           .json(errorBody('session_expired', 'Your session is no longer active'))
       }
       return response.json({
-        data: { ...user.serialize(), emailVerified: Boolean(user.emailVerifiedAt) },
+        data: {
+          ...user.serialize(),
+          emailVerified: Boolean(user.emailVerifiedAt),
+          // serialize() drops $extras, where afterFind puts points
+          points: Number(user.$extras.points ?? 0),
+        },
         ...requestMeta(request),
         version: user.version,
       })

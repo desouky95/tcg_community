@@ -10,6 +10,7 @@ The user sees authorized conversations ordered by activity.
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
+- Messages is marked "soon" in apps/web: header, mobile nav and profile Message entry points are disabled, and `/chat/*` redirects to `/`.
 - Conversations contain messages; swap proposals and deal management live on dedicated deal pages. A conversation may link to a deal.
 
 ## Acceptance and verification
@@ -30,6 +31,10 @@ Existing evidence pointer: apps/api ConversationsController.index. This pointer 
 - apps/api/app/controllers/conversations_controller.ts
 - apps/api/app/models/conversation.ts
 - apps/web/src/pages/Chat.tsx
+- apps/web/src/App.tsx
+- apps/web/src/components/Header.tsx
+- apps/web/src/components/MobileNav.tsx
+- apps/web/src/pages/Profile.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

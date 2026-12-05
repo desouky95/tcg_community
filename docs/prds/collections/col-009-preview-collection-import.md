@@ -13,6 +13,7 @@ The user receives row-level validation before mutation. This is an established c
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
+- In the web collection editor, the import panel and its preview sit in the sidebar above Collection controls on desktop (≥64rem). On smaller screens both open in an "Import & controls" side sheet from the page header.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
 

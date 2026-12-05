@@ -1,5 +1,14 @@
 /* eslint-disable @unicorn/no-await-expression-member */
 import { test } from '@japa/runner'
+import testUtils from '@adonisjs/core/services/test_utils'
+import hash from '@adonisjs/core/services/hash'
+import { createHash } from 'node:crypto'
+import { DateTime } from 'luxon'
+import PendingExternalIdentity from '#models/pending_external_identity'
+import ExternalIdentity from '#models/external_identity'
+import User from '#models/user'
+import db from '@adonisjs/lucid/services/db'
+import { sessionFingerprint } from '#services/identity_service'
 
 test.group('Facebook authentication boundaries', () => {
   test('rejects completion without a browser-bound pending identity', async ({ client }) => {
@@ -9,14 +18,6 @@ test.group('Facebook authentication boundaries', () => {
     signup.assertStatus(410)
     const link = await client.post('/api/v1/auth/oauth/facebook/link').withCsrfToken().json({})
     link.assertStatus(401)
-  })
-
-  test('rejects a callback with a mismatched state', async ({ client, assert }) => {
-    const response = await client
-      .get('/api/v1/auth/oauth/facebook/callback?code=invalid&state=invalid')
-      .redirects(0)
-    response.assertStatus(302)
-    assert.include(response.header('location'), 'facebook_error=failed')
   })
 })
 
@@ -31,46 +32,17 @@ test.group('Google authentication boundaries', () => {
     )
   })
 
-  test('rejects unknown providers and callbacks without the initiating provider', async ({
-    client,
-    assert,
-  }) => {
+  test('rejects unknown providers', async ({ client }) => {
     ;(await client.get('/api/v1/auth/oauth/unknown/pending')).assertStatus(404)
-    const callback = await client
-      .get('/api/v1/auth/oauth/google/callback?code=invalid&state=invalid')
-      .redirects(0)
-    callback.assertStatus(302)
-    assert.include(callback.header('location'), 'google_error=failed')
   })
-  test('rejects legacy callbacks with state mismatch or denial', async ({ client, assert }) => {
-    const session = { social_oauth_provider: 'google', facebook_return_to: '/dashboard?tab=cards' }
-    const mismatch = await client
-      .get('/api/v1/auth/oauth/google/callback?code=invalid&state=invalid')
-      .withSession(session)
-      .redirects(0)
-    mismatch.assertStatus(302)
-    assert.include(mismatch.header('location'), 'google_error=failed')
-    assert.include(mismatch.header('location'), 'returnTo=')
-    const denied = await client
-      .get('/api/v1/auth/oauth/google/callback?error=access_denied')
-      .withSession(session)
-      .redirects(0)
-    denied.assertStatus(302)
-    assert.include(denied.header('location'), 'google_error=failed')
+  test('rejects a Google token without a session nonce', async ({ client }) => {
+    const response = await client
+      .post('/api/v1/auth/oauth/google/token')
+      .withCsrfToken()
+      .json({ credential: 'not-a-token' })
+    response.assertStatus(401)
   })
 })
-
-import testUtils from '@adonisjs/core/services/test_utils'
-import hash from '@adonisjs/core/services/hash'
-import { createCipheriv, createHash, createHmac, randomBytes } from 'node:crypto'
-import SocialAuthAttempt from '#models/social_auth_attempt'
-import env from '#start/env'
-import { DateTime } from 'luxon'
-import PendingExternalIdentity from '#models/pending_external_identity'
-import ExternalIdentity from '#models/external_identity'
-import User from '#models/user'
-import db from '@adonisjs/lucid/services/db'
-import { sessionFingerprint } from '#services/identity_service'
 
 const signupData = {
   fullName: 'Social Collector',
@@ -268,66 +240,6 @@ test.group('Social identity Lucid persistence', (group) => {
           .json({})
       ).assertStatus(409)
       assert.exists(await PendingExternalIdentity.findBy('bindingHash', bindingHash))
-    })
-  }
-})
-
-test.group('Better Auth social handoff', (group) => {
-  group.each.setup(() => testUtils.db().wrapInGlobalTransaction())
-  const secret = 'test-bridge-secret-with-at-least-32-characters'
-  group.each.setup(() => {
-    const original = env.get('API_SOCIAL_AUTH_BRIDGE_SECRET')
-    env.set('API_SOCIAL_AUTH_BRIDGE_SECRET', secret)
-    return () => env.set('API_SOCIAL_AUTH_BRIDGE_SECRET', original ?? '')
-  })
-  function assertion(provider: string, attempt: string) {
-    const iv = randomBytes(12)
-    const key = createHash('sha256').update(`social-assertion-encryption:${secret}`).digest()
-    const cipher = createCipheriv('aes-256-gcm', key, iv)
-    const body = JSON.stringify({
-      nonce: attempt,
-      provider,
-      subject: 'subject-handoff',
-      email: null,
-      exp: Date.now() + 60_000,
-    })
-    const encrypted = Buffer.concat([cipher.update(body), cipher.final()])
-    const payload = [
-      iv.toString('base64url'),
-      encrypted.toString('base64url'),
-      cipher.getAuthTag().toString('base64url'),
-    ].join('.')
-    return `${payload}.${createHmac('sha256', secret).update(payload).digest('base64url')}`
-  }
-  for (const provider of ['facebook', 'google'] as const) {
-    test(`${provider} rejects cross-session and replayed handoffs`, async ({ client, assert }) => {
-      const attempt = randomBytes(32).toString('hex')
-      const hashValue = createHash('sha256').update(attempt).digest('hex')
-      await SocialAuthAttempt.create({
-        nonceHash: hashValue,
-        provider,
-        destination: 'public',
-        returnTo: '/',
-        expiresAt: DateTime.utc().plus({ minutes: 10 }),
-      })
-      const token = assertion(provider, attempt)
-      const url = `/api/v1/auth/oauth/${provider}/finish?assertion=${encodeURIComponent(token)}`
-      const foreign = await client
-        .get(url)
-        .withSession({ facebook_pending_nonce: 'wrong' })
-        .redirects(0)
-      assert.include(foreign.header('location'), `${provider}_error=failed`)
-      const valid = await client
-        .get(url)
-        .withSession({ facebook_pending_nonce: attempt })
-        .redirects(0)
-      assert.include(valid.header('location'), `/login/social?provider=${provider}`)
-      assert.exists(await PendingExternalIdentity.findBy('bindingHash', hashValue))
-      const replay = await client
-        .get(url)
-        .withSession({ facebook_pending_nonce: attempt })
-        .redirects(0)
-      assert.include(replay.header('location'), `${provider}_error=failed`)
     })
   }
 })

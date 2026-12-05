@@ -212,7 +212,7 @@ export default function AdminLayout() {
   return (
     <motion.div className="wax-workspace min-h-dvh flex">
       <motion.aside
-        className="sticky top-0 hidden  h-screen flex-col overflow-y-auto bg-wax-navy lg:flex"
+        className="sticky top-0 hidden  h-screen flex-col overflow-y-auto bg-wax-navy lg:flex dark:border-e dark:border-border"
         animate={{
           width: isMenuDesktopOpen ? "" : "0px",
         }}

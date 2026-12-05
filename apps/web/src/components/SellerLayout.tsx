@@ -204,7 +204,7 @@ export default function SellerLayout() {
 
   return (
     <div className="wax-workspace min-h-dvh lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-wax-navy lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-wax-navy lg:flex dark:border-e dark:border-border">
         {navigationContent}
       </aside>
 

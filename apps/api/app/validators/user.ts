@@ -3,7 +3,12 @@ import vine from '@vinejs/vine'
 /**
  * Shared rules for email and password.
  */
-const username = () => vine.string().minLength(3).maxLength(50).regex(/^[a-zA-Z0-9_]+$/)
+const username = () =>
+  vine
+    .string()
+    .minLength(3)
+    .maxLength(50)
+    .regex(/^[a-zA-Z0-9_]+$/)
 const email = () => vine.string().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(32)
 
@@ -118,6 +123,12 @@ export const signupOtpValidator = vine.create({
 /**
  * Validator for verifying OTP
  */
+export const googleTokenValidator = vine.create({
+  credential: vine.string().maxLength(4096),
+  destination: vine.enum(['public', 'collector']).optional(),
+  returnTo: vine.string().maxLength(2048).optional(),
+})
+
 export const verifyOtpValidator = vine.create({
   mobile: vine.string().mobile(),
   otp: vine.string().regex(/^\d{6}$/),

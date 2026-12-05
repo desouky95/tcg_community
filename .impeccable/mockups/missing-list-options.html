@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missing-list product: two directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#101b2d; --navy-400:#264a78; --navy-300:#5c83af; --navy-100:#e3eaf3; --navy-50:#f8fafd;
+    --blue:#2979ff; --blue-600:#1559cf; --blue-100:#d6e6ff; --blue-50:#f4f8ff;
+    --lime:#c7f33b; --paper:#fcfbf9; --paper-100:#f6f4ef; --paper-200:#e8e6e0;
+    --line:#b0adb2; --line-soft:#dcd9d4; --ink:#111; --muted:#4a5568; --red:#c4321c; --red-50:#fdf1ee;
+    --display:"Sora",ui-sans-serif,system-ui,sans-serif; --body:"Manrope",ui-sans-serif,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  ::selection{background:var(--lime);color:var(--navy)}
+  body{font-family:var(--body);color:var(--ink);background:#e9e7e2;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+  /* board */
+  .board{max-width:1760px;margin:0 auto;padding:56px 40px 96px}
+  .board>header{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:48px}
+  .board h1{font:700 40px/1.05 var(--display);letter-spacing:-.03em;color:var(--navy)}
+  .board>header p{max-width:52ch;color:var(--muted);line-height:1.5}
+  .option{margin-top:72px}
+  .option-head{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:baseline;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .option-head .tag{font:600 13px var(--display);letter-spacing:.08em;text-transform:uppercase;background:var(--navy);color:var(--paper);padding:6px 10px;border-radius:6px;grid-row:span 2;align-self:start}
+  .option-head h2{font:600 28px/1.1 var(--display);letter-spacing:-.02em;color:var(--navy)}
+  .option-head p{color:var(--muted);max-width:90ch;line-height:1.5}
+  .frames{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:32px;align-items:start}
+  .frame-label{font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .frame{background:var(--paper);border-radius:12px;box-shadow:0 1px 2px rgb(16 27 45/.08),0 12px 32px -8px rgb(16 27 45/.18);overflow:hidden}
+  .mobile .frame{width:390px;height:844px;border-radius:28px;position:relative;border:8px solid var(--navy)}
+  .mobile .screen{height:100%;overflow:hidden;position:relative}
+  .notes{margin-top:16px;display:grid;gap:8px;font-size:14px;color:var(--muted);line-height:1.45}
+  .notes b{color:var(--navy);font-weight:700}
+
+  /* site chrome */
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 28px;border-bottom:1px solid var(--line-soft);background:var(--paper)}
+  .nav img{height:30px}
+  .nav .links{display:flex;gap:24px;font-weight:600;font-size:14px;color:var(--navy)}
+  .cart-pill{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--navy)}
+  .cart-pill span{background:var(--navy);color:var(--paper);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+  .page{padding:28px 32px 36px}
+
+  /* set header */
+  .set-head{display:flex;gap:20px;align-items:center}
+  .pack{flex-shrink:0;width:88px;aspect-ratio:3/4;border-radius:8px;background:linear-gradient(160deg,#173058 0%,var(--navy) 60%,#080808 100%);position:relative;overflow:hidden;display:grid;place-items:end start;padding:8px;color:var(--paper);font:700 13px/1 var(--display);letter-spacing:-.01em}
+  .pack::before{content:"";position:absolute;right:-14px;top:-14px;width:54px;height:54px;border:6px solid var(--lime);border-radius:50%}
+  .pack::after{content:"";position:absolute;left:8px;top:10px;width:26px;height:3px;background:var(--blue);box-shadow:0 7px 0 var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .set-head h1{font:600 26px/1.1 var(--display);letter-spacing:-.02em;color:var(--navy)}
+  .facts{display:flex;gap:18px;margin-top:10px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+  .facts b{color:var(--navy);font-weight:700}
+
+  /* layout */
+  .work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;margin-top:28px;align-items:start}
+  .section-row{display:flex;justify-content:space-between;align-items:end;gap:16px}
+  .h2{font:600 19px/1.2 var(--display);color:var(--navy)}
+  .sub{font-size:13px;color:var(--muted);margin-top:3px}
+
+  /* inputs */
+  .field{display:flex;align-items:center;gap:10px;height:48px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 14px;font-size:15px}
+  .field svg{color:var(--muted)}
+  .field .val{flex:1;color:var(--ink)}
+  .field .kbd{font-size:12px;color:var(--muted);border:1px solid var(--line-soft);border-radius:4px;padding:2px 6px}
+  .field.focus{border-color:var(--blue);box-shadow:0 0 0 3px rgb(41 121 255/.18)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:3px;background:#fff;gap:2px}
+  .seg button{height:34px;padding:0 12px;border-radius:6px;font-weight:600;font-size:13px;color:var(--muted)}
+  .seg button.on{background:var(--navy);color:var(--paper)}
+
+  /* option 1 cards */
+  .results-note{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--muted)}
+  .results-note b{color:var(--navy)}
+  .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--line-soft);background:#fff;color:var(--navy)}
+  .grid1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+  .card{border:1px solid var(--line-soft);background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .card.sel{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+  .card.out{background:var(--paper-100)}
+  .card-top{display:flex;gap:12px}
+  .thumb{width:56px;height:72px;border-radius:6px;background:var(--paper-200);display:grid;place-items:center;font:700 13px var(--display);color:var(--navy);flex-shrink:0;position:relative;overflow:hidden}
+  .thumb.ph::after{content:"";position:absolute;inset:auto 0 0 0;height:20px;background:linear-gradient(transparent,rgb(16 27 45/.12))}
+  .card.out .thumb{color:var(--line);background:repeating-linear-gradient(135deg,var(--paper-200) 0 6px,var(--paper-100) 6px 12px)}
+  .num{font:600 12px var(--display);letter-spacing:.06em;color:var(--navy-400)}
+  .name{font-weight:700;line-height:1.3;margin-top:2px}
+  .price{font-size:14px;font-weight:700;margin-top:6px}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line-soft);padding-top:10px;min-height:54px}
+  .check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;min-height:44px}
+  .box{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--navy-300);display:grid;place-items:center;background:#fff}
+  .box.on{background:var(--navy);border-color:var(--navy);color:var(--lime)}
+  .box.on svg{width:14px;height:14px;stroke-width:3}
+  .stock{font-size:12px;font-weight:600;color:var(--muted)}
+  .stock.low{color:#9a5b00}
+  .stepper{display:flex;align-items:center;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .stepper button{width:44px;height:42px;display:grid;place-items:center;color:var(--navy)}
+  .stepper button[disabled]{opacity:.35}
+  .stepper span{min-width:24px;text-align:center;font-weight:700}
+  .stepper.sm{height:36px}.stepper.sm button{width:36px;height:34px}
+  .pager{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:8px;font-weight:700;font-size:14px}
+  .btn.outline{border:1px solid var(--line);background:#fff;color:var(--navy)}
+  .btn.cta{height:52px;width:100%;background:var(--blue);color:#fff;font-size:15px;box-shadow:0 1px 2px rgb(0 0 0/.2),0 6px 16px -6px rgb(41 121 255/.6)}
+  .btn.cta small{font-weight:600;opacity:.85}
+
+  /* summary panel */
+  .panel{background:var(--navy);color:var(--paper);border-radius:16px;padding:22px}
+  .panel .h2{color:var(--paper)}
+  .panel .sub{color:#b9c7da}
+  .rows{list-style:none;margin:16px 0;border-top:1px solid rgb(255 255 255/.14);border-bottom:1px solid rgb(255 255 255/.14);padding:6px 0}
+  .rows li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;font-size:14px}
+  .rows li .m{color:#b9c7da;font-size:13px}
+  .rows li .r{text-align:right;font-weight:700}
+  .total{display:flex;justify-content:space-between;font:600 17px var(--display);margin-bottom:16px}
+  .alert{border-radius:10px;background:#fff;color:var(--ink);padding:12px;margin-bottom:14px;font-size:13px;line-height:1.4}
+  .alert b{color:var(--red)}
+  .alert ul{list-style:none;margin-top:8px;display:grid;gap:6px}
+  .alert li{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .alert li button{font-weight:700;color:var(--blue-600);font-size:13px;min-height:32px}
+  .inline-err{display:flex;gap:10px;align-items:center;border:1px solid #efc4ba;background:var(--red-50);color:#7a1f10;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
+  .inline-err button{margin-left:auto;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+
+  /* mobile shared */
+  .m-nav{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border-bottom:1px solid var(--line-soft);background:var(--paper)}
+  .m-nav img{height:18px}
+  .m-page{padding:16px}
+  .m-page .set-head{gap:14px}
+  .m-page .pack{width:56px;font-size:10px;padding:5px}
+  .m-page .pack::before{width:34px;height:34px;border-width:4px;right:-10px;top:-10px}
+  .m-page .set-head h1{font-size:19px}
+  .m-page .facts{font-size:13px;gap:10px;margin-top:6px}
+  .m-list{display:grid;gap:10px;margin-top:12px}
+  .m-card{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line-soft);background:#fff;border-radius:12px;padding:10px 10px 10px 12px;min-height:64px}
+  .m-card.sel{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+  .m-card .thumb{width:44px;height:56px;font-size:11px}
+  .m-card .name{font-size:14px;margin:0}
+  .m-card .meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .m-card.out{background:var(--paper-100)}
+  .m-card.out .name{color:var(--muted)}
+  .dock{position:absolute;left:0;right:0;bottom:0;background:var(--navy);color:var(--paper);padding:12px 14px 22px;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px -10px rgb(16 27 45/.45)}
+  .dock-row{display:flex;align-items:center;gap:12px}
+  .dock .count{flex:1}
+  .dock .count b{font:600 16px var(--display);display:block}
+  .dock .count span{font-size:12px;color:#b9c7da}
+  .dock .btn.cta{width:auto;height:48px;padding:0 18px}
+  .grab{width:36px;height:4px;border-radius:2px;background:rgb(255 255 255/.3);margin:0 auto 10px}
+
+  /* option 2 */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line-soft);margin-top:4px}
+  .tabs button{height:44px;padding:0 4px;margin-right:20px;font-weight:700;font-size:15px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--navy);border-color:var(--navy)}
+  .tabs button .c{font-weight:600;color:var(--muted);margin-left:6px}
+  .paste{margin-top:18px;border:1px solid var(--blue);box-shadow:0 0 0 3px rgb(41 121 255/.16);border-radius:12px;background:#fff;padding:14px 16px}
+  .paste label{font:600 14px var(--display);color:var(--navy);display:block}
+  .paste .hint{font-size:13px;color:var(--muted);margin-top:2px}
+  .paste .text{margin-top:12px;font-size:17px;line-height:1.6;color:var(--ink);min-height:56px;letter-spacing:.01em}
+  .paste .text .caret{display:inline-block;width:2px;height:20px;background:var(--blue);vertical-align:-4px;margin-left:1px}
+  .parsed{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
+  .tok{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;font:600 13px var(--display);letter-spacing:.02em}
+  .tok.ok{background:var(--navy);color:var(--paper)}
+  .tok.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime)}
+  .tok.sold{background:var(--paper-200);color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+  .tok.miss{background:var(--red-50);color:var(--red);border:1px dashed #e49b8b}
+  .tally{display:flex;align-items:center;gap:16px;margin-top:14px;font-size:14px;color:var(--muted)}
+  .tally b{color:var(--navy)}
+  .tally .btn{margin-left:auto;background:var(--navy);color:var(--paper)}
+  .album{margin-top:26px}
+  .album-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .team{margin-top:18px}
+  .team-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .team-h b{font:600 15px var(--display);color:var(--navy)}
+  .team-h span{font-size:13px;color:var(--muted)}
+  .tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+  .tile{aspect-ratio:1;min-height:44px;border-radius:8px;border:1px solid var(--line-soft);background:#fff;display:grid;place-items:center;font:600 14px var(--display);color:var(--navy);position:relative}
+  .tile.sel{background:var(--navy);color:var(--paper);border-color:var(--navy);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--lime)}
+  .tile.sel .q{position:absolute;top:-7px;right:-7px;background:var(--lime);color:var(--navy);font-size:11px;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+  .tile.sold{color:#9a979c;background:repeating-linear-gradient(135deg,var(--paper-200) 0 5px,var(--paper-100) 5px 10px);border-color:transparent}
+  .tile.low::after{content:"";position:absolute;bottom:6px;width:5px;height:5px;border-radius:50%;background:#e0a100}
+  .tile.focus{outline:2px solid var(--blue);outline-offset:2px}
+  .pop{position:absolute;z-index:2;width:220px;background:#fff;border-radius:12px;box-shadow:0 2px 4px rgb(16 27 45/.1),0 16px 36px -10px rgb(16 27 45/.35);padding:12px;display:flex;gap:12px}
+  .pop .thumb{width:52px;height:68px}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);align-items:center}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line-soft);background:#fff}
+  .legend i.s{background:var(--navy);border-color:var(--navy);box-shadow:0 0 0 2px var(--lime)}
+  .legend i.x{background:repeating-linear-gradient(135deg,var(--paper-200) 0 3px,var(--paper-100) 3px 6px)}
+  .tray{background:#fff;border:1px solid var(--line-soft);border-radius:16px;overflow:hidden}
+  .tray-head{background:var(--navy);color:var(--paper);padding:18px 20px}
+  .tray-head .h2{color:var(--paper)}
+  .tray-head .sub{color:#b9c7da}
+  .progress{height:6px;background:rgb(255 255 255/.15);border-radius:3px;margin-top:12px;overflow:hidden}
+  .progress i{display:block;height:100%;width:62%;background:var(--lime);border-radius:3px}
+  .t-rows{list-style:none}
+  .t-rows li{display:grid;grid-template-columns:40px 1fr auto 32px;gap:10px;align-items:center;padding:10px 14px 10px 20px;border-bottom:1px solid var(--line-soft)}
+  .t-rows .thumb{width:40px;height:50px;font-size:11px}
+  .t-rows .name{font-size:14px;margin:0}
+  .t-rows .meta{font-size:12px;color:var(--muted);white-space:nowrap}
+  .t-rows .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-rows li>div:nth-child(2){min-width:0}
+  .t-rows .x{width:32px;height:32px;display:grid;place-items:center;color:var(--muted);border-radius:6px}
+  .tray-foot{padding:16px 20px 20px}
+  .tray-foot .total{color:var(--navy)}
+  .more{font-size:13px;color:var(--muted);padding:10px 20px;border-bottom:1px solid var(--line-soft)}
+  .m-tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .m-paste{margin-top:14px;border:1px solid var(--blue);border-radius:12px;background:#fff;padding:12px;box-shadow:0 0 0 3px rgb(41 121 255/.16)}
+  .m-paste .text{font-size:16px;line-height:1.5;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <div>
+      <h1>Missing-list product page</h1>
+    </div>
+    <p>Two directions for the same page, shown with real data from the Panini FIFA World Cup 2026 set (1184 stickers, EGP 20 each). Same scenario in both: a collector has three stickers picked and just tried to add them.</p>
+  </header>
+
+  <!-- ================= OPTION 1 ================= -->
+  <section class="option">
+    <div class="option-head">
+      <span class="tag">Option 1</span>
+      <h2>Quick wins: keep the grid, fix the friction</h2>
+      <p>Same structure as today. A visible blue CTA, exact number search, stock hints, sold-out cards set back, failures listed per card, and a sticky selection bar on mobile.</p>
+    </div>
+    <div class="frames">
+      <div>
+        <div class="frame-label">Desktop · 1280</div>
+        <div class="frame" id="o1d"></div>
+        <div class="notes">
+          <div><b>Search "mex1"</b> now ranks the exact sticker first instead of matching MEX10–MEX19.</div>
+          <div><b>Add failures</b> appear as rows in the panel with a fix action, and the grid stays visible.</div>
+        </div>
+      </div>
+      <div class="mobile">
+        <div class="frame-label">Mobile · 390</div>
+        <div class="frame"><div class="screen" id="o1m"></div></div>
+        <div class="notes"><div><b>Sticky bar</b> keeps count, total and Add to cart one thumb away. It sat 5,700px down before.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OPTION 2 ================= -->
+  <section class="option">
+    <div class="option-head">
+      <span class="tag">Option 2</span>
+      <h2>List-first: start from the numbers you're missing</h2>
+      <p>Paste or type your list and every number resolves at once. Browse becomes an album view grouped by team, with no pagination. Your picks live in a tray that tracks progress.</p>
+    </div>
+    <div class="frames">
+      <div>
+        <div class="frame-label">Desktop · 1280</div>
+        <div class="frame" id="o2d"></div>
+        <div class="notes">
+          <div><b>One paste</b> replaces about 12 searches: 10 found, 1 sold out, 1 not in this set.</div>
+          <div><b>Album grid</b> uses lime only for your picks, the brand's one rare emphasis.</div>
+        </div>
+      </div>
+      <div class="mobile">
+        <div class="frame-label">Mobile · 390</div>
+        <div class="frame"><div class="screen" id="o2m"></div></div>
+        <div class="notes"><div><b>Tap a tile</b> to pick it, tap again to add one more. The tray slides up from the bar.</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const I = {
+  search:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+  minus:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+  plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  x:'<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  bag:'<svg class="i" viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
+  alert:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+  up:'<svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>',
+  menu:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  clip:'<svg class="i" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>'
+};
+const MEX = ["Emblem","Luis Malagón","Johan Vasquez","Jorge Sánchez","Cesar Montes","Jesus Gallardo","Israel Reyes","Diego Lainez","Carlos Rodriguez","Edson Alvarez","Orbelin Pineda","Marcel Ruiz","Team Photo","Érick Sánchez","Hirving Lozano","Santiago Giménez","Raúl Jiménez","Alexis Vega","Roberto Alvarado","Cesar Huerta"];
+const RSA = ["Emblem","Ronwen Williams","Sipho Chaine","Aubrey Modiba","Samukele Kabini","Mbekezeli Mbokazi","Khulumani Ndamane","Siyabonga Ngezana","Khuliso Mudau","Nkosinathi Sibisi","Teboho Mokoena","Thalente Mbatha","Team Photo","Bathusi Aubaas","Yaya Sithole","Sipho Mbule","Lyle Foster","Iqraam Rayners","Mohau Nkota","Relebohile Mofokeng"];
+const FWC = [["00","Panini Logo",0],["FWC1","Official Emblem",2],["FWC2","Official Emblem",9],["FWC3","Official Mascots",3],["FWC4","Official Slogan",10],["FWC5","Official Ball",10],["FWC6","Canada",10],["FWC7","Mexico",10],["FWC8","USA",10]];
+const nav = `<div class="nav"><img src="next-pull-logo-navy.svg" alt="Next Pull"><div class="links"><span>Shop</span><span>Collections</span><span>Collector Disk</span></div><span class="cart-pill">${I.bag} Cart <span>3</span></span></div>`;
+const mnav = `<div class="m-nav">${I.menu}<img src="next-pull-logo-navy.svg" alt="Next Pull"><span class="cart-pill">${I.bag}<span>3</span></span></div>`;
+const head = (m) => `<div class="set-head"><div class="pack">WC26</div><div><div class="crumbs">Shop / Stickers / Panini</div><h1>Panini FIFA World Cup 2026${m?'':' · Standard Edition'}</h1><div class="facts"><span><b>1184</b> stickers</span><span><b>1,121</b> in stock</span><span><b>EGP 20</b> each</span></div></div></div>`;
+const box = on => `<span class="box ${on?'on':''}">${on?I.check:''}</span>`;
+const stepper = (q,max,sm) => `<div class="stepper ${sm?'sm':''}"><button ${q<=1?'disabled':''} aria-label="Decrease">${I.minus}</button><span>${q}</span><button ${q>=max?'disabled':''} aria-label="Increase">${I.plus}</button></div>`;
+
+/* ---------- Option 1 desktop ---------- */
+(function(){
+  const cards = [
+    ["MEX1","Emblem",10,1],["MEX10","Edson Alvarez",10,0],["MEX11","Orbelin Pineda",10,0],
+    ["MEX12","Marcel Ruiz",2,0],["MEX13","Team Photo",0,0],["MEX14","Érick Sánchez",10,2],
+    ["MEX15","Hirving Lozano",10,0],["MEX16","Santiago Giménez",1,0],["MEX17","Raúl Jiménez",10,0]
+  ];
+  const grid = cards.map(([n,name,stock,q])=>{
+    const out = stock===0, sel = q>0;
+    return `<article class="card ${sel?'sel':''} ${out?'out':''}">
+      <div class="card-top"><div class="thumb ph">${n}</div><div><div class="num">${n}</div><div class="name">${name}</div><div class="price">${out?'<span style="color:var(--muted)">Sold out</span>':'EGP 20.00'}</div></div></div>
+      <div class="card-foot">${out?'<span class="stock">Restock alerts coming soon</span>':`<label class="check">${box(sel)}${sel?'Selected':'Select'}</label>`}
+      ${sel?stepper(q,Math.min(stock,99)):(!out?`<span class="stock ${stock<=2?'low':''}">${stock<=2?`Only ${stock} left`:'In stock'}</span>`:'')}</div>
+    </article>`}).join('');
+  document.getElementById('o1d').innerHTML = nav + `<div class="page">${head()}
+  <div class="work"><section>
+    <div class="section-row"><div><div class="h2">Cards in this set</div><div class="sub">Search by sticker number or player name</div></div>
+      <div class="seg"><button class="on">All</button><button>In stock</button><button>Selected · 3</button></div></div>
+    <div style="display:flex;gap:8px;margin-top:14px"><div class="field focus" style="flex:1">${I.search}<span class="val">mex1</span><span class="kbd">Enter</span></div><button class="btn outline">${I.x} Clear</button></div>
+    <div class="results-note"><span class="chip">${I.check} Exact match: MEX1</span><span>then <b>10</b> more starting with MEX1</span></div>
+    <div class="grid1">${grid}</div>
+    <div class="pager"><button class="btn outline" disabled style="opacity:.4">Previous</button><span style="font-size:14px">Page <b>1</b> of 1</span><button class="btn outline" disabled style="opacity:.4">Next</button></div>
+  </section>
+  <aside class="panel">
+    <div class="h2">Your selection</div><div class="sub">3 stickers · 2 numbers</div>
+    <ul class="rows">
+      <li><span>MEX1 · Emblem</span><span class="r">EGP 20</span><span class="m">× 1</span></li>
+      <li><span>MEX14 · Érick Sánchez</span><span class="r">EGP 40</span><span class="m">× 2</span></li>
+    </ul>
+    <div class="alert"><b>Last add:</b> MEX3 and FWC4 are in your cart. 1 needs a change.
+      <ul><li><span>FWC1 ×2 · only 1 left</span><button>Add 1 instead</button></li></ul></div>
+    <div class="total"><span>Estimated total</span><span>EGP 60.00</span></div>
+    <button class="btn cta">${I.bag} Add 3 stickers to cart</button>
+  </aside></div></div>`;
+})();
+
+/* ---------- Option 1 mobile ---------- */
+(function(){
+  const rows = [["MEX1","Emblem",10,1],["MEX10","Edson Alvarez",10,0],["MEX12","Marcel Ruiz",2,0],["MEX13","Team Photo",0,0],["MEX14","Érick Sánchez",10,2],["MEX16","Santiago Giménez",1,0]];
+  const list = rows.map(([n,name,stock,q])=>{const out=!stock, sel=q>0; return `<div class="m-card ${sel?'sel':''} ${out?'out':''}"><div class="thumb ph">${n}</div><div><div class="num">${n}</div><div class="name">${name}</div><div class="meta">${out?'Sold out':`EGP 20 · ${stock<=2?`<span class="stock low">Only ${stock} left</span>`:'In stock'}`}</div></div>${out?'':sel?stepper(q,stock,true):`<label class="check" style="padding:0 4px">${box(false)}</label>`}</div>`}).join('');
+  document.getElementById('o1m').innerHTML = mnav + `<div class="m-page">${head(true)}
+    <div class="field focus" style="margin-top:16px">${I.search}<span class="val">mex1</span>${I.x}</div>
+    <div class="results-note" style="margin-top:10px"><span class="chip">${I.check} Exact: MEX1</span><span>+10 more</span></div>
+    <div class="m-list">${list}</div></div>
+    <div class="dock"><div class="grab"></div><div class="dock-row"><div class="count"><b>3 stickers · EGP 60</b><span>Tap to review selection</span></div><button class="btn cta">Add to cart</button></div></div>`;
+})();
+
+/* ---------- Option 2 desktop ---------- */
+(function(){
+  const selMex = {2:1,6:1,14:2,16:1}, soldMex = {13:1}, lowMex={12:1};
+  const selRsa = {17:1,2:1}, soldRsa = {5:1};
+  const tiles = (code, names, sel, sold, low, focus) => names.map((_,i)=>{const n=i+1; const s=sel[n], x=sold[n];
+    return `<button class="tile ${s?'sel':''} ${x?'sold':''} ${low&&low[n]?'low':''} ${focus===n?'focus':''}" aria-label="${code}${n} ${names[i]}">${n}${s>1?`<span class="q">×${s}</span>`:''}</button>`}).join('');
+  const trayRows = [["FWC3","Official Mascots",1],["MEX2","Luis Malagón",1],["MEX6","Jesus Gallardo",1],["MEX14","Érick Sánchez",2],["MEX16","Santiago Giménez",1],["RSA2","Ronwen Williams",1],["RSA17","Lyle Foster",1]];
+  document.getElementById('o2d').innerHTML = nav + `<div class="page">${head()}
+  <div class="work"><section>
+    <div class="tabs"><button class="on">Enter numbers</button><button>Browse the album<span class="c">1184</span></button></div>
+    <div class="paste"><label>Paste or type the stickers you're missing</label><div class="hint">Separate with commas or spaces. Ranges work too, like MEX2-MEX6.</div>
+      <div class="text">FWC3, MEX2-MEX6, MEX13, MEX14 ×2, MEX16, RSA2, RSA17, ARG4<span class="caret"></span></div>
+      <div class="parsed">
+        <span class="tok ok">FWC3</span><span class="tok ok">MEX2</span><span class="tok ok">MEX3</span><span class="tok ok">MEX4</span><span class="tok ok">MEX5</span><span class="tok ok">MEX6</span>
+        <span class="tok sold" title="Sold out">MEX13</span><span class="tok ok">MEX14 ×2</span><span class="tok ok">MEX16</span><span class="tok ok">RSA2</span><span class="tok ok">RSA17</span><span class="tok miss">ARG4 · not in this set</span>
+      </div>
+      <div class="tally"><span><b>10</b> found</span><span><b>1</b> sold out</span><span><b>1</b> not in set</span><button class="btn">${I.plus} Select 11 stickers</button></div>
+    </div>
+    <div class="album">
+      <div class="album-head"><div><div class="h2">Browse the album</div><div class="sub">Tap a number to pick it. Picks from your list are already marked.</div></div>
+      <div class="legend"><span><i class="s"></i>Picked</span><span><i></i>Available</span><span><i class="x"></i>Sold out</span></div></div>
+      <div class="team" style="position:relative;margin-bottom:150px"><div class="team-h"><b>Mexico</b><span>MEX · 20 stickers · 4 picked</span></div><div class="tiles">${tiles('MEX',MEX,selMex,soldMex,lowMex,12)}</div>
+        <div class="pop" style="left:calc(10% + 3px);top:calc(100% + 10px)"><div class="thumb ph">MEX12</div><div><div class="num">MEX12</div><div class="name">Marcel Ruiz</div><div class="price">EGP 20.00</div><div class="stock low" style="margin-top:4px">Only 2 left</div></div></div>
+      </div>
+      <div class="team"><div class="team-h"><b>South Africa</b><span>RSA · 20 stickers · 2 picked</span></div><div class="tiles">${tiles('RSA',RSA,selRsa,soldRsa)}</div></div>
+    </div>
+  </section>
+  <aside class="tray">
+    <div class="tray-head"><div class="h2">Your list</div><div class="sub">8 stickers · 7 numbers</div><div class="progress" aria-label="62% of your list in tray"><i></i></div><div class="sub" style="margin-top:6px">7 of 10 found numbers picked. 3 to review.</div></div>
+    <ul class="t-rows">${trayRows.slice(0,4).map(([n,name,q])=>`<li><div class="thumb ph">${n}</div><div><div class="name">${name}</div><div class="meta">${n} · EGP ${20*q}</div></div>${stepper(q,10,true)}<button class="x" aria-label="Remove ${n}">${I.x}</button></li>`).join('')}</ul><div class="more">+ 3 more: MEX16, RSA2, RSA17</div>
+    <div class="tray-foot"><div class="total"><span>Total</span><span>EGP 160.00</span></div><button class="btn cta">${I.bag} Add 8 stickers to cart</button></div>
+  </aside></div></div>`;
+})();
+
+/* ---------- Option 2 mobile ---------- */
+(function(){
+  const sel={2:1,6:1,14:2,16:1}, sold={13:1};
+  const t = MEX.map((_,i)=>{const n=i+1;return `<button class="tile ${sel[n]?'sel':''} ${sold[n]?'sold':''}">${n}${sel[n]>1?'<span class="q">×2</span>':''}</button>`}).join('');
+  document.getElementById('o2m').innerHTML = mnav + `<div class="m-page">${head(true)}
+    <div class="tabs" style="margin-top:14px"><button class="on">Enter numbers</button><button>Album</button></div>
+    <div class="m-paste"><label style="font:600 13px var(--display);color:var(--navy)">Stickers you're missing</label><div class="text">FWC3, MEX2-MEX6, MEX13, MEX14 ×2, RSA17, ARG4</div>
+      <div class="parsed" style="margin-top:10px;padding-top:10px"><span class="tok ok">FWC3</span><span class="tok ok">MEX2–6</span><span class="tok sold">MEX13</span><span class="tok ok">MEX14 ×2</span><span class="tok ok">RSA17</span><span class="tok miss">ARG4 · not in set</span></div>
+      <div class="tally" style="font-size:13px;gap:10px"><span><b>8</b> found</span><span><b>1</b> sold out</span><span><b>1</b> not in set</span></div>
+      <button class="btn" style="width:100%;margin-top:10px;background:var(--navy);color:var(--paper)">${I.plus} Select 9 stickers</button></div>
+    <div class="team" style="margin-top:16px"><div class="team-h"><b>Mexico</b><span>4 picked</span></div><div class="tiles m-tiles">${t}</div></div>
+  </div>
+  <div class="dock"><div class="grab"></div><div class="dock-row"><div class="count"><b>8 stickers · EGP 160</b><span>3 of your list to review</span></div><button class="btn cta">Add to cart</button></div></div>`;
+})();
+/* #o1d etc. isolates one frame for export */
+const only = location.hash.slice(1);
+if (only) { const el = document.getElementById(only); const f = el.closest('.frame');
+  document.body.innerHTML = ''; document.body.style.background = '#e9e7e2'; document.body.style.padding = '32px';
+  const wrap = document.createElement('div'); if (only.endsWith('m')) wrap.className = 'mobile'; wrap.appendChild(f); document.body.appendChild(wrap); }
+</script>
+</body>
+</html>

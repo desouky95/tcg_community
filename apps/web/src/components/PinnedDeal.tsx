@@ -22,12 +22,12 @@ export default function PinnedDeal({ deal }: PinnedDealProps) {
     setIsExpanded(!isExpanded);
   };
   const statusColors = {
-    pending: "text-amber-500 bg-amber-500/10 border-amber-500/20",
-    accepted: "text-blue-500 bg-blue-500/10 border-blue-500/20",
-    in_progress: "text-indigo-500 bg-indigo-500/10 border-indigo-500/20",
-    shipping: "text-purple-500 bg-purple-500/10 border-purple-500/20",
-    completed: "text-green-500 bg-green-500/10 border-green-500/20",
-    cancelled: "text-red-500 bg-red-500/10 border-red-500/20",
+    pending: "bg-status-warning-bg text-status-warning-fg border-status-warning-border",
+    accepted: "bg-status-info-bg text-status-info-fg border-status-info-border",
+    in_progress: "bg-status-info-bg text-status-info-fg border-status-info-border",
+    shipping: "bg-status-info-bg text-status-info-fg border-status-info-border",
+    completed: "bg-status-success-bg text-status-success-fg border-status-success-border",
+    cancelled: "bg-status-danger-bg text-status-danger-fg border-status-danger-border",
   };
 
   return (

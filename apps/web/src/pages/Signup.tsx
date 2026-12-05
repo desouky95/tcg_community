@@ -62,14 +62,14 @@ export default function Signup() {
       {input}
     </AuthField>
   );
+  const googleUrl = new URL("/signup", import.meta.env.VITE_PUBLIC_WEB_URL ?? "http://localhost:3000");
+  googleUrl.searchParams.set("destination", "collector");
+  googleUrl.searchParams.set("returnTo", searchParams.get("returnTo") || "/dashboard");
   return (
     <AuthShell eyebrow="Join the club / 01" title={<>Make room for <em>more.</em></>} description="Build your collector profile, find your people, and give every card a place in the story." asideTitle="Collection starts with a first pull." asideDescription="Bring your binder online and make every swap, want, and discovery count." asideItems={["A profile made for collecting", "Local context, global community", "Mobile verification for trust"]} footer={<>Already have a vault? <Link to="/login" className="font-mono text-utility uppercase text-wax-red hover:underline focus-ring">Sign in</Link></>}>
-      <div className="grid gap-3 pb-5 sm:grid-cols-2">
-        {(["google", "facebook"] as const).map((provider) => {
-          const url = new URL(`/api/v1/auth/oauth/${provider}/redirect`, import.meta.env.VITE_API_URL ?? "http://localhost:3333");
-          url.searchParams.set("returnTo", searchParams.get("returnTo") || "/");
-          return <SocialAuthButton key={provider} provider={provider} href={url.toString()} />;
-        })}
+      <div className="grid pb-5">
+        {/* Google sign-in runs on the storefront (Google Identity Services), then returns here. */}
+        <SocialAuthButton provider="google" href={googleUrl.toString()} />
       </div>
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5 ">
         <div className="grid gap-5 sm:grid-cols-2">

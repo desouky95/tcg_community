@@ -30,7 +30,7 @@ const buttonSizes: Record<ControlSize, string> = {
 
 const solidTones: Record<ButtonTone, string> = {
   primary:
-    "border-primary-500 bg-primary-500 text-primary-50 hover:brightness-110",
+    "border-primary-500 bg-primary-500 text-primary-50 hover:brightness-110 dark:border-primary-300",
   accent: "border-accent-500 bg-accent-500 text-white hover:brightness-110",
   danger: "border-danger-500 bg-danger-500 text-white hover:brightness-110",
   success: "border-success-500 bg-success-500 text-white hover:brightness-110",

@@ -16,42 +16,6 @@ import User from '#models/user'
 xlsx.set_fs(fs)
 @inject()
 export class ChecklistService {
-  async reCalculate(checklistId: string) {
-    console.log('CalcChecklist started')
-    const checklist = await Checklist.findOrFail(checklistId)
-    await checklist.load('cards', (cards) => cards.whereNull('variant'))
-    const usersChecklists = await UserChecklist.query().where('checklist_id', checklistId)
-
-    const missingLists = usersChecklists.map((_) => (_.missingList || '').split(','))
-    const duplicatesLists = usersChecklists.map((_) => (_.duplicatesList || '').split(','))
-    const collectedLists = usersChecklists.map((_) => (_.collectedList || '').split(','))
-
-    for (const index in checklist.cards) {
-      const card = checklist.cards[index]
-      const missingCount = missingLists.reduce((prev, curr) => {
-        return curr.find((_) => _ === card.number) ? prev + 1 : prev
-      }, 0)
-      let duplicatesCount =
-        duplicatesLists.reduce((prev, curr) => {
-          return curr.find((_) => _ === card.number) ? prev + 1 : prev
-        }, 0) || 0
-      const collectedCount = collectedLists.reduce((prev, curr) => {
-        return curr.find((_) => _ === card.number) ? prev + 1 : prev
-      }, 0)
-
-      duplicatesCount = duplicatesCount === 0 ? 1 : duplicatesCount
-      await card.lockForUpdate(async (release) => {
-        const ratio = missingCount / duplicatesCount
-        release.needCount = missingCount
-        release.holdCount = collectedCount
-        release.offerCount = duplicatesCount
-        release.ratio = ratio.toFixed(2)
-        await release.save()
-      })
-    }
-    console.log('CalcChecklist finished')
-  }
-
   async getUserChecklists(userId: number) {
     return UserChecklist.query().preload('checklist').where('userId', userId)
   }
@@ -77,6 +41,10 @@ export class ChecklistService {
         )
       )
       .if(expendedFields.includes('subcategory'), (q) => q.preload('subcategory'))
+      // Summary totals for base cards, without loading every card.
+      .withAggregate('cards', (q) => q.whereNull('variant').sum('need_count').as('needs'))
+      .withAggregate('cards', (q) => q.whereNull('variant').sum('hold_count').as('holds'))
+      .withAggregate('cards', (q) => q.whereNull('variant').sum('offer_count').as('offers'))
 
     const result = await query.firstOrFail()
     return result

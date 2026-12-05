@@ -23,9 +23,12 @@ A shopper can inspect a product before purchase.
 - Display a nonempty product description with its line breaks; omit the section when the description is blank.
 - Keep the space between the gallery and product information consistent as the gallery resizes with the viewport.
 - Allow a valid in-stock or backorderable variant and quantity to be added to the region-matched cart, with pending and recoverable error states.
-- Only products with Medusa `metadata.type === "missing_list"` replace the standard purchase panel with a searchable, paginated card selector. Card identity and price use missing-list variant metadata; catalog card images are optional.
-- Sort cards by their API checklist order; use card number when no linked checklist order is available.
-- Allow multiple available cards to be selected with per-card quantities, show an estimated selection total, and add selected variants as separate cart line items. Revalidate price and stock during cart addition; report partial failures and retain failed selections.
+- Only products with Medusa `metadata.type === "missing_list"` replace the standard purchase panel with a searchable, paginated card selector. Card identity uses missing-list variant metadata; price uses the variant's Medusa EGP price and availability is stocked minus reserved quantity at the list's stock location, matching cart checks. Catalog card images are optional.
+- Sort cards by their API checklist order; use card number when no linked checklist order is available. A search ranks an exact card-number match first, then number-prefix matches, then the rest.
+- Offer a view toggle between two ways to pick, sharing one selection: **Card grid** (search, All / In stock / Selected filters, pagination, exact-match hint, low-stock hints) and **Enter numbers** (paste or type numbers, ranges and quantities; each resolves to found, sold out or not in set, with one action to select every found sticker; plus an album of number tiles with no pagination, grouped by the catalog card's checklist section such as Mexico or Stadiums, falling back to the number prefix when a card has no section. Tiles drop the section's main prefix (MEX12x shows as 12x) and keep other numbers in full (CC-EU5).
+- The numbers view works for any missing-list set without per-set configuration. Pasted tokens are matched against that set's own card numbers before any range or quantity reading, so every numbering style resolves: plain (`1`), prefixed (`MEX12`), suffixed variants (`MEX12x`), hyphenated (`CC-EU5`, `ESP-J10`) and letter codes (`RJ`). Ranges need the same prefix on both ends (`MEX2-MEX6`, `MEX2-6`, `1-20`, `CC-EU1-CC-EU3`), may be reversed or run past the set, and only add numbers that exist; checklist order is never used for ranges. Quantities use a trailing `x`, `×` or `*` (`MEX14x2`, or `×2` after a number). The hint and placeholder examples are built from the set's own numbers. Sets without catalog sections or number prefixes show one "All stickers" group.
+- The selection tray lists each picked sticker with a quantity stepper and remove action, the estimated total and a visible add-to-cart action. Below desktop width a fixed bottom bar keeps the count, total and add action in reach.
+- Allow multiple available cards to be selected with per-card quantities, show an estimated selection total, and add selected variants as separate cart line items. Revalidate price and stock during cart addition; report partial failures with each card's reason and retain failed selections. List-load errors and add-to-cart errors are reported separately so one never hides the other.
 - Place the quantity input and its decrement and increment controls beside the add-to-cart action when space permits, respecting quantity and inventory limits.
 - Authorized administrators can append an AVIF image (up to 10 MB) through the product details widget while retaining existing media.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
@@ -49,12 +52,15 @@ A shopper can inspect a product before purchase.
 - Verify populated, multiline, empty, and whitespace-only product descriptions.
 - Verify the gallery and information remain evenly spaced on wide and short viewports and after resizing.
 - Verify quantity entry and stepper controls at their minimum and inventory limits, when changing variants, and when adding to cart.
+- Verify pasting on sets with different numbering styles (prefixed, plain numbers, hyphenated codes, variants such as `MEX12x`) and on a set with no catalog sections.
+- Verify the view toggle keeps the selection, pasted numbers with ranges, quantities, sold-out and unknown numbers, album tile picking, the mobile bottom bar, and the In stock / Selected filters.
 - Verify missing-list classification, search by card number/name, pagination with selections retained, optional catalog images, unavailable cards, estimated totals, batch cart addition, stale stock, partial failure, and retry behavior at mobile and desktop sizes.
 
 ## UI Page Used
 - Medusa Admin product details — AVIF upload widget.
 - `apps/public-web/app/(shared-layout)/(store)/shop/[handle]/page.tsx`
 - `apps/public-web/src/components/missing-list-card-selector.tsx`
+- `apps/public-web/src/components/missing-list/` — grid view, numbers and album view, paste parser (`parse-numbers.ts`), selection tray, shared helpers.
 
 ## Backend API Route Used
 
@@ -63,7 +69,7 @@ A shopper can inspect a product before purchase.
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
 - `POST /admin/products/:id/avif` — authenticated AVIF upload and product media update.
 - `GET /store/products`, `GET /store/regions`, `POST /store/carts` and `POST /store/carts/:id/line-items` — product details, regional pricing and add to cart.
-- `GET /store/missing-lists/:product_id/cards` — validated, searchable missing-list variants with optional catalog imagery.
+- `GET /store/missing-lists/:product_id/cards` — validated, searchable missing-list variants with optional catalog imagery. `in_stock=1` keeps purchasable cards only; `album=1` returns every card without images for the numbers view. Each card carries its catalog `section` (null when the catalog has none or reports "-").
 - `POST /api/commerce/customer` checks the Adonis session and links the signed-in shopper's account in the background using the browser's CSRF header.
 
 ## Related Files
@@ -72,6 +78,7 @@ A shopper can inspect a product before purchase.
 - apps/public-web/app/(shared-layout)/(store)/shop/commerce-customer-link.tsx
 - apps/backend/src/workflows/hooks/product-availability.ts
 - apps/backend/src/api/store/missing-lists/[product_id]/cards/route.ts
+- apps/backend/src/modules/card-catalog/types.ts
 - apps/public-web/src/lib/catalog/product-detail.server.ts
 - apps/public-web/app/api/missing-lists/[productId]/cards/route.ts
 - apps/public-web/src/providers/CartProvider.tsx

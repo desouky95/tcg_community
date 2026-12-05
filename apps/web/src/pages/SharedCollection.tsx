@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useTranslation } from "react-i18next";
-import { Surface } from "@tcg/ui-web";
+import { AnimatedBrandLogo, Surface } from "@tcg/ui-web";
 
 type Shared = {
   checklistName: string;
   username: string;
-  missing: { id: number; number: string; name: string }[];
+  missing: { id: number; number: string; name: string; quantity: number }[];
   duplicates: { id: number; number: string; name: string; quantity: number }[];
 };
 export default function SharedCollection() {
@@ -41,6 +41,13 @@ export default function SharedCollection() {
   if (!data) return <main role="status">Loading collection…</main>;
   return (
     <main className="mx-auto grid max-w-3xl gap-4 p-6">
+      <Link
+        to="/"
+        className="w-20 text-accent-500 focus-ring"
+        aria-label="Next Pull home"
+      >
+        <AnimatedBrandLogo />
+      </Link>
       <h1>{data.checklistName}</h1>
       <p>Collection by {data.username}</p>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -56,7 +63,11 @@ export default function SharedCollection() {
             <ul className="mt-4 grid gap-2">
               {data.missing.map((card) => (
                 <li key={card.id}>
-                  {card.number} — {card.name}
+                  {card.number} — {card.name}{" "}
+                  <span className="text-wax-muted">
+                    ({t("shared_collection.quantity", { count: card.quantity })}
+                    )
+                  </span>
                 </li>
               ))}
             </ul>

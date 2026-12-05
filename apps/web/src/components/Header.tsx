@@ -1,10 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   MessageCircle,
   Repeat,
-  UserRound,
+  UserRound, Library
 } from "lucide-react";
 import {
   Button,
@@ -18,7 +19,6 @@ import { motion } from "motion/react";
 type HeaderProps = {
   variant: "public" | "workspace";
   hideNav?: boolean;
-  unreadCount?: number;
 };
 
 const RouterLink: LinkComponent = ({ href, ...props }) => (
@@ -26,17 +26,18 @@ const RouterLink: LinkComponent = ({ href, ...props }) => (
 );
 
 const workspaceLinks = [
-  { to: "/", label: "Desk", icon: LayoutDashboard },
-  { to: "/swapping", label: "Swaps (soon)", icon: Repeat },
-  { to: "/chat", label: "Messages", icon: MessageCircle },
-  { to: "/profile", label: "Profile", icon: UserRound },
+  { to: "/", label: "nav.desk", icon: LayoutDashboard },
+  { to: "/my-collections", label: "nav.my_collections", icon: Library },
+  { to: "/swapping", label: "nav.swaps_soon", icon: Repeat },
+  { to: "/chat", label: "nav.messages_soon", icon: MessageCircle, disabled: true },
+  { to: "/profile", label: "nav.profile", icon: UserRound },
 ];
 
 export default function Header({
   variant,
   hideNav = false,
-  unreadCount = 0,
 }: HeaderProps) {
+  const { t } = useTranslation();
   const user = useStore((state) => state.user);
   const location = useLocation();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -76,9 +77,14 @@ export default function Header({
           {user && !hideNav && (
             <nav
               className="hidden h-20 items-stretch justify-self-center xl:flex [&>a]:relative [&>a]:flex [&>a]:items-center [&>a]:gap-2 [&>a]:border-b-2 [&>a]:border-transparent [&>a]:px-3 [&>a]:text-sm [&>a]:font-bold [&>a]:text-wax-muted [&>a:hover]:text-wax-ink [&>a[aria-current=page]]:border-accent-500 [&>a[aria-current=page]]:text-wax-ink [&_svg]:size-4 [&_b]:inline-flex [&_b]:min-w-5 [&_b]:items-center [&_b]:justify-center [&_b]:rounded-full [&_b]:bg-accent-500 [&_b]:text-utility [&_b]:text-white"
-              aria-label="Collector workspace"
+              aria-label={t("nav.workspace")}
             >
-              {workspaceLinks.map(({ to, label, icon: Icon }) => (
+              {workspaceLinks.map(({ to, label, icon: Icon, disabled }) => disabled ? (
+                <span key={to} aria-disabled="true" className="relative flex cursor-not-allowed items-center gap-2 border-b-2 border-transparent px-3 text-sm font-bold text-wax-muted opacity-60">
+                  <Icon aria-hidden="true" />
+                  <span>{t(label)}</span>
+                </span>
+              ) : (
                 <Link
                   key={to}
                   to={to}
@@ -86,10 +92,7 @@ export default function Header({
                   aria-current={isActive(to) ? "page" : undefined}
                 >
                   <Icon aria-hidden="true" />
-                  <span>{label}</span>
-                  {to === "/chat" && unreadCount > 0 && (
-                    <b>{unreadCount > 9 ? "9+" : unreadCount}</b>
-                  )}
+                  <span>{t(label)}</span>
                 </Link>
               ))}
             </nav>

@@ -79,13 +79,13 @@ Applications read root variable names directly:
 | Adonis API | `API_APP_KEY`, `API_DB_HOST`, `API_SESSION_DRIVER`, and other `API_*` keys |
 | Medusa | `BACKEND_DATABASE_URL`, `BACKEND_JWT_SECRET`, and other `BACKEND_*` keys |
 | Strapi | `CMS_DATABASE_HOST`, `CMS_JWT_SECRET`, and other `CMS_*` keys |
-| Next storefront server | `PUBLIC_WEB_BETTER_AUTH_SECRET`, `PUBLIC_WEB_API_URL`, and other `PUBLIC_WEB_*` keys |
+| Next storefront server | `PUBLIC_WEB_API_URL` and other `PUBLIC_WEB_*` keys; build-time `NEXT_PUBLIC_GOOGLE_CLIENT_ID` equals `API_GOOGLE_CLIENT_ID` |
 | Browser bundles | Existing `NEXT_PUBLIC_*` and `VITE_*` public names |
 | Local MCP | `MCP_TCG_API_URL`, `MCP_MEDUSA_BACKEND_URL`, `MCP_MEDUSA_PUBLISHABLE_KEY`, `MCP_MEDUSA_REGION_ID` |
 
 `infra/run-app.sh` filters other applications' namespaces but no longer strips prefixes. This is configuration isolation, not a security boundary between processes sharing one container and OS user. Medusa config bridges only framework-owned onboarding/MFA keys to their required native names. Strapi explicitly configures its JWT secret from `CMS_JWT_SECRET`. Adonis retains validation under the new `API_*` names. Native Node/Vite/framework controls keep their existing names; the production launcher fixes bind addresses and ports. Do not widen Vite's public prefix to include backend namespaces.
 
-Integration values must agree: `API_SOCIAL_AUTH_BRIDGE_SECRET` equals `PUBLIC_WEB_SOCIAL_AUTH_BRIDGE_SECRET`; `API_MEDUSA_SERVICE_KEY` equals `BACKEND_NEXT_PULL_SERVICE_KEY`; and the card catalog key used by Medusa must match `API_CARD_CATALOG_API_KEY`. Keep the CMS sync token aligned with the receiving Strapi integration. Configure public HTTPS origins, OAuth callbacks, and cookies for the chosen domains. Leave `API_SESSION_COOKIE_DOMAIN` empty for a host-only API cookie unless cross-subdomain cookies are explicitly needed.
+Integration values must agree: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` equals `API_GOOGLE_CLIENT_ID`; `API_MEDUSA_SERVICE_KEY` equals `BACKEND_NEXT_PULL_SERVICE_KEY`; and the card catalog key used by Medusa must match `API_CARD_CATALOG_API_KEY`. Keep the CMS sync token aligned with the receiving Strapi integration. Configure public HTTPS origins, OAuth callbacks, and cookies for the chosen domains. Leave `API_SESSION_COOKIE_DOMAIN` empty for a host-only API cookie unless cross-subdomain cookies are explicitly needed.
 
 Set `PUBLIC_WEB_MEDUSA_CHECKOUT_KEY` and `BACKEND_MEDUSA_CHECKOUT_KEY` to the same dedicated secret in each environment before deploying checkout. Keep it out of browser build variables. Apply the Adonis guest checkout and OTP recovery migrations before enabling the updated storefront. Use a shared `API_SESSION_COOKIE_DOMAIN` for signed-in checkout across storefront and API subdomains. Guest checkout supports host-only cookies.
 

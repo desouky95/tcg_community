@@ -4,8 +4,37 @@
     {
       "name": "public-web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@tcg/public-web", "dev", "--port", "3100"],
+      "runtimeArgs": [
+        "--filter",
+        "@tcg/public-web",
+        "dev",
+        "--port",
+        "3100"
+      ],
       "port": 3100
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@tcg/web",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "web-5174",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@tcg/web",
+        "dev",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
     }
   ]
 }

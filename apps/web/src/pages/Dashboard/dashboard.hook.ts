@@ -1,5 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
-import { api } from "../../lib/api";
 import { useCategories, useChecklists } from "@tcg/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,7 +26,6 @@ export const useDashboard = () => {
     },
   });
 
-  const { data: summaries = [], isLoading: summariesLoading, isError: summariesError } = useQuery<{ id: number; slug: string; name: string; totalCards: number; owned: number; wanted: number; offered: number }[]>({ queryKey: ["collection-summaries"], queryFn: async () => (await api.http.get("/account/collections")).data.data });
 
   const { data: categories } = useCategories({
     withParams: true,
@@ -67,9 +64,6 @@ export const useDashboard = () => {
     t,
     categories,
     checklists,
-    summaries,
-    summariesLoading,
-    summariesError,
     isLoading,
     catalogueError,
     setViewMode,

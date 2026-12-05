@@ -4,11 +4,11 @@ packages:
   - "!apps/backend/.medusa/**"
 allowBuilds:
   "@swc/core": true
-  better-sqlite3: true
+  better-sqlite3: false
   msw: false
   "@medusajs/telemetry": true
   esbuild: true
-  msgpackr-extract: true
+  msgpackr-extract: false
   protobufjs: true
   core-js-pure: true
 overrides:

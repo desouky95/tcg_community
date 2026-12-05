@@ -63,9 +63,8 @@ export interface ApiDefinition {
     deleteAddress: typeof routes['commerce.delete_address']
   }
   facebookAuth: {
-    redirect: typeof routes['facebook_auth.redirect']
-    finish: typeof routes['facebook_auth.finish']
-    callback: typeof routes['facebook_auth.callback']
+    googleNonce: typeof routes['facebook_auth.google_nonce']
+    googleToken: typeof routes['facebook_auth.google_token']
     pending: typeof routes['facebook_auth.pending']
     link: typeof routes['facebook_auth.link']
   }

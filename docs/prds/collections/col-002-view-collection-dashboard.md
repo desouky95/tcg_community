@@ -21,10 +21,10 @@ Collection progress summaries are shown. This is an established capability; pres
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
-Existing evidence pointer: apps/web/src/pages/Dashboard.tsx. This pointer is not a fresh implementation audit.
+Collection progress summaries live on the dedicated `/my-collections` page (apps/web/src/pages/MyCollections.tsx), linked from the workspace navigation and the catalogue home. The home page (`/`) is the catalogue only.
 
 ## UI Page Used
-- N/A — no dedicated UI page
+- `apps/web` `/my-collections` — My collections (progress per collection)
 
 ## Backend API Route Used
 - `GET /api/v1/account/collections`
@@ -34,6 +34,10 @@ Existing evidence pointer: apps/web/src/pages/Dashboard.tsx. This pointer is not
 - apps/api/app/controllers/collection_progress_controller.ts
 - apps/api/app/services/collection_progress_service.ts
 - apps/web/src/pages/CollectionEdit.tsx
+- apps/web/src/pages/MyCollections.tsx
+- apps/web/src/pages/Dashboard/Dashboard.tsx
+- apps/web/src/components/Header.tsx
+- apps/web/src/components/MobileNav.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

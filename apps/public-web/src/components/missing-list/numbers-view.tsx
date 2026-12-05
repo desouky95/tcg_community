@@ -1,0 +1,214 @@
+"use client";
+
+import { useDeferredValue, useEffect, useId, useMemo, useState } from "react";
+import { Button, Textarea } from "@tcg/ui-web";
+import { Plus } from "lucide-react";
+import {
+  cardsUrl,
+  formatMoney,
+  isAvailable,
+  LOW_STOCK,
+  maxQuantity,
+  plural,
+  type CardPage,
+  type MissingCard,
+  type Selection,
+} from "./shared";
+import { exampleInput, parsePastedNumbers, type PastedEntry } from "./parse-numbers";
+
+type Resolved = PastedEntry<MissingCard> & { status: "ok" | "sold" | "missing" };
+
+/** Letters before the first digit: "MEX12x" -> "MEX", "CC-EU5" -> "CC-EU", "RJ" -> "RJ". */
+const prefixOf = (number: string) => /^\D*/.exec(number)![0];
+// Catalog sections first; the number prefix (MEX, RSA) only when a card has none.
+const groupOf = (card: MissingCard) => card.section || prefixOf(card.number) || "Other";
+
+/** Most common prefix in a group; tiles drop it ("MEX12x" -> "12x") and keep other numbers whole ("CC-EU5"). */
+function mainPrefix(cards: MissingCard[]) {
+  const counts = new Map<string, number>();
+  for (const card of cards) {
+    const prefix = prefixOf(card.number);
+    if (prefix !== card.number) counts.set(prefix, (counts.get(prefix) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+}
+const tileLabel = (number: string, prefix: string) =>
+  prefix && number.startsWith(prefix) && /\d/.test(number.charAt(prefix.length)) ? number.slice(prefix.length) : number;
+
+function Album({ cards, selection }: { cards: MissingCard[]; selection: Selection }) {
+  const groups = useMemo(() => {
+    const map = new Map<string, MissingCard[]>();
+    for (const card of cards) {
+      const key = groupOf(card);
+      map.set(key, [...(map.get(key) ?? []), card]);
+    }
+    // A set with no sections and no number prefixes is one plain list.
+    const single = map.size === 1 && map.has("Other");
+    return [...map.entries()].map(([group, groupCards]) => [single ? "All stickers" : group, groupCards, mainPrefix(groupCards)] as const);
+  }, [cards]);
+
+  return (
+    <section aria-labelledby="album-heading" className="mt-10">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="album-heading" className="font-display text-xl font-semibold">Browse the album</h2>
+          <p className="mt-1 text-sm text-primary-400">Tap a number to pick it. Set quantities in your selection.</p>
+        </div>
+        <ul className="flex gap-4 text-xs text-primary-400" aria-label="Legend">
+          <li className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-primary-500 ring-2 ring-signature-lime-500" />Picked</li>
+          <li className="flex items-center gap-1.5"><span className="size-3.5 rounded border border-wax-line bg-white" />Available</li>
+          <li className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-paper-200" />Sold out</li>
+        </ul>
+      </div>
+      {groups.map(([group, groupCards, prefix]) => {
+        const picked = groupCards.filter((card) => selection.selected[card.variantId]).length;
+        return (
+          <div key={group} className="mt-6">
+            <h3 className="mb-2 flex items-baseline gap-2">
+              <span className="font-display font-semibold">{group}</span>
+              <span className="text-sm text-primary-400">{prefix && `${prefix} · `}{plural(groupCards.length, "sticker")}{picked ? ` · ${picked} picked` : ""}</span>
+            </h3>
+            <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-8 xl:grid-cols-10">
+              {groupCards.map((card) => {
+                const choice = selection.selected[card.variantId];
+                const available = isAvailable(card);
+                const label = tileLabel(card.number, prefix);
+                const status = !available ? "sold out" : card.availableQuantity <= LOW_STOCK ? `only ${card.availableQuantity} left` : "in stock";
+                return (
+                  <button
+                    key={card.variantId}
+                    type="button"
+                    aria-pressed={!!choice}
+                    disabled={!available}
+                    title={`${card.number} · ${card.name}${card.price !== null ? ` · ${formatMoney(card.price, card.currencyCode)}` : ""} · ${status}`}
+                    aria-label={`${card.number} ${card.name}, ${status}`}
+                    onClick={() => selection.toggle(card, !choice)}
+                    className={`focus-ring relative grid aspect-square min-h-11 place-items-center rounded-md border font-display text-sm font-semibold tabular-nums transition-colors ${
+                      choice
+                        ? "border-primary-500 bg-primary-500 text-primary-50 ring-2 ring-signature-lime-500 ring-offset-2 ring-offset-paper-50"
+                        : available
+                          ? "border-wax-line bg-white text-primary-500 hover:border-primary-500"
+                          : "cursor-not-allowed border-transparent bg-paper-200 text-primary-300 line-through"
+                    }`}
+                  >
+                    <span className={label.length > 4 ? "break-words px-0.5 text-center text-[0.6875rem] leading-tight" : ""}>{label}</span>
+                    {choice && choice.quantity > 1 && (
+                      <span className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-[0.6875rem] text-primary-500">×{choice.quantity}</span>
+                    )}
+                    {available && !choice && card.availableQuantity <= LOW_STOCK && (
+                      <span aria-hidden="true" className="absolute bottom-1.5 size-1.5 rounded-full bg-warning-500" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+export function MissingListNumbers({ productId, selection }: { productId: string; selection: Selection }) {
+  const inputId = useId();
+  const [text, setText] = useState("");
+  const [cards, setCards] = useState<MissingCard[] | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  const deferredText = useDeferredValue(text);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadError("");
+    fetch(cardsUrl(productId, { album: "1" }), { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        setCards(((await response.json()) as CardPage).cards);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadError("The sticker list is temporarily unavailable. Please try again.");
+      });
+    return () => controller.abort();
+  }, [productId, refresh]);
+
+  const example = useMemo(() => exampleInput((cards ?? []).map((card) => card.number)), [cards]);
+  const resolved: Resolved[] = useMemo(
+    () =>
+      parsePastedNumbers(deferredText, cards ?? []).map((entry) => ({
+        ...entry,
+        status: !entry.card ? "missing" : isAvailable(entry.card) ? "ok" : "sold",
+      })),
+    [cards, deferredText],
+  );
+  const found = resolved.filter((entry) => entry.status === "ok");
+  const stickers = found.reduce((sum, entry) => sum + Math.min(entry.quantity, maxQuantity(entry.card!)), 0);
+
+  function selectFound() {
+    selection.selectMany(found.map(({ card, quantity }) => ({ card: card!, quantity: Math.min(quantity, maxQuantity(card!)) })));
+  }
+
+  if (loadError) {
+    return (
+      <div role="alert" className="min-w-0 rounded-lg border border-wax-line p-5">
+        <p>{loadError}</p>
+        <Button className="mt-4" variant="outline" onClick={() => setRefresh((value) => value + 1)}>Try again</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-w-0">
+      <section aria-labelledby={`${inputId}-label`} className="rounded-xl border border-wax-line bg-white p-4 sm:p-5">
+        <label id={`${inputId}-label`} htmlFor={inputId} className="font-display font-semibold">Paste or type the stickers you’re missing</label>
+        <p id={`${inputId}-hint`} className="mt-1 text-sm text-primary-400">
+          Separate with commas or spaces.{" "}
+          {example.range ? `Ranges and quantities work too: ${example.range}, ${example.quantity}.` : example.quantity ? `Add a quantity like ${example.quantity}.` : ""}
+        </p>
+        <Textarea
+          id={inputId}
+          aria-describedby={`${inputId}-hint`}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={example.text}
+          className="mt-3 text-base"
+          disabled={!cards}
+        />
+        {!cards ? (
+          <p role="status" className="mt-3 text-sm text-primary-400">Loading the sticker list…</p>
+        ) : resolved.length > 0 && (
+          <>
+            <ul aria-label="Matched stickers" className="mt-4 flex max-h-48 flex-wrap gap-1.5 overflow-auto border-t border-wax-line pt-4">
+              {resolved.map((entry) => (
+                <li
+                  key={entry.key}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-display text-xs font-semibold tracking-wide ${
+                    entry.status === "ok"
+                      ? "bg-primary-500 text-primary-50"
+                      : entry.status === "sold"
+                        ? "bg-paper-200 text-primary-400 line-through"
+                        : "border border-dashed border-danger-500 bg-white text-danger-600"
+                  }`}
+                >
+                  {entry.status === "ok" && <span aria-hidden="true" className="size-1.5 rounded-full bg-signature-lime-500" />}
+                  {entry.label}
+                  {entry.quantity > 1 && ` ×${entry.quantity}`}
+                  {entry.status === "sold" && <span className="sr-only"> sold out</span>}
+                  {entry.status === "missing" && <span className="no-underline"> · not in this set</span>}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-primary-400">
+              <span><b className="text-primary-500">{found.length}</b> found</span>
+              <span><b className="text-primary-500">{resolved.filter((entry) => entry.status === "sold").length}</b> sold out</span>
+              <span><b className="text-primary-500">{resolved.filter((entry) => entry.status === "missing").length}</b> not in set</span>
+              <Button tone="primary" className="w-full sm:ms-auto sm:w-auto" disabled={!found.length} onClick={selectFound}>
+                <Plus aria-hidden="true" className="size-4" /> Select {plural(stickers, "sticker")}
+              </Button>
+            </div>
+          </>
+        )}
+      </section>
+      {cards && <Album cards={cards} selection={selection} />}
+    </div>
+  );
+}

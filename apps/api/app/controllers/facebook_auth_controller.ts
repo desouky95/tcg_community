@@ -1,7 +1,4 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { verifySocialAssertion } from '#services/social_auth_assertion'
-import db from '@adonisjs/lucid/services/db'
-import SocialAuthAttempt from '#models/social_auth_attempt'
 import type { HttpContext } from '@adonisjs/core/http'
 import PendingExternalIdentity from '#models/pending_external_identity'
 import ExternalIdentity from '#models/external_identity'
@@ -9,7 +6,8 @@ import env from '#start/env'
 import User from '#models/user'
 import hash from '@adonisjs/core/services/hash'
 import app from '@adonisjs/core/services/app'
-import { signupValidator, verifyOtpValidator } from '#validators/user'
+import { googleTokenValidator, signupValidator, verifyOtpValidator } from '#validators/user'
+import { verifyGoogleIdToken } from '#services/google_id_token'
 import { DateTime } from 'luxon'
 import {
   sessionFingerprint,
@@ -23,6 +21,7 @@ import {
   startSocialSignup,
   verifySocialSignup,
   linkSocialIdentity,
+  createSocialUser,
   type SocialProvider,
 } from '#services/facebook_identity_service'
 
@@ -33,130 +32,126 @@ const configuredOrigin = (value: string | undefined, developmentDefault: string)
 }
 const publicUrl = () => configuredOrigin(env.get('API_PUBLIC_WEB_URL'), 'http://localhost:3000')
 const appUrl = () => configuredOrigin(env.get('API_COLLECTOR_APP_URL'), 'http://localhost:5173')
-const failure = (
-  provider: SocialProvider,
-  reason: string,
-  returnTo: unknown = '/',
-  destination: unknown = 'public'
-) => {
-  const url = new URL('/login', publicUrl())
-  url.searchParams.set(`${provider}_error`, reason)
-  url.searchParams.set('returnTo', safeFacebookReturn(returnTo))
-  url.searchParams.set('destination', destination === 'collector' ? 'collector' : 'public')
-  return url.toString()
-}
 const getProvider = (ctx: HttpContext): SocialProvider | null =>
   ctx.params.provider === 'facebook' || ctx.params.provider === 'google'
     ? ctx.params.provider
     : null
 
-export default class FacebookAuthController {
-  async redirect(ctx: HttpContext) {
-    const { request, session, response } = ctx
-    const provider = getProvider(ctx)
-    if (!provider) return response.notFound()
-    const secret = env.get('API_SOCIAL_AUTH_BRIDGE_SECRET')
-    if (!secret || secret.length < 32)
-      return response.redirect(
-        failure(provider, 'unavailable', request.input('returnTo'), request.input('destination'))
-      )
-    const nonce = randomBytes(32).toString('hex')
-    const destination = request.input('destination') === 'collector' ? 'collector' : 'public'
-    const returnTo = safeFacebookReturn(
-      request.input('returnTo') || (destination === 'collector' ? '/dashboard' : '/')
-    )
-    session.put('facebook_pending_nonce', nonce)
-    session.put('social_destination', destination)
-    session.put('facebook_return_to', returnTo)
-    session.forget('facebook_link_user_id')
-    await SocialAuthAttempt.create({
-      nonceHash: createHash('sha256').update(nonce).digest('hex'),
-      provider,
-      destination,
-      returnTo,
-      expiresAt: DateTime.utc().plus({ minutes: 10 }),
-    })
-    const url = new URL('/social/start', publicUrl())
-    url.searchParams.set('provider', provider)
-    url.searchParams.set('attempt', nonce)
-    url.searchParams.set('destination', destination)
-    url.searchParams.set('returnTo', returnTo)
-    return response.redirect(url.toString())
-  }
+type SocialProfile = {
+  subject: string
+  email: string | null
+  emailVerified: boolean
+  name: string | null
+}
+type SocialTarget = { destination: string; returnTo: string }
+const destinationUrl = (target: SocialTarget) =>
+  new URL(target.returnTo, target.destination === 'collector' ? appUrl() : publicUrl()).toString()
 
-  async callback(ctx: HttpContext) {
-    const provider = getProvider(ctx)
-    if (!provider) return ctx.response.notFound()
-    return ctx.response.redirect(failure(provider, 'failed'))
+/**
+ * Signs in a linked identity; with a provider-verified email, links to the account whose email is
+ * also verified or creates one when unused; otherwise stores a pending password-confirmed link.
+ */
+async function completeSocial(
+  { auth, session }: HttpContext,
+  provider: SocialProvider,
+  profile: SocialProfile,
+  target: SocialTarget,
+  bindingHash: string
+) {
+  const signIn = async (user: User) => {
+    await auth.use('web').login(user)
+    session.put('auth_password_fingerprint', sessionFingerprint(user.password))
+    session.forget('facebook_pending_nonce')
+    return 'signed_in' as const
   }
-
-  async finish(ctx: HttpContext) {
-    const { request, response, session, auth } = ctx
-    response.header('Cache-Control', 'no-store')
-    response.header('Referrer-Policy', 'no-referrer')
-    const provider = getProvider(ctx)
-    if (!provider) return response.notFound()
-    const fail = (reason: string) =>
-      failure(
-        provider,
-        reason,
-        session.get('facebook_return_to'),
-        session.get('social_destination')
-      )
-    const secret = env.get('API_SOCIAL_AUTH_BRIDGE_SECRET')
-    const assertion = request.input('assertion')
-    const nonce = session.get('facebook_pending_nonce')
-    const payload = verifySocialAssertion(assertion, secret, nonce, provider)
-    if (!payload || typeof nonce !== 'string') return response.redirect(fail('failed'))
-    const nonceHash = createHash('sha256').update(nonce).digest('hex')
-    const attempt = await db.transaction(async (trx) => {
-      const found = await SocialAuthAttempt.query({ client: trx })
-        .where('nonce_hash', nonceHash)
-        .where('provider', provider)
-        .where('expires_at', '>', new Date())
-        .whereNull('consumed_at')
-        .forUpdate()
-        .first()
-      if (!found) return null
-      found.consumedAt = DateTime.utc()
-      await found.save()
-      return { destination: found.destination, returnTo: found.returnTo }
-    })
-    if (!attempt) return response.redirect(fail('failed'))
-    session.put('social_destination', attempt.destination)
-    const identity = await ExternalIdentity.query()
-      .where('provider', provider)
-      .where('provider_subject', payload.subject)
+  const signInExisting = async (user: User | null) => {
+    // Same gate as password login: mobile verification is suspended, so isVerified is not required.
+    if (!user || user.blocked || user.status !== 'active') return 'unavailable' as const
+    user.lastLoginAt = DateTime.now()
+    user.version += 1
+    await user.save()
+    return signIn(user)
+  }
+  const identity = await ExternalIdentity.query()
+    .where('provider', provider)
+    .where('provider_subject', profile.subject)
+    .first()
+  if (identity) return signInExisting(await User.find(identity.userId))
+  if (profile.emailVerified && profile.email) {
+    // Auto-link only when both sides proved the email; an unverified account email could be squatted.
+    const owner = await User.query()
+      .whereRaw('lower(email) = ?', [profile.email.toLowerCase()])
+      .whereNotNull('email_verified_at')
       .first()
-    if (identity) {
-      const user = await User.find(identity.userId)
-      if (!user || user.blocked || user.status !== 'active' || !user.isVerified)
-        return response.redirect(
-          failure(provider, 'account_unavailable', attempt.returnTo, attempt.destination)
-        )
-      user.lastLoginAt = DateTime.now()
-      user.version += 1
-      await user.save()
-      await auth.use('web').login(user)
-      session.put('auth_password_fingerprint', sessionFingerprint(user.password))
-      session.forget('facebook_pending_nonce')
-      return response.redirect(
-        new URL(
-          attempt.returnTo,
-          attempt.destination === 'collector' ? appUrl() : publicUrl()
-        ).toString()
-      )
+    if (!owner) {
+      const created = await createSocialUser(provider, profile.subject, profile.email, profile.name)
+      if (created) return signIn(created)
+    } else if (owner.blocked || owner.status !== 'active') {
+      return 'unavailable' as const
+    } else {
+      try {
+        await ExternalIdentity.create({
+          provider,
+          providerSubject: profile.subject,
+          userId: owner.id,
+        })
+        return signInExisting(owner)
+      } catch (error) {
+        // Owner already has another identity for this provider (or a race): use the manual link flow.
+        if ((error as { code?: string }).code !== '23505') throw error
+      }
     }
-    await PendingExternalIdentity.query().where('expires_at', '<=', new Date()).delete()
-    await PendingExternalIdentity.create({
-      bindingHash: nonceHash,
-      provider,
-      providerSubject: payload.subject,
-      email: typeof payload.email === 'string' ? payload.email : null,
-      returnTo: attempt.returnTo,
-      expiresAt: DateTime.utc().plus({ minutes: 20 }),
-    })
-    return response.redirect(`${publicUrl()}/login/social?provider=${provider}`)
+  }
+  await PendingExternalIdentity.query().where('expires_at', '<=', new Date()).delete()
+  await PendingExternalIdentity.create({
+    bindingHash,
+    provider,
+    providerSubject: profile.subject,
+    email: profile.email,
+    returnTo: target.returnTo,
+    expiresAt: DateTime.utc().plus({ minutes: 20 }),
+  })
+  return 'link_required' as const
+}
+
+export default class FacebookAuthController {
+  /** Session-bound single-use nonce for Google Identity Services (button and One Tap). */
+  async googleNonce({ auth, session, response }: HttpContext) {
+    response.header('Cache-Control', 'no-store')
+    // Signed-in visitors get no nonce, so the storefront skips One Tap without a separate /me call.
+    if (await auth.use('web').check()) return { nonce: null }
+    const nonce = randomBytes(32).toString('hex')
+    session.put('google_token_nonce', nonce)
+    return { nonce }
+  }
+
+  /** Google ID token (button or One Tap): signs in, creates, or starts linking. */
+  async googleToken(ctx: HttpContext) {
+    const { request, response, session } = ctx
+    const { credential, destination, returnTo } = await request.validateUsing(googleTokenValidator)
+    const nonce = session.pull('google_token_nonce')
+    const profile = await verifyGoogleIdToken(credential, env.get('API_GOOGLE_CLIENT_ID'), nonce)
+    if (!profile)
+      return response.unauthorized({ error: 'Google sign-in failed. Please try again.' })
+    const attempt = {
+      destination: destination === 'collector' ? 'collector' : 'public',
+      returnTo: safeFacebookReturn(returnTo || (destination === 'collector' ? '/dashboard' : '/')),
+    }
+    session.put('social_destination', attempt.destination)
+    // Binds a possible pending link to this browser session.
+    const binding = randomBytes(32).toString('hex')
+    session.put('facebook_pending_nonce', binding)
+    const result = await completeSocial(
+      ctx,
+      'google',
+      profile,
+      attempt,
+      createHash('sha256').update(binding).digest('hex')
+    )
+    if (result === 'unavailable')
+      return response.forbidden({ error: 'This account is not available.' })
+    if (result === 'link_required') return { status: 'link_required' }
+    return { status: 'signed_in', redirectTo: destinationUrl(attempt) }
   }
 
   async pending(ctx: HttpContext) {
@@ -244,7 +239,6 @@ export default class FacebookAuthController {
     if (
       user.blocked ||
       user.status !== 'active' ||
-      !user.isVerified ||
       session.get('auth_password_fingerprint') !== sessionFingerprint(user.password)
     ) {
       return response.status(403).json({ error: 'This account is not available.' })

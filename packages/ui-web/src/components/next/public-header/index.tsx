@@ -39,6 +39,8 @@ export type PublicHeaderProps = ComponentPropsWithoutRef<"header"> & {
   cartAction?: React.ReactNode;
   accountAction?: React.ReactNode;
   search?: React.ReactNode;
+  /** false: header scrolls away with the page (no hide-on-scroll). */
+  sticky?: boolean;
 };
 
 export function PublicHeader({
@@ -54,6 +56,7 @@ export function PublicHeader({
   cartAction,
   accountAction,
   search,
+  sticky = true,
   ...props
 }: PublicHeaderProps) {
   const Link = NextLink;
@@ -90,7 +93,7 @@ export function PublicHeader({
       cancelAnimationFrame(frame);
     };
   }, []);
-  const isHidden = hidden && !menuOpen;
+  const isHidden = sticky && hidden && !menuOpen;
   useEffect(() => {
     // Lets sticky page elements below the header follow it (`in-data-header-hidden:`).
     document.documentElement.toggleAttribute("data-header-hidden", isHidden);
@@ -117,11 +120,12 @@ export function PublicHeader({
       lang={navigation ? (navigation.dir === "rtl" ? "ar" : "en") : props.lang}
       data-hidden={isHidden || undefined}
       className={cn(
-        "sticky top-0 z-50 mx-auto flex min-h-20 items-center justify-between gap-4 border-b border-wax-line bg-background px-4 text-foreground sm:px-8",
+        sticky ? "sticky top-0" : "relative",
+        "z-50 mx-auto flex min-h-20 items-center justify-between gap-4 border-b border-wax-line bg-background px-4 text-foreground sm:px-8",
         "transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none",
         // Keyboard users tabbing into a hidden header bring it back.
         "data-hidden:not-focus-within:-translate-y-full data-hidden:duration-300 data-hidden:ease-[cubic-bezier(0.7,0,0.84,0)]",
-        scrolled && "shadow-[0_8px_24px_-16px_rgb(16_27_45/0.35)]",
+        sticky && scrolled && "shadow-[0_8px_24px_-16px_rgb(16_27_45/0.35)]",
         navigation && "lg:flex-wrap lg:gap-y-0 lg:px-6",
         // Phones stack search under the brand row; from md the search joins it so tablets and landscape phones get one row.
         search &&

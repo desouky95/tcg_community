@@ -359,43 +359,30 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['login']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'facebook_auth.redirect': {
+  'facebook_auth.google_nonce': {
     methods: ["GET","HEAD"]
-    pattern: '/api/v1/auth/oauth/:provider/redirect'
+    pattern: '/api/v1/auth/oauth/google/nonce'
     types: {
       body: {}
-      paramsTuple: [ParamValue]
-      params: { provider: ParamValue }
+      paramsTuple: []
+      params: {}
       query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['redirect']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['redirect']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['redirect']>>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['googleNonce']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['googleNonce']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['googleNonce']>>>
     }
   }
-  'facebook_auth.finish': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/auth/oauth/:provider/finish'
+  'facebook_auth.google_token': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/oauth/google/token'
     types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { provider: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['finish']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['finish']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['finish']>>>
-    }
-  }
-  'facebook_auth.callback': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/auth/oauth/:provider/callback'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { provider: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['callback']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['callback']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['callback']>>>
+      body: ExtractBody<InferInput<(typeof import('#validators/user').googleTokenValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user').googleTokenValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['googleToken']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['googleToken']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/facebook_auth_controller').default['googleToken']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'auth.oauth_signup': {

@@ -3,10 +3,14 @@ import Category from '#models/category'
 import Checklist from '#models/checklist'
 import User from '#models/user'
 import UserChecklist from '#models/user_checklist'
-import { ChecklistService } from '#services/checklist_service'
-import { CollectionError, parseQuantityList } from '#services/collection_progress_service'
+import {
+  CollectionError,
+  parseQuantityList,
+  recomputeCollectionCounts,
+} from '#services/collection_progress_service'
 import { sessionFingerprint } from '#services/identity_service'
 import testUtils from '@adonisjs/core/services/test_utils'
+import db from '@adonisjs/lucid/services/db'
 import { test } from '@japa/runner'
 
 test.group('Card variants API', (group) => {
@@ -144,7 +148,7 @@ test.group('Card variants API', (group) => {
 
   test('keeps user progress and recalculated statistics base-card-only', async ({ assert }) => {
     const suffix = Date.now().toString()
-    const user = await User.create({ username: `variant-${suffix}`, mobile: suffix })
+    const user = await User.create({ username: `variant-${suffix}`, mobile: suffix, status: 'active' })
     const category = await Category.create({ name: `Progress ${suffix}`, parentId: -1 })
     const checklist = await Checklist.create({
       categoryId: category.id,
@@ -184,7 +188,7 @@ test.group('Card variants API', (group) => {
       { userId: user.id, checklistId: checklist.id },
       { missingList: '10', collectedList: '10', duplicatesList: '10' }
     )
-    await new ChecklistService().reCalculate(checklist.id.toString())
+    await db.transaction((trx) => recomputeCollectionCounts(trx, checklist.id))
     await base.refresh()
     await variant.refresh()
 

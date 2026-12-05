@@ -319,7 +319,7 @@ export default function Collection() {
 
           <DataTable.Root scrollLabel="Scrollable card index">
             <DataTable.Table className="min-w-245">
-              <DataTable.Header sticky className="[&_th]:top-20 [&_th]:transition-[top] [&_th]:duration-500 in-data-header-hidden:[&_th]:top-0">
+              <DataTable.Header sticky className="[&_th]:top-0">
                 <DataTable.Row>
                   {columns.map((column, index) => (
                     <DataTable.Head

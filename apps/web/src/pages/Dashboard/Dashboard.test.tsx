@@ -10,18 +10,15 @@ vi.mock("../../components/Layout", () => ({ default: ({ children }: { children: 
 vi.mock("@tcg/ui-web", () => ({
   ChecklistCard: ({ checklist }: { checklist: { name: string } }) => <div>{checklist.name}</div>,
   ChecklistListItem: ({ checklist }: { checklist: { name: string } }) => <div>{checklist.name}</div>,
-  Field: ({ children, label }: { children: ReactNode; label: string }) => <label>{label}{children}</label>,
   Input: (props: object) => <input {...props} />,
   LoadingGrid: () => <p role="status">Catalogue loading</p>,
-  SectionHeading: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   ViewToggle: () => <div />,
 }));
 
 const state = {
   categories: { data: [] },
   checklists: [{ id: 2, name: "Available set", slug: "available" }],
-  summaries: [{ id: 1, name: "My set", slug: "mine", owned: 4, totalCards: 10, wanted: 2, offered: 1 }],
-  summariesLoading: false, summariesError: false, isLoading: false, catalogueError: false,
+  isLoading: false, catalogueError: false,
   categorySelected: undefined, handleCategorySelect: vi.fn(), setViewMode: vi.fn(),
   t: (key: string) => key, viewMode: "grid" as const, query: "", setQuery: vi.fn(), clear: vi.fn(),
 };
@@ -32,19 +29,13 @@ function showDashboard(overrides: Partial<typeof state> = {}) {
 }
 
 describe("Dashboard", () => {
-  it("shows personal collections alongside the available catalogue", () => {
+  it("shows the catalogue and links to personal collections", () => {
     showDashboard();
-    expect(screen.getByRole("link", { name: /My set/ })).toHaveAttribute("href", "/collection/mine");
     expect(screen.getByText("Available set")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /dashboard.my_collections/ })).toHaveAttribute("href", "/my-collections");
   });
-  it("keeps personal collections visible while the catalogue loads", () => {
+  it("shows a loading state while the catalogue loads", () => {
     showDashboard({ isLoading: true });
-    expect(screen.getByRole("link", { name: /My set/ })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Catalogue loading");
-  });
-  it("keeps the catalogue available when personal collections fail", () => {
-    showDashboard({ summariesError: true });
-    expect(screen.getByRole("alert")).toHaveTextContent("dashboard.my_collections_error");
-    expect(screen.getByText("Available set")).toBeInTheDocument();
   });
 });

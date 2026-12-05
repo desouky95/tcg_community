@@ -3,7 +3,7 @@
   "download_excel": "Download Excel",
   "edit_my_list": "Edit My List",
   "filter_placeholder": "Filter {{label}}...",
-  "no_match": "No cards match your filters.",
+  "no_match": "No cards match your search.",
   "total_displayed": "Total displayed: {{count}}",
   "total_in_collection": "Total in collection: {{count}}",
   "columns": {

@@ -37,12 +37,12 @@ export default function DealBubble({ deal }: DealBubbleProps) {
   const [trackingNum, setTrackingNum] = useState("");
 
   const statusColors = {
-    pending: "bg-amber-500/10 text-amber-500 border-amber-500/20",
-    accepted: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-    in_progress: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20",
-    shipping: "bg-purple-500/10 text-purple-500 border-purple-500/20",
-    completed: "bg-green-500/10 text-green-500 border-green-500/20",
-    cancelled: "bg-red-500/10 text-red-500 border-red-500/20",
+    pending: "bg-status-warning-bg text-status-warning-fg border-status-warning-border",
+    accepted: "bg-status-info-bg text-status-info-fg border-status-info-border",
+    in_progress: "bg-status-info-bg text-status-info-fg border-status-info-border",
+    shipping: "bg-status-info-bg text-status-info-fg border-status-info-border",
+    completed: "bg-status-success-bg text-status-success-fg border-status-success-border",
+    cancelled: "bg-status-danger-bg text-status-danger-fg border-status-danger-border",
   };
 
   const handleTrackingSubmit = (e: React.FormEvent) => {

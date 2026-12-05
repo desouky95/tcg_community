@@ -111,7 +111,7 @@ export default class CollectionProgressController {
       const entries = checklist.cards.map((card) => {
         const progress = progressByCardId.get(card.id)
         const offeredQuantity = progress?.offeredQuantity ?? offered.get(card.number) ?? 0
-        const wantedQuantity = progress?.wantedQuantity ?? wanted.get(card.number) ?? 0
+        const wantedQuantity = wanted.get(card.number) ?? 0
         return {
           cardId: card.id,
           number: card.number,
@@ -324,7 +324,7 @@ export default class CollectionProgressController {
               (offered.get(card.number) ?? 0) > 0 ? (offered.get(card.number) ?? 0) + 1 : 0
             ),
           offer: card.offered_quantity ?? offered.get(card.number) ?? 0,
-          wanted: card.wanted_quantity ?? wanted.get(card.number) ?? 0,
+          wanted: wanted.get(card.number) ?? 0,
         })
       )
       const info = workbook.addWorksheet('Metadata')
@@ -392,14 +392,7 @@ export default class CollectionProgressController {
         .select('id', 'number', 'name')
         .orderBy('order')
         .orderBy('id')
-      const entries = await db
-        .from('user_checklist_cards')
-        .where('user_checklist_id', collection.id)
-        .select('card_id', 'offered_quantity', 'wanted_quantity')
-      const offered = new Map(
-        entries.map((entry) => [entry.card_id, Number(entry.offered_quantity)])
-      )
-      const wanted = new Map(entries.map((entry) => [entry.card_id, Number(entry.wanted_quantity)]))
+      // Lists are rewritten on every save/import, so they are the source of truth for public totals.
       const quantities = (value: string | null) => {
         const result = new Map<string, number>()
         for (const number of expandQuantityList(value))
@@ -409,11 +402,11 @@ export default class CollectionProgressController {
       const missingCounts = quantities(collection.missing_list)
       const duplicateCounts = quantities(collection.duplicates_list)
       const missing = cards.flatMap((card) => {
-        const quantity = wanted.get(card.id) ?? missingCounts.get(card.number) ?? 0
+        const quantity = missingCounts.get(card.number) ?? 0
         return quantity > 0 ? [{ ...card, quantity }] : []
       })
       const duplicates = cards.flatMap((card) => {
-        const quantity = offered.get(card.id) ?? duplicateCounts.get(card.number) ?? 0
+        const quantity = duplicateCounts.get(card.number) ?? 0
         return quantity > 0 ? [{ ...card, quantity }] : []
       })
       return ctx.response.json({

@@ -129,6 +129,18 @@
   --color-ring: var(--ring);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-status-success-fg: var(--status-success-fg);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-success-border: var(--status-success-border);
+  --color-status-warning-fg: var(--status-warning-fg);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-warning-border: var(--status-warning-border);
+  --color-status-danger-fg: var(--status-danger-fg);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-danger-border: var(--status-danger-border);
+  --color-status-info-fg: var(--status-info-fg);
+  --color-status-info-bg: var(--status-info-bg);
+  --color-status-info-border: var(--status-info-border);
   --color-wax-paper: var(--wax-paper);
   --color-wax-surface: var(--wax-surface);
   --color-wax-card: var(--card);
@@ -179,6 +191,19 @@
   --muted: #f2f3f5;
   --muted-foreground: #55515a;
   --ring: #2979ff;
+  /* Status roles: solid explicit colors so contrast holds on page and card (>=5.4:1). */
+  --status-success-fg: #196c3e;
+  --status-success-bg: #e6f2ea;
+  --status-success-border: #278b55;
+  --status-warning-fg: #8a4f00;
+  --status-warning-bg: #fdf1d6;
+  --status-warning-border: #b37a0a;
+  --status-danger-fg: #a92a27;
+  --status-danger-bg: #fbe9e8;
+  --status-danger-border: #c83430;
+  --status-info-fg: #1559cf;
+  --status-info-bg: #e8f0ff;
+  --status-info-border: #2979ff;
   --radius: 0.5rem;
   --wax-paper: #fcfbf9;
   --wax-surface: #ffffff;
@@ -210,6 +235,22 @@
   --muted: #17263d;
   --muted-foreground: #dce8ff;
   --ring: #c7f33b;
+  /* Navy is the dark page, so navy fills lift one step or they vanish (#101b2d on #101b2d = 1:1). */
+  --color-primary-500: #2a5288;
+  --color-primary-600: #244a7c;
+  --wax-navy: #17385e;
+  --status-success-fg: #8fe0ad;
+  --status-success-bg: #123326;
+  --status-success-border: #3fa36b;
+  --status-warning-fg: #f3d27a;
+  --status-warning-bg: #352a10;
+  --status-warning-border: #c99a2a;
+  --status-danger-fg: #ffa3a0;
+  --status-danger-bg: #3a1b22;
+  --status-danger-border: #d65a55;
+  --status-info-fg: #a7c9ff;
+  --status-info-bg: #152d55;
+  --status-info-border: #438aff;
   --wax-ink: var(--foreground);
   --wax-red: #8db6ff;
 }

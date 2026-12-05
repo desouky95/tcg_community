@@ -25,17 +25,13 @@ async function fillForm(password = "password123") {
 
 describe("Signup", () => {
   beforeEach(() => { mutateAsync.mockReset(); navigate.mockReset(); });
-  it("offers both social providers", () => {
-    render(<MemoryRouter><Signup /></MemoryRouter>);
-    expect(screen.getByRole("link", { name: "Continue with Google" })).toHaveAttribute("href", expect.stringContaining("/api/v1/auth/oauth/google/redirect"));
-    expect(screen.getByRole("link", { name: "Continue with Facebook" })).toHaveAttribute("href", expect.stringContaining("/api/v1/auth/oauth/facebook/redirect"));
-  });
-  it("preserves the destination in both social sign-in links", () => {
+  it("sends Google sign-in to the storefront with the collector destination", () => {
     render(<MemoryRouter initialEntries={["/signup?returnTo=%2Fdashboard%3Ftab%3Dcards"]}><Signup /></MemoryRouter>);
-    for (const name of ["Continue with Google", "Continue with Facebook"]) {
-      const url = new URL(screen.getByRole("link", { name }).getAttribute("href")!);
-      expect(url.searchParams.get("returnTo")).toBe("/dashboard?tab=cards");
-    }
+    const url = new URL(screen.getByRole("link", { name: "Continue with Google" }).getAttribute("href")!);
+    expect(url.pathname).toBe("/signup");
+    expect(url.searchParams.get("destination")).toBe("collector");
+    expect(url.searchParams.get("returnTo")).toBe("/dashboard?tab=cards");
+    expect(screen.queryByRole("link", { name: "Continue with Facebook" })).not.toBeInTheDocument();
   });
   it("rejects passwords shorter than the API minimum", async () => {
     render(<MemoryRouter><Signup /></MemoryRouter>);
