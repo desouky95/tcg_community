@@ -13,8 +13,8 @@ import LastStickerScraper from '#services/scrapers/laststicker_scraper'
 import app from '@adonisjs/core/services/app'
 import logger from '@adonisjs/core/services/logger'
 import { randomUUID } from 'node:crypto'
-import { globSync, readdirSync, readFileSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { readdirSync } from 'node:fs'
+import { glob, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export class UnknownScraperCollectionError extends Error { }
@@ -38,29 +38,29 @@ class ScrapeJobRunner {
     return scrapersConfig.collections
   }
 
-  listScrappedJobs() {
+  async listScrappedJobs() {
     const relativeDirectory = join(scrapersConfig.outputDirectory)
     const directory = app.tmpPath(relativeDirectory)
 
-    const jobs = readdirSync(directory, { withFileTypes: true })
-    const jobsWithCollections = jobs.map((job) => {
-      const collections = globSync(join(directory, job.name, '*.json'), {
-        withFileTypes: true,
-      }).map((collection) => {
+    const jobs = await readdir(directory, { withFileTypes: true }).catch((error: unknown) => {
+      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return []
+      throw error
+    })
+    const jobsWithCollections = []
+    for (const job of jobs) {
+      const collections = []
+      for await (const collection of glob(join(directory, job.name, '*.json'), { withFileTypes: true })) {
         const content = JSON.parse(
-          readFileSync(join(directory, job.name, collection.name), 'utf-8')
+          await readFile(join(directory, job.name, collection.name), 'utf-8')
         )
         delete content.cards
-        return {
+        collections.push({
           name: collection.name,
           content,
-        }
-      })
-      return {
-        job,
-        collections,
+        })
       }
-    })
+      jobsWithCollections.push({ job, collections })
+    }
     return jobsWithCollections
   }
 
@@ -216,8 +216,11 @@ class ScrapeJobRunner {
 
     const directory = app.tmpPath(relativeDirectory)
     const filename = `${collection.key}.json`
+    const artifactPath = join(directory, filename)
+    const temporaryPath = `${artifactPath}.tmp`
     await mkdir(directory, { recursive: true })
-    await writeFile(join(directory, filename), `${JSON.stringify(collection, null, 2)}\n`, 'utf8')
+    await writeFile(temporaryPath, `${JSON.stringify(collection, null, 2)}\n`, 'utf8')
+    await rename(temporaryPath, artifactPath)
 
     if (scrapersConfig.insertIntoDb) {
       const slug = collection.title

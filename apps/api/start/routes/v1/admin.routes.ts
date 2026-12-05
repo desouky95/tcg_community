@@ -4,6 +4,18 @@ import router from '@adonisjs/core/services/router'
 export default () => {
   router
     .group(() => {
+      router
+        .get('/done', [() => import('#controllers/scrappers_controller'), 'scrapped'])
+        .as('admin.scrappers.scrapped')
+      router
+        .post('/jobs', [() => import('#controllers/scrappers_controller'), 'start'])
+        .as('admin.scrappers.start')
+    })
+    .prefix('/admin/scrapper')
+    .use(middleware.admin({ allowAdmin: true }))
+
+  router
+    .group(() => {
       router.post('/categories', [
         () => import('#controllers/catalogue_controller'),
         'createCategory',

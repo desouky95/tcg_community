@@ -8,6 +8,14 @@ const job = {
   progress: { completed: 0, total: 1 },
 };
 
+async function startJob({ request }: { request: Request }) {
+  const body = (await request.json()) as { collections?: string[] };
+  return HttpResponse.json(
+    { data: { ...job, collections: body.collections ?? job.collections } },
+    { status: 202 },
+  );
+}
+
 export const scraperHandlers = [
   http.get("*/api/v1/scrapper/collections", () =>
     HttpResponse.json({
@@ -22,14 +30,10 @@ export const scraperHandlers = [
       ],
     }),
   ),
+  http.get("*/api/v1/admin/scrapper/done", () => HttpResponse.json({ data: [] })),
+  http.post("*/api/v1/admin/scrapper/jobs", startJob),
   http.get("*/api/v1/scrapper/done", () => HttpResponse.json({ data: [] })),
-  http.post("*/api/v1/scrapper/jobs", async ({ request }) => {
-    const body = (await request.json()) as { collections?: string[] };
-    return HttpResponse.json(
-      { data: { ...job, collections: body.collections ?? job.collections } },
-      { status: 202 },
-    );
-  }),
+  http.post("*/api/v1/scrapper/jobs", startJob),
   http.get("*/api/v1/scrapper/jobs/:jobId", ({ params }) =>
     HttpResponse.json({ data: { ...job, id: String(params.jobId) } }),
   ),

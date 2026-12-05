@@ -1,4 +1,5 @@
 import User from '#models/user'
+import env from '#start/env'
 import {
   requestOtpValidator,
   confirmPasswordResetValidator,
@@ -295,6 +296,10 @@ export default class AuthController {
     session.clear()
     if (user.currentAccessToken) {
       await User.accessTokens.delete(user as any, user.currentAccessToken.identifier)
+    }
+    // The cookie store expires session data using the HTTP defaults, which omit the shared domain.
+    if (env.get('API_SESSION_DRIVER') === 'cookie' && session.config.cookie.domain) {
+      response.clearCookie(session.sessionId, session.config.cookie)
     }
 
     return response.json({ data: { loggedOut: true }, ...requestMeta(request) })

@@ -38,7 +38,6 @@ export type ApiClientOptions = {
   baseClientBlackList?: Partial<
     Record<keyof ReturnType<typeof createApiClient>, true>
   >;
-  scrapperToken?: string;
 };
 
 export type QueryScalar = string | number | boolean;
@@ -484,25 +483,17 @@ export function createApiClient(options: ApiClientOptions) {
       ),
     getScrapperList: (requestOptions?: ApiRequestOptions) =>
       http.get<APIResponse<ScrapperCollection[]>>(
-        "/scrapper/done",
-        requestConfig(true, requestOptions, undefined, {
-          headers: {
-            Authorization: `Bearer ${options.scrapperToken}`,
-          },
-        }),
+        "/admin/scrapper/done",
+        requestConfig(true, requestOptions),
       ),
     startScrapperJob: (
       urls: string[],
       requestOptions?: ApiRequestOptions,
     ) => {
       return http.post<APIResponse<any>>(
-        "/scrapper/jobs",
+        "/admin/scrapper/jobs",
         { urls },
-        requestConfig(true, requestOptions, undefined, {
-          headers: {
-            Authorization: `Bearer ${options.scrapperToken}`,
-          },
-        }),
+        requestConfig(true, requestOptions),
       );
     },
     getConfig: (requestOptions?: ApiRequestOptions) => {

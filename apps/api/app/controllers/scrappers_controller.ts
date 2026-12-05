@@ -20,7 +20,7 @@ export default class ScrappersController {
 
   async scrapped({ response }: HttpContext) {
     return response.json({
-      data: scrapeJobRunner.listScrappedJobs(),
+      data: await scrapeJobRunner.listScrappedJobs(),
     })
   }
 
