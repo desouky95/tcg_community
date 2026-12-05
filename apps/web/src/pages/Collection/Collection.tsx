@@ -20,7 +20,6 @@ import {
 } from "@tcg/ui-web";
 import Layout from "../../components/Layout";
 
-import React from "react";
 import { useCollectionPage } from "./collection.hook";
 import { centeredColumns } from "./collection.table";
 import { useMotionValueEvent, useScroll } from "motion/react";
@@ -31,6 +30,7 @@ export function Collection() {
     currentUser,
     resetFilters,
     t,
+    direction,
     stats,
     collection,
     isLoading,
@@ -41,6 +41,8 @@ export function Collection() {
     table,
     isLoadingCards,
     isRefreshingCards,
+    hasCardsError,
+    retryCards,
   } = useCollectionPage();
 
   const { scrollY } = useScroll();
@@ -56,7 +58,7 @@ export function Collection() {
       <PublicShell>
         <main
           className="wax-collection-page wax-collection-loading"
-          aria-label="Loading collection"
+          aria-label={t("collection.loading")}
         >
           <Skeleton className="mb-12 h-24 max-w-xl" />
           <Skeleton className="h-105" />
@@ -71,10 +73,10 @@ export function Collection() {
         <main className="mx-auto min-h-[70dvh] max-w-3xl border-0 px-5 py-section">
           <EmptyStatePanel
             title={t("collection.not_found")}
-            description="This catalogue may have moved or is not available yet."
+            description={t("collection.not_found_description")}
             action={
-              <Link to="/checklists" className={buttonStyles()}>
-                Browse catalogues
+              <Link to="/dashboard" className={buttonStyles()}>
+                {t("collection.browse_catalogues")}
               </Link>
             }
           />
@@ -86,35 +88,35 @@ export function Collection() {
   return (
     <Layout>
       <div className="wax-collection-page pb-0">
-        <nav
-          className="flex items-center gap-1.5 overflow-x-auto py-1.5 font-mono text-utility uppercase whitespace-nowrap text-wax-muted [&_a]:shrink-0 [&_a:hover]:text-wax-red [&_svg]:size-3 [&_svg]:shrink-0 md:gap-2 md:[&_svg]:size-3.5 rtl:[&_svg]:rotate-180"
-          aria-label="Breadcrumb"
-        >
-          <Link to="/checklists" className="focus-ring">
-            Catalogues
-          </Link>
-          <ChevronRight aria-hidden="true" />
-          {breadcrumb.map((item) => (
-            <React.Fragment key={item.slug}>
-              <Link to={`/?category=${item.slug}`} className="focus-ring">
-                {item.name ?? "Collection"}
+        <nav aria-label={t("collection.breadcrumb")}>
+          <ol role="list" className="flex list-none flex-wrap items-center gap-x-2 px-0 text-sm text-wax-muted wrap-anywhere [&>li]:flex [&>li]:min-h-8 [&>li]:min-w-0 [&>li]:items-center [&>li]:gap-2 [&_a]:rounded-sm [&_a]:py-1 [&_a:hover]:text-wax-red [&_a:hover]:underline [&_svg]:size-3.5 [&_svg]:shrink-0 rtl:[&_svg]:rotate-180">
+            <li>
+              <Link to="/dashboard" className="focus-ring">
+                {t("collection.catalogues")}
               </Link>
+            </li>
+            {breadcrumb.map(({ name, slug }) => (
+              <li key={slug}>
+                <ChevronRight aria-hidden="true" />
+                <Link to={`/s/${encodeURIComponent(slug)}`} className="focus-ring">
+                  <bdi>{name}</bdi>
+                </Link>
+              </li>
+            ))}
+            <li aria-current="page" className="font-semibold text-wax-ink">
               <ChevronRight aria-hidden="true" />
-            </React.Fragment>
-          ))}
-
-          <span className="max-w-48 truncate font-bold text-wax-ink sm:max-w-80 lg:max-w-none">
-            {collection.name}
-          </span>
+              <bdi>{collection.name}</bdi>
+            </li>
+          </ol>
         </nav>
 
         <header className="wax-collection-header grid items-stretch gap-2.5 bg-background py-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-x-4 md:gap-y-2 lg:py-3">
           <div className="min-w-0 self-center">
             <p className="mb-0.5 font-mono text-[0.6875rem] font-bold tracking-[0.08em] text-wax-red uppercase">
-              {collection.category?.name} - {collection.year}
+              <bdi>{collection.category?.name}</bdi> - <bdi>{collection.year}</bdi>
             </p>
             <h1 className="max-w-3xl text-xl leading-tight tracking-tight wrap-break-word text-wax-ink sm:text-2xl lg:text-3xl">
-              {collection.name}
+              <bdi>{collection.name}</bdi>
             </h1>
           </div>
 
@@ -139,11 +141,11 @@ export function Collection() {
                 tone="success"
                 type="button"
                 onClick={handleDownloadExcel}
-                aria-label="Download checklist"
+                aria-label={t("collection.download_checklist")}
               >
                 <FileSpreadsheet aria-hidden="true" />
-                <span className="lg:hidden">Download</span>
-                <span className="hidden lg:inline">Download checklist</span>
+                <span className="lg:hidden">{t("collection.download")}</span>
+                <span className="hidden lg:inline">{t("collection.download_checklist")}</span>
               </Button>
               {currentUser && (
                 <Button
@@ -151,10 +153,10 @@ export function Collection() {
                   className="w-full whitespace-nowrap md:w-auto"
                   size="sm"
                 >
-                  <Link to={`/collection/${id}/edit`} aria-label="Edit my list">
+                  <Link to={`/collection/${id}/edit`} aria-label={t("collection.edit_my_list")}>
                     <Edit3 aria-hidden="true" />
-                    <span className="lg:hidden">Edit</span>
-                    <span className="hidden lg:inline">Edit my list</span>
+                    <span className="lg:hidden">{t("collection.edit")}</span>
+                    <span className="hidden lg:inline">{t("collection.edit_my_list")}</span>
                   </Link>
                 </Button>
               )}
@@ -163,36 +165,36 @@ export function Collection() {
 
           <section
             className="wax-collection-stats hidden md:col-span-2 md:grid md:grid-cols-4 md:border-t md:border-wax-line [&>div]:gap-1 [&>div]:px-2 [&>div]:py-1.5 [&_strong]:text-base lg:[&_strong]:text-lg"
-            aria-label="Collection summary"
+            aria-label={t("collection.summary")}
           >
             <div>
-              <span>Indexed cards</span>
-              <strong>{stats.cards}</strong>
+              <span>{t("collection.indexed_cards")}</span>
+              <strong>{t("collection.quantity", { value: stats.cards })}</strong>
             </div>
             <div>
-              <span>Collector demand</span>
-              <strong>{stats.wanted}</strong>
+              <span>{t("collection.collector_demand")}</span>
+              <strong>{t("collection.quantity", { value: stats.wanted })}</strong>
             </div>
             <div>
-              <span>Known holds</span>
-              <strong>{stats.held}</strong>
+              <span>{t("collection.known_holds")}</span>
+              <strong>{t("collection.quantity", { value: stats.held })}</strong>
             </div>
             <div>
-              <span>Trade offers</span>
-              <strong>{stats.offered}</strong>
+              <span>{t("collection.trade_offers")}</span>
+              <strong>{t("collection.quantity", { value: stats.offered })}</strong>
             </div>
           </section>
         </header>
 
-        <section className="wax-collection-index" aria-label="Card index">
+        <section className="wax-collection-index" aria-label={t("collection.card_index")}>
           <div className="sticky top-0 z-40 -mx-1 flex items-center gap-3 bg-background px-1 py-2 md:mt-0 lg:static">
             <label htmlFor="collection-search" className="sr-only">
-              Search card index
+              {t("collection.search_label")}
             </label>
             <Input
               id="collection-search"
               type="search"
-              placeholder="Search number, card, type, or section"
+              placeholder={t("collection.search_placeholder")}
               value={table.state.globalFilter}
               onChange={(e) => table.setGlobalFilter(e.target.value)}
               className="min-w-0 flex-1"
@@ -201,22 +203,23 @@ export function Collection() {
               className="shrink-0 font-mono text-xs text-wax-muted tabular-nums"
               aria-live="polite"
             >
-              {table.getRowModel().rows.length} cards
+              {!hasCardsError && !isLoadingCards && t("collection.result_count", { count: table.getRowModel().rows.length })}
             </span>
           </div>
           {(isLoadingCards || table.getRowModel().rows.length > 0) && (
             <DataTable.Root
+              dir={direction}
               className="lg:h-[60vh]"
-              scrollLabel="Scrollable card index"
+              scrollLabel={t("collection.scroll_label")}
               viewportClassName="overscroll-auto lg:overscroll-contain"
             >
               {isLoadingCards && (
                 <div
                   className="grid min-h-64 gap-3 p-4"
                   role="status"
-                  aria-label="Loading card index"
+                  aria-label={t("collection.loading_cards")}
                 >
-                  <span className="sr-only">Loading card index</span>
+                  <span className="sr-only">{t("collection.loading_cards")}</span>
                   <Skeleton className="h-12" aria-hidden="true" />
                   <Skeleton className="h-12" aria-hidden="true" />
                   <Skeleton className="h-12" aria-hidden="true" />
@@ -320,20 +323,37 @@ export function Collection() {
             </DataTable.Root>
           )}
 
-          {!isLoadingCards && table.getRowModel().rows.length === 0 && (
+          {hasCardsError && (
             <EmptyStatePanel
               className="wax-collection-empty"
-              title={t("collection.no_match")}
+              title={<span role="alert">{t("collection.cards_error")}</span>}
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isRefreshingCards}
+                  onClick={() => void retryCards()}
+                >
+                  {t("collection.retry")}
+                </Button>
+              }
+            />
+          )}
+
+          {!hasCardsError && !isLoadingCards && table.getRowModel().rows.length === 0 && (
+            <EmptyStatePanel
+              className="wax-collection-empty"
+              title={t(query ? "collection.no_match" : "collection.no_cards")}
               description={
                 query
-                  ? `No card number, name, type, or section contains “${query}”.`
-                  : "This catalogue has no cards yet."
+                  ? t("collection.no_search_match", { query: `\u2068${query}\u2069` })
+                  : undefined
               }
               action={
                 query ? (
                   <TextLink asChild>
                     <button type="button" onClick={resetFilters}>
-                      Show all cards
+                      {t("collection.show_all_cards")}
                     </button>
                   </TextLink>
                 ) : undefined

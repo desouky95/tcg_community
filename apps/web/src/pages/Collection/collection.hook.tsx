@@ -13,9 +13,9 @@ import { useCollectionTable } from "./collection.table";
 import { useDebounceFn } from "@reactuses/core";
 
 export const useCollectionPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
-  const { category, collection, download, isLoading } = useCollectionPageApis(
+  const { collection, download, isLoading } = useCollectionPageApis(
     id!,
   );
   const currentUser = useStore((state) => state.user);
@@ -31,6 +31,8 @@ export const useCollectionPage = () => {
     data: cardsData,
     isLoading: isLoadingCards,
     isFetching: isRefreshingCards,
+    isError: hasCardsError,
+    refetch: retryCards,
   } = useChecklistCards(id, {
     withParams: true,
     query: {
@@ -91,15 +93,17 @@ export const useCollectionPage = () => {
   };
 
   const breadcrumb = useMemo(() => {
-    if (!category) return [];
-    return [category.parent, category].map((_) => ({
-      name: _?.name ?? "",
-      slug: _?.slug ?? "",
-    }));
-  }, [category]);
+    const { category, subcategory } = collection ?? {};
+    const categories = new Map<string, { name: string; slug: string }>();
+    for (const item of [category?.parent, category, subcategory]) {
+      if (item?.name && item.slug) categories.set(item.slug, item);
+    }
+    return [...categories.values()];
+  }, [collection]);
 
   return {
     t,
+    direction: i18n.dir(),
     id,
     collection,
     isLoading,
@@ -116,5 +120,7 @@ export const useCollectionPage = () => {
     meta: cardsData?.meta,
     isLoadingCards,
     isRefreshingCards,
+    hasCardsError,
+    retryCards,
   };
 };

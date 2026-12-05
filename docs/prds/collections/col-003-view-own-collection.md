@@ -19,6 +19,11 @@ The owner sees editable card states. This is an established capability; preserve
 - The web card index shows # / Card (name with type · section) / Mine (Owned ×N with spares, or Missing; hidden when the API omits `userCard`, e.g. for admins) / Wanted / Held / Offered community counts, the collection header follows the active theme, and free-text search is the only filter. Sortable headers show the active direction (up/down arrow, dimmed both-way arrow when unsorted) on 44px targets. A sticky search bar carries a live (`aria-live`) card count. Below `md` the Wanted/Held/Offered columns collapse into one line under each card name, so the table fits the screen without sideways scrolling. With no matches, the empty state repeats the search text and offers "Show all cards" (clears search and sorting).
 - Sorting or searching keeps the current rows on screen (marked `aria-busy`) until the new rows arrive, so focus and scroll position survive; the loading skeleton shows only on first load. The table and the empty state never show together.
 - The summary strip's Collector demand / Known holds / Trade offers are SQL sums of the base cards' `need_count` / `hold_count` / `offer_count`, returned by `GET /checklists/:id` without loading the cards.
+- Signed-in collectors can browse non-archived checklist cards before starting a collection. Any personal quantities in the response belong to the signed-in collector.
+- Search matches card number, name, type, or section. A failed card request shows a retry action.
+- The breadcrumb starts at the workspace catalogue (`/dashboard`) and links to the checklist's available category and subcategory pages. It omits missing or duplicate steps and marks the collection as the current page. The missing-collection action also returns to the workspace catalogue.
+- The collection page localizes controls, summaries, card table labels, counts, and feedback in English and Arabic. Catalogue names, imported card metadata, and printed card numbers display the supplied data.
+- The card table and its scroll area follow the active language direction. The card number starts on the right in Arabic and on the left in English.
 
 ## Acceptance and verification
 
@@ -26,14 +31,19 @@ The owner sees editable card states. This is an established capability; preserve
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
+- Verify that a collector without a collection can read and search its cards while another collector owns a copy. Verify that only the owner sees that copy's quantity.
+- Verify category and subcategory links on a narrow screen, including a checklist assigned directly to a root category.
+- Verify a regional Arabic locale uses right-to-left layout and localized search, singular card count, and retry text.
+- Verify the first column position and the initial horizontal scroll position in Arabic and English.
 
 Existing evidence pointer: apps/api UserChecklistsController.show. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
-- N/A — no dedicated UI page
+- `/collection/:id`
 
 ## Backend API Route Used
-- N/A — no HTTP route
+- `GET /api/v1/checklists/:id?expand=category,category.parent,subcategory`
+- `GET /api/v1/checklists/:id/cards`
 
 ## Related Files
 - apps/web/src/pages/Collection/collection.table.tsx
@@ -43,9 +53,19 @@ Existing evidence pointer: apps/api UserChecklistsController.show. This pointer 
 - apps/api/app/services/collection_progress_service.ts
 - apps/web/src/pages/CollectionEdit.tsx
 - apps/web/src/pages/Collection/Collection.tsx
+- apps/web/src/pages/Dashboard/Dashboard.tsx
+- apps/web/src/pages/Collection/Collection.test.tsx
+- apps/web/src/lib/i18n.ts
 - apps/web/src/pages/Collection/collection.hook.tsx
+- apps/web/src/pages/Collection/collection.api.ts
+- packages/locale/src/locales/en/collection.json
+- packages/locale/src/locales/ar/collection.json
 - packages/react-query/src/hooks.ts
 - apps/api/app/services/checklist_service.ts
+- apps/api/app/services/card_service.ts
+- apps/api/app/services/filtering_service.ts
+- apps/api/app/controllers/cards_controller.ts
+- apps/api/tests/functional/card_variants.spec.ts
 - apps/api/app/models/checklist.ts
 
 ## After Implementation

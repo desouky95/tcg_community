@@ -7,6 +7,8 @@ Eligible profile data is deleted or anonymized while retained records preserve l
 
 ## Requirements
 
+- Collector Disk `/settings` explains profile anonymization, account disablement, and retained records before revealing the inline password and DELETE confirmation fields. Successful deletion clears the session and returns the user to sign-in.
+
 - Account action panels use shared storefront surface components.
 
 - The storefront account hub presents this feature in its corresponding linkable account tab, using sidebar navigation on desktop and scrollable tabs on mobile.
@@ -20,18 +22,23 @@ Eligible profile data is deleted or anonymized while retained records preserve l
 
 ## Acceptance and verification
 
+- In Collector Disk, verify confirmation requires both a password and the exact word DELETE. Verify the form reports failure locally and success signs the user out.
+
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
 Existing evidence pointer: No current implementation. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
+- apps/web/src/pages/AccountSettings.tsx (`/settings`)
 - apps/public-web/app/(shared-layout)/account/page.tsx
 
 ## Backend API Route Used
 - POST /api/v1/account/privacy-deletions
 
 ## Related Files
+- apps/web/src/lib/account-settings-locale.ts
+- apps/web/src/lib/i18n.ts
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx
 - apps/api/app/controllers/identity_controller.ts
 - apps/api/start/routes/v1/auth.routes.ts

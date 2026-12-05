@@ -15,41 +15,34 @@ type FilterOption = {
   display: string
 }
 export class CardService {
-  async filterCards(
-    slug: string,
-    qs: Record<string, string>,
-    user?: User
-  ): Promise<ModelQueryBuilderContract<typeof Card, Card>> {
-    const checklist = /^\d+$/.test(slug) ? await Checklist.findOrFail(Number(slug)) : await Checklist.findByOrFail('slug', slug)
-    const query = Card.query().where('checklistId', checklist.id)
-
-    if (user?.role !== 'admin' && user?.role !== 'super_admin') {
-      query
-        .whereHas('checklist', (c) =>
-          c.whereHas('userChecklist', (uc) =>
-            uc.where('user_id', user?.id!).andWhere('checklist_id', checklist.id)
-          )
-        )
-        .apply((s) => s.withUserCards(user!, checklist))
-    }
+  async filterCards(slug: string, qs: Record<string, string>, user: User) {
+    const isAdmin = user.role === 'admin' || user.role === 'super_admin'
+    const isId = /^\d+$/.test(slug)
+    const checklist = await Checklist.query()
+      .where(isId ? 'id' : 'slug', isId ? Number(slug) : slug)
+      .if(!isAdmin, (query) => query.whereNot('status', 'archived'))
+      .firstOrFail()
+    const catalogue = Card.query()
+      .where('checklistId', checklist.id)
+      .if(!isAdmin, (query) => query.whereNot('status', 'archived'))
+    const query = catalogue.clone()
+    if (!isAdmin) query.apply((s) => s.withUserCards(user, checklist))
     const filtered = filtering.filter<typeof Card>(query, {
       defaultSearch: 'name',
       defaultSortDirection: 'asc',
       defaultSortField: 'order',
       qs,
-      searchFields: ['name'],
+      searchFields: ['number', 'name', 'type', 'section'],
       filterFields: ['type', 'section', 'name'],
       sortFields: ['number', 'order', 'needCount', 'holdCount', 'offerCount'],
       user,
     })
 
-    return filtered.clone() as ModelQueryBuilderContract<typeof Card, Card>
+    const [cards, filters] = await Promise.all([filtered, this.getFiltersOptions(catalogue)])
+    return { cards, filters }
   }
 
-  async getFiltersOptions(slug: string) {
-    const checklist = /^\d+$/.test(slug) ? await Checklist.findOrFail(Number(slug)) : await Checklist.findByOrFail('slug', slug)
-    const query = Card.query().where('checklistId', checklist.id)
-
+  private async getFiltersOptions(query: ModelQueryBuilderContract<typeof Card, Card>) {
     const types = await query
       .clone()
       .groupBy('type')

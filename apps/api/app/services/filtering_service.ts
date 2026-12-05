@@ -37,11 +37,12 @@ export class FilteringService {
 
   #search(query: ModelQueryBuilderContract<LucidModel>) {
     const search = this.#config.qs.search
-    if (!search) return
+    const fields = this.#config.searchFields
+    if (!search || !fields?.length) return
 
-    for (const field of this.#config.searchFields ?? []) {
-      query.whereILike(field, `%${search}%`)
-    }
+    query.where((group) => {
+      for (const field of fields) group.orWhereILike(field, `%${search}%`)
+    })
   }
 
   #sort(query: ModelQueryBuilderContract<LucidModel>) {

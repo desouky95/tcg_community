@@ -14,7 +14,10 @@ import {
   type Updater,
 } from "@tanstack/react-table";
 import type { Card } from "@tcg/api-contracts";
+import type { TFunction } from "i18next";
 import { Check, Circle } from "lucide-react";
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -37,31 +40,34 @@ const countColumn = (
   key: "needCount" | "holdCount" | "offerCount",
   header: string,
   tone: string,
+  t: TFunction,
 ) =>
   columnHelper.accessor(key, {
     header,
     cell: ({ row }) => (
-      <span className={`wax-count ${tone}`}>{row.original[key] ?? 0}</span>
+      <span className={`wax-count ${tone}`}>
+        {t("collection.quantity", { value: row.original[key] ?? 0 })}
+      </span>
     ),
     enableSorting: true,
   });
 
-const columns = columnHelper.columns([
+const createColumns = (t: TFunction) => columnHelper.columns([
   columnHelper.accessor("number", {
     header: () => (
       <>
         <span aria-hidden="true">#</span>
-        <span className="sr-only">Number</span>
+        <span className="sr-only">{t("collection.columns.number")}</span>
       </>
     ),
     cell: ({ row }) => (
       <span className="wax-card-number font-semibold">
-        {row.original.number}
+        <bdi>{row.original.number}</bdi>
       </span>
     ),
   }),
   columnHelper.accessor("name", {
-    header: "Card",
+    header: t("collection.columns.card"),
     cell: ({ row }) => {
       const detail = [row.original.type, row.original.section]
         .filter(Boolean)
@@ -78,9 +84,9 @@ const columns = columnHelper.columns([
           )}
           {/* Count columns are hidden below md; show them inline instead. */}
           <span className="mt-1 flex gap-3 font-mono text-xs tabular-nums text-wax-muted md:hidden">
-            <span>Wanted {row.original.needCount ?? 0}</span>
-            <span>Held {row.original.holdCount ?? 0}</span>
-            <span>Offered {row.original.offerCount ?? 0}</span>
+            <span>{t("collection.wanted_count", { value: row.original.needCount ?? 0 })}</span>
+            <span>{t("collection.held_count", { value: row.original.holdCount ?? 0 })}</span>
+            <span>{t("collection.offered_count", { value: row.original.offerCount ?? 0 })}</span>
           </span>
         </div>
       );
@@ -92,7 +98,7 @@ const columns = columnHelper.columns([
   }),
   columnHelper.accessor("userCard", {
     id: "mine",
-    header: "Mine",
+    header: t("collection.columns.mine"),
     enableSorting: false,
     cell: ({ row }) => {
       const owned = row.original.userCard?.quantity ?? 0;
@@ -100,22 +106,24 @@ const columns = columnHelper.columns([
       return owned > 0 ? (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-signature-lime-500 px-2.5 py-1 text-xs font-bold text-[#111]">
           <Check className="size-3.5" aria-hidden="true" />
-          Owned{owned > 1 && ` ×${owned}`}
+          {owned > 1
+            ? t("collection.owned_count", { value: owned })
+            : t("collection.owned")}
           {spare > 0 && (
-            <span className="font-semibold opacity-70">· {spare} spare</span>
+            <span className="font-semibold opacity-70">· {t("collection.spare_count", { count: spare })}</span>
           )}
         </span>
       ) : (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-wax-line px-2.5 py-1 text-xs font-semibold text-wax-muted">
           <Circle className="size-3.5" aria-hidden="true" />
-          Missing
+          {t("collection.missing")}
         </span>
       );
     },
   }),
-  countColumn("needCount", "Wanted", "wax-count-wanted"),
-  countColumn("holdCount", "Held", "wax-count-held"),
-  countColumn("offerCount", "Offered", "wax-count-offered"),
+  countColumn("needCount", t("collection.columns.wanted"), "wax-count-wanted", t),
+  countColumn("holdCount", t("collection.columns.held"), "wax-count-held", t),
+  countColumn("offerCount", t("collection.columns.offered"), "wax-count-offered", t),
 ]);
 
 type UseCollectionTableArgs = {
@@ -138,6 +146,8 @@ export const useCollectionTable = ({
   query,
   visibleColumns,
 }: UseCollectionTableArgs) => {
+  const { t } = useTranslation();
+  const columns = useMemo(() => createColumns(t), [t]);
   const table = useTable({
     key: "cards",
     columns,

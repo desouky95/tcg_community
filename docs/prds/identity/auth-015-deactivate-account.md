@@ -7,6 +7,8 @@ Login is disabled while legally required records remain retained.
 
 ## Requirements
 
+- Collector Disk `/settings` previews the loss of sign-in before revealing an inline confirmation form. Typing DEACTIVATE enables the explicit confirmation action. Successful deactivation clears the session and returns the user to sign-in.
+
 - Account privacy settings link to published privacy and deletion policies; draft documents remain hidden.
 
 - Account action panels use shared storefront surface components.
@@ -22,18 +24,23 @@ Login is disabled while legally required records remain retained.
 
 ## Acceptance and verification
 
+- In Collector Disk, check that the confirmation fields start collapsed and that confirmation stays disabled until DEACTIVATE matches exactly. Verify failures appear inside the form and that success signs the user out.
+
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
 Existing evidence pointer: No current implementation. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
+- apps/web/src/pages/AccountSettings.tsx (`/settings`)
 - apps/public-web/app/(shared-layout)/account/page.tsx
 
 ## Backend API Route Used
 - POST /api/v1/account/deactivate
 
 ## Related Files
+- apps/web/src/lib/account-settings-locale.ts
+- apps/web/src/lib/i18n.ts
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx
 - apps/api/app/controllers/identity_controller.ts
 - apps/api/start/routes/v1/auth.routes.ts

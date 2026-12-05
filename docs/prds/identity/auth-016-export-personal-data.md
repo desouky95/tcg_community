@@ -7,6 +7,8 @@ A traceable, expiring personal-data export is queued and delivered.
 
 ## Requirements
 
+- Collector Disk `/settings` shows the latest export status and the expiry date when the export is ready. Users can check a queued request, download a ready export, or request a new export after failure or expiry.
+
 - Personal-data export controls use shared storefront surface components.
 
 - The storefront account hub presents this feature in its corresponding linkable account tab, using sidebar navigation on desktop and scrollable tabs on mobile.
@@ -20,12 +22,15 @@ A traceable, expiring personal-data export is queued and delivered.
 
 ## Acceptance and verification
 
+- In Collector Disk, verify first request, queued refresh, ready download, failure retry, and expiry. Check that an expired or failed request has a new request action.
+
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
 Existing evidence pointer: No current implementation. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
+- apps/web/src/pages/AccountSettings.tsx (`/settings`)
 - apps/public-web/app/(shared-layout)/account/page.tsx
 
 ## Backend API Route Used
@@ -34,6 +39,8 @@ Existing evidence pointer: No current implementation. This pointer is not a fres
 - GET /api/v1/account/privacy-exports/:id/download
 
 ## Related Files
+- apps/web/src/lib/account-settings-locale.ts
+- apps/web/src/lib/i18n.ts
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx
 - apps/api/app/jobs/privacy_export.ts
 - apps/api/start/routes/v1/auth.routes.ts

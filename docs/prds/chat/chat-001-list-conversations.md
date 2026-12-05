@@ -16,6 +16,7 @@ The user sees authorized conversations ordered by activity.
 ## Acceptance and verification
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
+- At narrow mobile widths, the disabled Messages entry shows its centered, wrapping label below the chat icon. The icon aligns with the other navigation icons in English and Arabic.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
 Existing evidence pointer: apps/api ConversationsController.index. This pointer is not a fresh implementation audit.

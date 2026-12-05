@@ -10,12 +10,15 @@ import {
   enCommonLocale,
 } from "@tcg/locale";
 
+import { accountSettingsLocale } from "./account-settings-locale";
+
 const resources = {
   en: {
     translation: {
       ...enCommonLocale,
       checklists: enChecklistsLocale,
       collection: enCollectionLocale,
+      accountSettings: accountSettingsLocale.en,
     },
   },
   ar: {
@@ -23,9 +26,16 @@ const resources = {
       ...arCommonLocale,
       checklists: arChecklistsLocale,
       collection: arCollectionLocale,
+      accountSettings: accountSettingsLocale.ar,
     },
   },
 };
+
+i18n.on("languageChanged", (language) => {
+  const resolved = i18n.resolvedLanguage ?? language;
+  document.documentElement.lang = resolved;
+  document.documentElement.dir = i18n.dir(resolved);
+});
 
 i18n
   .use(LanguageDetector)

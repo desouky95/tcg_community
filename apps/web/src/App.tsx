@@ -1,4 +1,12 @@
-import { Routes, Route, Outlet, useLocation, Navigate } from "react-router-dom";
+import {
+  createRoutesFromElements,
+  matchRoutes,
+  Navigate,
+  Outlet,
+  Route,
+  useLocation,
+  useRoutes,
+} from "react-router-dom";
 import { buildLoginUrl } from "@tcg/auth-client";
 import { ThemeProvider } from "./components/ThemeProvider";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -132,6 +140,121 @@ function RetiredMarketplace() {
   );
 }
 
+const routes = createRoutesFromElements(
+  <>
+    <Route
+      path="/shared/collection/:token"
+      handle="Shared Collection"
+      element={<SharedCollection />}
+    />
+    <Route
+      path="/collectors/:userId/collections/:checklistId"
+      handle="Public Collection"
+      element={<SharedCollection />}
+    />
+    <Route path="/login" handle="Sign In" element={<RedirectPublicAuth page="login" />} />
+    <Route path="/signup" handle="Sign Up" element={<RedirectPublicAuth page="signup" />} />
+    <Route
+      path="/verify-otp"
+      handle="Verify Code"
+      element={<RedirectPublicAuth page="verify-otp" />}
+    />
+    <Route
+      path="/login/otp"
+      handle="Sign In with a Code"
+      element={<RedirectPublicAuth page="login/otp" />}
+    />
+    <Route
+      path="/delete-deactivated"
+      handle="Delete Deactivated Account"
+      element={<DeleteDeactivated />}
+    />
+    <Route path="/forgot-password" handle="Reset Password" element={<Recovery />} />
+    <Route element={<Outlet />}>
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" handle="Dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" handle="Dashboard" element={<Dashboard />} />
+        <Route path="/my-collections" handle="My Collections" element={<MyCollections />} />
+        <Route path="/test" handle="Animation Playground" element={<Test />} />
+        <Route path="/checklists/*" handle="Catalogues" element={<Checklists />} />
+        <Route
+          path="/s/:categoryId"
+          handle="Category"
+          element={<CategoryDetail />}
+        />
+        <Route
+          path="/marketplace/*"
+          handle="Marketplace"
+          element={<RetiredMarketplace />}
+        />
+        <Route path="/collection/:id" handle="Collection" element={<Collection />} />
+
+        <Route
+          path="/collection/:id/edit"
+          handle="Edit Collection"
+          element={<CollectionEdit />}
+        />
+        <Route path="/profile" handle="My Profile" element={<Profile />} />
+        <Route path="/profile/edit" handle="Edit Profile" element={<ProfileEdit />} />
+        <Route path="/settings" handle="Account Settings" element={<AccountSettings />} />
+        <Route path="/profile/:id" handle="Collector Profile" element={<Profile />} />
+        <Route path="/swapping" handle="Swaps" element={<Swapping />} />
+        <Route path="/chat/*" element={<Navigate to="/" replace />} />
+      </Route>
+
+      {/* Admin Routes */}
+      <Route element={<ProtectedRoute requireAdmin />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index handle="Admin Overview" element={<AdminDashboard />} />
+          <Route path="users" handle="Admin Members" element={<AdminUsers />} />
+          <Route
+            path="collections"
+            handle="Admin Checklists"
+            element={<AdminCollections />}
+          />
+          <Route
+            path="collections/new"
+            handle="Create Checklist"
+            element={<CollectionAddForm />}
+          />
+          <Route
+            path="collections/:id/edit"
+            handle="Edit Checklist"
+            element={<CollectionEditForm />}
+          />
+          <Route
+            path="categories"
+            handle="Admin Taxonomy"
+            element={<AdminCategories />}
+          />
+          <Route
+            path="categories/new"
+            handle="Create Category"
+            element={<AdminCategoryFormPage />}
+          />
+          <Route
+            path="categories/:id/edit"
+            handle="Edit Category"
+            element={<AdminCategoryFormPage />}
+          />
+          <Route path="scrapper" handle="Admin Scraper" element={<AdminScrapper />} />
+        </Route>
+      </Route>
+    </Route>
+  </>,
+);
+
+function AppRoutes() {
+  const location = useLocation();
+  const pageTitle = matchRoutes(routes, location)?.at(-1)?.route.handle;
+
+  useEffect(() => {
+    document.title = pageTitle ? `${pageTitle} | Collector Disk` : "Collector Disk";
+  }, [pageTitle]);
+
+  return useRoutes(routes);
+}
+
 function App() {
   const location = useLocation();
   return (
@@ -143,78 +266,7 @@ function App() {
               <div className="min-h-screen bg-background text-foreground transition-colors duration-200 h-px">
                 <Toaster position="top-right" />
 
-                <Routes location={location} key={location.key}>
-                  <Route path="/shared/collection/:token" element={<SharedCollection />} />
-                  <Route path="/collectors/:userId/collections/:checklistId" element={<SharedCollection />} />
-                  <Route path="/login" element={<RedirectPublicAuth page="login" />} />
-                  <Route path="/signup" element={<RedirectPublicAuth page="signup" />} />
-                  <Route path="/verify-otp" element={<RedirectPublicAuth page="verify-otp" />} />
-                  <Route path="/login/otp" element={<RedirectPublicAuth page="login/otp" />} />
-                  <Route path="/delete-deactivated" element={<DeleteDeactivated />} />
-                  <Route path="/forgot-password" element={<Recovery />} />
-                  <Route element={<Outlet />}>
-                    <Route element={<ProtectedRoute />}>
-                      <Route path="/" element={<Dashboard />} />
-                      <Route path="/dashboard" element={<Dashboard />} />
-                      <Route path="/my-collections" element={<MyCollections />} />
-                      <Route path="/test" element={<Test />} />
-                      <Route path="/checklists/*" element={<Checklists />} />
-                      <Route
-                        path="/s/:categoryId"
-                        element={<CategoryDetail />}
-                      />
-                      <Route
-                        path="/marketplace/*"
-                        element={<RetiredMarketplace />}
-                      />
-                      <Route path="/collection/:id" element={<Collection />} />
-
-                      <Route
-                        path="/collection/:id/edit"
-                        element={<CollectionEdit />}
-                      />
-                      <Route path="/profile" element={<Profile />} />
-                      <Route path="/profile/edit" element={<ProfileEdit />} />
-                      <Route path="/settings" element={<AccountSettings />} />
-                      <Route path="/profile/:id" element={<Profile />} />
-                      <Route path="/swapping" element={<Swapping />} />
-                      <Route path="/chat/*" element={<Navigate to="/" replace />} />
-                    </Route>
-
-                    {/* Admin Routes */}
-                    <Route element={<ProtectedRoute requireAdmin />}>
-                      <Route path="/admin" element={<AdminLayout />}>
-                        <Route index element={<AdminDashboard />} />
-                        <Route path="users" element={<AdminUsers />} />
-                        <Route
-                          path="collections"
-                          element={<AdminCollections />}
-                        />
-                        <Route
-                          path="collections/new"
-                          element={<CollectionAddForm />}
-                        />
-                        <Route
-                          path="collections/:id/edit"
-                          element={<CollectionEditForm />}
-                        />
-                        <Route
-                          path="categories"
-                          element={<AdminCategories />}
-                        />
-                        <Route
-                          path="categories/new"
-                          element={<AdminCategoryFormPage />}
-                        />
-                        <Route
-                          path="categories/:id/edit"
-                          element={<AdminCategoryFormPage />}
-                        />
-                        <Route path="scrapper" element={<AdminScrapper />} />
-                      </Route>
-                    </Route>
-                  </Route>
-                </Routes>
+                <AppRoutes key={location.key} />
               </div>
             </ThemeProvider>
             <ReactQueryDevtools initialIsOpen={false} />

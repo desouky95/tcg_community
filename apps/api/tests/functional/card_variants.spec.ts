@@ -3,6 +3,7 @@ import Category from '#models/category'
 import Checklist from '#models/checklist'
 import User from '#models/user'
 import UserChecklist from '#models/user_checklist'
+import UserChecklistCard from '#models/user_checklist_card'
 import {
   CollectionError,
   parseQuantityList,
@@ -15,6 +16,76 @@ import { test } from '@japa/runner'
 
 test.group('Card variants API', (group) => {
   group.each.setup(() => testUtils.db().wrapInGlobalTransaction())
+
+  test('browses an unstarted checklist with search and private ownership', async ({
+    client,
+    assert,
+  }) => {
+    const reader = await User.create({
+      username: 'checklist-reader',
+      mobile: '01000000001',
+      password: 'password123',
+      status: 'active',
+    })
+    const owner = await User.create({
+      username: 'checklist-owner',
+      mobile: '01000000002',
+      password: 'password123',
+      status: 'active',
+    })
+    const category = await Category.create({ name: 'Checklist browsing', parentId: -1 })
+    const checklist = await Checklist.create({
+      categoryId: category.id,
+      name: 'Checklist browsing',
+      year: 2026,
+      type: 'card',
+      totalCards: 2,
+    })
+    const card = await Card.create({
+      checklistId: checklist.id,
+      number: 'A42',
+      name: 'Player One',
+      type: 'Parallel',
+      section: 'National Team',
+      order: 0,
+    })
+    await Card.create({
+      checklistId: checklist.id,
+      number: 'A43',
+      name: 'Archived card',
+      order: 1,
+      status: 'archived',
+    })
+    const collection = await UserChecklist.create({ userId: owner.id, checklistId: checklist.id })
+    await UserChecklistCard.create({
+      userChecklistId: collection.id,
+      checklistId: checklist.id,
+      cardId: card.id,
+      quantity: 2,
+    })
+
+    const url = `/api/v1/checklists/${checklist.id}/cards`
+    const readerSession = {
+      auth_web: reader.id,
+      auth_password_fingerprint: sessionFingerprint(reader.password),
+    }
+    for (const search of ['', 'a42', 'player one', 'parallel', 'national team']) {
+      const response = await client.get(url).qs({ search }).withSession(readerSession)
+      response.assertStatus(200)
+      const { data } = response.body() as { data: Array<{ id: number; userCard?: unknown }> }
+      assert.lengthOf(data, 1)
+      assert.equal(data[0].id, card.id)
+      assert.isNotOk(data[0].userCard)
+    }
+
+    const ownerResponse = await client.get(url).withSession({
+      auth_web: owner.id,
+      auth_password_fingerprint: sessionFingerprint(owner.password),
+    })
+    ownerResponse.assertStatus(200)
+    const ownerBody = ownerResponse.body() as { data: Array<{ userCard: { quantity: number } }> }
+    assert.equal(ownerBody.data[0].userCard.quantity, 2)
+  })
 
   test('lists only bases and returns the full non-archived family from either id', async ({
     client,

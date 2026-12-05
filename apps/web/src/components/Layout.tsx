@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
 import { useStore } from "../store/useStore";
 import MobileNav from "./MobileNav";
 import Header from "./Header";
@@ -13,13 +11,6 @@ export default function Layout({
   hideNav?: boolean;
 }) {
   const user = useStore((state) => state.user);
-  const { i18n } = useTranslation();
-
-  useEffect(() => {
-    document.documentElement.dir = i18n.language === "ar" ? "rtl" : "ltr";
-    document.documentElement.lang = i18n.language;
-  }, [i18n.language]);
-
   return (
     <div className="wax-workspace">
       <Header variant="workspace" hideNav={hideNav} />

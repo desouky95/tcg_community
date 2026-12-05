@@ -7,7 +7,11 @@ Language, theme, privacy, and communication settings are saved.
 
 ## Requirements
 
+- Collector Disk `/settings` groups language, appearance, and communications under Preferences and public profile and collection visibility under Privacy & data. Each group saves independently, keeps edits after a failed save, and reports progress and results beside its save button. A successful preference save applies the selected language and theme.
+
 - Account selection fields use the shared accessible Select component.
+
+- Collector Disk applies the resolved locale to the document language and reading direction at app startup and after language changes, including during loading and error states.
 
 - Preference choices use shared accessible checkbox controls and retain their existing saved values.
 
@@ -22,12 +26,15 @@ Language, theme, privacy, and communication settings are saved.
 
 ## Acceptance and verification
 
+- In Collector Disk, save language and visibility separately, verify each request updates its own group, and check that a rejected save preserves drafts. Check the page in English and Arabic, light and dark themes, and at phone and desktop widths.
+
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
 Existing evidence pointer: Planned /settings route. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
+- apps/web/src/pages/AccountSettings.tsx (`/settings`)
 - apps/public-web/app/(shared-layout)/account/page.tsx
 
 ## Backend API Route Used
@@ -35,6 +42,8 @@ Existing evidence pointer: Planned /settings route. This pointer is not a fresh 
 - PUT /api/v1/account/preferences
 
 ## Related Files
+- apps/web/src/lib/account-settings-locale.ts
+- apps/web/src/lib/i18n.ts
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx
 - apps/api/app/controllers/identity_controller.ts
 - apps/api/start/routes/v1/auth.routes.ts

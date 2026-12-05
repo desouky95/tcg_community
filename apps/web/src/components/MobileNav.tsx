@@ -15,10 +15,10 @@ export default function MobileNav() {
   const location = useLocation();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-wax-line bg-card pb-[env(safe-area-inset-bottom)] xl:hidden [&_a]:relative [&_a]:flex [&_a]:min-h-16 [&_a]:flex-col [&_a]:items-center [&_a]:justify-center [&_a]:gap-1 [&_a]:text-utility [&_a]:text-wax-muted [&_a[aria-current=page]]:text-wax-red [&_svg]:size-5 [&_b]:absolute [&_b]:end-[20%] [&_b]:top-2 [&_b]:min-w-5 [&_b]:rounded-full [&_b]:bg-accent-500 [&_b]:text-center [&_b]:text-white" aria-label={t("nav.workspace_mobile")}>
+    <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-wax-line bg-card pb-[env(safe-area-inset-bottom)] text-center xl:hidden [&>*]:flex [&>*]:min-h-16 [&>*]:flex-col [&>*]:items-center [&>*]:gap-1 [&>*]:py-2 [&>*]:text-utility [&>*]:text-wax-muted [&_a]:relative [&_a[aria-current=page]]:text-wax-red [&_svg]:size-5 [&_svg]:shrink-0 [&_b]:absolute [&_b]:end-[20%] [&_b]:top-2 [&_b]:min-w-5 [&_b]:rounded-full [&_b]:bg-accent-500 [&_b]:text-center [&_b]:text-white" aria-label={t("nav.workspace_mobile")}>
       {links.map(({ to, label, icon: Icon, disabled }) => {
         if (disabled) return (
-          <span key={to} aria-disabled="true" className="flex min-h-16 cursor-not-allowed flex-col items-center justify-center gap-1 text-utility text-wax-muted opacity-60">
+          <span key={to} aria-disabled="true" className="cursor-not-allowed opacity-60">
             <Icon aria-hidden="true" />
             <span>{t(label)}</span>
           </span>

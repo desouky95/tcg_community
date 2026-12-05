@@ -13,6 +13,7 @@ Checklist metadata and version are updated. This is an established capability; p
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Load checklist rows in the Cards tab through the dedicated cards API for administrators.
+- The administrator card list includes archived rows and omits collectors' personal card data.
 - Preload the current category for edit defaults and map a selected subcategory to both parent and subcategory IDs.
 - Allow authenticated `admin` and `super_admin` roles to update checklist details.
 - Show both the parent category and selected subcategory in the admin collections list.
