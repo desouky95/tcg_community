@@ -11,16 +11,19 @@ export class PaginationService {
   #loadHttpContext() {
     this.#ctx = HttpContext.getOrFail()
   }
-  #getPaginationParams() {
+  #getPaginationParams(defaultLimit: number) {
     return {
       page: Number(this.#ctx.request.input('page', 1)),
-      limit: Number(this.#ctx.request.input('limit', 10)),
+      limit: Number(this.#ctx.request.input('limit', defaultLimit)),
     }
   }
 
-  async paginate<T extends LucidModel>(query: ModelQueryBuilderContract<T, InstanceType<T>>) {
+  async paginate<T extends LucidModel>(
+    query: ModelQueryBuilderContract<T, InstanceType<T>>,
+    defaultLimit = 10
+  ) {
     this.#loadHttpContext()
-    const { limit, page } = this.#getPaginationParams()
+    const { limit, page } = this.#getPaginationParams(defaultLimit)
     const result = await query.paginate(page, limit)
     return { data: result.all(), meta: result.getMeta() }
   }

@@ -1,5 +1,5 @@
 import { useCategories, useChecklists } from "@tcg/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useLocalStorage } from "react-use";
@@ -14,10 +14,22 @@ export const useDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [query, setQuery] = useState(searchParams.get("q") || "");
-  const currentCategory = useMemo(() => {
-    return searchParams.get("category");
-  }, [searchParams]);
+  const currentCategory = searchParams.get("category");
   const [debouncedQuery] = useDebounce(query, 400);
+  const urlQuery = searchParams.get("q") || "";
+
+  // Keep ?q= in step with the search box so a shared or reloaded link shows the same results.
+  useEffect(() => {
+    if (urlQuery === debouncedQuery) return;
+    setSearchParams(
+      (params) => {
+        if (debouncedQuery) params.set("q", debouncedQuery);
+        else params.delete("q");
+        return params;
+      },
+      { preventScrollReset: true, replace: true },
+    );
+  }, [debouncedQuery, urlQuery, setSearchParams]);
   const { data: checklists = [], isLoading, isError: catalogueError } = useChecklists({
     withParams: true,
     query: {
@@ -26,20 +38,17 @@ export const useDashboard = () => {
     },
   });
 
-
-  const { data: categories } = useCategories({
-    withParams: true,
-    query: searchParams,
-  });
+  const { data: categories } = useCategories();
 
   const handleCategorySelect = (cat: string | null) => {
-    if (!cat) {
-      searchParams.delete("category");
-      setSearchParams({ category: "" });
-      return;
-    }
-    searchParams.set("category", cat);
-    setSearchParams({ category: cat }, { preventScrollReset: true,replace: true });
+    setSearchParams(
+      (params) => {
+        if (cat) params.set("category", cat);
+        else params.delete("category");
+        return params;
+      },
+      { preventScrollReset: true, replace: true },
+    );
   };
 
   const categorySelected = useMemo(() => {

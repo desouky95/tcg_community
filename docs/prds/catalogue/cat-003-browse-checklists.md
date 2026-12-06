@@ -16,21 +16,27 @@ Published checklists can be paged and filtered. This is an established capabilit
 
 ## Acceptance and verification
 
+- Collector home (`/`): search text and category stay in the URL (`?q=`, `?category=`) with history replace, so a shared or reloaded link shows the same results. Previous results stay on screen while a new search or filter loads (`keepPreviousData` in `useChecklists`). Active subcategory and Clear text use `wax-ink` for dark-mode contrast. Category chips are at least 44px tall. `GET /checklists` is unpaged by design until the catalogue grows (marked `shortcut:` in the controller). Verified by typecheck; scenario tests were not run.
+
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
 Existing evidence pointer: apps/api ChecklistsController.index. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
-- N/A — no dedicated UI page
+- `apps/web` `/` — catalogue home (search, category chips, grid/list)
 
 ## Backend API Route Used
-- N/A — no HTTP route
+- `GET /api/v1/checklists`
+- `GET /api/v1/categories`
 
 ## Related Files
 - apps/api/start/routes/v1/checklists.routes.ts
 - apps/api/app/controllers/checklists_controller.ts
 - apps/web/src/pages/Checklists.tsx
+- apps/web/src/pages/Dashboard/Dashboard.tsx
+- apps/web/src/pages/Dashboard/dashboard.hook.ts
+- packages/react-query/src/hooks.ts
 - apps/public-web/app/(shared-layout)/checklists/page.tsx
 
 ## After Implementation

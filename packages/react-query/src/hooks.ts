@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   ApiRequestOptions,
   Category,
@@ -193,6 +193,7 @@ export function useCategoryMutations(options?: UseCategoryMutationsArgs) {
 export function useChecklists(requestOptions?: ApiRequestOptions) {
   const { client, defaultQuery, fallbacks } = useApiHooksContext();
   return useQuery<Checklist[]>({
+    placeholderData: keepPreviousData,
     queryKey: withQueryKey(
       queryKeys.checklists,
       getQueryKey(defaultQuery, requestOptions),

@@ -14,6 +14,8 @@ The client clears private state and returns the user to sign-in.
 
 ## Acceptance and verification
 
+- The collector session cache key no longer includes the page URL, so changing a filter or search (`?category=`, `?q=`) does not show "Restoring your session…" or remount the page. Verified by typecheck; scenario tests were not run.
+
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
@@ -31,6 +33,8 @@ Existing evidence pointer: ProtectedRoute exists; refresh/revocation UX is parti
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
 - apps/web/src/pages/Login.tsx
+- packages/react-query/src/session.tsx
+- apps/web/src/providers/ApiHooksProvider.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

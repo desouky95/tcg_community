@@ -7,7 +7,6 @@ import type {
   APIResponse,
   AuthSession,
   ExtendedUser,
-  QueryInput,
 } from "@tcg/api-contracts";
 import { getQueryKey } from "@tcg/api-contracts";
 import { createContext, useContext, useEffect } from "react";
@@ -32,21 +31,17 @@ type TcgSessionProviderProps = {
   onSessionChange?: (session: APIResponse<ExtendedUser | null>) => void;
   children: React.ReactNode;
   client: ApiClient;
-  defaultQuery?: QueryInput;
   requestOptions?: ApiRequestOptions;
 };
 export const TcgSessionProvider = ({
   children,
   client,
-  defaultQuery,
   requestOptions,
   onSessionChange,
 }: TcgSessionProviderProps) => {
   const queryClient = useQueryClient();
-  const sessionQueryKey = withQueryKey(
-    queryKeys.me,
-    getQueryKey(defaultQuery, requestOptions),
-  );
+  // The session does not depend on the page URL: a URL-based key re-ran the session check on every filter change.
+  const sessionQueryKey = withQueryKey(queryKeys.me, getQueryKey(undefined, requestOptions));
   const session = useQuery({
     queryKey: sessionQueryKey,
     queryFn: () => bootstrapSession(client, requestOptions),

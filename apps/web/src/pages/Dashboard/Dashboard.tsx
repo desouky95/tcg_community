@@ -14,7 +14,7 @@ import { useDashboard } from "./dashboard.hook";
 const RouterLink = Link as unknown as LinkComponent;
 
 const chip =
-  "focus-ring shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors";
+  "focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors";
 const chipState = (active: boolean) =>
   active
     ? "border-wax-ink bg-wax-ink text-background"
@@ -69,7 +69,7 @@ export function Dashboard() {
           </div>
         </header>
 
-        <div className="sticky top-20 z-10 -mx-1 border-y border-wax-line bg-background/95 px-1 py-3 backdrop-blur-sm">
+        <div className="sticky top-0 z-10 -mx-1 border-y border-wax-line bg-background/95 px-1 py-3 backdrop-blur-sm">
           <label className="relative block">
             <span className="sr-only">{t("common.search")}</span>
             <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-wax-muted" aria-hidden="true" />
@@ -105,7 +105,7 @@ export function Dashboard() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleCategorySelect(active ? activeParent.slug : sub.slug)}
-                    className={`focus-ring shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm transition-colors ${active ? "bg-primary-500/10 font-bold text-primary-500" : "text-wax-muted hover:text-wax-ink"}`}
+                    className={`focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1 text-sm transition-colors ${active ? "bg-primary-500/10 font-bold text-wax-ink" : "text-wax-muted hover:text-wax-ink"}`}
                   >
                     {sub.name}
                   </button>
@@ -123,7 +123,7 @@ export function Dashboard() {
           ) : checklists.length === 0 ? (
             <div className="rounded-2xl border-2 border-dashed border-wax-line py-20 text-center">
               <p className="font-semibold text-wax-muted">{t("dashboard.no_results")}</p>
-              <button type="button" onClick={clear} className="focus-ring mt-4 font-bold text-primary-500 underline decoration-primary-500/30 underline-offset-4 hover:text-primary-600">
+              <button type="button" onClick={clear} className="focus-ring mt-4 font-bold text-wax-ink underline decoration-accent-500 decoration-2 underline-offset-4 hover:decoration-wax-ink">
                 {t("dashboard.clear")}
               </button>
             </div>

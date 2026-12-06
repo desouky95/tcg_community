@@ -266,7 +266,7 @@ export default function AccountSettings() {
             <h2
               id="settings-preferences"
               tabIndex={-1}
-              className={`${columnHeading} scroll-mt-28`}
+              className={`${columnHeading} scroll-mt-6`}
             >
               {t("preferences")}
             </h2>
@@ -403,7 +403,7 @@ export default function AccountSettings() {
             <h2
               id="settings-privacy"
               tabIndex={-1}
-              className={`${columnHeading} scroll-mt-28`}
+              className={`${columnHeading} scroll-mt-6`}
             >
               {t("privacy")}
             </h2>

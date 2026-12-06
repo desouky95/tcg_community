@@ -30,7 +30,8 @@ export default class CategoriesController extends ControllerWithPagination {
       .preload('children', (children) => children.where('status', 'published').orderBy('id', 'asc'))
       .orderBy('id', 'asc')
     // filtering.filter(query, { allowedFields: ['status'] })
-    const result = await pagination.paginate<typeof Category>(query)
+    // shortcut: clients read one page as the full category tree; raise or page the chips past 100.
+    const result = await pagination.paginate<typeof Category>(query, 100)
 
     return response.paginated(result.data, result.meta, filters)
   }

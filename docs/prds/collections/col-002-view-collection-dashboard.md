@@ -18,6 +18,8 @@ Collection progress summaries are shown. This is an established capability; pres
 
 ## Acceptance and verification
 
+- The workspace header scrolls with the page (`relative`, not sticky). Page elements that offset for it now stick at the top: the catalogue search bar (`top-0`), the profile side card (`top-6`), and account-settings anchors (`scroll-mt-6`). Verified by typecheck; not checked in a browser.
+
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 

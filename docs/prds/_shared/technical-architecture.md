@@ -17,7 +17,6 @@ Verification: collector production build and `pnpm --filter @tcg/ui-web typechec
 ## Related Files
 - apps/web/src/lib/auth-destination.test.ts
 - apps/web/src/pages/seller/SellerDashboard.tsx
-- apps/web/src/pages/Test.tsx
 - packages/api-contracts/src/client.ts
 - packages/react-query/src/hooks.ts
 - packages/ui-web/src/components/patterns/checklist-card/index.tsx
