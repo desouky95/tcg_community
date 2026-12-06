@@ -104,6 +104,8 @@ export const useCollectionPage = () => {
   return {
     t,
     direction: i18n.dir(),
+    language: i18n.language,
+    cardsData,
     id,
     collection,
     isLoading,

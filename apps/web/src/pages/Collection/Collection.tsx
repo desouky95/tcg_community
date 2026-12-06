@@ -1,3 +1,4 @@
+import { memo, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDown,
@@ -21,7 +22,7 @@ import {
 import Layout from "../../components/Layout";
 
 import { useCollectionPage } from "./collection.hook";
-import { centeredColumns } from "./collection.table";
+import { centeredColumns, type useCollectionTable } from "./collection.table";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import useStore from "../../store/useStore";
 
@@ -43,6 +44,8 @@ export function Collection() {
     isRefreshingCards,
     hasCardsError,
     retryCards,
+    cardsData,
+    language,
   } = useCollectionPage();
 
   const { scrollY } = useScroll();
@@ -230,10 +233,11 @@ export function Collection() {
                 <DataTable.Table
                   className="md:min-w-176"
                   aria-busy={isRefreshingCards}
+                  aria-rowcount={table.getRowModel().rows.length + 1}
                 >
                   <DataTable.Header sticky>
                     {table.getHeaderGroups().map((headerGroup) => (
-                      <DataTable.Row key={headerGroup.id}>
+                      <DataTable.Row key={headerGroup.id} aria-rowindex={1}>
                         {headerGroup.headers.map((header) => {
                           const canSort = header.column.getCanSort();
                           const sortDirection = header.column.getIsSorted();
@@ -293,31 +297,7 @@ export function Collection() {
                     ))}
                   </DataTable.Header>
 
-                  <DataTable.Body>
-                    {table.getRowModel().rows.map((row) => (
-                      <DataTable.Row key={row.id}>
-                        {row.getVisibleCells().map((cell) => {
-                          return (
-                            <DataTable.Cell
-                              key={cell.id}
-                              align={
-                                centeredColumns.has(cell.column.id)
-                                  ? "center"
-                                  : "start"
-                              }
-                              className={
-                                centeredColumns.has(cell.column.id)
-                                  ? "hidden md:table-cell"
-                                  : undefined
-                              }
-                            >
-                              <table.FlexRender cell={cell} />
-                            </DataTable.Cell>
-                          );
-                        })}
-                      </DataTable.Row>
-                    ))}
-                  </DataTable.Body>
+                  <CardRows table={table} data={cardsData} language={language} />
                 </DataTable.Table>
               )}
             </DataTable.Root>
@@ -365,3 +345,62 @@ export function Collection() {
     </Layout>
   );
 }
+
+const ROW_BATCH = 100;
+
+type CardRowsProps = {
+  table: ReturnType<typeof useCollectionTable>;
+  // Identity props: the body re-renders only when the server rows or language change, not per keystroke.
+  data: unknown;
+  language: string;
+};
+
+// shortcut: rows mount in batches as the sentinel nears view, so find-in-page misses unmounted rows; switch to a virtualizer if checklists pass ~5k cards.
+const CardRows = memo(function CardRows({ table, data }: CardRowsProps) {
+  const rows = table.getRowModel().rows;
+  const [limit, setLimit] = useState(ROW_BATCH);
+  const [shownData, setShownData] = useState(data);
+  const sentinel = useRef<HTMLTableRowElement>(null);
+  if (shownData !== data) {
+    setShownData(data);
+    setLimit(ROW_BATCH);
+  }
+  const hasMore = limit < rows.length;
+
+  useEffect(() => {
+    const node = sentinel.current;
+    if (!hasMore || !node) return;
+    // Desktop scrolls inside the table viewport; mobile scrolls the page.
+    const viewport = node.closest<HTMLElement>("[data-radix-scroll-area-viewport]");
+    const root = viewport && viewport.scrollHeight > viewport.clientHeight ? viewport : null;
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && setLimit((n) => n + ROW_BATCH),
+      { root, rootMargin: "800px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, limit]);
+
+  return (
+    <DataTable.Body>
+      {rows.slice(0, limit).map((row, index) => (
+        <DataTable.Row key={row.id} aria-rowindex={index + 2}>
+          {row.getVisibleCells().map((cell) => (
+            <DataTable.Cell
+              key={cell.id}
+              align={centeredColumns.has(cell.column.id) ? "center" : "start"}
+              className={centeredColumns.has(cell.column.id) ? "hidden md:table-cell" : undefined}
+            >
+              <table.FlexRender cell={cell} />
+            </DataTable.Cell>
+          ))}
+        </DataTable.Row>
+      ))}
+      {hasMore && (
+        <tr ref={sentinel} aria-hidden="true">
+          <td colSpan={table.getVisibleLeafColumns().length} className="h-px p-0" />
+        </tr>
+      )}
+    </DataTable.Body>
+  );
+}, (prev, next) => prev.data === next.data && prev.language === next.language);
