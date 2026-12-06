@@ -81,6 +81,29 @@ export function expandQuantityList(value: string | null | undefined) {
   })
 }
 
+/**
+ * Per-card quantities for a collection. Collections saved before per-card rows
+ * existed keep their state only in the text lists, so a missing row falls back to them.
+ */
+export function cardQuantities(collection: {
+  missingList: string | null
+  collectedList: string | null
+  duplicatesList: string | null
+}) {
+  const wanted = quantityMapFromList(collection.missingList)
+  const held = quantityMapFromList(collection.collectedList)
+  const offered = quantityMapFromList(collection.duplicatesList)
+  return (number: string, row?: { quantity: number; offeredQuantity?: number } | null) => {
+    const offeredQuantity = row?.offeredQuantity ?? offered.get(number) ?? 0
+    return {
+      quantity:
+        row?.quantity ??
+        Math.max(held.get(number) ?? 0, offeredQuantity > 0 ? offeredQuantity + 1 : 0),
+      offeredQuantity,
+      wantedQuantity: wanted.get(number) ?? 0,
+    }
+  }
+}
 export function quantityMapFromList(value: string | null | undefined): QuantityByNumber {
   const quantities: QuantityByNumber = new Map()
   for (const number of expandQuantityList(value))
