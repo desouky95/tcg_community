@@ -91,7 +91,6 @@ import AdminLayout from "./components/AdminLayout";
 import { AdminScrapper } from "./pages/admin/AdminScrapper/AdminScrapper";
 import { CollectionAddForm } from "./components/molecules/CollectionAddForm/CollectionAddForm";
 import { CollectionEditForm } from "./components/molecules/CollectionEditForm/CollectionEditForm";
-import Test from "./pages/Test";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -175,7 +174,6 @@ const routes = createRoutesFromElements(
         <Route path="/" handle="Dashboard" element={<Dashboard />} />
         <Route path="/dashboard" handle="Dashboard" element={<Dashboard />} />
         <Route path="/my-collections" handle="My Collections" element={<MyCollections />} />
-        <Route path="/test" handle="Animation Playground" element={<Test />} />
         <Route path="/checklists/*" handle="Catalogues" element={<Checklists />} />
         <Route
           path="/s/:categoryId"

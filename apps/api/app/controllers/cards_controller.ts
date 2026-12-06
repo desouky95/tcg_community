@@ -9,7 +9,7 @@ export default class CardsController {
     const slug = params.id
     const qs = request.qs()
     const user = await auth.authenticateUsing(['web'])
-    const { cards, filters } = await this.service.filterCards(slug, qs, user)
-    return response.api(cards, { filters })
+    const { cards, filters, tracking } = await this.service.filterCards(slug, qs, user)
+    return response.api(cards, { filters, tracking })
   }
 }

@@ -83,7 +83,7 @@ const createColumns = (t: TFunction) => columnHelper.columns([
             </span>
           )}
           {/* Count columns are hidden below md; show them inline instead. */}
-          <span className="mt-1 flex gap-3 font-mono text-xs tabular-nums text-wax-muted md:hidden">
+          <span className="mt-1 flex flex-wrap gap-x-3 font-mono text-xs tabular-nums whitespace-nowrap text-wax-muted md:hidden">
             <span>{t("collection.wanted_count", { value: row.original.needCount ?? 0 })}</span>
             <span>{t("collection.held_count", { value: row.original.holdCount ?? 0 })}</span>
             <span>{t("collection.offered_count", { value: row.original.offerCount ?? 0 })}</span>
@@ -104,13 +104,13 @@ const createColumns = (t: TFunction) => columnHelper.columns([
       const owned = row.original.userCard?.quantity ?? 0;
       const spare = row.original.userCard?.duplicates ?? 0;
       return owned > 0 ? (
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-signature-lime-500 px-2.5 py-1 text-xs font-bold text-[#111]">
+        <span className="inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-signature-lime-500 px-2.5 py-1 text-xs font-bold text-[#111] md:flex-nowrap md:whitespace-nowrap">
           <Check className="size-3.5" aria-hidden="true" />
           {owned > 1
             ? t("collection.owned_count", { value: owned })
             : t("collection.owned")}
           {spare > 0 && (
-            <span className="font-semibold opacity-70">· {t("collection.spare_count", { count: spare })}</span>
+            <span className="font-semibold whitespace-nowrap opacity-70">· {t("collection.spare_count", { count: spare })}</span>
           )}
         </span>
       ) : (

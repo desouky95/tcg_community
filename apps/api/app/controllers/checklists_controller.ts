@@ -46,6 +46,7 @@ export default class ChecklistsController {
       })
     }
 
+    // shortcut: returns every matching checklist unpaged; add pagination once the catalogue reaches the thousands.
     const result = await query
 
     return response.api(result)

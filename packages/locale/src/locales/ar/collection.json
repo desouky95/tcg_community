@@ -15,10 +15,6 @@
   "download_checklist": "تحميل قائمة البطاقات",
   "edit": "تعديل",
   "summary": "ملخص المجموعة",
-  "indexed_cards": "البطاقات المفهرسة",
-  "collector_demand": "طلبات الجامعين",
-  "known_holds": "البطاقات المملوكة",
-  "trade_offers": "عروض التبادل",
   "card_index": "فهرس البطاقات",
   "search_label": "ابحث في فهرس البطاقات",
   "search_placeholder": "ابحث بالرقم أو الاسم أو النوع أو القسم",
@@ -59,5 +55,25 @@
     "wanted": "مطلوبة",
     "held": "مملوكة",
     "offered": "معروضة"
-  }
+  },
+  "community": "إجماليات المجتمع",
+  "cards_total": "البطاقات",
+  "your_progress": "تقدمك",
+  "owned_of_total": "{{owned, number}} من {{total, number}} مملوكة",
+  "missing_count": "الناقصة: {{count, number}}",
+  "complete": "مكتملة. تملك كل البطاقات.",
+  "start_title": "تتبّع هذه المجموعة",
+  "start_description": "ابدأ التتبع لترى ما تملكه وما ينقصك والنسخ الزائدة.",
+  "start_tracking": "ابدأ التتبع",
+  "start_error": "تعذّر بدء التتبع. حاول مرة أخرى.",
+  "show_label": "عرض البطاقات",
+  "show": {
+    "all": "الكل",
+    "owned": "أمتلكها",
+    "missing": "تنقصني",
+    "spares": "الزائدة"
+  },
+  "empty_missing": "تملك كل بطاقات هذه المجموعة.",
+  "empty_owned": "لا تملك أي بطاقة هنا بعد.",
+  "empty_spares": "لا توجد نسخ زائدة بعد."
 }

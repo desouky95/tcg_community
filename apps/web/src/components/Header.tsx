@@ -61,7 +61,7 @@ export default function Header({
             },
           }}
           id="workspace-header"
-          className="sticky workspace-header top-0 z-40 grid min-h-20 grid-cols-[auto_1fr] items-center gap-6 border-t-4 border-b border-t-accent-500 border-b-wax-line bg-card px-4 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:px-10"
+          className="relative workspace-header z-40 grid min-h-20 grid-cols-[auto_1fr] items-center gap-6 border-t-4 border-b border-t-accent-500 border-b-wax-line bg-card px-4 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:px-10"
           data-header-variant="workspace"
         >
           <Link

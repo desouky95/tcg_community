@@ -466,7 +466,7 @@ export default function Profile() {
         <div className="lg:col-span-1 space-y-8">
           {/* Add Review Form */}
           {!isOwnProfile && (
-            <div className="bg-card rounded-2xl border border-border p-6 shadow-sm rtl:text-right sticky top-20">
+            <div className="bg-card rounded-2xl border border-border p-6 shadow-sm rtl:text-right sticky top-6">
               <h3 className="text-lg font-bold mb-4 flex items-center gap-2 rtl:flex-row-reverse">
                 <MessageCircle className="w-5 h-5 text-primary-500" />{" "}
                 {t("profile.lead_review")}

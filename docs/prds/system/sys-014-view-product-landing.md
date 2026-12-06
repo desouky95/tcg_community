@@ -45,7 +45,7 @@ A guest understands the product and can reach storefront, Collector Disk, sign-i
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
-Existing evidence pointer: apps/web/src/pages/Landing.tsx. This pointer is not a fresh implementation audit.
+Existing evidence pointer: apps/public-web/app/(shared-layout)/page.tsx (the unused collector `Landing.tsx` was removed). This pointer is not a fresh implementation audit.
 
 ## UI Page Used
 - `apps/public-web/app/(shared-layout)/page.tsx` — homepage with a responsive featured banner slider.

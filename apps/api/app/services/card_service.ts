@@ -3,6 +3,9 @@ import Checklist from '#models/checklist'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import filtering from './filtering_service.ts'
 import type User from '#models/user'
+import UserChecklist from '#models/user_checklist'
+import UserChecklistCard from '#models/user_checklist_card'
+import { cardQuantities } from '#services/collection_progress_service'
 
 type FilterItem = {
   name: string
@@ -26,7 +29,8 @@ export class CardService {
       .where('checklistId', checklist.id)
       .if(!isAdmin, (query) => query.whereNot('status', 'archived'))
     const query = catalogue.clone()
-    if (!isAdmin) query.apply((s) => s.withUserCards(user, checklist))
+    // Every role can keep a collection, so the signed-in user's own quantities always attach.
+    query.apply((s) => s.withUserCards(user, checklist))
     const filtered = filtering.filter<typeof Card>(query, {
       defaultSearch: 'name',
       defaultSortDirection: 'asc',
@@ -38,8 +42,22 @@ export class CardService {
       user,
     })
 
-    const [cards, filters] = await Promise.all([filtered, this.getFiltersOptions(catalogue)])
-    return { cards, filters }
+    const [cards, filters, collection] = await Promise.all([
+      filtered,
+      this.getFiltersOptions(catalogue),
+      UserChecklist.query().where('userId', user.id).where('checklistId', checklist.id).first(),
+    ])
+    if (collection) {
+      const quantities = cardQuantities(collection)
+      for (const card of cards) {
+        // Lists are keyed by printed number, so they describe base cards only.
+        if (card.userCard || card.variant) continue
+        const { quantity, wantedQuantity } = quantities(card.number)
+        if (quantity > 0 || wantedQuantity > 0)
+          card.$setRelated('userCard', new UserChecklistCard().merge({ quantity, wantedQuantity }))
+      }
+    }
+    return { cards, filters, tracking: Boolean(collection) }
   }
 
   private async getFiltersOptions(query: ModelQueryBuilderContract<typeof Card, Card>) {

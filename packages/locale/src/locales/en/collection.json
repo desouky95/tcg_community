@@ -15,10 +15,6 @@
   "download_checklist": "Download checklist",
   "edit": "Edit",
   "summary": "Collection summary",
-  "indexed_cards": "Indexed cards",
-  "collector_demand": "Collector demand",
-  "known_holds": "Known holds",
-  "trade_offers": "Trade offers",
   "card_index": "Card index",
   "search_label": "Search card index",
   "search_placeholder": "Search number, card, type, or section",
@@ -52,5 +48,26 @@
     "wanted": "Wanted",
     "held": "Held",
     "offered": "Offered"
-  }
+  },
+  "community": "Community totals",
+  "cards_total": "Cards",
+  "your_progress": "Your progress",
+  "owned_of_total": "{{owned, number}} of {{total, number}} owned",
+  "missing_count_one": "{{count, number}} missing",
+  "missing_count_other": "{{count, number}} missing",
+  "complete": "Complete. You own every card.",
+  "start_title": "Track this collection",
+  "start_description": "Start tracking to see what you own, what you're missing, and your spares.",
+  "start_tracking": "Start tracking",
+  "start_error": "Could not start tracking. Try again.",
+  "show_label": "Show cards",
+  "show": {
+    "all": "All",
+    "owned": "Owned",
+    "missing": "Missing",
+    "spares": "Spares"
+  },
+  "empty_missing": "You own every card in this collection.",
+  "empty_owned": "You don't own any cards here yet.",
+  "empty_spares": "No spares yet."
 }

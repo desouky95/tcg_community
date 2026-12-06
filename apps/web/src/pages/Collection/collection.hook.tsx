@@ -1,5 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { Card } from "@tcg/api-contracts";
+import { api } from "../../lib/api";
 import useStore from "../../store/useStore";
 import { useMemo, useState } from "react";
 import { saveAs } from "file-saver";
@@ -11,6 +14,82 @@ import { useCollectionPageApis } from "./collection.api";
 import { useChecklistCards } from "@tcg/react-query";
 import { useCollectionTable } from "./collection.table";
 import { useDebounceFn } from "@reactuses/core";
+
+export const SHOW_OPTIONS = ["all", "owned", "missing", "spares"] as const;
+export type Show = (typeof SHOW_OPTIONS)[number];
+
+const isOwned = (card: Card) => (card.userCard?.quantity ?? 0) > 0;
+const matchesShow = (card: Card, show: Show) =>
+  show === "all" ||
+  (show === "owned" && isOwned(card)) ||
+  (show === "missing" && !isOwned(card)) ||
+  (show === "spares" && (card.userCard?.duplicates ?? 0) > 0);
+
+const countProgress = (cards: Card[]) => ({
+  total: cards.length,
+  owned: cards.filter(isOwned).length,
+  spares: cards.filter((card) => matchesShow(card, "spares")).length,
+  spareCopies: cards.reduce((sum, card) => sum + (card.userCard?.duplicates ?? 0), 0),
+});
+
+const useStartTracking = (id?: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.http.post(`/user-checklists/${id}/start`),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["collection-summaries"] }),
+        queryClient.invalidateQueries({ queryKey: ["checklists", "cards", id] }),
+      ]),
+  });
+};
+
+const useShowFilter = (isTracking: boolean) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const showParam = searchParams.get("show") as Show | null;
+  const show: Show = isTracking && showParam && SHOW_OPTIONS.includes(showParam) ? showParam : "all";
+  const setShow = (value: Show) =>
+    setSearchParams(
+      (params) => {
+        if (value === "all") params.delete("show");
+        else params.set("show", value);
+        return params;
+      },
+      { replace: true },
+    );
+  return { show, setShow };
+};
+
+// Totals come from the unfiltered list (search empty) and stay fixed while searching.
+const useProgress = (cards: Card[], unfilteredSource: unknown) => {
+  const [progress, setProgress] = useState<ReturnType<typeof countProgress>>();
+  const [progressSource, setProgressSource] = useState<unknown>();
+  if (unfilteredSource && unfilteredSource !== progressSource) {
+    setProgressSource(unfilteredSource);
+    setProgress(countProgress(cards));
+  }
+  return progress;
+};
+
+type CollectionData = ReturnType<typeof useCollectionPageApis>["collection"];
+
+const useCollectionSummary = (collection: CollectionData) =>
+  useMemo(() => {
+    const { category, subcategory } = collection ?? {};
+    const categories = new Map<string, { name: string; slug: string }>();
+    for (const item of [category?.parent, category, subcategory]) {
+      if (item?.name && item.slug) categories.set(item.slug, item);
+    }
+    return {
+      stats: {
+        cards: collection?.totalCards ?? 0,
+        wanted: collection?.needs ?? 0,
+        held: collection?.holds ?? 0,
+        offered: collection?.offers ?? 0,
+      },
+      breadcrumb: [...categories.values()],
+    };
+  }, [collection]);
 
 export const useCollectionPage = () => {
   const { t, i18n } = useTranslation();
@@ -33,6 +112,7 @@ export const useCollectionPage = () => {
     isFetching: isRefreshingCards,
     isError: hasCardsError,
     refetch: retryCards,
+    isPlaceholderData,
   } = useChecklistCards(id, {
     withParams: true,
     query: {
@@ -45,11 +125,23 @@ export const useCollectionPage = () => {
     },
   });
   const cards = useMemo(() => cardsData?.data ?? [], [cardsData?.data]);
+  // userCard is present whenever the API returns the signed-in user's own quantities.
+  const isCollector = cards.some((card) => "userCard" in card);
+
+  // The cards response says whether the signed-in collector has started this checklist.
+  const isTracking = isCollector && Boolean((cardsData?.meta as { tracking?: boolean } | undefined)?.tracking);
+  const startTracking = useStartTracking(id);
+  const { show, setShow } = useShowFilter(isTracking);
+  const progress = useProgress(cards, !query && !isPlaceholderData ? cardsData : undefined);
+
+  const shownCards = useMemo(
+    () => (show === "all" ? cards : cards.filter((card) => matchesShow(card, show))),
+    [cards, show],
+  );
 
   const table = useCollectionTable({
-    data: cardsData?.data ?? [],
-    // The API only attaches userCard for collectors (not admins); hide "Mine" when absent.
-    visibleColumns: { mine: cards.some((card) => "userCard" in card) },
+    data: shownCards,
+    visibleColumns: { mine: isTracking },
     filters,
     sorting,
     onSortingChange: (updater) => {
@@ -66,21 +158,14 @@ export const useCollectionPage = () => {
     },
   });
 
-  const stats = useMemo(
-    () => ({
-      cards: collection?.totalCards ?? 0,
-      wanted: collection?.needs ?? 0,
-      held: collection?.holds ?? 0,
-      offered: collection?.offers ?? 0,
-    }),
-    [collection],
-  );
+  const { stats, breadcrumb } = useCollectionSummary(collection);
 
   const resetFilters = () => {
     setQueryUI("");
     setQuery("");
     setSorting([]);
     setColumnFilters([]);
+    setShow("all");
   };
 
   const handleDownloadExcel = () => {
@@ -92,18 +177,17 @@ export const useCollectionPage = () => {
     });
   };
 
-  const breadcrumb = useMemo(() => {
-    const { category, subcategory } = collection ?? {};
-    const categories = new Map<string, { name: string; slug: string }>();
-    for (const item of [category?.parent, category, subcategory]) {
-      if (item?.name && item.slug) categories.set(item.slug, item);
-    }
-    return [...categories.values()];
-  }, [collection]);
-
   return {
     t,
     direction: i18n.dir(),
+    language: i18n.language,
+    cardsData: shownCards,
+    isCollector,
+    isTracking,
+    startTracking,
+    progress,
+    show,
+    setShow,
     id,
     collection,
     isLoading,

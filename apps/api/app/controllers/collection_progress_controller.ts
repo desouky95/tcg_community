@@ -23,7 +23,7 @@ import {
   importPreviewToken,
   validPreviewToken,
   expandQuantityList,
-  quantityMapFromList,
+  cardQuantities,
 } from '#services/collection_progress_service'
 
 export default class CollectionProgressController {
@@ -105,20 +105,17 @@ export default class CollectionProgressController {
           .filter((progress) => progress.cardId !== null)
           .map((progress) => [progress.cardId, progress])
       )
-      const wanted = quantityMapFromList(collection.missingList)
-      const held = quantityMapFromList(collection.collectedList)
-      const offered = quantityMapFromList(collection.duplicatesList)
+      const quantities = cardQuantities(collection)
       const entries = checklist.cards.map((card) => {
-        const progress = progressByCardId.get(card.id)
-        const offeredQuantity = progress?.offeredQuantity ?? offered.get(card.number) ?? 0
-        const wantedQuantity = wanted.get(card.number) ?? 0
+        const { quantity, offeredQuantity, wantedQuantity } = quantities(
+          card.number,
+          progressByCardId.get(card.id)
+        )
         return {
           cardId: card.id,
           number: card.number,
           name: card.name,
-          quantity:
-            progress?.quantity ??
-            Math.max(held.get(card.number) ?? 0, offeredQuantity > 0 ? offeredQuantity + 1 : 0),
+          quantity,
           offeredQuantity,
           wanted: wantedQuantity > 0,
           wantedQuantity,

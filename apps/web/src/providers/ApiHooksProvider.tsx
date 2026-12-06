@@ -28,14 +28,12 @@ function findCategory(
 
 export const SessionWrapper = ({ children }: { children: ReactNode }) => {
   const setUser = useStore((state) => state.setUser);
-  const defaultQuery = useDefaultApiQuery();
   return (
     <TcgSessionProvider
       onSessionChange={(session) => {
         setUser(session.data);
       }}
       client={api}
-      defaultQuery={defaultQuery}
     >
       {children}
     </TcgSessionProvider>
