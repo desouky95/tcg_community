@@ -69,6 +69,11 @@ export default class CommerceCatalogController {
     const query = Card.query()
       .where('checklistId', item.id)
       .whereNot('status', 'archived')
+      .where((cards) =>
+        cards
+          .whereNull('baseCardId')
+          .orWhereHas('baseCard', (base) => base.whereNot('status', 'archived'))
+      )
       .orderBy('order')
       .orderBy('id')
     if (search)
@@ -92,6 +97,11 @@ export default class CommerceCatalogController {
     const cards = await Card.query()
       .whereIn('id', ids)
       .whereNot('status', 'archived')
+      .where((cards) =>
+        cards
+          .whereNull('baseCardId')
+          .orWhereHas('baseCard', (base) => base.whereNot('status', 'archived'))
+      )
       .whereHas('checklist', (q) => q.whereNot('status', 'archived'))
     return { cards: cards.map(asCard) }
   }

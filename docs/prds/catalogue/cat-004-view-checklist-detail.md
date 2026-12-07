@@ -9,6 +9,8 @@ Checklist details never include collectors’ private collection rows.
 
 ## Requirements
 
+- Archived cards and variants whose base is archived stay out of active catalogue and export results. Checklist downloads include only active base cards.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
@@ -18,6 +20,7 @@ Checklist details never include collectors’ private collection rows.
 - The Collector Disk card index shows non-archived checklist cards to signed-in collectors before they start a collection. The separate card response can include personal quantities scoped to the requesting collector.
 - The Collector Disk card index mounts rows in batches of 100 as the reader scrolls, and the table body re-renders only when server rows or language change, so typing in search stays responsive on large checklists. `aria-rowcount` and `aria-rowindex` expose the full row count while rows are still unmounted.
 - The Collector Disk breadcrumb starts at the workspace catalogue (`/dashboard`) and uses expanded category, parent, and subcategory data to link to the relevant category pages. The missing-checklist action also returns to the workspace catalogue.
+- The authenticated checklist download serves an XLSX of the ordered base cards. With Spaces enabled, it reads the private object for the current export contents and saves missing workbooks. If object storage is unavailable, the API generates and sends the workbook directly.
 
 ## Acceptance and verification
 
@@ -29,6 +32,7 @@ Checklist details never include collectors’ private collection rows.
 Existing evidence pointer: apps/api ChecklistsController.show. This pointer is not a fresh implementation audit.
 
 - Checklist detail expansion does not serialize user collection records.
+- Verify that a checklist without a saved export downloads successfully and that a download after an admin card change contains the updated rows. Verify that an unavailable Spaces endpoint still allows the authenticated download.
 
 ## UI Page Used
 - `/collection/:id`
@@ -37,6 +41,7 @@ Existing evidence pointer: apps/api ChecklistsController.show. This pointer is n
 - `GET /api/v1/checklists/:id`
 - `GET /api/v1/checklists/:id?expand=category,category.parent,subcategory` (Collector Disk breadcrumb)
 - `GET /api/v1/checklists/:id/cards`
+- `GET /api/v1/checklists/:id/download`
 
 ## Related Files
 - packages/api-contracts/src/types.ts
@@ -44,6 +49,9 @@ Existing evidence pointer: apps/api ChecklistsController.show. This pointer is n
 - apps/web/src/lib/mockData.ts
 - apps/api/start/routes/v1/checklists.routes.ts
 - apps/api/app/controllers/checklists_controller.ts
+- apps/api/app/services/checklist_service.ts
+- apps/api/config/drive.ts
+- apps/api/start/env.ts
 - apps/api/app/controllers/cards_controller.ts
 - apps/api/app/services/card_service.ts
 - apps/web/src/pages/Collection/Collection.tsx

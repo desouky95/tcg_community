@@ -74,6 +74,7 @@ function CollectionForm({ checklist }: { checklist?: Checklist }) {
     if (values.subcategoryId)
       payload.append("subcategoryId", values.subcategoryId);
     if (file) payload.append("file", file);
+    if (checklist?.version !== undefined) payload.append("expectedChecklistVersion", String(checklist.version));
 
     try {
       if (checklist) {
@@ -95,7 +96,7 @@ function CollectionForm({ checklist }: { checklist?: Checklist }) {
   const handleDelete = async () => {
     if (!checklist) return;
     try {
-      await deleteChecklist.mutateAsync(String(checklist.id));
+      await deleteChecklist.mutateAsync({ id: String(checklist.id), version: checklist.version });
       toast.success(t("admin.collections.deleted"));
       navigate("/admin/collections");
     } catch {

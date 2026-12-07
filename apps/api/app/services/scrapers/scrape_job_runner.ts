@@ -1,23 +1,39 @@
 import scrapersConfig from '#config/scrapers'
-import Card from '#models/card'
 import Checklist from '#models/checklist'
+import { ChecklistUpdateError } from '#services/checklist_card_updates'
+import { applyScrapedCards, scrapeIsComplete } from '#services/scrapers/scrape_card_updates'
+import { ChecklistService } from '#services/checklist_service'
 import {
   collectionKey,
   scrapeJobId,
   type ScrapeJobResult,
   type ScrapeJobSnapshot,
   type ScraperCollectionConfig,
+  type CollectionKey,
   type ScrapedCollection,
+  type ScrapeOutcome,
 } from '#services/scrapers/contracts'
-import LastStickerScraper from '#services/scrapers/laststicker_scraper'
+import LastStickerScraper, { lastStickerUrl } from '#services/scrapers/laststicker_scraper'
 import app from '@adonisjs/core/services/app'
 import logger from '@adonisjs/core/services/logger'
-import { randomUUID } from 'node:crypto'
+import db from '@adonisjs/lucid/services/db'
+import { createHash, randomUUID } from 'node:crypto'
+import stringHelpers from '@adonisjs/core/helpers/string'
 import { readdirSync } from 'node:fs'
 import { glob, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-export class UnknownScraperCollectionError extends Error { }
+export class UnknownScraperCollectionError extends Error {}
+
+type ScrapeArtifact = Partial<ScrapedCollection> & {
+  requestedUrl: string
+  outcome: ScrapeOutcome
+  reason?: string
+  checklistId?: number
+  checklistVersion?: number
+  checklistType?: Checklist['type']
+}
+const previewLifetime = 24 * 60 * 60 * 1000
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown scraper failure'
@@ -46,14 +62,35 @@ class ScrapeJobRunner {
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return []
       throw error
     })
+    const approvals = jobs.length
+      ? await db
+          .from('checklist_scrape_approvals')
+          .select('id', 'checklist_id')
+          .where((query) => {
+            for (const job of jobs) query.orWhereLike('id', `${job.name}:%`)
+          })
+      : []
+    const approved = new Map(approvals.map((item) => [item.id, item.checklist_id]))
     const jobsWithCollections = []
     for (const job of jobs) {
+      if (!job.isDirectory()) continue
       const collections = []
-      for await (const collection of glob(join(directory, job.name, '*.json'), { withFileTypes: true })) {
+      for await (const collection of glob(join(directory, job.name, '*.json'), {
+        withFileTypes: true,
+      })) {
         const content = JSON.parse(
           await readFile(join(directory, job.name, collection.name), 'utf-8')
         )
         delete content.cards
+        const applied = approved.get(`${job.name}:${collection.name.slice(0, -5)}`)
+        if (applied) {
+          content.outcome =
+            content.advertisedCardCount === content.checklistCardCount && content.skippedRows === 0
+              ? 'updated'
+              : 'partial'
+          content.checklistId = applied
+          delete content.reason
+        }
         collections.push({
           name: collection.name,
           content,
@@ -79,42 +116,35 @@ class ScrapeJobRunner {
   ): ScrapeJobSnapshot {
     const collections = requestedUrls?.length
       ? requestedUrls.map((url) => {
-          const parsed = new URL(url)
-          const segments = parsed.pathname.split('/').filter(Boolean)
-          if (
-            parsed.protocol !== 'https:' ||
-            parsed.hostname !== 'www.laststicker.com' ||
-            segments.length < 2 ||
-            segments[0] !== 'cards'
-          ) {
+          let canonical: string
+          try {
+            canonical = lastStickerUrl(url)
+          } catch {
             throw new UnknownScraperCollectionError(`Unsupported scraper URL: ${url}`)
           }
-          const slug = segments
-            .at(-1)!
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-|-$/g, '')
-          if (!slug) throw new UnknownScraperCollectionError(`Unsupported scraper URL: ${url}`)
-          const key = collectionKey(slug)
+          const key = collectionKey(
+            createHash('sha256').update(canonical).digest('hex').slice(0, 16)
+          )
           return {
             source: 'laststicker',
             key,
             enabled: true,
-            url: parsed.toString(),
+            url: canonical,
             request: scrapersConfig.collections[0]!.request,
           } satisfies ScraperCollectionConfig
         })
       : this.#resolveCollections(requestedCollections)
+    const unique = [...new Map(collections.map((config) => [config.key, config])).values()]
     const id = scrapeJobId(randomUUID())
     const job = {
       id,
-      collections: collections.map(({ key }) => key),
+      collections: unique.map(({ key }) => key),
       createdAt: new Date().toISOString(),
       status: 'queued',
     } as const satisfies ScrapeJobSnapshot
 
     this.#jobs.set(id, job)
-    this.#jobCollections.set(id, collections)
+    this.#jobCollections.set(id, unique)
     this.#pending.push(id)
     queueMicrotask(() => void this.#drain())
 
@@ -171,8 +201,15 @@ class ScrapeJobRunner {
         if (!config) throw new UnknownScraperCollectionError(`Missing scraper config: ${key}`)
         await this.#respectRequestInterval(config.request.minIntervalMs)
 
-        const collection = await this.#scrape(config)
-        results.push(await this.#writeArtifact(id, collection, config))
+        let artifact: ScrapeArtifact = { requestedUrl: config.url, outcome: 'rejected' }
+        try {
+          const collection = await this.#scrape(config)
+          artifact = { ...artifact, ...collection, checklistType: config.type }
+          artifact = await this.#applyLinked(artifact, collection)
+        } catch (error) {
+          artifact.reason = errorMessage(error)
+        }
+        results.push(await this.#writeArtifact(id, key, artifact))
       }
 
       this.#jobs.set(id, {
@@ -207,69 +244,159 @@ class ScrapeJobRunner {
     this.#lastRequestAt = Date.now()
   }
 
+  async #applyLinked(
+    artifact: ScrapeArtifact,
+    collection: ScrapedCollection
+  ): Promise<ScrapeArtifact> {
+    if (!scrapersConfig.insertIntoDb) return { ...artifact, outcome: 'scraped' }
+    const requestedUrl = lastStickerUrl(artifact.requestedUrl)
+    const sourceUrl = lastStickerUrl(collection.sourceUrl)
+    const result = await db.transaction(async (trx) => {
+      const checklist = await Checklist.query({ client: trx })
+        .where('scraperSourceUrl', requestedUrl)
+        .forUpdate()
+        .first()
+      if (!checklist)
+        return { outcome: 'review', reason: 'Link this source or create a checklist' } as const
+      if (sourceUrl !== requestedUrl)
+        return {
+          outcome: 'relink',
+          checklistId: checklist.id,
+          checklistVersion: checklist.version,
+          reason: 'The collection URL changed',
+        } as const
+      await applyScrapedCards(trx, checklist, collection)
+      return { outcome: scrapeIsComplete(collection) ? 'updated' : 'partial', checklist } as const
+    })
+    if (result.checklist) {
+      await new ChecklistService().refreshExport(result.checklist)
+      return {
+        ...artifact,
+        outcome: result.outcome,
+        checklistId: result.checklist.id,
+        reason:
+          result.outcome === 'partial' ? 'Incomplete scrape; omitted cards were kept' : undefined,
+      }
+    }
+    return { ...artifact, ...result }
+  }
+
+  async approve(job: string, key: string, requestedId: number | null, expectedVersion?: number) {
+    if (!/^[0-9a-f-]{36}$/.test(job) || !/^[a-z0-9][a-z0-9-]*$/.test(key)) {
+      throw new ChecklistUpdateError(410, 'The scrape preview is unavailable')
+    }
+    const id = `${job}:${key}`
+    const priorResult = (receipt: {
+      requested_checklist_id: number | null
+      checklist_id: number
+    }) => {
+      if (receipt.requested_checklist_id !== requestedId) {
+        throw new ChecklistUpdateError(
+          409,
+          'This preview was already approved for a different choice'
+        )
+      }
+      return { checklistId: receipt.checklist_id }
+    }
+    const previous = await db.from('checklist_scrape_approvals').where('id', id).first()
+    if (previous) return priorResult(previous)
+
+    const path = app.tmpPath(join(scrapersConfig.outputDirectory, job, `${key}.json`))
+    const json = await readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') throw new ChecklistUpdateError(410, 'The scrape preview expired')
+      throw error
+    })
+    const artifact = JSON.parse(json) as ScrapableArtifact
+    if (!artifact.scrapedAt || Date.now() - Date.parse(artifact.scrapedAt) >= previewLifetime) {
+      throw new ChecklistUpdateError(410, 'The scrape preview expired')
+    }
+    if (artifact.outcome !== 'review' && artifact.outcome !== 'relink') {
+      throw new ChecklistUpdateError(409, 'This scrape is not awaiting approval')
+    }
+    const url = lastStickerUrl(artifact.sourceUrl)
+    const result = await db.transaction(async (trx) => {
+      // Serialize URL claims and read the receipt again after acquiring the lock.
+      await trx.rawQuery('SELECT pg_advisory_xact_lock(hashtext(?))', [url])
+      const receipt = await trx.from('checklist_scrape_approvals').where('id', id).first()
+      if (receipt) return { data: priorResult(receipt) }
+      if (await Checklist.query({ client: trx }).where('scraperSourceUrl', url).first()) {
+        throw new ChecklistUpdateError(409, 'This URL is already linked to a checklist')
+      }
+      let checklist: Checklist
+      if (requestedId !== null) {
+        const target = await Checklist.query({ client: trx })
+          .where('id', requestedId)
+          .forUpdate()
+          .first()
+        if (!target || target.version !== expectedVersion || target.status === 'archived') {
+          throw new ChecklistUpdateError(
+            409,
+            'Checklist changed. Review the current revision before linking.'
+          )
+        }
+        if (
+          artifact.outcome === 'relink' &&
+          (artifact.checklistId !== target.id ||
+            target.scraperSourceUrl !== lastStickerUrl(artifact.requestedUrl))
+        ) {
+          throw new ChecklistUpdateError(409, 'The previous source link changed')
+        }
+        if (artifact.outcome === 'review' && target.scraperSourceUrl) {
+          throw new ChecklistUpdateError(409, 'This checklist already has a source link')
+        }
+        checklist = target
+      } else {
+        if (artifact.outcome === 'relink')
+          throw new ChecklistUpdateError(409, 'Choose the original checklist to relink')
+        const baseSlug = stringHelpers.slug(artifact.title) || 'checklist'
+        const existingSlug = await Checklist.query({ client: trx }).where('slug', baseSlug).first()
+        checklist = await Checklist.create(
+          {
+            slug: existingSlug ? `${baseSlug}-${randomUUID().slice(0, 8)}` : baseSlug,
+            name: artifact.title,
+            year: artifact.year ?? 0,
+            type: artifact.checklistType ?? 'card',
+            status: 'draft',
+            version: 1,
+          },
+          { client: trx }
+        )
+      }
+      checklist.scraperSourceUrl = url
+      await applyScrapedCards(trx, checklist, artifact)
+      await trx.table('checklist_scrape_approvals').insert({
+        id,
+        checklist_id: checklist.id,
+        requested_checklist_id: requestedId,
+      })
+      return { checklist, data: { checklistId: checklist.id } }
+    })
+    if (result.checklist) await new ChecklistService().refreshExport(result.checklist)
+    return result.data
+  }
+
   async #writeArtifact(
     id: string,
-    collection: ScrapedCollection,
-    config: ScraperCollectionConfig
+    key: CollectionKey,
+    artifact: ScrapeArtifact
   ): Promise<ScrapeJobResult> {
     const relativeDirectory = join(scrapersConfig.outputDirectory, id)
-
     const directory = app.tmpPath(relativeDirectory)
-    const filename = `${collection.key}.json`
-    const artifactPath = join(directory, filename)
-    const temporaryPath = `${artifactPath}.tmp`
+    const filename = `${key}.json`
+    const path = join(directory, filename)
     await mkdir(directory, { recursive: true })
-    await writeFile(temporaryPath, `${JSON.stringify(collection, null, 2)}\n`, 'utf8')
-    await rename(temporaryPath, artifactPath)
-
-    if (scrapersConfig.insertIntoDb) {
-      const slug = collection.title
-        .toLowerCase()
-        .replace(/[^a-zA-Z0-9 -]/g, '')
-        .replace(/\s+/g, '-')
-      let checklist = await Checklist.findBy('slug', slug)
-
-      if (checklist && process.env.API_CARD_CATALOG_API_KEY && await Card.query().where('checklist_id', checklist.id).first()) {
-        throw new Error('Cannot replace cards while the commerce catalog is enabled')
-      }
-
-      if (!checklist) {
-        checklist = await Checklist.create({
-          slug,
-          name: collection.title,
-          year: collection.year ?? 0,
-          status: 'draft',
-          totalCards: collection.checklistCardCount,
-          type: config.type,
-        })
-      } else {
-        checklist.merge({
-          name: collection.title,
-          year: collection.year ?? 0,
-          totalCards: collection.checklistCardCount,
-          type: config.type,
-        })
-        await checklist.save()
-      }
-      await Card.query().where('checklist_id', checklist.id).delete()
-      await Card.createMany(
-        collection.cards.map((card, index) => ({
-          checklistId: checklist.id,
-          name: card.title,
-          number: card.number,
-          section: card.section ?? null,
-          type: card.type ?? null,
-          order: index + 1,
-          status: 'draft',
-        }))
-      )
-    }
+    await writeFile(`${path}.tmp`, JSON.stringify(artifact), 'utf8')
+    await rename(`${path}.tmp`, path)
     return {
-      collection: collection.key,
-      cardCount: collection.checklistCardCount,
+      collection: key,
+      cardCount: artifact.checklistCardCount ?? 0,
       artifact: join('tmp', relativeDirectory, filename),
+      outcome: artifact.outcome,
+      reason: artifact.reason,
     }
   }
 }
+
+type ScrapableArtifact = ScrapedCollection & ScrapeArtifact
 
 export const scrapeJobRunner = new ScrapeJobRunner()

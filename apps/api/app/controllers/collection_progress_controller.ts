@@ -3,6 +3,7 @@ import db from '@adonisjs/lucid/services/db'
 import ExcelJS from 'exceljs'
 import { DateTime } from 'luxon'
 import Checklist from '#models/checklist'
+import Card from '#models/card'
 import UserChecklist from '#models/user_checklist'
 import {
   collectionBatchValidator,
@@ -14,8 +15,8 @@ import {
   CollectionError,
   applyEntries,
   findChecklist,
-  findOwned,
   lockCollection,
+  lockActiveChecklist,
   previewSpreadsheet,
   setVisibility,
   startCollection,
@@ -23,6 +24,8 @@ import {
   importPreviewToken,
   validPreviewToken,
   expandQuantityList,
+  serializeQuantityList,
+  quantityMapFromList,
   cardQuantities,
 } from '#services/collection_progress_service'
 
@@ -48,6 +51,7 @@ export default class CollectionProgressController {
       .from('user_checklists as uc')
       .join('checklists as c', 'c.id', 'uc.checklist_id')
       .where('uc.user_id', ctx.auth.user!.id)
+      .whereNot('c.status', 'archived')
       .select(
         'uc.id',
         'uc.version',
@@ -61,16 +65,32 @@ export default class CollectionProgressController {
         'c.total_cards'
       )
       .orderBy('uc.updated_at', 'desc')
-    const count = (value: string | null) => new Set(expandQuantityList(value)).size
+    const bases = new Map<number, Set<string>>()
+    const activeCards = await Card.query()
+      .whereIn(
+        'checklistId',
+        collections.map((row) => row.checklist_id)
+      )
+      .whereNull('variant')
+      .whereNot('status', 'archived')
+      .select('checklistId', 'number')
+    for (const card of activeCards) {
+      if (card.checklistId === null) continue
+      const numbers = bases.get(card.checklistId) ?? new Set<string>()
+      numbers.add(card.number)
+      bases.set(card.checklistId, numbers)
+    }
+    const count = (id: number, value: string | null) =>
+      [...quantityMapFromList(value).keys()].filter((number) => bases.get(id)?.has(number)).length
     return ctx.response.json({
       data: collections.map((row) => ({
         id: row.id,
         slug: row.slug ?? String(row.checklist_id),
         name: row.name,
-        totalCards: row.total_cards,
-        owned: count(row.collected_list),
-        wanted: count(row.missing_list),
-        offered: count(row.duplicates_list),
+        totalCards: bases.get(row.checklist_id)?.size ?? 0,
+        owned: count(row.checklist_id, row.collected_list),
+        wanted: count(row.checklist_id, row.missing_list),
+        offered: count(row.checklist_id, row.duplicates_list),
         visibility: row.visibility,
         version: row.version,
       })),
@@ -98,7 +118,7 @@ export default class CollectionProgressController {
         .first()
       if (!collection) throw new CollectionError(404, 'Collection not found')
       await checklist.load('cards', (cards) =>
-        cards.whereNull('variant').orderBy('order').orderBy('id')
+        cards.whereNull('variant').whereNot('status', 'archived').orderBy('order').orderBy('id')
       )
       const progressByCardId = new Map(
         collection.userCards
@@ -128,7 +148,9 @@ export default class CollectionProgressController {
           version: collection.version,
           visibility: collection.visibility,
           shareToken: collection.shareToken,
-          missingList: collection.missingList,
+          missingList: serializeQuantityList(
+            new Map(entries.map((entry) => [entry.number, entry.wantedQuantity]))
+          ),
           entries,
         },
       })
@@ -193,21 +215,29 @@ export default class CollectionProgressController {
     return this.run(ctx, async () => {
       const input = await ctx.request.validateUsing(collectionImportValidator)
       const checklist = await this.checklist(ctx.params.id)
-      const collection = await findOwned(ctx.auth.user!.id, checklist.id)
-      if (!collection) throw new CollectionError(404, 'Collection not found')
-      const result = await previewSpreadsheet(
-        input.file,
-        checklist.id,
-        input.treatEmptyAsMissing ?? false
-      )
-      const previewToken = await importPreviewToken(
-        input.file,
-        ctx.auth.user!.id,
-        checklist.id,
-        collection.version,
-        input.treatEmptyAsMissing ?? false
-      )
-      return ctx.response.json({ data: { ...result, version: collection.version, previewToken } })
+      const data = await db.transaction(async (trx) => {
+        const locked = await lockActiveChecklist(trx, checklist.id)
+        const collection = await UserChecklist.query({ client: trx })
+          .where({ userId: ctx.auth.user!.id, checklistId: locked.id })
+          .first()
+        if (!collection) throw new CollectionError(404, 'Collection not found')
+        const result = await previewSpreadsheet(
+          input.file,
+          locked.id,
+          input.treatEmptyAsMissing ?? false,
+          trx
+        )
+        const previewToken = await importPreviewToken(
+          input.file,
+          ctx.auth.user!.id,
+          locked.id,
+          collection.version,
+          locked.version,
+          input.treatEmptyAsMissing ?? false
+        )
+        return { ...result, version: collection.version, previewToken }
+      })
+      return ctx.response.json({ data })
     })
   }
   async commit(ctx: HttpContext) {
@@ -216,34 +246,33 @@ export default class CollectionProgressController {
       if (!input.expectedVersion || !input.previewToken)
         throw new CollectionError(422, 'A preview is required')
       const checklist = await this.checklist(ctx.params.id)
-      const expectedToken = await importPreviewToken(
-        input.file,
-        ctx.auth.user!.id,
-        checklist.id,
-        input.expectedVersion,
-        input.treatEmptyAsMissing ?? false
-      )
-      if (!validPreviewToken(expectedToken, input.previewToken))
-        throw new CollectionError(422, 'The file or preview has changed')
-      const preview = await previewSpreadsheet(
-        input.file,
-        checklist.id,
-        input.treatEmptyAsMissing ?? false
-      )
-      if (preview.issues.length)
-        return ctx.response.status(422).json({
-          error: {
-            code: 'import_invalid',
-            message: 'Fix the invalid rows',
-            details: preview.issues,
-          },
-        })
       const result = await db.transaction(async (trx) => {
-        const version = await applyEntries(
+        const locked = await lockActiveChecklist(trx, checklist.id)
+        const collection = await lockCollection(
           trx,
-          await lockCollection(trx, ctx.auth.user!.id, checklist.id, input.expectedVersion!),
-          preview.entries
+          ctx.auth.user!.id,
+          locked.id,
+          input.expectedVersion!
         )
+        const expectedToken = await importPreviewToken(
+          input.file,
+          ctx.auth.user!.id,
+          locked.id,
+          collection.version,
+          locked.version,
+          input.treatEmptyAsMissing ?? false
+        )
+        if (!validPreviewToken(expectedToken, input.previewToken!)) {
+          throw new CollectionError(409, 'The file or checklist changed. Run the preview again.')
+        }
+        const preview = await previewSpreadsheet(
+          input.file,
+          locked.id,
+          input.treatEmptyAsMissing ?? false,
+          trx
+        )
+        if (preview.issues.length) return { issues: preview.issues }
+        const version = await applyEntries(trx, collection, preview.entries)
         const [audit] = await trx
           .table('collection_audits')
           .insert({
@@ -254,9 +283,21 @@ export default class CollectionProgressController {
             created_at: DateTime.utc().toSQL(),
           })
           .returning('id')
-        return { version, auditId: typeof audit === 'object' ? audit.id : audit }
+        return {
+          version,
+          imported: preview.entries.length,
+          auditId: typeof audit === 'object' ? audit.id : audit,
+        }
       })
-      return ctx.response.json({ data: { imported: preview.entries.length, ...result } })
+      if (result.issues)
+        return ctx.response.status(422).json({
+          error: {
+            code: 'import_invalid',
+            message: 'Fix the invalid rows',
+            details: result.issues,
+          },
+        })
+      return ctx.response.json({ data: result })
     })
   }
   async export(ctx: HttpContext) {
@@ -273,6 +314,7 @@ export default class CollectionProgressController {
           .from('cards')
           .where('cards.checklist_id', checklist.id)
           .whereNull('cards.variant')
+          .whereNot('cards.status', 'archived')
           .leftJoin('user_checklist_cards as uc', (join) =>
             join
               .on('uc.card_id', '=', 'cards.id')
@@ -386,6 +428,7 @@ export default class CollectionProgressController {
         .from('cards')
         .where('checklist_id', collection.checklist_id)
         .whereNull('variant')
+        .whereNot('status', 'archived')
         .select('id', 'number', 'name')
         .orderBy('order')
         .orderBy('id')

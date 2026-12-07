@@ -7,6 +7,21 @@ export interface ApiDefinition {
       serve: typeof routes['drive.fs.serve']
     }
   }
+  admin: {
+    scrappers: {
+      scrapped: typeof routes['admin.scrappers.scrapped']
+      start: typeof routes['admin.scrappers.start']
+    }
+    blockUser: typeof routes['admin.block_user']
+    listUsers: typeof routes['admin.list_users']
+  }
+  scrappers: {
+    approve: typeof routes['scrappers.approve']
+    collections: typeof routes['scrappers.collections']
+    scrapped: typeof routes['scrappers.scrapped']
+    start: typeof routes['scrappers.start']
+    show: typeof routes['scrappers.show']
+  }
   catalogue: {
     createCategory: typeof routes['catalogue.create_category']
     updateCategory: typeof routes['catalogue.update_category']
@@ -26,10 +41,6 @@ export interface ApiDefinition {
     cover: typeof routes['checklists.cover']
     show: typeof routes['checklists.show']
     download: typeof routes['checklists.download']
-  }
-  admin: {
-    blockUser: typeof routes['admin.block_user']
-    listUsers: typeof routes['admin.list_users']
   }
   auth: {
     csrf: typeof routes['auth.csrf']
@@ -91,12 +102,6 @@ export interface ApiDefinition {
     findOrCreate: typeof routes['conversations.find_or_create']
     show: typeof routes['conversations.show']
     storeMessage: typeof routes['conversations.store_message']
-  }
-  scrappers: {
-    collections: typeof routes['scrappers.collections']
-    scrapped: typeof routes['scrappers.scrapped']
-    start: typeof routes['scrappers.start']
-    show: typeof routes['scrappers.show']
   }
   swaps: {
     search: typeof routes['swaps.search']

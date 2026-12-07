@@ -9,6 +9,8 @@ import UserChecklist from './user_checklist.ts'
 export default class Checklist extends ChecklistSchema {
   @column()
   declare status: 'draft' | 'published' | 'archived'
+  @column({ serializeAs: null })
+  declare scraperSourceUrl: string | null
   @column()
   declare version: number
   @column({ serializeAs: null })

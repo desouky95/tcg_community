@@ -65,7 +65,12 @@ export default await Env.create(envRoot, {
   | Variables for configuring the drive package
   |----------------------------------------------------------
   */
-  API_DRIVE_DISK: Env.schema.enum(['fs'] as const),
+  API_DRIVE_DISK: Env.schema.enum(['fs', 'spaces'] as const),
+  API_DO_SPACE_ACCESS_KEY: Env.schema.string.optional(),
+  API_DO_SPACE_SECRET_KEY: Env.schema.secret.optional(),
+  API_DO_SPACE_REGION: Env.schema.string.optional(),
+  API_DO_SPACE_BUCKET: Env.schema.string.optional(),
+  API_DO_SPACE_ENDPOINT: Env.schema.string.optional({ format: 'url', tld: false }),
 
   /*
   |----------------------------------------------------------

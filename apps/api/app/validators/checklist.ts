@@ -15,6 +15,10 @@ export const createChecklistValidator = vine.create({
 })
 
 export const updateChecklistValidator = vine.withMetaData<{ id: number }>().create({
+  expectedChecklistVersion: vine.number().withoutDecimals().min(1),
+  replaceBases: vine.boolean().optional(),
+  replaceVariants: vine.boolean().optional(),
+  confirmedTitles: vine.array(vine.string()).optional(),
   type: vine.enum(['sticker', 'card']),
   name: vine
     .string()

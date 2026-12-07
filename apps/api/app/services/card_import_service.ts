@@ -1,3 +1,6 @@
+import XLSX from 'xlsx'
+import { CollectionError } from '#services/collection_progress_service'
+
 export type CardImportRow = {
   number: string
   name: string
@@ -40,35 +43,69 @@ export function parseCardImportRows(rows: Record<string, unknown>[]): CardImport
     order: index,
   }))
 
+  validateCardImportRows(parsed)
+  return parsed
+}
+
+export const cardNumberKey = (number: string) => number.trim().toLowerCase()
+
+export function validateCardImportRows(parsed: CardImportRow[]) {
+  if (!parsed.length) throw new CollectionError(422, 'The checklist has no card rows')
   const numbers = new Set<string>()
   for (const row of parsed) {
-    if (!row.number) throw new Error(`Card number is required at row ${row.order + 2}`)
-    if (!row.name) throw new Error(`Card name is required at row ${row.order + 2}`)
-    if (numbers.has(row.number)) throw new Error(`Duplicate card number: ${row.number}`)
-    numbers.add(row.number)
+    if (!row.number)
+      throw new CollectionError(422, `Card number is required at row ${row.order + 2}`)
+    if (!row.name) throw new CollectionError(422, `Card name is required at row ${row.order + 2}`)
+    if (/[,]|\(\d+\)$/.test(row.number))
+      throw new CollectionError(422, `Unsupported card number: ${row.number}`)
+    const number = cardNumberKey(row.number)
+    if (numbers.has(number)) throw new CollectionError(422, `Duplicate card number: ${row.number}`)
+    numbers.add(number)
 
     if (row.variant && !row.baseNumber) {
-      throw new Error(`Variant ${row.number} requires base_number`)
+      throw new CollectionError(422, `Variant ${row.number} requires base_number`)
     }
     if (!row.variant && row.baseNumber) {
-      throw new Error(`Card ${row.number} has base_number but no variant`)
+      throw new CollectionError(422, `Card ${row.number} has base_number but no variant`)
     }
   }
 
-  const baseRows = new Map(parsed.filter((row) => !row.variant).map((row) => [row.number, row]))
   const variantKeys = new Set<string>()
-  for (const row of parsed.filter((candidate) => candidate.variant)) {
-    const base = baseRows.get(row.baseNumber!)
-    if (!base) {
-      throw new Error(`Variant ${row.number} references missing base card ${row.baseNumber}`)
-    }
-
-    const key = `${base.number}\u0000${row.variant}`
+  for (const row of parsed) {
+    if (!row.baseNumber) continue
+    const key = JSON.stringify([cardNumberKey(row.baseNumber), row.variant])
     if (variantKeys.has(key)) {
-      throw new Error(`Duplicate variant ${row.variant} for base card ${base.number}`)
+      throw new CollectionError(
+        422,
+        `Duplicate variant ${row.variant} for base card ${row.baseNumber}`
+      )
     }
     variantKeys.add(key)
   }
+}
 
-  return parsed
+export function readChecklistWorkbook(path: string) {
+  try {
+    const workbook = XLSX.readFile(path, { cellDates: true, cellNF: true })
+    const sheet = workbook.Sheets[workbook.SheetNames[0]]
+    if (!sheet?.['!ref']) throw new CollectionError(422, 'The checklist has no card rows')
+    const range = XLSX.utils.decode_range(sheet['!ref'])
+    const numberHeaders = new Set([...aliases.number, ...aliases.baseNumber].map(normalizeHeader))
+    for (let column = range.s.c; column <= range.e.c; column++) {
+      const header = sheet[XLSX.utils.encode_cell({ r: range.s.r, c: column })]
+      if (!numberHeaders.has(normalizeHeader(String(header?.v ?? '')))) continue
+      for (let row = range.s.r + 1; row <= range.e.r; row++) {
+        const cell = sheet[XLSX.utils.encode_cell({ r: row, c: column })]
+        if (cell?.t === 'd' || (cell?.z && XLSX.SSF.is_date(cell.z))) {
+          throw new CollectionError(422, `Card number is formatted as a date at row ${row + 1}`)
+        }
+      }
+    }
+    return parseCardImportRows(
+      XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { raw: false })
+    )
+  } catch (error) {
+    if (error instanceof CollectionError) throw error
+    throw new CollectionError(422, 'Could not read the checklist spreadsheet')
+  }
 }

@@ -27,7 +27,15 @@ export class CardService {
       .firstOrFail()
     const catalogue = Card.query()
       .where('checklistId', checklist.id)
-      .if(!isAdmin, (query) => query.whereNot('status', 'archived'))
+      .if(!isAdmin, (query) =>
+        query
+          .whereNot('status', 'archived')
+          .where((cards) =>
+            cards
+              .whereNull('baseCardId')
+              .orWhereHas('baseCard', (base) => base.whereNot('status', 'archived'))
+          )
+      )
     const query = catalogue.clone()
     // Every role can keep a collection, so the signed-in user's own quantities always attach.
     query.apply((s) => s.withUserCards(user, checklist))

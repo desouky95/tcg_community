@@ -33,7 +33,7 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CardSchema extends BaseModel {
-  static $columns = ['baseCardId', 'checklistId', 'createdAt', 'holdCount', 'id', 'name', 'needCount', 'number', 'offerCount', 'order', 'ratio', 'section', 'status', 'type', 'updatedAt', 'variant', 'version'] as const
+  static $columns = ['baseCardId', 'checklistId', 'createdAt', 'holdCount', 'id', 'name', 'needCount', 'number', 'offerCount', 'order', 'ratio', 'section', 'status', 'statusBeforeArchive', 'type', 'updatedAt', 'variant', 'version'] as const
   $columns = CardSchema.$columns
   @column()
   declare baseCardId: number | null
@@ -61,6 +61,8 @@ export class CardSchema extends BaseModel {
   declare section: string | null
   @column()
   declare status: string
+  @column()
+  declare statusBeforeArchive: string | null
   @column()
   declare type: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
@@ -111,8 +113,19 @@ export class CategorySchema extends BaseModel {
   declare version: number
 }
 
+export class ChecklistScrapeApprovalSchema extends BaseModel {
+  static $columns = ['checklistId', 'id', 'requestedChecklistId'] as const
+  $columns = ChecklistScrapeApprovalSchema.$columns
+  @column()
+  declare checklistId: number
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare requestedChecklistId: number | null
+}
+
 export class ChecklistSchema extends BaseModel {
-  static $columns = ['categoryId', 'coverImagePath', 'createdAt', 'id', 'name', 'slug', 'status', 'subcategoryId', 'totalCards', 'type', 'updatedAt', 'version', 'year'] as const
+  static $columns = ['categoryId', 'coverImagePath', 'createdAt', 'id', 'name', 'scraperSourceUrl', 'slug', 'status', 'subcategoryId', 'totalCards', 'type', 'updatedAt', 'version', 'year'] as const
   $columns = ChecklistSchema.$columns
   @column()
   declare categoryId: number | null
@@ -124,6 +137,8 @@ export class ChecklistSchema extends BaseModel {
   declare id: number
   @column()
   declare name: string
+  @column()
+  declare scraperSourceUrl: string | null
   @column()
   declare slug: string | null
   @column()

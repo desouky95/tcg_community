@@ -7,6 +7,8 @@ The owner downloads a versioned export. This is an established capability; prese
 
 ## Requirements
 
+- Personal collection workbooks include quantities for active base cards. Archived quantities are retained in the collection.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - The shared collection service rejects entry updates when the collection has no owner or checklist.

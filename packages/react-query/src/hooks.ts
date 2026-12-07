@@ -313,7 +313,8 @@ export function useDeleteChecklist() {
   const { client } = useApiHooksContext();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => (await client.deleteChecklist(id)).data,
+    mutationFn: async (input: { id: string; version?: number }) =>
+      (await client.deleteChecklist(input.id, input.version)).data,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: queryKeys.checklists }),
   });
@@ -648,6 +649,7 @@ export function useScrapperList(requestOptions?: ApiRequestOptions) {
       getQueryKey(defaultQuery, requestOptions),
     ),
     queryFn: async () => (await client.getScrapperList(requestOptions)).data,
+    refetchInterval: 5000,
   });
 }
 

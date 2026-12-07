@@ -299,10 +299,10 @@ export function createApiClient(options: ApiClientOptions) {
         data,
         requestConfig(false, requestOptions),
       ),
-    deleteChecklist: (id: string, requestOptions?: ApiRequestOptions) =>
+    deleteChecklist: (id: string, expectedChecklistVersion?: number, requestOptions?: ApiRequestOptions) =>
       http.delete<APIResponse<Checklist>>(
         `/checklists/${id}`,
-        requestConfig(false, requestOptions),
+        requestConfig(false, requestOptions, undefined, { data: { expectedChecklistVersion } }),
       ),
     getCategories: (requestOptions?: ApiRequestOptions) => {
       return http.get<APIResponse<Category[]>>(
@@ -486,6 +486,11 @@ export function createApiClient(options: ApiClientOptions) {
         "/admin/scrapper/done",
         requestConfig(true, requestOptions),
       ),
+    approveScrape: (
+      job: string, key: string, data: { checklistId: number | null; expectedChecklistVersion?: number },
+    ) => http.post<APIResponse<{ checklistId: number }>>(
+      `/admin/scrapper/jobs/${encodeURIComponent(job)}/${encodeURIComponent(key)}/approve`, data,
+    ),
     startScrapperJob: (
       urls: string[],
       requestOptions?: ApiRequestOptions,

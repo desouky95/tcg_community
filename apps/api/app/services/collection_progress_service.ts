@@ -117,12 +117,24 @@ export async function findChecklist(id: string) {
 export async function findOwned(userId: number, checklistId: number) {
   return db.from('user_checklists').where({ user_id: userId, checklist_id: checklistId }).first()
 }
+export async function lockActiveChecklist(trx: TransactionClientContract, checklistId: number) {
+  const checklist = await Checklist.query({ client: trx })
+    .where('id', checklistId)
+    .forShare()
+    .first()
+  if (!checklist || checklist.status === 'archived')
+    throw new CollectionError(409, 'Checklist is no longer active')
+  return checklist
+}
+
 export async function startCollection(
   trx: TransactionClientContract,
   userId: number,
-  checklistId: number
+  checklistId: number,
+  requireNew = false
 ) {
-  await trx
+  await lockActiveChecklist(trx, checklistId)
+  const inserted = await trx
     .table('user_checklists')
     .insert({
       user_id: userId,
@@ -135,6 +147,9 @@ export async function startCollection(
     })
     .onConflict(['user_id', 'checklist_id'])
     .ignore()
+    .returning('id')
+  if (requireNew && !inserted.length)
+    throw new CollectionError(409, 'Collection changed; refresh and try again')
   return trx.from('user_checklists').where({ user_id: userId, checklist_id: checklistId }).first()
 }
 export async function lockCollection(
@@ -143,6 +158,7 @@ export async function lockCollection(
   checklistId: number,
   expectedVersion: number
 ) {
+  await lockActiveChecklist(trx, checklistId)
   const collection = await UserChecklist.query({ client: trx })
     .where({ userId, checklistId })
     .forUpdate()
@@ -180,6 +196,12 @@ export async function applyEntries(
     throw new CollectionError(422, 'Collection must have an owner and checklist')
   const cards = await Card.query({ client: trx })
     .where('checklist_id', collection.checklistId)
+    .whereNot('cards.status', 'archived')
+    .where((query) =>
+      query
+        .whereNull('baseCardId')
+        .orWhereHas('baseCard', (base) => base.whereNot('status', 'archived'))
+    )
     .whereIn(
       'id',
       entries.map((entry) => entry.cardId)
@@ -187,7 +209,7 @@ export async function applyEntries(
     .select('id', 'number')
 
   if (cards.length !== entries.length)
-    throw new CollectionError(422, 'All cards must belong to the checklist')
+    throw new CollectionError(409, 'One or more cards are no longer active. Refresh and try again.')
   const numbers = new Map(cards.map((card) => [card.id, card.number as string]))
   const wanted = quantityMapFromList(collection.missingList)
   const held = quantityMapFromList(collection.collectedList)
@@ -311,7 +333,8 @@ export async function recomputeForUser(trx: TransactionClientContract, userId: n
 export async function previewSpreadsheet(
   file: MultipartFile,
   checklistId: number,
-  treatEmptyAsMissing: boolean
+  treatEmptyAsMissing: boolean,
+  trx?: TransactionClientContract
 ) {
   if (!file.isValid || !file.tmpPath) throw new CollectionError(422, 'Upload a valid spreadsheet')
   let rows: unknown[][]
@@ -326,9 +349,10 @@ export async function previewSpreadsheet(
   } catch {
     throw new CollectionError(422, 'Could not read the spreadsheet')
   }
-  const cards = await db
+  const cards = await (trx ?? db)
     .from('cards')
     .where('checklist_id', checklistId)
+    .whereNot('status', 'archived')
     .whereNull('variant')
     .select('id', 'number')
   const byNumber = new Map(cards.map((card) => [String(card.number).trim().toLowerCase(), card]))
@@ -400,6 +424,7 @@ export async function importPreviewToken(
   userId: number,
   checklistId: number,
   version: number,
+  checklistVersion: number,
   emptyAsMissing: boolean
 ) {
   if (!file.tmpPath) throw new CollectionError(422, 'Upload a valid spreadsheet')
@@ -407,7 +432,7 @@ export async function importPreviewToken(
     .update(await readFile(file.tmpPath))
     .digest('hex')
   return createHmac('sha256', env.get('API_APP_KEY').release())
-    .update(`${userId}:${checklistId}:${version}:${emptyAsMissing}:${digest}`)
+    .update(`${userId}:${checklistId}:${version}:${checklistVersion}:${emptyAsMissing}:${digest}`)
     .digest('hex')
 }
 export function validPreviewToken(expected: string, actual: string) {

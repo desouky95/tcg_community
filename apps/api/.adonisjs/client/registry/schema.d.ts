@@ -21,6 +21,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<unknown>
     }
   }
+  'admin.scrappers.scrapped': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/admin/scrapper/done'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['scrapped']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['scrapped']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['scrapped']>>>
+    }
+  }
+  'admin.scrappers.start': {
+    methods: ["POST"]
+    pattern: '/api/v1/admin/scrapper/jobs'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/scraper').startScrapeJobValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/scraper').startScrapeJobValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['start']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['start']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['start']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'scrappers.approve': {
+    methods: ["POST"]
+    pattern: '/api/v1/admin/scrapper/jobs/:job/:key/approve'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { job: ParamValue; key: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['approve']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['approve']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['approve']>>>
+    }
+  }
   'catalogue.create_category': {
     methods: ["POST"]
     pattern: '/api/v1/categories'

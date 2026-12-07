@@ -10,6 +10,7 @@ export default () => {
       router
         .post('/jobs', [() => import('#controllers/scrappers_controller'), 'start'])
         .as('admin.scrappers.start')
+      router.post('/jobs/:job/:key/approve', [() => import('#controllers/scrappers_controller'), 'approve'])
     })
     .prefix('/admin/scrapper')
     .use(middleware.admin({ allowAdmin: true }))
