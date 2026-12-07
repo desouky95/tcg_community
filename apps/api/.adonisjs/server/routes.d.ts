@@ -5,6 +5,8 @@ type ParamValue = string | number | bigint | boolean
 export type ScannedRoutes = {
   ALL: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'admin.scrappers.scrapped': { paramsTuple?: []; params?: {} }
+    'admin.scrappers.start': { paramsTuple?: []; params?: {} }
     'auth.request_otp': { paramsTuple?: []; params?: {} }
     'auth.password_reset_request': { paramsTuple?: []; params?: {} }
     'auth.password_reset_confirm': { paramsTuple?: []; params?: {} }
@@ -17,13 +19,16 @@ export type ScannedRoutes = {
   }
   GET: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'admin.scrappers.scrapped': { paramsTuple?: []; params?: {} }
     'account.profile.show': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'admin.scrappers.scrapped': { paramsTuple?: []; params?: {} }
     'account.profile.show': { paramsTuple?: []; params?: {} }
   }
   POST: {
+    'admin.scrappers.start': { paramsTuple?: []; params?: {} }
     'auth.request_otp': { paramsTuple?: []; params?: {} }
     'auth.password_reset_request': { paramsTuple?: []; params?: {} }
     'auth.password_reset_confirm': { paramsTuple?: []; params?: {} }

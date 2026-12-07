@@ -7,6 +7,14 @@ export interface ApiDefinition {
       serve: typeof routes['drive.fs.serve']
     }
   }
+  admin: {
+    scrappers: {
+      scrapped: typeof routes['admin.scrappers.scrapped']
+      start: typeof routes['admin.scrappers.start']
+    }
+    blockUser: typeof routes['admin.block_user']
+    listUsers: typeof routes['admin.list_users']
+  }
   catalogue: {
     createCategory: typeof routes['catalogue.create_category']
     updateCategory: typeof routes['catalogue.update_category']
@@ -26,10 +34,6 @@ export interface ApiDefinition {
     cover: typeof routes['checklists.cover']
     show: typeof routes['checklists.show']
     download: typeof routes['checklists.download']
-  }
-  admin: {
-    blockUser: typeof routes['admin.block_user']
-    listUsers: typeof routes['admin.list_users']
   }
   auth: {
     csrf: typeof routes['auth.csrf']
