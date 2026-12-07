@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import type { Card } from "@tcg/api-contracts";
 import { Accordion, ToggleGroup, TrackerTile } from "@tcg/ui-web";
-import { groupCards, markerTypes, type CardGroup, type GroupBy } from "./collection.grouping";
+import { groupCards, markerTypes, type CardGroup, type GroupBy } from "@tcg/ui-web/lib";
 import { api } from "../../lib/api";
 
 const SAVE_DELAY = 600;
@@ -179,7 +179,7 @@ function useTileBudget(resetKey: string, total: number) {
 }
 
 /** Splits the tile budget across groups in print order, so batches fill the page from the top. */
-const budgetGroups = (groups: CardGroup[], budget: number) => {
+const budgetGroups = (groups: CardGroup<Card>[], budget: number) => {
   let left = budget;
   return groups.flatMap((group) => {
     if (left <= 0) return [];

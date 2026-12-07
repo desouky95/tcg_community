@@ -12,8 +12,10 @@ export type MissingCard = {
   availableQuantity: number;
   /** Checklist section from the card catalog, e.g. "Mexico" or "Stadiums". */
   section?: string | null;
+  /** Checklist card type, e.g. "Base" or "Insert". */
+  type?: string | null;
 };
-export type CardPage = { cards: MissingCard[]; total: number; page: number; limit: number };
+export type CardPage = { cards: MissingCard[]; total: number; page: number; limit: number; kind?: "sticker" | "card" };
 export type SelectedCard = { card: MissingCard; quantity: number };
 
 export type Selection = {

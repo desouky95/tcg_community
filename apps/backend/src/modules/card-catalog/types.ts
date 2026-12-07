@@ -7,6 +7,7 @@ export type CardCatalogModuleOptions = {
     id: string
     name: string
     year?: number | null
+    type?: "sticker" | "card" | null
     metadata?: Record<string, unknown> | null
   }
   

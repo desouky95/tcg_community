@@ -67,15 +67,24 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   let catalog: CardCatalogService | undefined;
   let checklistOrder = new Map<string, number>();
   let checklistSection = new Map<string, string>();
+  let checklistType = new Map<string, string>();
+  // Picks the storefront's default grouping; most missing lists are sticker albums.
+  let kind: "sticker" | "card" = "sticker";
   if (/^[1-9]\d*$/.test(collectionId)) {
     try {
       catalog = req.scope.resolve<CardCatalogService>(CARD_CATALOG_MODULE);
-      const { cards: checklistCards } = await catalog.getCollectionCards(collectionId);
+      const { collection, cards: checklistCards } = await catalog.getCollectionCards(collectionId);
+      if (collection?.type === "card") kind = "card";
       checklistOrder = new Map(checklistCards.map((card, index) => [card.id, index]));
       // Catalog uses "-" (and blanks) for "no section"; leave those to the storefront's fallback grouping.
       checklistSection = new Map(checklistCards.flatMap((card) => {
         const section = card.section?.trim();
         return section && section !== "-" ? [[card.id, section] as const] : [];
+      }));
+      // The catalog sends the checklist card type (base, insert, foil) as `rarity`.
+      checklistType = new Map(checklistCards.flatMap((card) => {
+        const type = card.rarity?.trim();
+        return type && type !== "-" ? [[card.id, type] as const] : [];
       }));
     } catch {
       // Keep cards available in number order if the checklist service is down.
@@ -155,10 +164,12 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       name: card.name,
       image: card.catalogCardId ? catalogImages.get(card.catalogCardId) ?? null : null,
       section: card.catalogCardId ? checklistSection.get(card.catalogCardId) ?? null : null,
+      type: card.catalogCardId ? checklistType.get(card.catalogCardId) ?? null : null,
       price: card.price,
       currencyCode: card.currencyCode,
       availableQuantity: card.availableQuantity,
     })),
+    kind,
     total: cards.length,
     page: album ? 1 : page,
     limit: album ? Math.max(1, cards.length) : limit,

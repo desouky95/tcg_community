@@ -1,7 +1,8 @@
 "use client";
 
 import { useDeferredValue, useEffect, useId, useMemo, useState } from "react";
-import { Button, Textarea } from "@tcg/ui-web";
+import { Button, Textarea, ToggleGroup } from "@tcg/ui-web";
+import { groupCards, type GroupBy } from "@tcg/ui-web/lib";
 import { Plus } from "lucide-react";
 import {
   cardsUrl,
@@ -20,8 +21,29 @@ type Resolved = PastedEntry<MissingCard> & { status: "ok" | "sold" | "missing" }
 
 /** Letters before the first digit: "MEX12x" -> "MEX", "CC-EU5" -> "CC-EU", "RJ" -> "RJ". */
 const prefixOf = (number: string) => /^\D*/.exec(number)![0];
-// Catalog sections first; the number prefix (MEX, RSA) only when a card has none.
-const groupOf = (card: MissingCard) => card.section || prefixOf(card.number) || "Other";
+type Kind = NonNullable<CardPage["kind"]>;
+const GROUP_BY_OPTIONS = [
+  { value: "auto", label: "Auto" },
+  { value: "section", label: "Section" },
+  { value: "type", label: "Type" },
+] as const satisfies readonly { value: GroupBy; label: string }[];
+// Same defaults as the collection tracker: sticker albums read by page (team), card sets by subset.
+const DEFAULT_GROUP_BY: Record<Kind, GroupBy> = { sticker: "section", card: "type" };
+const LABELS = { noSection: "Other", mainSet: "Main set" };
+
+/** "Group by" choice, remembered in this browser per kind; only rendered client-side after cards load. */
+function useGroupBy(kind: Kind) {
+  const storageKey = `missing-list-group-by:${kind}`;
+  const [mode, setMode] = useState<GroupBy>(() => {
+    const stored = localStorage.getItem(storageKey);
+    return GROUP_BY_OPTIONS.find((option) => option.value === stored)?.value ?? DEFAULT_GROUP_BY[kind];
+  });
+  const choose = (value: GroupBy) => {
+    setMode(value);
+    localStorage.setItem(storageKey, value);
+  };
+  return [mode, choose] as const;
+}
 
 /** Most common prefix in a group; tiles drop it ("MEX12x" -> "12x") and keep other numbers whole ("CC-EU5"). */
 function mainPrefix(cards: MissingCard[]) {
@@ -35,17 +57,17 @@ function mainPrefix(cards: MissingCard[]) {
 const tileLabel = (number: string, prefix: string) =>
   prefix && number.startsWith(prefix) && /\d/.test(number.charAt(prefix.length)) ? number.slice(prefix.length) : number;
 
-function Album({ cards, selection }: { cards: MissingCard[]; selection: Selection }) {
+function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; selection: Selection }) {
+  const [mode, setMode] = useGroupBy(kind);
   const groups = useMemo(() => {
-    const map = new Map<string, MissingCard[]>();
-    for (const card of cards) {
-      const key = groupOf(card);
-      map.set(key, [...(map.get(key) ?? []), card]);
-    }
-    // A set with no sections and no number prefixes is one plain list.
-    const single = map.size === 1 && map.has("Other");
-    return [...map.entries()].map(([group, groupCards]) => [single ? "All stickers" : group, groupCards, mainPrefix(groupCards)] as const);
-  }, [cards]);
+    // Cards arrive in checklist order; the number prefix (MEX, RSA) stands in for a missing section.
+    const ordered = cards.map((card, order) => ({ ...card, order, section: card.section || prefixOf(card.number) || null }));
+    // Large sets come back with section sub-groups; the album shows them as flat headings.
+    const flat = groupCards(ordered, mode, LABELS).flatMap((group) =>
+      group.sub ? group.sub.map((sub) => ({ ...sub, label: `${group.label} · ${sub.label}` })) : [group],
+    );
+    return flat.map((group) => ({ ...group, label: flat.length === 1 ? `All ${kind}s` : group.label, prefix: mainPrefix(group.cards) }));
+  }, [cards, kind, mode]);
 
   return (
     <section aria-labelledby="album-heading" className="mt-10">
@@ -54,16 +76,29 @@ function Album({ cards, selection }: { cards: MissingCard[]; selection: Selectio
           <h2 id="album-heading" className="font-display text-xl font-semibold">Browse the album</h2>
           <p className="mt-1 text-sm text-primary-400">Tap a number to pick it. Set quantities in your selection.</p>
         </div>
+        <ToggleGroup.Root
+          type="single"
+          value={mode}
+          onValueChange={(next) => next && setMode(next as GroupBy)}
+          aria-label="Group stickers by"
+          className="inline-flex rounded-md border border-wax-line bg-white p-1"
+        >
+          {GROUP_BY_OPTIONS.map((option) => (
+            <ToggleGroup.Item key={option.value} value={option.value} className="min-h-9 px-2.5 text-xs whitespace-nowrap data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">
+              {option.label}
+            </ToggleGroup.Item>
+          ))}
+        </ToggleGroup.Root>
         <ul className="flex gap-4 text-xs text-primary-400" aria-label="Legend">
           <li className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-primary-500 ring-2 ring-signature-lime-500" />Picked</li>
           <li className="flex items-center gap-1.5"><span className="size-3.5 rounded border border-wax-line bg-white" />Available</li>
           <li className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-paper-200" />Sold out</li>
         </ul>
       </div>
-      {groups.map(([group, groupCards, prefix]) => {
+      {groups.map(({ key, label: group, cards: groupCards, prefix }) => {
         const picked = groupCards.filter((card) => selection.selected[card.variantId]).length;
         return (
-          <div key={group} className="mt-6">
+          <div key={key} className="mt-6">
             <h3 className="mb-2 flex items-baseline gap-2">
               <span className="font-display font-semibold">{group}</span>
               <span className="text-sm text-primary-400">{prefix && `${prefix} · `}{plural(groupCards.length, "sticker")}{picked ? ` · ${picked} picked` : ""}</span>
@@ -113,6 +148,7 @@ export function MissingListNumbers({ productId, selection }: { productId: string
   const inputId = useId();
   const [text, setText] = useState("");
   const [cards, setCards] = useState<MissingCard[] | null>(null);
+  const [kind, setKind] = useState<Kind>("sticker");
   const [loadError, setLoadError] = useState("");
   const [refresh, setRefresh] = useState(0);
   const deferredText = useDeferredValue(text);
@@ -123,7 +159,9 @@ export function MissingListNumbers({ productId, selection }: { productId: string
     fetch(cardsUrl(productId, { album: "1" }), { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error();
-        setCards(((await response.json()) as CardPage).cards);
+        const page = (await response.json()) as CardPage;
+        setKind(page.kind ?? "sticker");
+        setCards(page.cards);
       })
       .catch(() => {
         if (!controller.signal.aborted) setLoadError("The sticker list is temporarily unavailable. Please try again.");
@@ -208,7 +246,7 @@ export function MissingListNumbers({ productId, selection }: { productId: string
           </>
         )}
       </section>
-      {cards && <Album cards={cards} selection={selection} />}
+      {cards && <Album cards={cards} kind={kind} selection={selection} />}
     </div>
   );
 }
