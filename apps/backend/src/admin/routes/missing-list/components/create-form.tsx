@@ -1,81 +1,69 @@
-import {
-  Button,
-  Container,
-  Heading,
-  Input,
-  Label,
-  Select,
-  Text,
-  toast,
-} from "@medusajs/ui";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { Spinner } from "@medusajs/icons";
+import { Button, Container, Heading, Input, Label, Select, Text, toast } from "@medusajs/ui";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { sdk } from "../../../lib/client";
-import { CardEditor } from "./card-editor";
-import { cardErrors, parseCsv, type DraftCard } from "./csv";
+import { CardTable } from "./card-table";
+import { CollectionPicker, type Collection } from "./collection-picker";
+import { cardErrors, downloadCsv, parseCsv, type DraftCard } from "./csv";
+import { useUnsavedGuard } from "./use-unsaved-guard";
 
-type Collection = { id: string; name: string; year?: number };
 type CatalogCard = { id: string; number: string; name: string };
-export function CreateForm({ source }: { source: "external" | "csv" }) {
+type Source = "external" | "csv";
+
+const TEMPLATE = "number,name,section,type,price,quantity\n1,Example card,,,10.00,1\n";
+
+async function fetchCollectionCards(id: string): Promise<DraftCard[]> {
+  const all: CatalogCard[] = [];
+  let current = 1;
+  let total = Infinity;
+  while (all.length < total) {
+    const result = await sdk.client.fetch<{ cards: CatalogCard[]; total: number }>(
+      `/admin/card-catalog/collections/${encodeURIComponent(id)}?page=${current}&limit=100`,
+    );
+    if (!result.cards.length) break;
+    all.push(...result.cards);
+    total = result.total;
+    current++;
+  }
+  if (all.length !== total) throw new Error("Could not load every card in the collection");
+  return all.map((c) => ({ ...c, key: c.id, price: "", quantity: "0", active: false }));
+}
+
+function blockersFor(form: { title: string; location: string; cards: DraftCard[]; invalid: number; external: boolean }) {
+  const { title, location, cards, invalid, external } = form;
+  return [
+    !title.trim() && "enter a product title",
+    !location && "choose a stock location",
+    !cards.length && (external ? "choose a collection" : "upload a CSV file"),
+    invalid > 0 && `fix ${invalid} card${invalid === 1 ? "" : "s"} that need attention`,
+  ].filter(Boolean) as string[];
+}
+
+export function CreateForm({ source }: { source: Source }) {
+  const external = source === "external";
+  const navigate = useNavigate();
+  const client = useQueryClient();
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
   const [defaultPrice, setDefaultPrice] = useState("");
   const [cards, setCards] = useState<DraftCard[]>([]);
-  const [selected, setSelected] = useState("");
-  const [loaded, setLoaded] = useState("");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [fileError, setFileError] = useState("");
-  const [created, setCreated] = useState("");
-  const locations = useQuery({
-    queryKey: ["missing-list-locations"],
-    queryFn: () => sdk.admin.stockLocation.list({ limit: 100 }),
-  });
-  const collections = useQuery({
-    queryKey: ["missing-list-catalog", search, page],
-    enabled: source === "external",
-    queryFn: () =>
-      sdk.client.fetch<{ collections: Collection[]; total: number }>(
-        `/store/card-catalog/collections?${new URLSearchParams({ search, page: String(page) })}`,
-      ),
-  });
+  const [collection, setCollection] = useState<Collection | null>(null);
+  const allow = useUnsavedGuard(cards.length > 0 || !!title.trim());
+
   const loadCards = useMutation({
-    mutationFn: async (id: string) => {
-      const all: CatalogCard[] = [];
-      let current = 1;
-      let total = Infinity;
-      while (all.length < total) {
-        const result = await sdk.client.fetch<{
-          cards: CatalogCard[];
-          total: number;
-        }>(
-          `/store/card-catalog/collections/${encodeURIComponent(id)}?page=${current}&limit=100`,
-        );
-        if (!result.cards.length) break;
-        all.push(...result.cards);
-        total = result.total;
-        current++;
-      }
-      if (all.length !== total)
-        throw new Error("Could not load every card in the collection");
-      return all;
+    mutationFn: fetchCollectionCards,
+    onSuccess: setCards,
+    onError: (e) => {
+      setCollection(null);
+      toast.error(e.message);
     },
-    onSuccess: (data, id) => {
-      setLoaded(id);
-      setCards(
-        data.map((c) => ({
-          ...c,
-          key: c.id,
-          price: "",
-          quantity: "0",
-          active: false,
-        })),
-      );
-    },
-    onError: (e) => toast.error(e.message),
   });
-  const errors = cardErrors(cards, defaultPrice, source === "external");
+
+  const errors = cardErrors(cards, defaultPrice, external);
+  const blockers = blockersFor({ title, location, cards, invalid: errors.filter(Boolean).length, external });
+
   const create = useMutation({
     mutationFn: () =>
       sdk.client.fetch<{ product: { id: string } }>("/admin/missing-lists", {
@@ -83,7 +71,7 @@ export function CreateForm({ source }: { source: "external" | "csv" }) {
         body: {
           title: title.trim(),
           location_id: location,
-          ...(source === "external" ? { collection_id: loaded } : {}),
+          ...(collection ? { collection_id: collection.id } : {}),
           cards: cards.map((c) => ({
             ...(c.id ? { id: c.id } : {}),
             number: c.number,
@@ -94,159 +82,222 @@ export function CreateForm({ source }: { source: "external" | "csv" }) {
           })),
         },
       }),
-    onSuccess: (result) => setCreated(result.product.id),
+    onSuccess: async (result) => {
+      await client.invalidateQueries({ queryKey: ["missing-lists"] });
+      toast.success("Draft product created");
+      allow();
+      navigate(`/missing-list/${result.product.id}`);
+    },
     onError: (e) => toast.error(e.message),
   });
-  if (created)
-    return (
-      <Container className="grid gap-3">
-        <Heading>Draft product created</Heading>
-        <Link
-          className="text-ui-fg-interactive"
-          to={`/missing-list/${created}`}
-        >
-          Manage cards
-        </Link>
-        <Link className="text-ui-fg-interactive" to={`/products/${created}`}>
-          Open product
-        </Link>
-      </Container>
-    );
-  const download = () => {
-    const url = URL.createObjectURL(
-      new Blob(["number,name,price,quantity\n1,Example card,10.00,1\n"], {
-        type: "text/csv;charset=utf-8",
-      }),
-    );
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "missing-list-template.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+
   return (
-    <Container className="grid gap-4 p-6">
-      <Link to="/missing-list">← Missing List</Link>
-      <Heading level="h1">
-        {source === "external" ? "Create from collection" : "Import CSV"}
-      </Heading>
-      {source === "external" ? (
-        <section className="grid gap-3">
-          <Label htmlFor="search">Search collections</Label>
-          <Input
-            id="search"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-          {collections.isLoading ? (
-            <Text>Loading collections…</Text>
-          ) : collections.error ? (
-            <Text role="alert">{collections.error.message}</Text>
-          ) : (
-            <>
-              <Select
-                value={selected}
-                onValueChange={(value) => {
-                  setSelected(value);
-                  setLoaded("");
-                  setCards([]);
-                }}
-              >
-                <Select.Trigger>
-                  <Select.Value placeholder="Choose a collection" />
-                </Select.Trigger>
-                <Select.Content>
-                  {collections.data?.collections.map((c) => (
-                    <Select.Item key={c.id} value={c.id}>
-                      {c.name}
-                      {c.year ? ` (${c.year})` : ""}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select>
-              <div className="flex gap-2">
-                <Button
-                  size="small"
-                  variant="secondary"
-                  disabled={page === 1}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous
-                </Button>
-                <Text>Page {page}</Text>
-                <Button
-                  size="small"
-                  variant="secondary"
-                  disabled={page * 50 >= (collections.data?.total || 0)}
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-              <Button
-                size="small"
-                disabled={!selected || loadCards.isPending}
-                isLoading={loadCards.isPending}
-                onClick={() => loadCards.mutate(selected)}
-              >
-                Load cards
-              </Button>
-            </>
-          )}
-        </section>
+    <Container className="divide-y p-0">
+      <FormHeader external={external} />
+      {external ? (
+        <CollectionSource
+          collection={collection}
+          count={cards.length}
+          loading={loadCards.isPending}
+          onSelect={(c) => {
+            setCollection(c);
+            setCards([]);
+            loadCards.mutate(c.id);
+          }}
+        />
       ) : (
-        <section className="grid gap-3">
-          <Button size="small" variant="secondary" onClick={download}>
-            Download CSV template
-          </Button>
-          <Label htmlFor="csv">CSV file</Label>
-          <Input
-            id="csv"
-            type="file"
-            accept=".csv,text/csv"
-            onChange={async (e) => {
-              setFileError("");
-              setCards([]);
-              const file = e.target.files?.[0];
-              if (!file) return;
-              try {
-                const parsed = parseCsv(await file.text());
-                console.log(parsed);
-                setCards(parsed);
-              } catch (error) {
-                setFileError(
-                  error instanceof Error
-                    ? error.message
-                    : "Unable to read file",
-                );
-              }
-            }}
-          />
-          {fileError && (
-            <Text role="alert" className="text-ui-fg-error">
-              {fileError}
-            </Text>
-          )}
-        </section>
+        <CsvSource onCards={setCards} />
       )}
-      <Label htmlFor="title">Product title</Label>
-      <Input
-        id="title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
+      <DetailsSection
+        external={external}
+        title={title}
+        onTitle={setTitle}
+        location={location}
+        onLocation={setLocation}
+        defaultPrice={defaultPrice}
+        onDefaultPrice={setDefaultPrice}
       />
-      <Label>Stock location</Label>
-      {locations.isLoading ? (
-        <Text>Loading locations…</Text>
-      ) : locations.error ? (
-        <Text role="alert">{locations.error.message}</Text>
+      <section aria-labelledby="cards-heading" className="grid gap-3 px-6 py-4">
+        <Heading level="h2" id="cards-heading">
+          Cards
+        </Heading>
+        {cards.length ? (
+          <CardTable cards={cards} errors={errors} onChange={setCards} editableIdentity={!external} defaultPrice={defaultPrice} />
+        ) : (
+          <Text size="small" className="text-ui-fg-subtle">
+            {external ? "Choose a collection to list its cards here." : "Upload a CSV file to list its cards here."}
+          </Text>
+        )}
+      </section>
+      <CreateFooter blockers={blockers} pending={create.isPending} onCreate={() => create.mutate()} />
+    </Container>
+  );
+}
+
+function FormHeader({ external }: { external: boolean }) {
+  return (
+    <div className="px-6 py-4">
+      <Heading level="h1">{external ? "Create from collection" : "Import CSV"}</Heading>
+      <Text size="small" className="text-ui-fg-subtle">
+        {external
+          ? "Load a card collection, set prices and stock, then save it as a draft product."
+          : "Upload a card list, review prices and stock, then save it as a draft product."}
+      </Text>
+    </div>
+  );
+}
+
+function CollectionSource(props: {
+  collection: Collection | null;
+  count: number;
+  loading: boolean;
+  onSelect: (collection: Collection) => void;
+}) {
+  const { collection, count, loading, onSelect } = props;
+  return (
+    <section aria-labelledby="source-heading" className="grid gap-3 px-6 py-4">
+      <Heading level="h2" id="source-heading">
+        Collection
+      </Heading>
+      <div className="flex flex-wrap items-center gap-3">
+        <CollectionPicker disabled={loading} onSelect={onSelect} />
+        {loading ? (
+          <Text size="small" className="flex items-center gap-2 text-ui-fg-subtle">
+            <Spinner className="animate-spin text-ui-fg-subtle" aria-hidden /> Loading cards from {collection?.name}…
+          </Text>
+        ) : collection ? (
+          <Text size="small" weight="plus">
+            {collection.name}
+            {collection.year ? ` (${collection.year})` : ""} · {count} cards
+          </Text>
+        ) : (
+          <Text size="small" className="text-ui-fg-subtle">
+            No collection chosen yet.
+          </Text>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function CsvSource({ onCards }: { onCards: (cards: DraftCard[]) => void }) {
+  const [fileError, setFileError] = useState("");
+
+  async function readCsv(event: React.ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    setFileError("");
+    onCards([]);
+    if (!file) return;
+    try {
+      onCards(parseCsv(await file.text()));
+    } catch (error) {
+      setFileError(error instanceof Error ? error.message : "Unable to read file");
+    } finally {
+      input.value = ""; // allow re-selecting the same file after fixing it
+    }
+  }
+
+  return (
+    <section aria-labelledby="source-heading" className="grid gap-3 px-6 py-4">
+      <Heading level="h2" id="source-heading">
+        CSV file
+      </Heading>
+      <Text size="small" className="text-ui-fg-subtle">
+        Columns: number, name, price, quantity. Section and type are optional and are not imported. Header names
+        are not case-sensitive.
+      </Text>
+      <div className="flex flex-wrap items-center gap-3">
+        <Input
+          id="csv"
+          type="file"
+          accept=".csv,text/csv"
+          aria-label="CSV file"
+          aria-invalid={!!fileError}
+          aria-describedby={fileError ? "csv-error" : undefined}
+          className="max-w-sm"
+          onChange={readCsv}
+        />
+        <Button size="small" variant="secondary" onClick={() => downloadCsv(TEMPLATE, "missing-list-template.csv")}>
+          Download template
+        </Button>
+      </div>
+      {fileError && (
+        <Text id="csv-error" size="small" role="alert" className="text-ui-fg-error">
+          {fileError}
+        </Text>
+      )}
+    </section>
+  );
+}
+
+function DetailsSection(props: {
+  external: boolean;
+  title: string;
+  onTitle: (value: string) => void;
+  location: string;
+  onLocation: (value: string) => void;
+  defaultPrice: string;
+  onDefaultPrice: (value: string) => void;
+}) {
+  const { external, title, onTitle, location, onLocation, defaultPrice, onDefaultPrice } = props;
+  return (
+    <section aria-labelledby="details-heading" className="grid gap-3 px-6 py-4">
+      <Heading level="h2" id="details-heading">
+        Product details
+      </Heading>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-1.5">
+          <Label htmlFor="title" size="small" weight="plus">
+            Product title
+          </Label>
+          <Input id="title" size="small" value={title} onChange={(e) => onTitle(e.target.value)} />
+        </div>
+        <LocationField value={location} onChange={onLocation} />
+        {external && (
+          <div className="grid gap-1.5">
+            <Label htmlFor="default-price" size="small" weight="plus">
+              Default price (EGP)
+            </Label>
+            <Input
+              id="default-price"
+              size="small"
+              type="number"
+              min="0.01"
+              step="0.01"
+              inputMode="decimal"
+              aria-describedby="default-price-hint"
+              value={defaultPrice}
+              onChange={(e) => onDefaultPrice(e.target.value)}
+            />
+            <Text id="default-price-hint" size="xsmall" className="text-ui-fg-muted">
+              Used for any card left without a price.
+            </Text>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function LocationField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const locations = useQuery({
+    queryKey: ["missing-list-locations"],
+    queryFn: () => sdk.admin.stockLocation.list({ limit: 100 }),
+  });
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor="location" size="small" weight="plus">
+        Stock location
+      </Label>
+      {locations.error ? (
+        <Text size="small" role="alert" className="text-ui-fg-error">
+          {locations.error.message}
+        </Text>
       ) : (
-        <Select value={location} onValueChange={setLocation}>
-          <Select.Trigger>
-            <Select.Value placeholder="Choose a location" />
+        <Select size="small" value={value} onValueChange={onChange} disabled={locations.isLoading}>
+          <Select.Trigger id="location">
+            <Select.Value placeholder={locations.isLoading ? "Loading locations…" : "Choose a location"} />
           </Select.Trigger>
           <Select.Content>
             {locations.data?.stock_locations.map((l) => (
@@ -257,41 +308,27 @@ export function CreateForm({ source }: { source: "external" | "csv" }) {
           </Select.Content>
         </Select>
       )}
-      {source === "external" && (
-        <>
-          <Label htmlFor="default-price">Default price (EGP)</Label>
-          <Input
-            id="default-price"
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={defaultPrice}
-            onChange={(e) => setDefaultPrice(e.target.value)}
-          />
-          <Text size="small">A blank card price uses this value.</Text>
-        </>
+    </div>
+  );
+}
+
+function CreateFooter({ blockers, pending, onCreate }: { blockers: string[]; pending: boolean; onCreate: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-3 px-6 py-4">
+      {blockers.length > 0 && (
+        <Text id="create-blockers" size="small" className="text-ui-fg-subtle" aria-live="polite">
+          To create the draft, {blockers.join(", ")}.
+        </Text>
       )}
-      <Heading level="h2">Cards ({cards.length})</Heading>
-      <CardEditor
-        cards={cards}
-        errors={errors}
-        onChange={setCards}
-        editableIdentity={source === "csv"}
-      />
       <Button
-        disabled={
-          create.isPending ||
-          !title.trim() ||
-          !location ||
-          !cards.length ||
-          errors.some(Boolean) ||
-          (source === "external" && !loaded)
-        }
-        isLoading={create.isPending}
-        onClick={() => create.mutate()}
+        size="small"
+        disabled={pending || blockers.length > 0}
+        aria-describedby={blockers.length ? "create-blockers" : undefined}
+        isLoading={pending}
+        onClick={onCreate}
       >
         Create draft product
       </Button>
-    </Container>
+    </div>
   );
 }

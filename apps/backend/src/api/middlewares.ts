@@ -134,16 +134,6 @@ export default defineMiddlewares({
       ],
     },
     {
-      matcher: "/store/card-catalog/collections",
-      method: "GET",
-      middlewares: [authenticate("user", ["session", "bearer", "api-key"])],
-    },
-    {
-      matcher: "/store/card-catalog/collections/:id",
-      method: "GET",
-      middlewares: [authenticate("user", ["session", "bearer", "api-key"])],
-    },
-    {
       matcher: "/admin/missing-lists",
       method: "POST",
       bodyParser: { sizeLimit: "2mb" },

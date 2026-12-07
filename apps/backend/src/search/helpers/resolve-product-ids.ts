@@ -3,6 +3,23 @@ import type { graphSeed } from '@medusajs/framework/utils'
 type SearchContext = Parameters<NonNullable<Parameters<typeof graphSeed>[0]['transform']>>[1];
 
 const RESOLVE_BATCH_SIZE = 200;
+// How long a reindex waits so that a burst of events for one product becomes a single read.
+const COALESCE_MS = 2000;
+const queued = new Set<string>();
+
+/**
+ * A bulk create (e.g. a missing list) emits one variant event per card; re-reading the whole product
+ * for each of them at once runs the process out of memory. The first event for a product waits briefly
+ * and reindexes it; events arriving meanwhile are dropped, because that reindex reads after they happened.
+ */
+async function coalesce(ids: string[]): Promise<string[]> {
+  const fresh = [...new Set(ids)].filter((id) => !queued.has(id));
+  if (!fresh.length) return [];
+  fresh.forEach((id) => queued.add(id));
+  await new Promise((resolve) => setTimeout(resolve, COALESCE_MS));
+  fresh.forEach((id) => queued.delete(id));
+  return fresh;
+}
 
 // Core emits either a single `{ id }` or a batch of them.
 function payloadIds(data: unknown): string[] {
@@ -72,6 +89,15 @@ async function productIdsInSalesChannels(
  * the products behind it.
  */
 export async function resolveProductIds(
+  event: { name: string; data: unknown },
+  context: SearchContext,
+): Promise<string[]> {
+  const ids = await eventProductIds(event, context);
+  // A delete removes documents without reading, so it is never merged into a pending reindex.
+  return event.name === "product.deleted" ? ids : coalesce(ids);
+}
+
+async function eventProductIds(
   event: { name: string; data: unknown },
   { container: { query } }: SearchContext,
 ): Promise<string[]> {

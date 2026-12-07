@@ -19,6 +19,7 @@ const PRODUCT_GRAPH_FIELDS = [
   "thumbnail",
   "status",
   "created_at",
+  "metadata",
   "sales_channels.id",
   "categories.name",
   "collection.title",
@@ -39,6 +40,7 @@ type ProductRow = {
   status?: string | null;
   created_at?: string | Date | null;
   deleted_at?: string | Date | null;
+  metadata?: Record<string, unknown> | null;
   sales_channels?: ({ id?: string | null } | null)[] | null;
   categories?: ({ name?: string | null } | null)[] | null;
   tags?: ({ value?: string | null } | null)[] | null;
@@ -113,7 +115,9 @@ function toDocument(
     collection: product.collection?.title?.trim() || null,
     product_type: product.type?.value?.trim() || null,
     attributes: toAttributeValues(product.product_attribute_values),
-    option_values: toOptionValues(product.options),
+    // A missing list has one option value per card (catalog IDs), which are meaningless to shoppers and bloat the document.
+    option_values:
+      product.metadata?.type === "missing_list" ? [] : toOptionValues(product.options),
     ...toProductPricing(pricing),
   };
 }

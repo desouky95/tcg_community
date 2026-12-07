@@ -1,18 +1,123 @@
-import { defineRouteConfig } from '@medusajs/admin-sdk'
-import { Button, Container, Heading, Text } from '@medusajs/ui'
-import { ListCheckbox } from '@medusajs/icons'
-import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { sdk } from '../../lib/client'
+import { defineRouteConfig } from "@medusajs/admin-sdk";
+import { ListCheckbox } from "@medusajs/icons";
+import {
+  Button,
+  Container,
+  createDataTableColumnHelper,
+  DataTable,
+  type DataTablePaginationState,
+  Heading,
+  StatusBadge,
+  Text,
+  useDataTable,
+} from "@medusajs/ui";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { sdk } from "../../lib/client";
 
-const MissingListProductPage = () => {
-  const [page, setPage] = useState(0)
-  const products = useQuery({ queryKey: ['missing-list-products', page], queryFn: () => sdk.admin.product.list({ limit: 50, offset: page * 50, fields: 'id,title,metadata' }) })
-  return <Container className="grid gap-4 p-6"><Heading level="h1">Missing list products</Heading><div className="flex gap-3"><Link to="/missing-list/external"><Button size="small">Create from collection</Button></Link><Link to="/missing-list/import"><Button size="small" variant="secondary">Import CSV</Button></Link></div>
-    <Heading level="h2">Manage products</Heading>
-    {products.isLoading ? <Text>Loading products…</Text> : products.error ? <Text role="alert">{products.error.message}</Text> : <><div className="grid gap-2">{products.data?.products.filter(p => p.metadata?.type === 'missing_list').map(p => <Link key={p.id} to={`/missing-list/${p.id}`} className="text-ui-fg-interactive">{p.title}</Link>)}</div><div className="flex items-center gap-3"><Button size="small" variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button><Text>Product page {page + 1}</Text><Button size="small" variant="secondary" disabled={(page + 1) * 50 >= (products.data?.count ?? 0)} onClick={() => setPage(page + 1)}>Next</Button></div><Text size="small" className="text-ui-fg-subtle">Pages contain all products; only missing lists are shown.</Text></>}
-  </Container>
-}
-export const config = defineRouteConfig({ label: 'Missing List Product', icon: ListCheckbox })
-export default MissingListProductPage
+type MissingList = {
+  id: string;
+  title: string;
+  status: string;
+  created_at: string;
+  metadata: { catalog_collection_name?: string | null } | null;
+};
+
+const PAGE_SIZE = 20;
+const helper = createDataTableColumnHelper<MissingList>();
+const columns = [
+  helper.accessor("title", { header: "Title" }),
+  helper.display({
+    id: "source",
+    header: "Source",
+    cell: ({ row }) => row.original.metadata?.catalog_collection_name ?? "CSV import",
+  }),
+  helper.accessor("status", {
+    header: "Status",
+    cell: ({ getValue }) => (
+      <StatusBadge color={getValue() === "published" ? "green" : "grey"}>
+        {getValue() === "published" ? "Published" : "Draft"}
+      </StatusBadge>
+    ),
+  }),
+  helper.accessor("created_at", {
+    header: "Created",
+    cell: ({ getValue }) => <span className="tabular-nums">{new Date(getValue()).toLocaleDateString()}</span>,
+  }),
+];
+
+const MissingListsPage = () => {
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const [pagination, setPagination] = useState<DataTablePaginationState>({ pageIndex: 0, pageSize: PAGE_SIZE });
+  const lists = useQuery({
+    queryKey: ["missing-lists", search, pagination.pageIndex],
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      sdk.client.fetch<{ products: MissingList[]; count: number }>("/admin/missing-lists", {
+        query: { q: search || undefined, limit: PAGE_SIZE, offset: pagination.pageIndex * PAGE_SIZE },
+      }),
+  });
+  const table = useDataTable({
+    data: lists.data?.products ?? [],
+    columns,
+    getRowId: (p) => p.id,
+    rowCount: lists.data?.count ?? 0,
+    isLoading: lists.isLoading,
+    search: {
+      state: search,
+      debounce: 300,
+      onSearchChange: (value) => {
+        setSearch(value);
+        setPagination((p) => ({ ...p, pageIndex: 0 }));
+      },
+    },
+    pagination: { state: pagination, onPaginationChange: setPagination },
+    // Medusa UI passes the table row here despite its `TData` type.
+    onRowClick: (_, row) => navigate(`/missing-list/${(row as unknown as { original: MissingList }).original.id}`),
+  });
+
+  return (
+    <Container className="divide-y p-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <div>
+          <Heading level="h1">Missing lists</Heading>
+          <Text size="small" className="text-ui-fg-subtle">
+            Draft products built from a card collection or a CSV file.
+          </Text>
+        </div>
+        <div className="flex gap-2">
+          <Button size="small" variant="secondary" asChild>
+            <Link to="/missing-list/import">Import CSV</Link>
+          </Button>
+          <Button size="small" asChild>
+            <Link to="/missing-list/external">Create from collection</Link>
+          </Button>
+        </div>
+      </div>
+      {lists.error ? (
+        <Text size="small" role="alert" className="px-6 py-4 text-ui-fg-error">
+          {lists.error.message}
+        </Text>
+      ) : (
+        <DataTable instance={table}>
+          <DataTable.Toolbar>
+            <DataTable.Search placeholder="Search by title" />
+          </DataTable.Toolbar>
+          <DataTable.Table
+            emptyState={{
+              empty: { heading: "No missing lists yet", description: "Create one from a collection or import a CSV." },
+              filtered: { heading: "No matches", description: "Try a different title." },
+            }}
+          />
+          <DataTable.Pagination />
+        </DataTable>
+      )}
+    </Container>
+  );
+};
+
+export const handle = { breadcrumb: () => "Missing lists" };
+export const config = defineRouteConfig({ label: "Missing lists", icon: ListCheckbox });
+export default MissingListsPage;

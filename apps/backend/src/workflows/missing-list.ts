@@ -12,7 +12,7 @@ const prepare = createStep("prepare", async (input: CreateMissingList, { contain
   const query = container.resolve<SearchTypes.SearchIngestionContext['container']['query']>(ContainerRegistrationKeys.QUERY)
   const { data: locations } = await query.graph({ entity: "stock_location", fields: ["id"], filters: { id: input.location_id } })
   if (!locations.length) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Stock location not found")
-  let cards = input.cards.map(c => input.collection_id ? c : { ...c, id: undefined })
+  let cards: (CreateMissingList['cards'][number] & { section?: string | null; type?: string | null })[] = input.cards.map(c => input.collection_id ? c : { ...c, id: undefined })
   let collectionName: string | undefined
   if (input.collection_id) {
     const catalog = container.resolve<CardCatalogService>(CARD_CATALOG_MODULE)
@@ -20,7 +20,7 @@ const prepare = createStep("prepare", async (input: CreateMissingList, { contain
     const byId = new Map(catalogCards.map(c => [c.id, c]))
     if (keys.some(id => !byId.has(id!) || byId.get(id!)!.collection_id !== input.collection_id)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "A card is missing or belongs to another collection")
     collectionName = collection.name
-    cards = cards.map(c => ({ ...c, number: byId.get(c.id!)!.number, name: byId.get(c.id!)!.name }))
+    cards = cards.map(c => { const card = byId.get(c.id!)!; return { ...c, number: card.number, name: card.name, section: card.section ?? null, type: card.rarity ?? null } })
   }
   return new StepResponse({ ...input, cards, collectionName })
 })
@@ -41,7 +41,7 @@ export const createMissingListWorkflow = createWorkflow("create-missing-list", f
     title: prepared.title, status: ProductStatus.DRAFT,
     metadata: { type: "missing_list", location_id: prepared.location_id, catalog_collection_id: prepared.collection_id ?? null, catalog_collection_name: prepared.collectionName ?? null },
     options: [{ title: "Card", values: prepared.cards.map((c, i) => c.id ?? String(i + 1)) }],
-    variants: prepared.cards.map((c, i) => ({ title: `${c.number} — ${c.name}`, options: { Card: c.id ?? String(i + 1) }, prices: [{ currency_code: "egp", amount: c.price }], manage_inventory: true, allow_backorder: false, metadata: { card_number: c.number, card_name: c.name, catalog_card_id: c.id ?? null, active: c.active, quantity: c.quantity, price: c.price } })),
+    variants: prepared.cards.map((c, i) => ({ title: `${c.number} — ${c.name}`, options: { Card: c.id ?? String(i + 1) }, prices: [{ currency_code: "egp", amount: c.price }], manage_inventory: true, allow_backorder: false, metadata: { card_number: c.number, card_name: c.name, catalog_card_id: c.id ?? null, card_section: c.section ?? null, card_type: c.type ?? null, active: c.active, quantity: c.quantity, price: c.price } })),
   }] }))
   const products = createProductsWorkflow.runAsStep({ input: productInput })
   const ids = transform({ products, prepared }, ({ products, prepared }) => ({ productId: products[0].id, locationId: prepared.location_id }))

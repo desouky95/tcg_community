@@ -19,3 +19,8 @@ export const UpdateMissingListSchema = z.object({
   cards: z.array(z.object({ id: z.string().min(1), price: card.shape.price, quantity: card.shape.quantity, active: z.boolean() })).min(1).max(5000),
 })
 export type UpdateMissingList = z.infer<typeof UpdateMissingListSchema>
+export const ListMissingListsSchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+})
