@@ -104,7 +104,7 @@ const createColumns = (t: TFunction) => columnHelper.columns([
       const owned = row.original.userCard?.quantity ?? 0;
       const spare = row.original.userCard?.duplicates ?? 0;
       return owned > 0 ? (
-        <span className="inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-signature-lime-500 px-2.5 py-1 text-xs font-bold text-[#111] md:flex-nowrap md:whitespace-nowrap">
+        <span className="inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-signature-lime-500 px-2.5 py-1 text-xs font-bold text-ink-900 md:flex-nowrap md:whitespace-nowrap">
           <Check className="size-3.5" aria-hidden="true" />
           {owned > 1
             ? t("collection.owned_count", { value: owned })

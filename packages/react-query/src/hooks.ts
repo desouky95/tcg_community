@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   ApiRequestOptions,
   Category,
@@ -211,6 +211,22 @@ export function useChecklists(requestOptions?: ApiRequestOptions) {
   });
 }
 
+/** Collector home: published checklists one page at a time, newest first. */
+export function useChecklistPages(requestOptions?: ApiRequestOptions) {
+  const { client, defaultQuery } = useApiHooksContext();
+  return useInfiniteQuery({
+    placeholderData: keepPreviousData,
+    queryKey: [...queryKeys.checklists, "pages", getQueryKey(defaultQuery, requestOptions)],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) =>
+      (await client.getChecklists({ page: pageParam }, requestOptions)).data,
+    getNextPageParam: ({ meta }) =>
+      meta?.currentPage && meta.lastPage && meta.currentPage < meta.lastPage
+        ? meta.currentPage + 1
+        : undefined,
+  });
+}
+
 export function useChecklist(
   id: string | undefined,
   requestOptions?: ApiRequestOptions,
@@ -351,17 +367,17 @@ export function useUserChecklistMutation(
   });
 }
 
+/** The caller owns success and error feedback; `meta.quietErrors` keeps the app-wide error toast out. */
 export function useUpdateUserChecklist() {
-  const { client, notify } = useApiHooksContext();
+  const { client } = useApiHooksContext();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: unknown }) =>
       (await client.updateUserChecklist(id, data)).data,
+    meta: { quietErrors: true },
     onSuccess: (_, { id }) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.checklist(id) });
-      notify?.success("Progress saved successfully");
     },
-    onError: () => notify?.error("Failed to save progress"),
   });
 }
 

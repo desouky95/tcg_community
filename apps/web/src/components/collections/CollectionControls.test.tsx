@@ -18,8 +18,6 @@ vi.mock("@tanstack/react-query", () => ({
 }));
 const details = {
   version: 1,
-  visibility: "private",
-  shareToken: null,
   entries: [
     {
       cardId: 1,
@@ -44,44 +42,29 @@ describe("Collection controls", () => {
       .mockRejectedValueOnce({ response: { status: 404 } })
       .mockResolvedValue({ data: { data: details } });
     post.mockResolvedValue({});
-    render(<CollectionControls id="test" revision={0} />);
+    render(<CollectionControls id="test" title="Set" revision={0} />);
     await userEvent
       .setup()
-      .click(await screen.findByRole("button", { name: "Start collection" }));
+      .click(await screen.findByRole("button", { name: "collection.controls.start" }));
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith("/user-checklists/test/start"),
     );
-    expect(await screen.findByLabelText("Visibility")).toHaveTextContent(
-      "Private",
-    );
+    expect(
+      await screen.findByRole("button", { name: "collection.share_collection" }),
+    ).toBeInTheDocument();
   });
   it("shows collection settings without the per-card editor", async () => {
     get.mockResolvedValue({ data: { data: details } });
-    render(<CollectionControls id="test" revision={0} />);
-    expect(await screen.findByLabelText("Visibility")).toHaveTextContent(
-      "Private",
-    );
+    render(<CollectionControls id="test" title="Set" revision={0} />);
     expect(
-      screen.getByRole("button", { name: "Export my collection" }),
+      await screen.findByRole("button", { name: "collection.share_collection" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "collection.controls.export" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByText("Edit quantities and wanted cards"),
     ).not.toBeInTheDocument();
-  });
-  it("updates visibility when a new option is chosen", async () => {
-    get.mockResolvedValue({ data: { data: details } });
-    put.mockResolvedValue({});
-    Element.prototype.scrollIntoView = vi.fn();
-    const user = userEvent.setup();
-    render(<CollectionControls id="test" revision={0} />);
-    const trigger = await screen.findByRole("combobox", { name: "Visibility" });
-    trigger.focus();
-    await user.keyboard("{Enter}");
-    await user.keyboard("{ArrowDown}{Enter}");
-    await waitFor(() => expect(put).toHaveBeenCalledWith(
-      "/user-checklists/test/visibility",
-      { expectedVersion: 1, visibility: "unlisted" },
-    ));
   });
 
 });

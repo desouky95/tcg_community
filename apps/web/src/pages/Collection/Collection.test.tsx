@@ -11,6 +11,11 @@ vi.mock("./collection.hook", () => ({
   useCollectionPage: vi.fn(),
 }));
 
+vi.mock("./collection.tracker", () => ({
+  useQuickTracker: () => ({ counts: {}, change: vi.fn() }),
+  TrackerGrid: () => null,
+}));
+
 vi.mock("../../components/Layout", () => ({
   default: ({ children }: { children: ReactNode }) => <main>{children}</main>,
 }));

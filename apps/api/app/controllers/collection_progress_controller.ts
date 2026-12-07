@@ -411,6 +411,7 @@ export default class CollectionProgressController {
           'uc.checklist_id',
           'uc.missing_list',
           'uc.duplicates_list',
+          'uc.collected_list',
           'u.username',
           'u.privacy_preferences',
           'c.name as checklist_name'
@@ -439,21 +440,40 @@ export default class CollectionProgressController {
           result.set(number, (result.get(number) ?? 0) + 1)
         return result
       }
+      // The sharer picks the link's contents: `lists` limits the sections, `missing=unowned`
+      // reads every card they hold no copy of as missing. Both only shape this view; nothing is saved.
+      const qs = ctx.request.qs()
+      const lists = new Set(
+        typeof qs.lists === 'string' ? qs.lists.split(',') : ['missing', 'duplicates']
+      )
+      const unownedAsMissing = qs.missing === 'unowned'
       const missingCounts = quantities(collection.missing_list)
       const duplicateCounts = quantities(collection.duplicates_list)
-      const missing = cards.flatMap((card) => {
-        const quantity = missingCounts.get(card.number) ?? 0
-        return quantity > 0 ? [{ ...card, quantity }] : []
-      })
-      const duplicates = cards.flatMap((card) => {
-        const quantity = duplicateCounts.get(card.number) ?? 0
-        return quantity > 0 ? [{ ...card, quantity }] : []
-      })
+      const heldCounts = quantities(collection.collected_list)
+      const missing = !lists.has('missing')
+        ? []
+        : cards.flatMap((card) => {
+            const wanted = missingCounts.get(card.number) ?? 0
+            const held = Math.max(
+              heldCounts.get(card.number) ?? 0,
+              duplicateCounts.has(card.number) ? 1 : 0
+            )
+            const quantity = unownedAsMissing && held === 0 ? Math.max(wanted, 1) : wanted
+            return quantity > 0 ? [{ ...card, quantity }] : []
+          })
+      const duplicates = !lists.has('duplicates')
+        ? []
+        : cards.flatMap((card) => {
+            const quantity = duplicateCounts.get(card.number) ?? 0
+            return quantity > 0 ? [{ ...card, quantity }] : []
+          })
       return ctx.response.json({
         data: {
           checklistId: collection.checklist_id,
           checklistName: collection.checklist_name,
           username: collection.username,
+          lists: ['missing', 'duplicates'].filter((list) => lists.has(list)),
+          missingMode: unownedAsMissing ? 'unowned' : 'wanted',
           missing,
           duplicates,
         },

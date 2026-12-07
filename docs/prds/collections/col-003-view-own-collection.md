@@ -28,9 +28,14 @@ The owner sees editable card states. This is an established capability; preserve
 - The community strip (Cards / Wanted / Held / Offered) uses the table's column vocabulary. Its Wanted / Held / Offered are SQL sums of the base cards' `need_count` / `hold_count` / `offer_count`, returned by `GET /checklists/:id` without loading the cards.
 - Signed-in collectors can browse non-archived checklist cards before starting a collection. Any personal quantities in the response belong to the signed-in collector.
 - Search matches card number, name, type, or section. A failed card request shows a retry action.
-- The breadcrumb starts at the workspace catalogue (`/dashboard`) and links to the checklist's available category and subcategory pages. It omits missing or duplicate steps and marks the collection as the current page. The missing-collection action also returns to the workspace catalogue.
+- The breadcrumb starts at the workspace home catalogue (`/`) and links each available category and subcategory to the home catalogue filtered by it (`/?category=<slug>`). It omits missing or duplicate steps and marks the collection as the current page. The missing-collection action also returns to `/`.
 - The collection page localizes controls, summaries, card table labels, counts, and feedback in English and Arabic. Catalogue names, imported card metadata, and printed card numbers display the supplied data.
 - The card table and its scroll area follow the active language direction. The card number starts on the right in Arabic and on the left in English.
+- Tracking collectors get a Grid/Table view toggle in the toolbar. Grid is the default below `md`, Table from `md` up; the choice lasts for the visit. Grid groups the filtered base cards into collapsible sections by card `section` (cards without one go under "Other"), each header showing owned/total. Every card is a square `TrackerTile` (`@tcg/ui-web`) showing its number, name, and held count (owned + duplicates). Tap or Enter/Space adds one copy (0 → owned, then duplicates); long-press (450 ms), Backspace, Delete or "-" removes one, never below 0. Counts update immediately and save in debounced batches through `PATCH /user-checklists/:id/entries` (version from the details endpoint, one 409 retry), with `offeredQuantity = quantity − 1` and `wanted = quantity === 0`. Pending taps are sent when the page unmounts, and on `pagehide` as a keepalive request. A failed save reverts the unsaved counts and shows an error toast; a successful save refreshes the card list. The progress block and show-filter counts use the tapped counts immediately. Tapped cards stay in place until search or the show filter changes, so a refresh never moves tiles under the finger. Collapsed sections stay collapsed; sections revealed later start open. Tiles render in batches of 240 as the page scrolls. Each count change is announced through a polite live region, and each held tile has a screen-reader-only remove-one button.
+- Tracking collectors also get a Share action beside Download and Edit, on every width. It opens the native share sheet on touch devices and otherwise copies `/collectors/:userId/collections/:id` to the clipboard with a confirmation toast. Tracked collections are always public (see COL-012).
+- Share opens a menu (`ShareCollectionMenu`): checkboxes choose which lists the link includes (Missing and Spares, both on by default), then "Share my saved lists" or "Share with every unowned card as missing" builds the link (`?lists=…&missing=unowned`). The second option is disabled without Missing; both are disabled when no list is chosen.
+- The Grid/Table choice is stored in `localStorage` (`collection-card-view`). Desktop reopens the stored view (else Table); phones always open on Grid.
+- A back-to-top button appears after about two screens of scrolling, above the mobile nav, and scrolls instantly when reduced motion is preferred.
 
 ## Acceptance and verification
 
@@ -42,6 +47,7 @@ The owner sees editable card states. This is an established capability; preserve
 - Verify category and subcategory links on a narrow screen, including a checklist assigned directly to a root category.
 - Verify a regional Arabic locale uses right-to-left layout and localized search, singular card count, and retry text.
 - Verify the first column position and the initial horizontal scroll position in Arabic and English.
+- On a phone, verify the grid opens by default, tap adds and long-press removes without adding back, rapid taps persist after reload, and Share opens the share sheet; on desktop verify Share copies the public link.
 
 Existing evidence pointer: apps/api UserChecklistsController.show. This pointer is not a fresh implementation audit.
 
@@ -52,6 +58,8 @@ Existing evidence pointer: apps/api UserChecklistsController.show. This pointer 
 - `GET /api/v1/checklists/:id?expand=category,category.parent,subcategory`
 - `GET /api/v1/checklists/:id/cards`
 - `POST /api/v1/user-checklists/:id/start`
+- `GET /api/v1/user-checklists/:id/details` (collection version for quick tracking)
+- `PATCH /api/v1/user-checklists/:id/entries`
 
 ## Related Files
 - apps/web/src/pages/Collection/collection.table.tsx
@@ -66,6 +74,9 @@ Existing evidence pointer: apps/api UserChecklistsController.show. This pointer 
 - apps/web/src/lib/i18n.ts
 - apps/web/src/pages/Collection/collection.hook.tsx
 - apps/web/src/pages/Collection/collection.api.ts
+- apps/web/src/pages/Collection/collection.tracker.tsx
+- packages/ui-web/src/components/patterns/tracker-tile/index.tsx
+- apps/api/database/seeders/collection_seeder.ts (local-only demo checklists, cards and tracked collections)
 - packages/locale/src/locales/en/collection.json
 - packages/locale/src/locales/ar/collection.json
 - packages/react-query/src/hooks.ts
@@ -75,6 +86,8 @@ Existing evidence pointer: apps/api UserChecklistsController.show. This pointer 
 - apps/api/app/controllers/cards_controller.ts
 - apps/api/tests/functional/card_variants.spec.ts
 - apps/api/app/models/checklist.ts
+- apps/web/src/components/collections/ShareCollectionMenu.tsx
+- packages/ui-web/src/components/radix/dropdown-menu/index.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

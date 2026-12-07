@@ -48,7 +48,7 @@ Valid credentials create an authenticated session.
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
-Existing evidence pointer: apps/web/src/pages/Login.tsx; apps/api AuthController.login. This pointer is not a fresh implementation audit.
+Existing evidence pointer: apps/public-web/src/components/LoginForm.tsx; apps/api AuthController.login. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
 - `/verify-email` (required for unverified shoppers entering the storefront)
@@ -78,7 +78,7 @@ Existing evidence pointer: apps/web/src/pages/Login.tsx; apps/api AuthController
 - apps/public-web/app/(auth)/login/otp/page.tsx
 - apps/public-web/app/(shared-layout)/account/account-hub.tsx
 - apps/web/src/pages/ProfileEdit.tsx
-- apps/web/src/pages/Signup.tsx
+- apps/web/src/App.tsx
 - apps/public-web/src/lib/clients/adonis.ts
 - packages/api-contracts/src/client.ts
 - apps/api/config/shield.ts
@@ -86,7 +86,6 @@ Existing evidence pointer: apps/web/src/pages/Login.tsx; apps/api AuthController
 - apps/api/start/routes/v1/users.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
-- apps/web/src/pages/Login.tsx
 - `apps/api/app/models/user.ts` normalizes stored emails and mobiles and shares the mobile matching expression.
 - `apps/api/app/services/login_service.ts` resolves the identifier, picks the account by password and returns the login failure code, message and log fields.
 - `apps/api/database/migrations/1793500000000_normalize_user_identifiers.ts` lowercases stored emails and adds case-insensitive unique indexes on email and username.

@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import type { CatalogueChecklist, LinkComponent } from "../types";
+import { defaultChecklistLabels, type CatalogueChecklist, type ChecklistLabels, type LinkComponent } from "../types";
 import { motion, type Variants } from "motion/react";
 
 const variants: Variants = {
@@ -15,11 +15,13 @@ export function ChecklistListItem({
   href,
   Link,
   className,
+  labels = defaultChecklistLabels,
 }: {
   checklist: CatalogueChecklist;
   href: string;
   Link?: LinkComponent;
   className?: string;
+  labels?: ChecklistLabels;
 }) {
   const content = (
     <motion.div
@@ -31,16 +33,18 @@ export function ChecklistListItem({
       <span className="font-mono text-utility text-wax-muted">
         {checklist.year ?? "-"}
       </span>
-      <span className="font-display text-lg font-bold uppercase">
-        {checklist.name}
+      <span className="font-display text-lg font-bold">
+        <bdi>{checklist.name}</bdi>
       </span>
       <span className="hidden font-mono text-utility text-wax-muted sm:block">
-        {checklist.totalCards ?? checklist.cardsCount ?? 0} cards
+        {checklist.totalCards ?? checklist.cardsCount ?? 0} {labels.cards}
       </span>
       <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-      <motion.div variants={variants} className="absolute inset-e-1/4">
-        <img src={checklist.coverImageUrl ?? ""} className="w-44" />
-      </motion.div>
+      {checklist.coverImageUrl && (
+        <motion.div variants={variants} className="absolute inset-e-1/4">
+          <img src={checklist.coverImageUrl} alt="" className="w-44" />
+        </motion.div>
+      )}
     </motion.div>
   );
   return Link ? (

@@ -69,5 +69,47 @@
   },
   "empty_missing": "You own every card in this collection.",
   "empty_owned": "You don't own any cards here yet.",
-  "empty_spares": "No spares yet."
+  "empty_spares": "No spares yet.",
+  "share": "Share",
+  "share_collection": "Share collection",
+  "share_copied": "Public link copied",
+  "share_error": "Could not copy the link. Try again.",
+  "tracker": {
+    "grid_view": "Quick-tap grid",
+    "table_view": "Table",
+    "hint": "Tap a card to add a copy. Long-press to remove one.",
+    "no_section": "Other",
+    "section_progress": "{{owned, number}}/{{total, number}}",
+    "tile_label": "{{name}} #{{number}}: {{count, number}} held. Tap to add one, long-press or Delete to remove one.",
+    "save_error": "Could not save your last changes. Refresh and try again.",
+    "view_label": "Card index view",
+    "announce": "#{{number}}: {{count, number}} held",
+    "decrement_label": "Remove one copy of {{name}} #{{number}}"
+  },
+  "back_to_top": "Back to top",
+  "share_menu": {
+    "include": "Include in link",
+    "missing": "Missing cards",
+    "spares": "Spares",
+    "saved": "Share my saved lists",
+    "saved_hint": "Missing shows only cards on your wanted list.",
+    "unowned": "Share with every unowned card as missing",
+    "unowned_hint": "Only this link counts unowned cards as missing. Your saved lists don't change.",
+    "pick_one": "Choose at least one list to share."
+  },
+  "controls": {
+    "title": "Collection controls",
+    "loading": "Loading collection…",
+    "load_error": "Could not load collection controls.",
+    "start": "Start collection",
+    "start_error": "Could not start the collection. Try again.",
+    "export": "Export my collection",
+    "export_error": "Could not export the collection. Try again.",
+    "remove_title": "Remove collection",
+    "remove_hint": "Deletes every owned, spare and wanted card you saved for this checklist. This can't be undone.",
+    "remove_confirm": "Type {{word}} to confirm",
+    "remove": "Remove collection",
+    "remove_error": "Could not remove the collection. Refresh and try again.",
+    "removed": "Collection removed."
+  }
 }

@@ -1,24 +1,29 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  ArrowUpToLine,
   ChevronRight,
   Edit3,
   FileSpreadsheet,
+  Share2,
 } from "lucide-react";
+import { useMediaQuery } from "@reactuses/core";
 
 import {
   Button,
   DataTable,
   EmptyStatePanel,
+  IconButton,
   Input,
   PublicShell,
   Skeleton,
   TextLink,
   ToggleGroup,
+  ViewToggle,
   buttonStyles,
 } from "@tcg/ui-web";
 import Layout from "../../components/Layout";
@@ -27,6 +32,8 @@ import { SHOW_OPTIONS, useCollectionPage, type Show } from "./collection.hook";
 import { centeredColumns, type useCollectionTable } from "./collection.table";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import useStore from "../../store/useStore";
+import { TrackerGrid } from "./collection.tracker";
+import { ShareCollectionMenu } from "../../components/collections/ShareCollectionMenu";
 
 export function Collection() {
   const {
@@ -51,17 +58,33 @@ export function Collection() {
     isCollector,
     isTracking,
     startTracking,
+    tracker,
     progress,
     show,
     setShow,
   } = useCollectionPage();
   const [setStickyMarker, headerStuck] = useStuckBelow(TOOLBAR_HEIGHT);
+  const isDesktop = useMediaQuery("(min-width: 48rem)");
+  const [view, setView] = useState<CardView>();
+  // Phones always open on the quick-tap grid; desktop reopens the last chosen view, else the table.
+  const activeView = isTracking ? (view ?? (isDesktop ? (storedView() ?? "list") : "grid")) : "list";
+  const chooseView = (value: CardView) => {
+    setView(value);
+    localStorage.setItem(VIEW_KEY, value);
+  };
+  const rows = table.getRowModel().rows;
+  // Stable while the rows are, so the grid keeps its snapshot between renders.
+  const gridCards = useMemo(() => rows.map((row) => row.original).filter((card) => !card.variant), [rows]);
   const { scrollY } = useScroll();
   const setHideHeader = useStore((s) => s.setHideHeader);
+
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   useMotionValueEvent(scrollY, "change", (current) => {
     const previous = scrollY.getPrevious() ?? 0;
     setHideHeader(current > previous && current > 150);
+    // Roughly two screens down: far enough that scrolling back up is a chore.
+    setShowBackToTop(current > window.innerHeight * 2);
   });
 
   if (isLoading) {
@@ -86,7 +109,7 @@ export function Collection() {
             title={t("collection.not_found")}
             description={t("collection.not_found_description")}
             action={
-              <Link to="/dashboard" className={buttonStyles()}>
+              <Link to="/" className={buttonStyles()}>
                 {t("collection.browse_catalogues")}
               </Link>
             }
@@ -102,14 +125,14 @@ export function Collection() {
         <nav aria-label={t("collection.breadcrumb")}>
           <ol role="list" className="flex list-none flex-wrap items-center gap-x-2 px-0 text-sm text-wax-muted wrap-anywhere [&>li]:flex [&>li]:min-h-8 [&>li]:min-w-0 [&>li]:items-center [&>li]:gap-2 [&_a]:rounded-sm [&_a]:py-1 [&_a:hover]:text-wax-red [&_a:hover]:underline [&_svg]:size-3.5 [&_svg]:shrink-0 rtl:[&_svg]:rotate-180">
             <li>
-              <Link to="/dashboard" className="focus-ring">
+              <Link to="/" className="focus-ring">
                 {t("collection.catalogues")}
               </Link>
             </li>
             {breadcrumb.map(({ name, slug }) => (
               <li key={slug}>
                 <ChevronRight aria-hidden="true" />
-                <Link to={`/s/${encodeURIComponent(slug)}`} className="focus-ring">
+                <Link to={`/?category=${encodeURIComponent(slug)}`} className="focus-ring">
                   <bdi>{name}</bdi>
                 </Link>
               </li>
@@ -146,6 +169,8 @@ export function Collection() {
               id={id}
               canEdit={Boolean(currentUser)}
               editSecondary={isCollector && !isTracking}
+              shareUserId={isTracking ? currentUser?.id : undefined}
+              shareTitle={collection.name}
               onDownload={handleDownloadExcel}
             />
           </div>
@@ -169,9 +194,14 @@ export function Collection() {
             setShow={setShow}
             counts={isTracking ? showCounts(progress) : undefined}
             showCount={!hasCardsError && !isLoadingCards}
+            view={isTracking ? activeView : undefined}
+            setView={chooseView}
           />
           <div ref={setStickyMarker} aria-hidden="true" />
-          {(isLoadingCards || table.getRowModel().rows.length > 0) && (
+          {activeView === "grid" && !isLoadingCards && rows.length > 0 && (
+            <TrackerGrid cards={gridCards} tracker={tracker} resetKey={`${show}|${query}`} />
+          )}
+          {(isLoadingCards || (activeView === "list" && rows.length > 0)) && (
             <DataTable.Root
               dir={direction}
               // From lg the table fits without sideways scrolling, so the page is the only scroll area and the header sticks under the toolbar.
@@ -228,11 +258,27 @@ export function Collection() {
             />
           )}
 
-          {!hasCardsError && !isLoadingCards && table.getRowModel().rows.length === 0 && (
+          {!hasCardsError && !isLoadingCards && rows.length === 0 && (
             <CardIndexEmpty query={query} show={show} id={id} resetFilters={resetFilters} />
           )}
         </section>
       </div>
+      {showBackToTop && (
+        <IconButton
+          type="button"
+          variant="outline"
+          aria-label={t("collection.back_to_top")}
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            })
+          }
+          className="fixed end-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 size-12 rounded-full bg-wax-card shadow-lifted xl:end-8 xl:bottom-8 motion-safe:animate-in"
+        >
+          <ArrowUpToLine aria-hidden="true" className="size-5" />
+        </IconButton>
+      )}
     </Layout>
   );
 }
@@ -248,12 +294,23 @@ const showCounts = (progress: Progress): Record<Show, number> | undefined =>
     spares: progress.spares,
   };
 
-type CollectionActionsProps = { id?: string; canEdit: boolean; editSecondary: boolean; onDownload: () => void };
+type CollectionActionsProps = {
+  id?: string;
+  canEdit: boolean;
+  editSecondary: boolean;
+  onDownload: () => void;
+  /** Set only while the signed-in collector tracks this checklist. */
+  shareUserId?: string | number;
+  shareTitle: string;
+};
 
-function CollectionActions({ id, canEdit, editSecondary, onDownload }: CollectionActionsProps) {
+const COLUMNS = ["grid-cols-1", "grid-cols-2", "grid-cols-3"];
+
+function CollectionActions({ id, canEdit, editSecondary, onDownload, shareUserId, shareTitle }: CollectionActionsProps) {
   const { t } = useTranslation();
+  const canShare = Boolean(id && shareUserId);
   return (
-    <div className={`wax-collection-actions grid min-w-0 flex-1 gap-2 md:flex-none ${canEdit ? "grid-cols-2" : "grid-cols-1"}`}>
+    <div className={`wax-collection-actions grid min-w-0 flex-1 gap-2 md:flex-none ${COLUMNS[Number(canEdit) + Number(canShare)]}`}>
       <Button
         className="w-full whitespace-nowrap md:w-auto"
         size="sm"
@@ -275,6 +332,13 @@ function CollectionActions({ id, canEdit, editSecondary, onDownload }: Collectio
             <span className="hidden lg:inline">{t("collection.edit_my_list")}</span>
           </Link>
         </Button>
+      )}
+      {canShare && (
+        <ShareCollectionMenu userId={shareUserId!} checklistId={id!} title={shareTitle} className="w-full md:w-auto">
+          <Share2 aria-hidden="true" />
+          <span className="lg:hidden">{t("collection.share")}</span>
+          <span className="hidden lg:inline">{t("collection.share_collection")}</span>
+        </ShareCollectionMenu>
       )}
     </div>
   );
@@ -309,9 +373,11 @@ type CardIndexToolbarProps = {
   setShow: (value: Show) => void;
   counts?: Record<Show, number>;
   showCount: boolean;
+  view?: "grid" | "list";
+  setView: (value: "grid" | "list") => void;
 };
 
-function CardIndexToolbar({ table, show, setShow, counts, showCount }: CardIndexToolbarProps) {
+function CardIndexToolbar({ table, show, setShow, counts, showCount, view, setView }: CardIndexToolbarProps) {
   const { t } = useTranslation();
   return (
     <div className="sticky top-0 z-40 -mx-1 flex flex-wrap items-center gap-x-3 gap-y-2 bg-background px-1 py-2 md:mt-0">
@@ -324,8 +390,17 @@ function CardIndexToolbar({ table, show, setShow, counts, showCount }: CardIndex
         placeholder={t("collection.search_placeholder")}
         value={table.state.globalFilter}
         onChange={(e) => table.setGlobalFilter(e.target.value)}
-        className="min-w-0 flex-1 basis-56"
+        className="min-w-0 flex-1 basis-40 md:basis-56"
       />
+      {view && (
+        <ViewToggle
+          value={view}
+          onChange={setView}
+          labels={{ grid: t("collection.tracker.grid_view"), list: t("collection.tracker.table_view") }}
+          groupLabel={t("collection.tracker.view_label")}
+          className="shrink-0"
+        />
+      )}
       {counts && <ShowFilter show={show} setShow={setShow} counts={counts} />}
       <span className="shrink-0 font-mono text-xs text-wax-muted tabular-nums" aria-live="polite">
         {showCount && t("collection.result_count", { count: table.getRowModel().rows.length })}
@@ -334,6 +409,13 @@ function CardIndexToolbar({ table, show, setShow, counts, showCount }: CardIndex
     </div>
   );
 }
+
+type CardView = "grid" | "list";
+const VIEW_KEY = "collection-card-view";
+const storedView = (): CardView | undefined => {
+  const value = localStorage.getItem(VIEW_KEY);
+  return value === "grid" || value === "list" ? value : undefined;
+};
 
 // Height of the sticky search toolbar (py-2 around the 50px input); the table header pins right below it.
 const TOOLBAR_HEIGHT = 66;

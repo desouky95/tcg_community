@@ -29,3 +29,7 @@ export type MarketplaceListing = {
   condition: string;
   image: string;
 };
+
+/** Card and list copy for checklist tiles; English by default, apps pass translations. */
+export type ChecklistLabels = { cardSet: string; stickerSet: string; cards: string };
+export const defaultChecklistLabels: ChecklistLabels = { cardSet: "Card set", stickerSet: "Sticker set", cards: "cards" };

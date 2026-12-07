@@ -30,7 +30,7 @@ The challenge is consumed, the account is verified, and a session is issued.
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
-Existing evidence pointer: apps/web/src/pages/VerifyOTP.tsx; apps/api AuthController.verifyOtp. This pointer is not a fresh implementation audit.
+Existing evidence pointer: apps/public-web/src/components/VerifyOtpForm.tsx; apps/api AuthController.verifyOtp. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
 - `/login` and `/login/facebook` (public storefront)
@@ -53,12 +53,11 @@ Existing evidence pointer: apps/web/src/pages/VerifyOTP.tsx; apps/api AuthContro
 - apps/public-web/app/(auth)/login/otp/page.tsx
 - apps/public-web/app/(shared-layout)/account/account-hub.tsx
 - apps/web/src/pages/ProfileEdit.tsx
-- apps/web/src/pages/Signup.tsx
+- apps/web/src/App.tsx
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/start/routes/v1/users.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
-- apps/web/src/pages/Login.tsx
 
 An existing account whose email is verified is linked automatically when Google reports the same verified email (case-insensitive); any other existing account must sign in with its password and explicitly confirm linking; a new account is created and linked only after mobile verification. Pending identities expire after 20 minutes and no identity is linked to an account with an unverified email. Provider access tokens are not stored. Production signup remains blocked until OTP delivery is configured.
 

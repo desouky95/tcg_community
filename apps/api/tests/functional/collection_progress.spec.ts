@@ -173,7 +173,7 @@ test.group('Collection progress', (group) => {
     ).data
     assert.equal(detailData.checklistId, f.checklist.id)
     assert.equal(detailData.version, 2)
-    assert.equal(detailData.visibility, 'private')
+    assert.equal(detailData.visibility, 'public')
     assert.equal(detailData.missingList, '2')
     assert.deepEqual(
       detailData.entries.map((entry) => [

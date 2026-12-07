@@ -14,6 +14,7 @@ import { useCollectionPageApis } from "./collection.api";
 import { useChecklistCards } from "@tcg/react-query";
 import { useCollectionTable } from "./collection.table";
 import { useDebounceFn } from "@reactuses/core";
+import { useQuickTracker } from "./collection.tracker";
 
 export const SHOW_OPTIONS = ["all", "owned", "missing", "spares"] as const;
 export type Show = (typeof SHOW_OPTIONS)[number];
@@ -25,12 +26,16 @@ const matchesShow = (card: Card, show: Show) =>
   (show === "missing" && !isOwned(card)) ||
   (show === "spares" && (card.userCard?.duplicates ?? 0) > 0);
 
-const countProgress = (cards: Card[]) => ({
-  total: cards.length,
-  owned: cards.filter(isOwned).length,
-  spares: cards.filter((card) => matchesShow(card, "spares")).length,
-  spareCopies: cards.reduce((sum, card) => sum + (card.userCard?.duplicates ?? 0), 0),
-});
+// Quick-tap counts override the server quantities until the refreshed card list arrives.
+const countProgress = (cards: Card[], counts: Record<number, number>) => {
+  const quantities = cards.map((card) => counts[card.id] ?? card.userCard?.quantity ?? 0);
+  return {
+    total: cards.length,
+    owned: quantities.filter((quantity) => quantity > 0).length,
+    spares: quantities.filter((quantity) => quantity > 1).length,
+    spareCopies: quantities.reduce((sum, quantity) => sum + Math.max(quantity - 1, 0), 0),
+  };
+};
 
 const useStartTracking = (id?: string) => {
   const queryClient = useQueryClient();
@@ -61,14 +66,14 @@ const useShowFilter = (isTracking: boolean) => {
 };
 
 // Totals come from the unfiltered list (search empty) and stay fixed while searching.
-const useProgress = (cards: Card[], unfilteredSource: unknown) => {
-  const [progress, setProgress] = useState<ReturnType<typeof countProgress>>();
+const useProgress = (cards: Card[], unfilteredSource: unknown, counts: Record<number, number>) => {
+  const [baseCards, setBaseCards] = useState<Card[]>();
   const [progressSource, setProgressSource] = useState<unknown>();
   if (unfilteredSource && unfilteredSource !== progressSource) {
     setProgressSource(unfilteredSource);
-    setProgress(countProgress(cards.filter((card) => !card.variant && card.status !== "archived")));
+    setBaseCards(cards.filter((card) => !card.variant && card.status !== "archived"));
   }
-  return progress;
+  return useMemo(() => baseCards && countProgress(baseCards, counts), [baseCards, counts]);
 };
 
 type CollectionData = ReturnType<typeof useCollectionPageApis>["collection"];
@@ -132,7 +137,8 @@ export const useCollectionPage = () => {
   const isTracking = isCollector && Boolean((cardsData?.meta as { tracking?: boolean } | undefined)?.tracking);
   const startTracking = useStartTracking(id);
   const { show, setShow } = useShowFilter(isTracking);
-  const progress = useProgress(cards, !query && !isPlaceholderData ? cardsData : undefined);
+  const tracker = useQuickTracker(id);
+  const progress = useProgress(cards, !query && !isPlaceholderData ? cardsData : undefined, tracker.counts);
 
   const shownCards = useMemo(
     () => (show === "all" ? cards : cards.filter((card) => matchesShow(card, show))),
@@ -185,6 +191,7 @@ export const useCollectionPage = () => {
     isCollector,
     isTracking,
     startTracking,
+    tracker,
     progress,
     show,
     setShow,

@@ -16,6 +16,7 @@ A confirmed reset removes active progress while preserving audit obligations. Th
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
 - Writes lock the collection and reject a stale `expectedVersion` with 409 (`Collection changed; refresh and try again`); a missing collection returns 404.
+- Remove sits in a danger-styled section of the collection controls: it explains what is deleted and that it cannot be undone, and the danger-toned button enables only after typing RESET. Controls text is localized and the controls render inside the parent surface instead of a nested card.
 
 ## Acceptance and verification
 
@@ -35,6 +36,8 @@ Existing evidence pointer: No current implementation. This pointer is not a fres
 - apps/api/app/controllers/collection_progress_controller.ts
 - apps/api/app/services/collection_progress_service.ts
 - apps/web/src/pages/CollectionEdit.tsx
+- apps/web/src/components/collections/CollectionControls.tsx
+- apps/web/src/components/collections/CollectionControls.test.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

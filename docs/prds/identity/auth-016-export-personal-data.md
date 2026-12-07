@@ -47,7 +47,7 @@ Existing evidence pointer: No current implementation. This pointer is not a fres
 - apps/api/start/routes/v1/account.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
-- apps/web/src/pages/Login.tsx
+- apps/web/src/App.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

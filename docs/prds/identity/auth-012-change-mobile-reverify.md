@@ -42,12 +42,11 @@ Existing evidence pointer: apps/api ProfileController.update. This pointer is no
 - apps/public-web/app/(auth)/login/otp/page.tsx
 - apps/public-web/app/(shared-layout)/account/account-hub.tsx
 - apps/web/src/pages/ProfileEdit.tsx
-- apps/web/src/pages/Signup.tsx
+- apps/web/src/App.tsx
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/start/routes/v1/users.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
-- apps/web/src/pages/Login.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

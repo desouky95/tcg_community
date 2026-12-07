@@ -3,6 +3,7 @@
 import * as Primitive from "@radix-ui/react-dropdown-menu";
 import type { ComponentPropsWithoutRef, ElementRef } from "react";
 import { forwardRef } from "react";
+import { Check } from "lucide-react";
 import { cn } from "../../../lib/cn";
 import { floatingPanelClass, menuItemClass } from "../shared";
 
@@ -45,12 +46,32 @@ const Separator = forwardRef<
 ));
 Separator.displayName = "DropdownMenuSeparator";
 
+const CheckboxItem = forwardRef<
+  ElementRef<typeof Primitive.CheckboxItem>,
+  ComponentPropsWithoutRef<typeof Primitive.CheckboxItem>
+>(({ className, children, ...props }, ref) => (
+  <Primitive.CheckboxItem
+    ref={ref}
+    className={cn(menuItemClass, "ps-8", className)}
+    {...props}
+  >
+    <span className="absolute start-2 inline-flex size-4 items-center justify-center rounded-sm border border-wax-line">
+      <Primitive.ItemIndicator>
+        <Check aria-hidden="true" className="size-3.5" />
+      </Primitive.ItemIndicator>
+    </span>
+    {children}
+  </Primitive.CheckboxItem>
+));
+CheckboxItem.displayName = "DropdownMenuCheckboxItem";
+
 export const DropdownMenu = {
   Root: Primitive.Root,
   Trigger: Primitive.Trigger,
   Content,
   Item,
   Separator,
+  CheckboxItem,
   Label: Primitive.Label,
   Group: Primitive.Group,
 };

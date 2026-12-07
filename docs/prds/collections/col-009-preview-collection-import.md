@@ -18,6 +18,7 @@ The user receives row-level validation before mutation. This is an established c
 - In the web collection editor, the import panel and its preview sit in the sidebar above Collection controls on desktop (≥64rem). On smaller screens both open in an "Import & controls" side sheet from the page header.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- The import section explains the file, puts the "Include empty Hold as missing" option (with a hint that it saves those cards as wanted) before the file picker, and shows the preview inline: file name, valid and error counts, a scrollable list of row errors with a fix hint, and "Import N rows" / Cancel. Import stays disabled while any row has an error. Preview and commit failures show localized messages.
 
 ## Acceptance and verification
 

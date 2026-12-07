@@ -101,7 +101,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 - apps/public-web/app/(auth)/login/otp/page.tsx
 - apps/public-web/app/(shared-layout)/account/account-hub.tsx
 - apps/web/src/pages/ProfileEdit.tsx
-- apps/web/src/pages/Signup.tsx
+- apps/web/src/App.tsx
 - `apps/api/app/validators/user.ts` shares username validation across both endpoints.
 - `packages/api-contracts/src/client.ts` and `packages/react-query/src/hooks.ts` run the debounced lookup.
 - `packages/ui-web/src/components/patterns/signup-username-field/index.tsx` renders the shared field and feedback.
@@ -113,7 +113,6 @@ A guest creates an unverified account and a signup verification challenge, then 
 - apps/api/start/routes/v1/users.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
-- apps/web/src/pages/Login.tsx
 
 An existing account whose email is verified is linked automatically when Google reports the same verified email (case-insensitive); any other existing account must sign in with its password and explicitly confirm linking; a new social account is created and linked only after mobile verification. Pending identities expire after 20 minutes and no identity is linked to an account with an unverified email. Social sign-in and linking accept the same accounts as password login (not blocked, active); mobile-unverified email signups can link and sign in with Google during the mobile-verification suspension. Provider access tokens are not stored. The suspended OTP social signup routes stay at 410; instead, a first-time identity whose email the provider verified (Google; Facebook reports unverified) gets an account automatically, and an email already in use still requires password sign-in and explicit linking. Google sign-in needs only `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (build time) and `API_GOOGLE_CLIENT_ID` (same value), and the site origins in the client's Authorized JavaScript origins.
 

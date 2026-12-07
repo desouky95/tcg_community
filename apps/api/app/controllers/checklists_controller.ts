@@ -15,11 +15,20 @@ import { checklistCoverStorage } from '#services/checklist_cover_storage'
 import { createReadStream } from 'node:fs'
 import { access } from 'node:fs/promises'
 import env from '#start/env'
+import pagination from '#services/pagination_service'
+
+const CHECKLIST_SORTS: Record<string, [string, 'asc' | 'desc']> = {
+  newest: ['created_at', 'desc'],
+  name: ['name', 'asc'],
+  year_desc: ['year', 'desc'],
+  year_asc: ['year', 'asc'],
+  cards: ['total_cards', 'desc'],
+}
 
 @inject()
 export default class ChecklistsController {
   constructor(private service: ChecklistService) {}
-  async index({ response, request }: HttpContext) {
+  async index({ response, request, auth }: HttpContext) {
     const category = request.input('category')
     const q = request.input('q')
     const params = {
@@ -27,12 +36,43 @@ export default class ChecklistsController {
       q,
     }
 
-    const query = Checklist.query().preload('category').preload('subcategory')
-    if (params.category) {
-      query.if(params.category, (c) =>
-        c.whereHas('category', (cat) =>
-          cat.where('slug', category).orWhereHas('parent', (p) => p.where('slug', category))
+    // Allowlisted sorts; anything else falls back to newest. id breaks ties so pages never repeat rows.
+    const [sortColumn, sortDirection] = Object.hasOwn(CHECKLIST_SORTS, request.input('sort'))
+      ? CHECKLIST_SORTS[request.input('sort')]
+      : CHECKLIST_SORTS.newest
+    const query = Checklist.query()
+      .preload('category')
+      .preload('subcategory')
+      .orderBy(sortColumn, sortDirection)
+      .orderBy('id', 'desc')
+    const type = request.input('type')
+    if (type === 'card' || type === 'sticker') query.where('type', type)
+    const yearFrom = Number.parseInt(request.input('year_from'), 10)
+    const yearTo = Number.parseInt(request.input('year_to'), 10)
+    if (Number.isInteger(yearFrom)) query.where('year', '>=', yearFrom)
+    if (Number.isInteger(yearTo)) query.where('year', '<=', yearTo)
+    // Admin screens list drafts too; collectors only see published checklists on published shelves.
+    if (!['admin', 'super_admin'].includes(auth.user?.role ?? '')) {
+      query
+        .where('status', 'published')
+        .whereHas('category', (cat) =>
+          cat
+            .where('status', 'published')
+            .where((p) =>
+              p.where('parent_id', -1).orWhereHas('parent', (parent) => parent.where('status', 'published'))
+            )
         )
+        .where((sub) =>
+          sub.whereNull('subcategory_id').orWhereHas('subcategory', (s) => s.where('status', 'published'))
+        )
+    }
+    if (params.category) {
+      query.where((c) =>
+        c
+          .whereHas('category', (cat) =>
+            cat.where('slug', category).orWhereHas('parent', (p) => p.where('slug', category))
+          )
+          .orWhereHas('subcategory', (sub) => sub.where('slug', category))
       )
     }
 
@@ -44,10 +84,14 @@ export default class ChecklistsController {
       })
     }
 
-    // shortcut: returns every matching checklist unpaged; add pagination once the catalogue reaches the thousands.
-    const result = await query
+    // Paged only when the client asks (collector home); admin screens still read the full list.
+    if (request.input('page')) {
+      const result = await pagination.paginate<typeof Checklist>(query, 24)
+      return response.paginated(result.data, result.meta)
+    }
 
-    return response.api(result)
+    // shortcut: admin lists stay unpaged; page them too once admins manage thousands of checklists.
+    return response.api(await query)
   }
 
   async show({ params, response, request }: HttpContext) {

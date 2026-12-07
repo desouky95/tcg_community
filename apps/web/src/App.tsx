@@ -110,7 +110,9 @@ const queryClient = new QueryClient({
     },
   }),
   mutationCache: new MutationCache({
-    onError(error) {
+    onError(error, _variables, _context, mutation) {
+      // Mutations that show their own translated feedback opt out of this generic toast.
+      if (mutation.meta?.quietErrors) return;
       let message = "";
       if (!(error instanceof AxiosError)) {
         message = error.message;

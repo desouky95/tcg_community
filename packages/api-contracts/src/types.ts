@@ -13,6 +13,9 @@ export type APIResponseMeta = {
   version?: number;
   serverTimestamp?: string;
   nextCursor?: string | null;
+  total?: number;
+  currentPage?: number;
+  lastPage?: number;
   filters?: Array<FilterItem>;
 };
 
