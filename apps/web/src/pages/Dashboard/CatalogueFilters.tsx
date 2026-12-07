@@ -45,7 +45,7 @@ function LabeledSelect({ id, label, value, onChange, options }: {
         <Select.Trigger id={id} aria-labelledby={`${id}-label ${id}`} className="min-h-11 min-w-0 text-sm">
           <Select.Value />
         </Select.Trigger>
-        <Select.Content side="bottom" className="max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-0">
+        <Select.Content className="min-w-0">
           {options.map((option) => (
             <Select.Item key={option.value} value={option.value} disabled={option.disabled}>
               {option.label}

@@ -30,13 +30,18 @@ Trigger.displayName = "SelectTrigger";
 const Content = forwardRef<
   ElementRef<typeof Primitive.Content>,
   ComponentPropsWithoutRef<typeof Primitive.Content>
->(({ className, sideOffset = 8, children, ...props }, ref) => (
+>(({ className, side = "bottom", sideOffset = 8, children, ...props }, ref) => (
   <Primitive.Portal>
     <Primitive.Content
       ref={ref}
-      className={cn("min-w-48 p-1.5 w-[var(--radix-select-trigger-width)]", floatingPanelClass, className)}
+      // Cap height so long lists scroll inside the viewport instead of overflowing the screen.
+      className={cn(
+        "min-w-48 max-h-[min(18rem,var(--radix-select-content-available-height))] p-1.5 w-[var(--radix-select-trigger-width)]",
+        floatingPanelClass,
+        className,
+      )}
+      side={side}
       sideOffset={sideOffset}
-      side='top'
       position="popper"
       {...props}
     >
