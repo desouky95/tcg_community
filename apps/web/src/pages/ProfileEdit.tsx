@@ -58,7 +58,7 @@ export default function ProfileEdit() {
     handleSubmit,
     control,
     setError,
-    formState: { errors },
+    formState: { errors, dirtyFields, isDirty },
   } = useForm<ProfileFormInput, unknown, ProfileFormData>({
     resolver: zodResolver(profileSchema),
     values: {
@@ -70,14 +70,16 @@ export default function ProfileEdit() {
     },
   });
 
-  const onSubmit = async ({ mobile, governorate, ...data }: ProfileFormData) => {
+  const onSubmit = async (data: ProfileFormData) => {
+    // Send only edited fields: re-sending an untouched email or mobile re-runs uniqueness checks.
+    const changes = Object.fromEntries(
+      Object.entries(data).filter(
+        ([key, value]) => dirtyFields[key as keyof ProfileFormData] && value !== "",
+      ),
+    ) as Partial<ProfileFormData>;
+    if (!Object.keys(changes).length) return;
     try {
-      // Empty optional fields are omitted: the API rejects "" for mobile and governorate.
-      const response = await updateProfile.mutateAsync({
-        ...data,
-        ...(mobile && { mobile }),
-        ...(governorate && { governorate }),
-      });
+      const response = await updateProfile.mutateAsync(changes);
       toast.success(t("profile.form.saved"));
       if (user?.isVerified && !response.data.user.isVerified)
         toast(t("profile.form.mobile_unverified"));
@@ -246,7 +248,12 @@ export default function ProfileEdit() {
                   <Button asChild variant="outline">
                     <Link to="/profile">{t("profile.form.cancel")}</Link>
                   </Button>
-                  <Button type="submit" tone="primary" aria-busy={updateProfile.isPending}>
+                  <Button
+                    type="submit"
+                    tone="primary"
+                    disabled={!isDirty}
+                    aria-busy={updateProfile.isPending}
+                  >
                     {updateProfile.isPending ? t("profile.form.saving") : t("profile.form.save")}
                   </Button>
                 </div>

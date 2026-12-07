@@ -34,7 +34,7 @@ Existing evidence pointer: apps/web/src/pages/ProfileEdit.tsx. This pointer is n
 
 ## UI Page Used
 - apps/public-web/app/(shared-layout)/account/page.tsx
-- apps/web/src/pages/ProfileEdit.tsx (`/profile/edit`): shared `Field`, `Input`, `Select`, `Switch` and `Button`; Egyptian-mobile validation matching the API; API 422 `error.details` mapped onto fields (taken email or mobile); empty mobile and governorate are omitted; translated loading, load-failure and save-failure states.
+- apps/web/src/pages/ProfileEdit.tsx (`/profile/edit`): shared `Field`, `Input`, `Select`, `Switch` and `Button`; Egyptian-mobile validation matching the API; API 422 `error.details` mapped onto fields (taken email or mobile); only edited fields are sent and Save stays disabled until something changes; translated loading, load-failure and save-failure states.
 
 ## Backend API Route Used
 - The account profile GET route uses the distinct generated name `account.profile.show`.
