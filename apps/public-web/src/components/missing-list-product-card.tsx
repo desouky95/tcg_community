@@ -2,6 +2,7 @@
 
 import { PackOpening2D } from "@tcg/ui-web";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 export function MissingListProductCard({
   href,
@@ -16,7 +17,7 @@ export function MissingListProductCard({
   title: string;
   image?: string | null;
   stickers: string[];
-  price?: string;
+  price?: ReactNode;
   soldOut?: boolean;
   imageLoading?: "eager" | "lazy";
 }) {

@@ -26,6 +26,7 @@ Language, theme, privacy, and communication settings are saved.
 
 ## Acceptance and verification
 
+- Loading states for account preferences use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - In Collector Disk, save language and visibility separately, verify each request updates its own group, and check that a rejected save preserves drafts. Check the page in English and Arabic, light and dark themes, and at phone and desktop widths.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
@@ -42,6 +43,7 @@ Existing evidence pointer: Planned /settings route. This pointer is not a fresh 
 - PUT /api/v1/account/preferences
 
 ## Related Files
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
 - apps/web/src/lib/account-settings-locale.ts
 - apps/web/src/lib/i18n.ts
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx

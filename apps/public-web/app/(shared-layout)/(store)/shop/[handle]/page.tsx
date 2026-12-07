@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CommerceCustomerLink } from "../commerce-customer-link";
 import { ProductGallery } from "./_components/product-gallery";
 import { PurchasePanel } from "./_components/purchase-panel";
+import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
 import { getProductDetail as fetchProductDetail } from "#lib/catalog/product-detail.server";
 import type { Metadata } from "next";
@@ -61,6 +62,7 @@ export default async function ProductPage({
       </section>
     );
   const { product, regionId } = result;
+  const badges = await getPromotionBadges();
   const isMissingList = product.metadata?.type === "missing_list" && product.type?.value !== "Coming Soon";
   const description = product.description?.trim();
   const images = [
@@ -104,6 +106,7 @@ export default async function ProductPage({
               productType={product.type?.value}
               variants={product.variants ?? []}
               regionId={regionId}
+              badges={Object.fromEntries((product.variants ?? []).flatMap((v) => badges[v.id] ? [[v.id, badges[v.id]]] : []))}
             />
             {cart === "added" && (
               <p role="status" className="mt-5 font-semibold">

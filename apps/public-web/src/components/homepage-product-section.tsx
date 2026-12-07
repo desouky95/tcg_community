@@ -1,10 +1,12 @@
-import { Badge } from "@tcg/ui-web";
+import { BrandLoader, Badge } from "@tcg/ui-web";
 import Link from "next/link";
 import { ProductCardActions } from "./product-card-actions";
 import { ShopProductCard } from "./shop-product-card";
 import { quickAddVariant } from "../lib/catalog/collection-queries";
 import { getMissingListVisuals } from "../lib/catalog/product-card-visuals.server";
-import { lowestProductPrice, productCardPrice } from "../lib/catalog/homepage-product-queries";
+import { lowestProductPrice } from "../lib/catalog/homepage-product-queries";
+import { productCardPriceView } from "./product-card-price";
+import { getPromotionBadges } from "../lib/catalog/promotion-badges.server";
 import { getProductsByCollection } from "../lib/catalog/homepage-product-data";
 import type { HomepageState } from "../lib/cms/homepage.server";
 
@@ -28,13 +30,14 @@ export async function ProductSection({
   } catch {
     products = null;
   }
-  const visuals = products
-    ? await getMissingListVisuals(
-        products
-          .filter((product) => product.metadata?.type === "missing_list")
-          .map((product) => product.id),
-      )
-    : {};
+  const [visuals, badges] = await Promise.all([
+    getMissingListVisuals(
+      (products ?? [])
+        .filter((product) => product.metadata?.type === "missing_list")
+        .map((product) => product.id),
+    ),
+    getPromotionBadges(),
+  ]);
 
   return (
     <section
@@ -83,7 +86,7 @@ export async function ProductSection({
                     href={`/shop/${product.id}`}
                     title={product.title}
                     image={product.thumbnail}
-                    price={productCardPrice(product)}
+                    price={productCardPriceView(product, badges)}
                     productType={product.type?.value}
                     isMissingList
                     missingListVisuals={visuals[product.id]}
@@ -113,7 +116,7 @@ export async function ProductSection({
                     )}
                     {price && (
                       <p className="mx-5 mt-1 text-sm">
-                        {productCardPrice(product)}
+                        {productCardPriceView(product, badges)}
                       </p>
                     )}
                   </Link>
@@ -147,7 +150,7 @@ export function ProductSectionFallback({ heading }: { heading: string }) {
         <h2 className="mb-9 border-b border-divider-300 pb-6 font-display text-[clamp(2.4rem,4.5vw,4rem)] leading-[1.05] font-semibold tracking-tight text-primary-500">
           {heading}
         </h2>
-        <p>Loading products…</p>
+        <BrandLoader label="Loading products…" />
       </div>
     </section>
   );

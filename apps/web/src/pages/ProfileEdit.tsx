@@ -1,262 +1,259 @@
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useNavigate } from "react-router-dom";
-import { User, Mail, MapPin, ArrowLeft, Save, Phone, Ban } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { isAxiosError } from "axios";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+import {
+  Button,
+  Field,
+  Input,
+  Label,
+  PageHeading,
+  Select,
+  Skeleton,
+  Surface,
+  Switch,
+} from "@tcg/ui-web";
 import Layout from "../components/Layout";
 import { EGYPT_GOVERNORATES } from "../lib/constants";
 import { useProfile, useUpdateProfile } from "../hooks/useUsers";
-import { useTranslation } from "react-i18next";
-import { isValidPhoneNumber } from "libphonenumber-js";
 
+// Same national-number shape the API's `mobile({ locale: ['ar-EG'] })` rule accepts.
+const EG_MOBILE = /^(?:\+?20|0)?1[0125]\d{8}$/;
+
+// Messages are translation keys, resolved at render so Arabic users get Arabic errors.
 const profileSchema = z.object({
-  fullName: z.string().min(3, "Full name must be at least 3 characters"),
-  email: z.string().email("Enter a valid email address"),
+  fullName: z.string().trim().min(3, "profile.form.errors.full_name_min"),
+  email: z.string().trim().email("profile.form.errors.email_invalid"),
   mobile: z
     .string()
-    .refine((args) => {
-      const result = isValidPhoneNumber(args, {
-        defaultCallingCode: "20",
-        defaultCountry: "EG",
-      });
-      return result;
-    }, "Please enter a valid phone number")
-    .transform((value) => {
-      return value.replace(/\s/g, "");
-    }),
-  governorate: z.enum(EGYPT_GOVERNORATES),
+    .transform((value) => value.replace(/[\s()-]/g, ""))
+    .refine((value) => !value || EG_MOBILE.test(value), "profile.form.errors.phone_invalid"),
+  governorate: z.enum(EGYPT_GOVERNORATES).or(z.literal("")),
   notReadyForSwap: z.boolean(),
 });
 
-type ProfileFormData = z.infer<typeof profileSchema>;
+type ProfileFormInput = z.input<typeof profileSchema>;
+type ProfileFormData = z.output<typeof profileSchema>;
+type ApiFieldError = { field?: string; code?: string };
+
+const fieldNames = ["fullName", "email", "mobile", "governorate"] as const;
+const isFieldName = (field?: string): field is (typeof fieldNames)[number] =>
+  fieldNames.includes(field as (typeof fieldNames)[number]);
 
 export default function ProfileEdit() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  // const currentUser = useStore((state) => (state as any).user);
-  const { data: currentUser } = useProfile();
+  const profile = useProfile();
   const updateProfile = useUpdateProfile();
-  const governorate = EGYPT_GOVERNORATES.find(
-    (value) => value === currentUser?.data.governorate,
-  ) ?? EGYPT_GOVERNORATES[0];
+  const user = profile.data?.data;
+  const governorate =
+    EGYPT_GOVERNORATES.find((value) => value === user?.governorate) ?? "";
 
   const {
     register,
     handleSubmit,
     control,
-    setValue,
+    setError,
     formState: { errors },
-  } = useForm<ProfileFormData>({
+  } = useForm<ProfileFormInput, unknown, ProfileFormData>({
     resolver: zodResolver(profileSchema),
     values: {
-      fullName: currentUser?.data.fullName || "",
-      email: currentUser?.data.email || "",
-      mobile: currentUser?.data.mobile || "",
+      fullName: user?.fullName ?? "",
+      email: user?.email ?? "",
+      mobile: user?.mobile ?? "",
       governorate,
-      notReadyForSwap: !!currentUser?.data.notReadyForSwap,
+      notReadyForSwap: Boolean(user?.notReadyForSwap),
     },
   });
 
-  const notReadyForSwap = useWatch({ control, name: "notReadyForSwap" });
-
-  const onSubmit = async (data: ProfileFormData) => {
+  const onSubmit = async ({ mobile, governorate, ...data }: ProfileFormData) => {
     try {
-      await updateProfile.mutateAsync(data);
-      toast.success("Profile updated successfully!");
+      // Empty optional fields are omitted: the API rejects "" for mobile and governorate.
+      const response = await updateProfile.mutateAsync({
+        ...data,
+        ...(mobile && { mobile }),
+        ...(governorate && { governorate }),
+      });
+      toast.success(t("profile.form.saved"));
+      if (user?.isVerified && !response.data.user.isVerified)
+        toast(t("profile.form.mobile_unverified"));
       navigate("/profile");
-    } catch {
-      toast.error("Could not update your profile. Check your details and try again.");
+    } catch (error) {
+      const details: ApiFieldError[] = isAxiosError(error)
+        ? (error.response?.data?.error?.details ?? [])
+        : [];
+      const fieldErrors = details.filter((detail) => isFieldName(detail.field));
+      for (const { field, code } of fieldErrors) {
+        if (!isFieldName(field)) continue;
+        const taken = code?.includes("unique") && (field === "email" || field === "mobile");
+        setError(
+          field,
+          { message: taken ? `profile.form.errors.taken_${field}` : "profile.form.errors.invalid" },
+          { shouldFocus: true },
+        );
+      }
+      if (!fieldErrors.length) toast.error(t("profile.form.save_error"));
     }
   };
 
+  const errorText = (message?: string) => (message ? t(message) : undefined);
+
   return (
     <Layout>
-      <div className="wax-workspace-view wax-profile-edit-view max-w-2xl mx-auto">
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <button
-              onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-primary-500 transition-colors mb-2 uppercase tracking-widest"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              {t("common.back")}
-            </button>
-            <h1 className="text-3xl font-black tracking-tight uppercase italic flex items-center gap-3">
-              <span className="w-2 h-8 bg-primary-500 rounded-full" />
-              {t("profile.edit")}
-            </h1>
-          </div>
-        </div>
+      <div className="wax-workspace-view mx-auto w-full max-w-3xl">
+        <Button asChild variant="ghost" size="sm" className="-ms-3 mb-4">
+          <Link to="/profile">
+            <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
+            {t("common.back")}
+          </Link>
+        </Button>
+        <PageHeading
+          title={t("profile.edit")}
+          description={t("profile.form.description")}
+          size="3xl"
+        />
 
-        <div className="bg-card border border-border rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/5 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2 group-hover:bg-primary-500/10 transition-colors duration-700" />
-
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="space-y-8 relative z-10"
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-              {/* Full Name */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/70 ml-1">
-                  {t("profile.full_name")}
-                </label>
-                <div className="relative group/field">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within/field:text-primary-500 transition-colors" />
-                  <input
+        <Surface className="mt-8 rounded-lg p-5 sm:p-8">
+          {profile.isPending ? (
+            <div role="status" className="grid gap-6 md:grid-cols-2">
+              <span className="sr-only">{t("profile.loading")}</span>
+              {fieldNames.map((name) => (
+                <Skeleton key={name} className="h-[4.75rem] w-full" />
+              ))}
+            </div>
+          ) : profile.isError ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <p role="alert" className="text-sm text-status-danger-fg">
+                {t("profile.form.load_error")}
+              </p>
+              <Button variant="outline" size="sm" onClick={() => void profile.refetch()}>
+                {t("profile.form.retry")}
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit(onSubmit)} noValidate>
+              <fieldset
+                disabled={updateProfile.isPending}
+                className="grid gap-x-8 gap-y-6 md:grid-cols-2"
+              >
+                <Field
+                  label={t("profile.full_name")}
+                  htmlFor="profile-full-name"
+                  error={errorText(errors.fullName?.message)}
+                >
+                  <Input
                     {...register("fullName")}
-                    type="text"
-                    className={`w-full bg-input/20 border border-border/50 group-hover/field:border-primary-500/30 ${errors.fullName ? "border-danger-500/50" : ""} rounded-2xl pl-12 pr-4 py-3 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all text-sm font-bold`}
-                    placeholder="Enter your full name"
-                    disabled={updateProfile.isPending}
+                    autoComplete="name"
+                    placeholder={t("profile.form.full_name_placeholder")}
                   />
-                </div>
-                {errors.fullName && (
-                  <p className="text-danger-500 text-[10px] font-black uppercase tracking-tight mt-1 ml-1 animate-in fade-in slide-in-from-left-1">
-                    {errors.fullName.message}
-                  </p>
-                )}
-              </div>
+                </Field>
 
-              {/* Email */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/70 ml-1">
-                  {t("profile.email")}
-                </label>
-                <div className="relative group/field">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within/field:text-primary-500 transition-colors" />
-                  <input
+                <Field
+                  label={t("profile.email")}
+                  htmlFor="profile-email"
+                  hint={t("profile.form.private_hint")}
+                  error={errorText(errors.email?.message)}
+                >
+                  <Input
                     {...register("email")}
                     type="email"
-                    className={`w-full bg-input/20 border border-border/50 group-hover/field:border-primary-500/30 ${errors.email ? "border-danger-500/50" : ""} rounded-2xl pl-12 pr-4 py-3 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all text-sm font-bold`}
+                    dir="ltr"
+                    autoComplete="email"
                     placeholder="name@example.com"
-                    disabled={updateProfile.isPending}
                   />
-                </div>
-                {errors.email && (
-                  <p className="text-danger-500 text-[10px] font-black uppercase tracking-tight mt-1 ml-1 animate-in fade-in slide-in-from-left-1">
-                    {errors.email.message}
-                  </p>
-                )}
-              </div>
+                </Field>
 
-              {/* Mobile Number */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/70 ml-1">
-                  {t("profile.phone")}
-                </label>
-                <div className="relative group/field">
-                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within/field:text-primary-500 transition-colors" />
-                  <input
+                <Field
+                  label={t("profile.phone")}
+                  htmlFor="profile-mobile"
+                  hint={t("profile.form.phone_hint")}
+                  error={errorText(errors.mobile?.message)}
+                >
+                  <Input
                     {...register("mobile")}
                     type="tel"
-                    className={`w-full bg-input/20 border border-border/50 group-hover/field:border-primary-500/30 ${errors.mobile ? "border-danger-500/50" : ""} rounded-2xl pl-12 pr-4 py-3 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all text-sm font-bold`}
-                    placeholder="010XXXXXXXX"
-                    disabled={updateProfile.isPending}
+                    dir="ltr"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="010 1234 5678"
+                  />
+                </Field>
+
+                <Field
+                  label={t("common.region")}
+                  htmlFor="profile-governorate"
+                  error={errorText(errors.governorate?.message)}
+                >
+                  <Controller
+                    control={control}
+                    name="governorate"
+                    render={({ field }) => (
+                      <Select.Root
+                        value={field.value || undefined}
+                        onValueChange={field.onChange}
+                        disabled={updateProfile.isPending}
+                      >
+                        <Select.Trigger
+                          id="profile-governorate"
+                          ref={field.ref}
+                          onBlur={field.onBlur}
+                          aria-invalid={Boolean(errors.governorate) || undefined}
+                          className="min-w-0"
+                        >
+                          <Select.Value placeholder={t("profile.form.region_placeholder")} />
+                        </Select.Trigger>
+                        <Select.Content side="bottom">
+                          {EGYPT_GOVERNORATES.map((gov) => (
+                            <Select.Item key={gov} value={gov}>
+                              {t(`common.governorates.${gov}`)}
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Root>
+                    )}
+                  />
+                </Field>
+
+                <div className="flex items-center justify-between gap-6 border-t border-wax-line pt-6 md:col-span-2">
+                  <div>
+                    <Label htmlFor="profile-swap" className="font-bold text-wax-ink">
+                      {t("profile.swap_status")}
+                    </Label>
+                    <p id="profile-swap-hint" className="mt-1 text-sm text-wax-muted">
+                      {t("profile.swap_hint")}
+                    </p>
+                  </div>
+                  <Controller
+                    control={control}
+                    name="notReadyForSwap"
+                    render={({ field }) => (
+                      <Switch
+                        id="profile-swap"
+                        ref={field.ref}
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        aria-describedby="profile-swap-hint"
+                      />
+                    )}
                   />
                 </div>
-                {errors.mobile && (
-                  <p className="text-danger-500 text-[10px] font-black uppercase tracking-tight mt-1 ml-1 animate-in fade-in slide-in-from-left-1">
-                    {errors.mobile.message}
-                  </p>
-                )}
-              </div>
 
-              {/* Governorate */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/70 ml-1">
-                  {t("common.region")}
-                </label>
-                <div className="relative group/field">
-                  <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within/field:text-primary-500 transition-colors" />
-                  <select
-                    {...register("governorate")}
-                    className={`w-full bg-input/20 border border-border/50 group-hover/field:border-primary-500/30 ${errors.governorate ? "border-danger-500/50" : ""} rounded-2xl pl-12 pr-4 py-3 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all text-sm font-bold appearance-none`}
-                    disabled={updateProfile.isPending}
-                  >
-                    <option value="" className="bg-card">
-                      Select region
-                    </option>
-                    {EGYPT_GOVERNORATES.map((gov) => (
-                      <option key={gov} value={gov} className="bg-card">
-                        {t(`common.governorates.${gov}`)}
-                      </option>
-                    ))}
-                  </select>
+                <div className="flex flex-col-reverse gap-3 border-t border-wax-line pt-6 sm:flex-row sm:justify-end md:col-span-2">
+                  <Button asChild variant="outline">
+                    <Link to="/profile">{t("profile.form.cancel")}</Link>
+                  </Button>
+                  <Button type="submit" tone="primary" aria-busy={updateProfile.isPending}>
+                    {updateProfile.isPending ? t("profile.form.saving") : t("profile.form.save")}
+                  </Button>
                 </div>
-                {errors.governorate && (
-                  <p className="text-danger-500 text-[10px] font-black uppercase tracking-tight mt-1 ml-1 animate-in fade-in slide-in-from-left-1">
-                    {errors.governorate.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Swap Readiness Status */}
-              <div className="md:col-span-2 pt-2">
-                <div
-                  className={`flex items-center justify-between p-4 rounded-2xl border transition-all duration-300 ${notReadyForSwap ? "bg-danger-500/5 border-danger-500/20" : "bg-success-500/5 border-success-500/20"}`}
-                >
-                  <div className="flex items-center gap-4">
-                    <div
-                      className={`p-3 rounded-xl transition-colors ${notReadyForSwap ? "bg-danger-500/10 text-danger-500" : "bg-success-500/10 text-success-500"}`}
-                    >
-                      {notReadyForSwap ? (
-                        <Ban className="w-5 h-5" />
-                      ) : (
-                        <Save className="w-5 h-5" />
-                      )}
-                    </div>
-                    <div>
-                      <p className="text-sm font-black uppercase tracking-wider">
-                        {t("profile.swap_status")}
-                      </p>
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase opacity-70">
-                        {t("profile.swap_hint")}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setValue("notReadyForSwap", !notReadyForSwap)
-                    }
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${notReadyForSwap ? "bg-danger-500" : "bg-success-500"}`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${notReadyForSwap ? "translate-x-5" : "translate-x-0"}`}
-                    />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-8 flex flex-col sm:flex-row gap-4">
-              <button
-                type="submit"
-                disabled={updateProfile.isPending}
-                className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-black py-4 px-8 rounded-2xl transition-all shadow-xl shadow-primary-500/25 active:scale-[0.98] disabled:opacity-50 uppercase tracking-[0.2em] text-xs flex items-center justify-center gap-3 group/save"
-              >
-                <Save
-                  className={`w-4 h-4 transition-transform ${updateProfile.isPending ? "animate-spin" : "group-hover/save:scale-110"}`}
-                />
-                {updateProfile.isPending
-                  ? "Validating..."
-                  : "Synchronize Profile"}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/profile")}
-                disabled={updateProfile.isPending}
-                className="px-8 py-4 rounded-2xl border-2 border-border font-black text-xs uppercase tracking-[0.2em] hover:bg-muted transition-all active:scale-[0.98] text-muted-foreground hover:text-foreground"
-              >
-                {t("common.back")}
-              </button>
-            </div>
-          </form>
-        </div>
+              </fieldset>
+            </form>
+          )}
+        </Surface>
       </div>
     </Layout>
   );

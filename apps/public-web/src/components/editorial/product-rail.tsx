@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ShopProductCard } from "../shop-product-card";
 import { getHomepageProducts } from "../../lib/catalog/homepage-product-data";
-import { productCardPrice } from "../../lib/catalog/homepage-product-queries";
+import { productCardPriceView } from "../product-card-price";
+import { getPromotionBadges } from "../../lib/catalog/promotion-badges.server";
 import { quickAddVariant, stockStatus } from "../../lib/catalog/collection-queries";
 import { getMissingListVisuals } from "../../lib/catalog/product-card-visuals.server";
 
@@ -10,11 +11,10 @@ type Props = { heading?: string | null; medusaIds: string[]; locale: "en" | "ar"
 export async function ProductRail({ heading, medusaIds, locale }: Props) {
   const products = await getHomepageProducts(medusaIds).catch(() => null);
   if (products?.length === 0) return null;
-  const visuals = products
-    ? await getMissingListVisuals(
-        products.filter((p) => p.metadata?.type === "missing_list").map((p) => p.id),
-      )
-    : {};
+  const [visuals, badges] = await Promise.all([
+    getMissingListVisuals((products ?? []).filter((p) => p.metadata?.type === "missing_list").map((p) => p.id)),
+    getPromotionBadges(),
+  ]);
   const label = heading || (locale === "ar" ? "منتجات في هذا المقال" : "Products in this story");
 
   return (
@@ -51,7 +51,7 @@ export async function ProductRail({ heading, medusaIds, locale }: Props) {
                   missingListVisuals={visuals[product.id]}
                   soldOut={stockStatus(product) === "out-of-stock"}
                   imageLoading="lazy"
-                  price={productCardPrice(product)}
+                  price={productCardPriceView(product, badges)}
                   wishlistVariantId={product.variants?.[0]?.id}
                   quickAdd={quickAddVariant(product)}
                 />

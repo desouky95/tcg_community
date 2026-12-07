@@ -2,7 +2,7 @@ import { FooterLegalLinks, FooterNavigation, FooterOrderHelp, FooterSocialLinks 
 import { StorefrontSearch } from "../../src/components/storefront-search";
 import { CommerceRoute } from "../../src/components/commerce-route";
 import { PublicShell } from "@tcg/ui-web/next";
-import { WhatsAppButton } from "@tcg/ui-web";
+import { BrandLoader, WhatsAppButton } from "@tcg/ui-web";
 import { cookies } from "next/headers";
 import { cacheLife, io } from "next/cache";
 import { Suspense } from "react";
@@ -164,7 +164,7 @@ export default async function Layout({
             className="mx-auto max-w-360 px-gutter py-section"
             aria-busy="true"
           >
-            <p>Loading page…</p>
+            <BrandLoader className="min-h-[50vh]" label="Loading page…" />
           </section>
         </SharedShell>
       }

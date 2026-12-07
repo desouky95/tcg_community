@@ -23,7 +23,8 @@ A shopper can inspect a product before purchase.
 - Display a nonempty product description with its line breaks; omit the section when the description is blank.
 - Keep the space between the gallery and product information consistent as the gallery resizes with the viewport.
 - Allow a valid in-stock or backorderable variant and quantity to be added to the region-matched cart, with pending and recoverable error states.
-- Only products with Medusa `metadata.type === "missing_list"` replace the standard purchase panel with a searchable, paginated card selector. Card identity uses missing-list variant metadata; price uses the variant's Medusa EGP price and availability is stocked minus reserved quantity at the list's stock location, matching cart checks. Catalog card images are optional.
+- Only products with Medusa `metadata.type === "missing_list"` replace the standard purchase panel with a searchable, paginated card selector. Card identity uses missing-list variant metadata; price uses the variant's Medusa EGP calculated price (the same price the cart charges, including sale price lists) and availability is stocked minus reserved quantity at the list's stock location, matching cart checks. Catalog card images are optional.
+- The purchase panel and missing-list card tiles strike through the pre-sale price when a sale price list applies, and show the live automatic promotion label with its end date (e.g. `20% off · Members only · Ends Dec 14`). The numbers view puts the same details in the tile tooltip. See SHOP-002 for the badge rules.
 - Sort cards by their API checklist order; use card number when no linked checklist order is available. A search ranks an exact card-number match first, then number-prefix matches, then the rest.
 - Offer a view toggle between two ways to pick, sharing one selection: **Card grid** (search, All / In stock / Selected filters, pagination, exact-match hint, low-stock hints) and **Enter numbers** (paste or type numbers, ranges and quantities; each resolves to found, sold out or not in set, with one action to select every found sticker; plus an album of number tiles with no pagination and a "Group by" (Auto · Section · Type) toggle using the same grouping as the collection tracker (`@tcg/ui-web/lib` `groupCards`). It defaults to Section for sticker albums and Type for card sets (the checklist kind from the API, sticker when unknown); the choice is remembered in `localStorage` per kind (`missing-list-group-by:sticker`, `missing-list-group-by:card`). Section uses the catalog card's checklist section such as Mexico or Stadiums, falling back to the number prefix when a card has no section; Auto's section sub-groups show as flat "Set · Section" headings. Tiles drop the section's main prefix (MEX12x shows as 12x) and keep other numbers in full (CC-EU5).
 - The numbers view works for any missing-list set without per-set configuration. Pasted tokens are matched against that set's own card numbers before any range or quantity reading, so every numbering style resolves: plain (`1`), prefixed (`MEX12`), suffixed variants (`MEX12x`), hyphenated (`CC-EU5`, `ESP-J10`) and letter codes (`RJ`). Ranges need the same prefix on both ends (`MEX2-MEX6`, `MEX2-6`, `1-20`, `CC-EU1-CC-EU3`), may be reversed or run past the set, and only add numbers that exist; checklist order is never used for ranges. Quantities use a trailing `x`, `×` or `*` (`MEX14x2`, or `×2` after a number). The hint and placeholder examples are built from the set's own numbers. A grouping that yields a single group shows it as "All stickers" (or "All cards" for card sets).
@@ -54,6 +55,7 @@ A shopper can inspect a product before purchase.
 - Verify quantity entry and stepper controls at their minimum and inventory limits, when changing variants, and when adding to cart.
 - Verify pasting on sets with different numbering styles (prefixed, plain numbers, hyphenated codes, variants such as `MEX12x`) and on a set with no catalog sections.
 - Verify the view toggle keeps the selection, pasted numbers with ranges, quantities, sold-out and unknown numbers, album tile picking, the mobile bottom bar, and the In stock / Selected filters.
+- With a sale price list and an automatic promotion on one variant, verify the product page and a missing-list card show the label, end date and struck-through price. Verified locally in the browser.
 - Verify missing-list classification, search by card number/name, pagination with selections retained, optional catalog images, unavailable cards, estimated totals, batch cart addition, stale stock, partial failure, and retry behavior at mobile and desktop sizes.
 
 ## UI Page Used
@@ -69,7 +71,8 @@ A shopper can inspect a product before purchase.
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
 - `POST /admin/products/:id/avif` — authenticated AVIF upload and product media update.
 - `GET /store/products`, `GET /store/regions`, `POST /store/carts` and `POST /store/carts/:id/line-items` — product details, regional pricing and add to cart.
-- `GET /store/missing-lists/:product_id/cards` — validated, searchable missing-list variants with optional catalog imagery. `in_stock=1` keeps purchasable cards only; `album=1` returns every card without images for the numbers view. Each card carries its catalog `section` and `type` (null when the catalog has none or reports "-"); the response carries `kind` (`sticker` | `card`, from the catalog checklist type, `sticker` when unavailable).
+- `GET /store/missing-lists/:product_id/cards` — validated, searchable missing-list variants with optional catalog imagery. `in_stock=1` keeps purchasable cards only; `album=1` returns every card without images for the numbers view. Each card carries its catalog `section` and `type` (null when the catalog has none or reports "-"); the response carries `kind` (`sticker` | `card`, from the catalog checklist type, `sticker` when unavailable). Each card also carries `originalPrice` (pre-sale price, or null) and `promotion` (live automatic promotion badge, or null).
+- `GET /store/promotion-badges` — promotion labels for the purchase panel.
 - `POST /api/commerce/customer` checks the Adonis session and links the signed-in shopper's account in the background using the browser's CSRF header.
 
 ## Related Files
@@ -80,6 +83,12 @@ A shopper can inspect a product before purchase.
 - apps/backend/src/api/store/missing-lists/[product_id]/cards/route.ts
 - apps/backend/src/modules/card-catalog/types.ts
 - packages/ui-web/src/lib/card-grouping.ts
+- apps/backend/src/lib/promotion-badges.ts
+- apps/public-web/src/components/sale-price.tsx
+- apps/public-web/src/lib/catalog/promotion-badges.server.ts
+- apps/public-web/src/components/missing-list/shared.tsx
+- apps/public-web/src/components/missing-list/grid-view.tsx
+- apps/public-web/src/components/missing-list/numbers-view.tsx
 - apps/public-web/src/lib/catalog/product-detail.server.ts
 - apps/public-web/app/api/missing-lists/[productId]/cards/route.ts
 - apps/public-web/src/providers/CartProvider.tsx

@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, MapPin, Package, Truck } from "lucide-react";
 import Link from "next/link";
-import { Button, StatusBadge, Surface } from "@tcg/ui-web";
+import { BrandLoader, Button, StatusBadge, Surface } from "@tcg/ui-web";
 import { api } from "../../../../../src/lib/clients/adonis";
 import { authQuery } from "../../../../../src/lib/auth/auth-destination";
 import {
@@ -83,9 +83,7 @@ export function OrderDetails({ orderId }: { orderId: string }) {
         </h1>
 
         {order.isPending ? (
-          <p role="status" className="mt-8 border-t border-wax-line py-10">
-            Loading order…
-          </p>
+          <BrandLoader className="mt-8 border-t border-wax-line py-10" label="Loading order…" />
         ) : errorStatus === 401 || errorStatus === 403 ? (
           <div className="mt-8 border-t border-wax-line py-10">
             <p>Sign in to view your order.</p>

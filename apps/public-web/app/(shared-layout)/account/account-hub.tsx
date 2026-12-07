@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useUpdateProfile } from "@tcg/react-query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../src/lib/clients/adonis";
-import {
+import { BrandLoader,
   Button,
   AuthField,
   AuthInput,
@@ -320,9 +320,7 @@ export function AccountHub() {
         </p>
       </div>
       {profile.isFetching ? (
-        <p role="status" className="border-t border-wax-line py-10">
-          Loading your account…
-        </p>
+        <BrandLoader className="border-t border-wax-line py-10" label="Loading your account…" />
       ) : status === 401 || status === 403 ? (
         <div className="border-t border-wax-line py-10">
           <h2 className="font-display text-2xl">Sign in to your account</h2>

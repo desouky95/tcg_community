@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
+import { BrandLoader,
   Accordion,
   Button,
   Checkbox,
@@ -76,7 +76,7 @@ export function Checkout() {
   if (load === "loading")
     return (
       <main className="mx-auto max-w-6xl px-gutter py-16">
-        <p role="status">Loading checkout…</p>
+        <BrandLoader className="min-h-[50vh]" label="Loading checkout…" />
       </main>
     );
   if (load !== "ready")

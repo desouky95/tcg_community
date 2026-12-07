@@ -15,6 +15,8 @@ The client clears private state and returns the user to sign-in.
 ## Acceptance and verification
 
 - The collector session cache key no longer includes the page URL, so changing a filter or search (`?category=`, `?q=`) does not show "Restoring your session…" or remount the page. Verified by typecheck; scenario tests were not run.
+- Session restore and auth redirects ("Restoring your session…", "Redirecting to sign in…", "Redirecting to authentication…") and `UserSessionProvider` show the full-screen `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck and a browser render; tests were not run.
+- Before the JS bundle loads, `apps/web/index.html` shows a CSS-only animated Next Pull logo inside `#root` (themed from the saved `tcg-theme` before first paint); React replaces it on mount. Verified in a browser.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
@@ -35,6 +37,9 @@ Existing evidence pointer: ProtectedRoute exists; refresh/revocation UX is parti
 - apps/web/src/App.tsx
 - packages/react-query/src/session.tsx
 - apps/web/src/providers/ApiHooksProvider.tsx
+- apps/web/src/providers/UserSessionProvider.tsx
+- apps/web/index.html
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

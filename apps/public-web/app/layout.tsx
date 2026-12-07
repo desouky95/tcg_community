@@ -1,3 +1,4 @@
+import { BrandLoader } from "@tcg/ui-web";
 import { cacheLife } from "next/cache";
 import {
   initServerI18next,
@@ -77,11 +78,8 @@ export default function RootLayout({
       <body>
         <Suspense
           fallback={
-            <main
-              className="min-h-screen bg-paper-50 px-gutter py-section"
-              aria-busy="true"
-            >
-              <p className="mx-auto max-w-360">Loading Next Pull…</p>
+            <main aria-busy="true">
+              <BrandLoader fullScreen label="Loading Next Pull…" />
             </main>
           }
         >

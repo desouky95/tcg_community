@@ -1,6 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
+import type { PromotionBadge } from "../sale-price";
 
 export type MissingCard = {
   variantId: string;
@@ -8,6 +9,10 @@ export type MissingCard = {
   name: string;
   image: string | null;
   price: number | null;
+  /** Price before a sale price list, when one applies. */
+  originalPrice?: number | null;
+  /** Live automatic promotion on this card. */
+  promotion?: PromotionBadge | null;
   currencyCode: string;
   availableQuantity: number;
   /** Checklist section from the card catalog, e.g. "Mexico" or "Stadiums". */

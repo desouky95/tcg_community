@@ -1,9 +1,7 @@
-import User from '#models/user'
+import User, { normalizeMobile } from '#models/user'
 import UserTransformer from '#transformers/user_transformer'
 import type { HttpContext } from '@adonisjs/core/http'
 import { updateProfileValidator } from '#validators/user'
-import { createOtpChallenge, deliverMockOtp, ensureOtpDeliveryAvailable } from '#services/identity_service'
-import db from '@adonisjs/lucid/services/db'
 
 export default class ProfileController {
   async update({ auth, request, response, serialize }: HttpContext) {
@@ -12,20 +10,10 @@ export default class ProfileController {
       meta: { userId: user.id },
     })
 
-    const changedMobile = Boolean(data.mobile && data.mobile !== user.mobile)
-    if (changedMobile) ensureOtpDeliveryAvailable()
-    const challenge = await db.transaction(async (trx) => {
-      user.useTransaction(trx)
-      let otp: Awaited<ReturnType<typeof createOtpChallenge>> | undefined
-      if (changedMobile && data.mobile) {
-        user.isVerified = false
-        otp = await createOtpChallenge(trx, data.mobile, 'mobile_change', user.id)
-      }
-      user.merge(data)
-      await user.save()
-      return otp
-    })
-    if (challenge && data.mobile) deliverMockOtp(data.mobile, 'mobile_change', challenge.code)
+    // Verification is suspended (AUTH-012): a new number clears verification without an OTP challenge.
+    if (data.mobile && normalizeMobile(data.mobile) !== normalizeMobile(user.mobile ?? '')) user.isVerified = false
+    user.merge(data)
+    await user.save()
     const updated = (await serialize(UserTransformer.transform(user))).data
 
     return response.json({

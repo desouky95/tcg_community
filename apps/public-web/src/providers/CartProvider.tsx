@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLoader } from "@tcg/ui-web";
 import {
   createContext,
   useContext,
@@ -217,7 +218,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           </div>
           <div className="flex-1 overflow-auto p-6">
             {loading ? (
-              <p role="status">Loading your cart…</p>
+              <BrandLoader label="Loading your cart…" />
             ) : error ? (
               <div role="alert">
                 <p>{error}</p>

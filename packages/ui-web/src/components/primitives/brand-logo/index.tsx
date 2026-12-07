@@ -1,7 +1,17 @@
 'use client'
-import { motion, type Variants } from "motion/react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
+import { cn } from "../../../lib/cn";
 
-export const BrandLogo = () => {
+export const BrandLogo = ({ animated = false }: { animated?: boolean }) => {
+  const reduce = useReducedMotion();
+  // cards deal in one after another, wordmark stays put
+  const card = (i: number) =>
+    animated && !reduce
+      ? {
+          animate: { y: [0, -60, 0], opacity: [1, 0.35, 1] },
+          transition: { duration: 1.4, repeat: Infinity, ease: "easeInOut" as const, delay: i * 0.18 },
+        }
+      : {};
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -13,23 +23,27 @@ export const BrandLogo = () => {
       <title>logo.svg</title>
       <g id="card-fan">
         <g>
-          <path
+          <motion.path
+            {...card(0)}
             id="rear-card"
             d="M263 211 L318 191 C331.333 186.333 339.667 193 343 211 L411 648 C412.333 660 415 669.333 419 676 C421 680.667 418 684 410 686 L400 688 C383.333 691.333 372.333 684.333 367 667 L235 256 C227.667 234.667 237 219.667 263 211 Z"
             fill="currentColor"
           />
-          <path
+          <motion.path
+            {...card(1)}
             id="middle-card"
             d="M399 106 L477 104 C493.667 103.333 501.333 113.333 500 134 L454 650 C453.333 657.333 451 657.667 447 651 C443.667 646.333 441.333 638.333 440 627 L371 159 C365 127 374.333 109.333 399 106 Z"
             fill="currentColor"
           />
-          <path
+          <motion.path
+            {...card(2)}
             id="front-rim"
             d="M518 284 L542 67 C545.333 35.667 558.667 22.667 582 28 L907 118 C933 124.667 944.667 140.333 942 165 L907 633 C905.667 651 895 661.333 875 664 C869.667 664.667 868 661.667 870 655 L909 174 C910.333 160 905 151.333 893 148 L598 67 C583.333 61.667 575 67.333 573 84 L554 279 C553.333 282.333 554.667 285.667 558 289 L578 308 C580.667 310.667 582.333 309 583 303 L599 130 C600.333 112 609.333 103.667 626 105 L853 166 C869.667 170 877.333 181 876 199 L844 608 C844 612.667 842.333 613.333 839 610 L528 309 C520.667 301.667 517.333 293.333 518 284 Z M734 239 C724 316 710 336 645 349 C710 362 724 382 734 459 C744 382 758 362 823 349 C758 336 744 316 734 239 Z"
             fill="currentColor"
             fillRule="evenodd"
           />
-          <path
+          <motion.path
+            {...card(3)}
             id="lower-card"
             d="M512 425 L756 664 L517 664 C496.333 664 487.333 653.333 490 632 L509 429 C509 423.667 510 422.333 512 425 Z"
             fill="currentColor"
@@ -116,3 +130,29 @@ export const AnimatedBrandLogo = () => {
     </motion.div>
   );
 };
+
+export type BrandLoaderProps = {
+  label?: string;
+  /** Fill the viewport, for app-level loading. */
+  fullScreen?: boolean;
+  className?: string;
+};
+
+export function BrandLoader({ label = "Loading", fullScreen = false, className }: BrandLoaderProps) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "flex flex-col items-center justify-center gap-4 text-accent-500",
+        fullScreen ? "min-h-screen bg-background" : "p-8",
+        className,
+      )}
+    >
+      <div aria-hidden="true" className={fullScreen ? "w-40" : "w-24"}>
+        <BrandLogo animated />
+      </div>
+      <p className="text-sm font-medium text-muted-foreground motion-safe:animate-pulse">{label}</p>
+    </div>
+  );
+}

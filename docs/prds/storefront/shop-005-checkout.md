@@ -46,6 +46,7 @@ A shopper submits delivery and payment details for a NextPull order.
 
 ## Acceptance and verification
 
+- Loading states for checkout and InstaPay payment details use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Review shows the selected delivery and payment methods. After placing an order, verify the available reference, contact email, recipient, delivery address and phone, and payment-specific instructions. The order summary lists purchased items, variants, quantities, line totals, and the subtotal, delivery, tax, discount when applied, and grand total. On mobile, expand the order summary to see the breakdown. InstaPay opens WhatsApp with a payment-proof message, and cash on delivery explains when payment is due.
 
 - In dev Compose, place a guest test order and inspect the order confirmation in Mailpit at `http://localhost:8025`. Medusa registers the order email provider through its `options.channels` setting. The order confirmation includes the selected variants, shipping method and delivery address when present. Verify the `[DEV]` subject and localhost storefront links.
@@ -92,6 +93,7 @@ A shopper submits delivery and payment details for a NextPull order.
 - GET /api/v1/account/commerce/addresses — optional saved addresses.
 
 ## Related Files
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
 - apps/public-web/src/components/GoogleSignInButton.tsx
 - apps/backend/src/subscribers/order-address.ts
 

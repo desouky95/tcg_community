@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { BrandLoader } from "@tcg/ui-web";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useStore } from "../store/useStore";
 import Layout from "../components/Layout";
@@ -81,9 +82,7 @@ export default function Chat() {
 
           <div className="flex-1 overflow-y-auto custom-scrollbar">
             {convsLoading ? (
-              <div className="p-8 flex justify-center">
-                <div className="animate-pulse">Loading...</div>
-              </div>
+              <BrandLoader label="Loading conversations…" />
             ) : conversations?.length === 0 ? (
               <div className="p-8 text-center text-muted-foreground text-sm">
                 No conversations yet
@@ -212,9 +211,7 @@ export default function Chat() {
                 <div className="flex-1 p-4 md:p-6 space-y-6">
                   {msgsLoading ? (
                     <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-sm z-10">
-                      <div className="animate-pulse font-bold text-primary-500">
-                        Loading Messages...
-                      </div>
+                      <BrandLoader label="Loading messages…" />
                     </div>
                   ) : messages.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-muted-foreground">

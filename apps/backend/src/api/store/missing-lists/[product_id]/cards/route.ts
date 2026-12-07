@@ -1,5 +1,6 @@
 import type { MedusaResponse, MedusaStoreRequest } from "@medusajs/framework/http";
-import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
+import { ContainerRegistrationKeys, MedusaError, QueryContext } from "@medusajs/framework/utils";
+import { activePromotionBadges } from "../../../../../lib/promotion-badges";
 import { CARD_CATALOG_MODULE } from "../../../../../modules/card-catalog";
 import CardCatalogService from "../../../../../modules/card-catalog/service";
 
@@ -55,14 +56,17 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   const { data: variants } = await query.graph({
     entity: "product_variant",
     fields: [
-      "id", "title", "metadata", "prices.amount", "prices.currency_code",
+      "id", "title", "metadata", "calculated_price.calculated_amount", "calculated_price.original_amount",
       "inventory_items.inventory.location_levels.location_id",
       "inventory_items.inventory.location_levels.stocked_quantity",
       "inventory_items.inventory.location_levels.reserved_quantity",
     ],
     filters: { product_id: product.id },
     pagination: { take: 5000, skip: 0 },
+    // Same calculated price the cart charges, so sale price lists show here too.
+    context: { calculated_price: QueryContext({ currency_code: "egp" }) },
   });
+  const badges = await activePromotionBadges(req.scope).catch(() => new Map());
   const collectionId = String(product.metadata.catalog_collection_id ?? "");
   let catalog: CardCatalogService | undefined;
   let checklistOrder = new Map<string, number>();
@@ -102,13 +106,16 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       const number = String(metadata.card_number ?? "");
       const name = String(metadata.card_name ?? "");
       // Cart charges the variant's real EGP price, not the metadata copy.
-      const price = Number((variant.prices ?? []).find((p: any) => p.currency_code === "egp")?.amount);
+      const price = Number(variant.calculated_price?.calculated_amount);
+      const original = Number(variant.calculated_price?.original_amount);
       return {
         variantId: variant.id,
         catalogCardId: metadata.catalog_card_id ? String(metadata.catalog_card_id) : null,
         number,
         name,
         price: Number.isFinite(price) && price > 0 ? price : null,
+        originalPrice: Number.isFinite(price) && price > 0 && original > price ? original : null,
+        promotion: badges.get(variant.id) ?? null,
         currencyCode: "egp",
         availableQuantity: metadata.active === true ? Math.max(0, availableQuantity) : 0,
       };
@@ -166,6 +173,8 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       section: card.catalogCardId ? checklistSection.get(card.catalogCardId) ?? null : null,
       type: card.catalogCardId ? checklistType.get(card.catalogCardId) ?? null : null,
       price: card.price,
+      originalPrice: card.originalPrice,
+      promotion: card.promotion,
       currencyCode: card.currencyCode,
       availableQuantity: card.availableQuantity,
     })),

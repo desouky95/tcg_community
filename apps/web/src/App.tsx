@@ -8,6 +8,7 @@ import {
   useRoutes,
 } from "react-router-dom";
 import { buildLoginUrl } from "@tcg/auth-client";
+import { BrandLoader } from "@tcg/ui-web";
 import { ThemeProvider } from "./components/ThemeProvider";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -37,7 +38,7 @@ function RedirectToLogin() {
     );
   }, [location.hash, location.pathname, location.search]);
 
-  return <p role="status">Redirecting to sign in…</p>;
+  return <BrandLoader fullScreen label="Redirecting to sign in…" />;
 }
 function RedirectPublicAuth({ page }: { page: "login" | "signup" | "verify-otp" | "login/otp" }) {
   const location = useLocation();
@@ -50,7 +51,7 @@ function RedirectPublicAuth({ page }: { page: "login" | "signup" | "verify-otp" 
     url.search = params.toString();
     window.location.replace(url.toString());
   }, [location.search, location.state, page]);
-  return <p role="status">Redirecting to authentication…</p>;
+  return <BrandLoader fullScreen label="Redirecting to authentication…" />;
 }
 const ProtectedRoute = ({ requireAdmin }: { requireAdmin?: boolean }) => {
   const { status, user } = useTcgSession();
@@ -59,7 +60,7 @@ const ProtectedRoute = ({ requireAdmin }: { requireAdmin?: boolean }) => {
     return <p>You are not authorized to view this page</p>;
   }
   if (status === "loading") {
-    return <p role="status">Restoring your session…</p>;
+    return <BrandLoader fullScreen label="Restoring your session…" />;
   }
 
   if (status === "error") {

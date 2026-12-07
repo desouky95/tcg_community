@@ -22,6 +22,7 @@ A customer can identify each of their orders with a customer-scoped number and r
 
 ## Acceptance and verification
 
+- Loading states for order list and order details use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
 - Each customer sees a distinct sequential order reference; an order detail URL returns only that customer’s requested order.
 - Order lines distinguish variants when their saved variant title is available; missing addresses and item data have clear fallback states.
@@ -42,6 +43,7 @@ A customer can identify each of their orders with a customer-scoped number and r
 - POST /store/community/account (service-only Medusa bridge)
 
 ## Related Files
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
 
 - apps/api/start/routes/v1/account.routes.ts
 

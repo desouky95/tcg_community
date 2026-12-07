@@ -16,6 +16,7 @@ import {
   type Selection,
 } from "./shared";
 import { exampleInput, parsePastedNumbers, type PastedEntry } from "./parse-numbers";
+import { badgeText } from "../sale-price";
 
 type Resolved = PastedEntry<MissingCard> & { status: "ok" | "sold" | "missing" };
 
@@ -115,7 +116,7 @@ function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; s
                     type="button"
                     aria-pressed={!!choice}
                     disabled={!available}
-                    title={`${card.number} · ${card.name}${card.price !== null ? ` · ${formatMoney(card.price, card.currencyCode)}` : ""} · ${status}`}
+                    title={`${card.number} · ${card.name}${card.price !== null ? ` · ${formatMoney(card.price, card.currencyCode)}` : ""}${card.originalPrice ? ` (was ${formatMoney(card.originalPrice, card.currencyCode)})` : ""}${card.promotion ? ` · ${badgeText(card.promotion, true)}` : ""} · ${status}`}
                     aria-label={`${card.number} ${card.name}, ${status}`}
                     onClick={() => selection.toggle(card, !choice)}
                     className={`focus-ring relative grid aspect-square min-h-11 place-items-center rounded-md border font-display text-sm font-semibold tabular-nums transition-colors ${

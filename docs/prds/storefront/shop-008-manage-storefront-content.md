@@ -54,6 +54,7 @@ An authorized editor publishes storefront content.
 
 ## Acceptance and verification
 
+- Loading states for the root layout, shared layout and homepage product section use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Set the phone and email in the Store settings Customer support widget, try invalid values, and verify the footer Support column in English and Arabic, then clear each and confirm its row, and finally the column, disappears. Add social links, confirm a non-https value is rejected, and verify the icons at the end of the footer in English and Arabic on desktop and mobile, including keyboard focus and new-tab opening.
 - Verify the curated destinations, link hover and focus colors, and footer layout on desktop and mobile in English and Arabic. Publish a menu change and verify the header updates while the footer destinations stay fixed. Verify fallback header navigation when Strapi is unavailable.
 - Verify the cookie notice appears on first visit in English and Arabic, links to the matching cookie policy, and stays hidden after Accept and a reload.
@@ -114,6 +115,7 @@ An authorized editor publishes storefront content.
 - Medusa Store API: `GET /store/products` — provides product metadata for card classification.
 
 ## Related Files
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
 
 - packages/ui-web/src/components/patterns/public-footer/index.tsx
 - packages/ui-web/src/components/patterns/whatsapp-button/index.tsx

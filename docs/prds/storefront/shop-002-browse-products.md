@@ -42,6 +42,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Product list and homepage queries request `+variants.metadata` for Medusa Variant Images.
 - Collection pages use a shared product card with prominent artwork, playful brand-color geometry, price and available stock status.
 - Product cards on listings, homepage sections and editorial rails show the lowest variant price; when variant prices differ the label reads `From <price>` (`productCardPrice` in `apps/public-web/src/lib/catalog/homepage-product-queries.ts`).
+- Sale display: when a Medusa sale price list lowers the shown price (`original_amount` above `calculated_amount`), the old price is struck through before the new one. When a live automatic promotion targets one of the product's variants by `items.variant_id` (CAT-018), a label such as `20% off · Members only` sits above the price. Code promotions are never advertised, so private codes stay private. Labels come from `GET /store/promotion-badges`, cached for minutes, and are empty when it fails. Cards render it through `productCardPriceView`.
 - Standard homepage product cards use a four-line title area at phone widths. Longer titles scroll within that area. At wider widths the title wraps freely.
 - Missing-list product cards reuse the normal product card background geometry and surface treatment. Pack and revealed sticker images stay contained without cropping or zooming; revealed stickers have no backing color. Pack gradient and shimmer effects are prop-controlled and disabled for these cards; the open button appears on desktop hover or keyboard focus.
 - Storefront classifies missing-list products from Medusa product `metadata.type === "missing_list"`; CMS media does not determine product type. CMS provides optional pack thumbnails and sticker images. Cards with both images offer one floating pack-opening button that starts `PackOpening2D` inline; cards missing either image show no opening button. Product title links to normal product details. No modal; keyboard and reduced-motion support remain.
@@ -62,6 +63,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 ## Acceptance and verification
 
+- Loading states for the shop page and its route loading state use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Type a known product term in the shared header. Verify at most five results, direct product links, and View all results opening the encoded query on Shop. Check Enter and magnifier submission, Escape and outside dismissal, desktop and phone layout, Arabic RTL, reduced motion, and loading, empty, and error states. Verify the query persists through filters and pagination on Shop and can be cleared.
 
 - Manually publish a section with a path destination and no groups, confirm it stays in section order and navigates on desktop and mobile, and confirm mobile navigation closes. Check category and collection destinations, invalid destinations, mixed dropdown/link sections, keyboard focus, and existing English/Arabic labels. Check short and long shared-layout pages at desktop and mobile widths for footer placement.
@@ -69,6 +71,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Upload a collection image in Medusa Admin, verify the `/collections/[handle]` HTML has `og:image` with that absolute URL and the Facebook Sharing Debugger shows it after a re-scrape. Remove it and verify the Listing Banner image is used, or no image when there is no banner.
 - On `/shop`, select two categories and one collection, verify results, chips, pagination, Back, Forward and chip removal.
 - Open `/shop` with a product whose variants have different prices; verify its card reads `From` plus the lowest price, and a single-price product shows the price alone.
+- Add a sale price list and a live automatic promotion on one variant; after the listing cache refreshes, verify the card shows the label and the struck-through old price. Verified locally in the browser on `/shop`.
 - At desktop width on `/shop`, a category page and a collection page, select two values of one attribute and one of another; verify results widen within an attribute and narrow across attributes, counts update, focus stays on the checkbox, Sort by and Apply price work, and chips remove single values. Repeat in the phone drawer with Apply. In a group with more than eight values, search with different casing and accents, check the no-match message, tick a match, clear the search and verify the tick remains. Verify Clear all on a category page stays on that page.
 - Publish, unpublish and omit a Listing Banner and verify the banner and plain header on desktop and mobile, including a broken image.
 - Check all published sections in both languages on desktop and mobile. Verify group-wide links, promo links, keyboard tab order, Escape focus restoration, navigation dismissal, touch interaction, and RTL drawer placement.
@@ -107,12 +110,22 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Medusa Admin API: `GET /admin/product-attributes` lists attributes and their values; `GET` and `POST /admin/products/:id/attributes` read and replace a product's attribute values; `GET /admin/product-attributes/:id` returns one attribute and its values; `POST /admin/product-attributes/values` adds lookup values (manual or CSV); `POST` and `DELETE /admin/product-attribute-values/:id` rename and delete one.
 - Medusa Store API: `POST /store/search` on the `product` index filters and facets on `category`, `collection`, `product_type` and `attributes`. Listings send a `queries` batch for attribute counts and filter attribute selections with `$overlaps`.
 - Medusa Store API: `GET /store/product-attributes` returns attribute handles, labels and rank for filter groups; `?values=true` adds each attribute's lookup values for the CMS navigation filter picker.
+- `GET /store/promotion-badges` — variant ID → `{ label, registeredOnly, endsAt }` for live automatic promotions targeting chosen variants.
 - Strapi Content API: `GET /api/products` provides pack thumbnails and sticker images for the Medusa product IDs.
 - `POST /api/commerce/customer` checks the Adonis session and links the signed-in shopper's account in the background using the browser's CSRF header.
 
 ## Related Files
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
+- apps/public-web/app/(shared-layout)/(store)/shop/loading.tsx
 
 - apps/public-web/src/components/product-card-actions.tsx
+- apps/public-web/src/components/sale-price.tsx
+- apps/public-web/src/components/product-card-price.tsx
+- apps/public-web/src/lib/catalog/promotion-badges.server.ts
+- apps/backend/src/api/store/promotion-badges/route.ts
+- apps/backend/src/lib/promotion-badges.ts
+- packages/ui-web/src/components/patterns/product-card/index.tsx
+- apps/public-web/src/components/missing-list-product-card.tsx
 - apps/public-web/src/components/shop-product-card.tsx
 - apps/public-web/src/lib/catalog/collection-queries.ts
 - apps/public-web/src/providers/CartProvider.tsx

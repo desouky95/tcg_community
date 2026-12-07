@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import {
+import { BrandLoader,
   Button,
   AuthField,
   AuthInput,
@@ -70,7 +70,7 @@ export function OrdersSection({ userId }: { userId: string }) {
   return (
     <Surface className="rounded-xl p-5 sm:p-7">
       {orders.isPending ? (
-        <p role="status">Loading orders…</p>
+        <BrandLoader label="Loading orders…" />
       ) : orders.isError ? (
         <ErrorState retry={() => void orders.refetch()} />
       ) : orders.data.orders.length === 0 ? (
@@ -201,7 +201,7 @@ export function AddressesSection({ userId }: { userId: string }) {
   return (
     <Surface className="rounded-xl p-5 sm:p-7">
       {addresses.isPending ? (
-        <p role="status">Loading addresses…</p>
+        <BrandLoader label="Loading addresses…" />
       ) : addresses.isError ? (
         <ErrorState retry={() => void addresses.refetch()} />
       ) : (

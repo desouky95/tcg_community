@@ -1,4 +1,4 @@
-import { Button, Surface, TextLink } from "@tcg/ui-web";
+import { BrandLoader, Button, Surface, TextLink } from "@tcg/ui-web";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
@@ -119,7 +119,7 @@ export default function InstapayPage({ searchParams }: PaymentPageProps) {
           <h1 className="text-balance font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             Pay with InstaPay
           </h1>
-          <Suspense fallback={<p role="status">Loading payment details…</p>}>
+          <Suspense fallback={<BrandLoader label="Loading payment details…" />}>
             <PaymentInstructions searchParams={searchParams} />
           </Suspense>
         </Surface>

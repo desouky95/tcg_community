@@ -435,7 +435,30 @@
     "phone": "Phone Number",
     "swap_status": "Not Ready for Swap",
     "swap_hint": "Temporarily hide your swap lists",
-    "start_conversation_error": "Failed to start conversation"
+    "start_conversation_error": "Failed to start conversation",
+    "form": {
+      "description": "Your name and region appear on your collector profile. Email and phone stay private.",
+      "full_name_placeholder": "Your full name",
+      "private_hint": "Private. Never shown on your profile.",
+      "phone_hint": "Egyptian mobile. Private, never shown on your profile.",
+      "region_placeholder": "Choose your governorate",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saved": "Profile saved",
+      "save_error": "Couldn't save your profile. Check your connection and try again.",
+      "load_error": "Couldn't load your profile.",
+      "retry": "Try again",
+      "mobile_unverified": "Your new number is saved and marked unverified.",
+      "errors": {
+        "full_name_min": "Use at least 3 characters.",
+        "email_invalid": "Enter a valid email address, like name@example.com.",
+        "phone_invalid": "Enter an Egyptian mobile number, like 010 1234 5678.",
+        "taken_email": "This email is already used by another account.",
+        "taken_mobile": "This number is already used by another account.",
+        "invalid": "Check this field and try again."
+      }
+    }
   },
   "shared_collection": {
     "missing": "Missing",

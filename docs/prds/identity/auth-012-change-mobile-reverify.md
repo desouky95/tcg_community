@@ -22,7 +22,7 @@ The new number remains unverified until OTP succeeds.
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
-Existing evidence pointer: apps/api ProfileController.update. This pointer is not a fresh implementation audit.
+Existing evidence pointer: apps/api ProfileController.update. A changed number (compared in normalized `+20` form) clears `isVerified` and issues no OTP challenge, so production saves no longer fail with 503. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
 - N/A — no dedicated UI page

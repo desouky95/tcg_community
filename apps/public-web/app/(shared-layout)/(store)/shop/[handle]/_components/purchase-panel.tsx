@@ -4,6 +4,7 @@ import { Minus, Plus } from "lucide-react";
 import type { HttpTypes } from "@medusajs/types";
 import { useCart } from "../../../../../../src/providers/CartProvider";
 import { SaveToWishlistButton } from "../../../../../../src/components/wishlist";
+import { money, SalePrice, type PromotionBadge } from "../../../../../../src/components/sale-price";
 
 function availability(variant: HttpTypes.StoreProductVariant | undefined) {
   if (!variant) return "unavailable";
@@ -11,7 +12,7 @@ function availability(variant: HttpTypes.StoreProductVariant | undefined) {
   if (typeof variant.inventory_quantity !== "number") return "unknown";
   return variant.inventory_quantity > 0 ? "available" : "unavailable";
 }
-export function PurchasePanel({ productId, productType, variants, regionId }: { productId: string; productType?: string; variants: HttpTypes.StoreProductVariant[]; regionId?: string }) {
+export function PurchasePanel({ productId, productType, variants, regionId, badges = {} }: { productId: string; productType?: string; variants: HttpTypes.StoreProductVariant[]; regionId?: string; badges?: Record<string, PromotionBadge> }) {
   const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
   const [quantityInput, setQuantityInput] = useState("1");
   const quantityId = useId();
@@ -36,7 +37,7 @@ export function PurchasePanel({ productId, productType, variants, regionId }: { 
   return <form method="post" action="/api/cart/add" onSubmit={submit} className="mt-6 space-y-6">
     <input type="hidden" name="product_id" value={productId} />
     {variants.length <= 1 && <input type="hidden" name="variant_id" value={selectedId} />}
-    <div>{priceAvailable ? <p className="font-display text-3xl font-semibold">{new Intl.NumberFormat("en", { style: "currency", currency: price.currency_code! }).format(price.calculated_amount!)}</p> : <p className="font-semibold">Price unavailable</p>}
+    <div>{priceAvailable ? <p className="font-display text-3xl font-semibold"><SalePrice price={money(price.calculated_amount!, price.currency_code!)} was={(price.original_amount ?? 0) > price.calculated_amount! ? money(price.original_amount!, price.currency_code!) : null} badge={badges[selectedId]} withEnd /></p> : <p className="font-semibold">Price unavailable</p>}
       <p className="mt-3 text-sm font-semibold">{comingSoon ? "Coming Soon" : preorder ? "Pre-order — ships when available" : status === "available" ? (selected?.allow_backorder && selected.manage_inventory !== false && (selected.inventory_quantity ?? 0) <= 0 ? "Available to order" : "In stock") : status === "unknown" ? "Availability unavailable" : "Out of stock"}</p>
     </div>
     {variants.length > 1 && <label className="block text-sm font-semibold">Variant<select name="variant_id" value={selectedId} onChange={event => { setSelectedId(event.target.value); setQuantityInput("1"); setError(""); }} className="mt-2 min-h-12 w-full rounded-md border border-wax-line bg-white px-3">{variants.map(variant => <option key={variant.id} value={variant.id}>{variant.title}</option>)}</select></label>}

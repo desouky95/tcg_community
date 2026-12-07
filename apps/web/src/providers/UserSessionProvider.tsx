@@ -1,6 +1,7 @@
 import { useSession } from "@tcg/react-query";
 import useStore from "../store/useStore";
 import { useEffect } from "react";
+import { BrandLoader } from "@tcg/ui-web";
 export function UserSessionProvider({
   children,
 }: {
@@ -19,7 +20,7 @@ export function UserSessionProvider({
   }, [session.data?.data, session.isSuccess, setUser]);
 
   if (session.isLoading) {
-    return <div>Loading...</div>;
+    return <BrandLoader fullScreen label="Loading Next Pull…" />;
   }
 
   return <>{children}</>;

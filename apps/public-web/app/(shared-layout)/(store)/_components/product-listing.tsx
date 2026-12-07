@@ -11,7 +11,8 @@ import {
   stockStatus,
   type CollectionFilters,
 } from "../../../../src/lib/catalog/collection-queries";
-import { productCardPrice } from "../../../../src/lib/catalog/homepage-product-queries";
+import { productCardPriceView } from "../../../../src/components/product-card-price";
+import { getPromotionBadges } from "../../../../src/lib/catalog/promotion-badges.server";
 import { getMissingListVisuals } from "../../../../src/lib/catalog/product-card-visuals.server";
 import type {
   FilterOption,
@@ -111,7 +112,7 @@ export async function ProductListing({
   const missingListIds = products
     .filter((product) => product.metadata?.type === "missing_list")
     .map((product) => product.id);
-  const visuals = await getMissingListVisuals(missingListIds);
+  const [visuals, badges] = await Promise.all([getMissingListVisuals(missingListIds), getPromotionBadges()]);
   const url = (overrides: Partial<CollectionFilters>) =>
     filterQuery({ ...filters, ...overrides });
   const chips = activeChips(filters, facets, currency);
@@ -211,7 +212,7 @@ export async function ProductListing({
                 missingListVisuals={visuals[product.id]}
                 soldOut={stockStatus(product) === "out-of-stock"}
                 imageLoading={index < 4 ? "eager" : "lazy"}
-                price={productCardPrice(product)}
+                price={productCardPriceView(product, badges)}
                 wishlistVariantId={product.variants?.[0]?.id}
                 quickAdd={quickAddVariant(product)}
               />

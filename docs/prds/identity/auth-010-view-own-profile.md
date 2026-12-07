@@ -19,6 +19,7 @@ The authenticated user receives their private profile.
 
 ## Acceptance and verification
 
+- Loading states for the account hub use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Build maintenance: The collector profile synchronizes returned reputation points through the existing setUser store action. Verified by the collector production build; scenario tests were not run.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
@@ -34,6 +35,7 @@ Existing evidence pointer: apps/web/src/pages/Profile.tsx. This pointer is not a
 - GET /api/v1/account/profile
 
 ## Related Files
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
 - apps/web/src/store/useStore.ts
 - apps/web/src/pages/Profile.tsx
 - apps/public-web/app/(shared-layout)/account/account-settings.tsx

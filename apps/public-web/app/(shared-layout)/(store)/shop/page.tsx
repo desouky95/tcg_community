@@ -1,3 +1,4 @@
+import { BrandLoader } from "@tcg/ui-web";
 import { Suspense } from "react";
 import { parseCollectionFilters } from "../../../../src/lib/catalog/collection-queries";
 import { listFilterOptions } from "../../../../src/lib/catalog/shop-data.server";
@@ -25,9 +26,7 @@ export default async function ShopPage({
       {/* Unkeyed: on filter changes the old results stay, dimmed, while the new ones load. */}
       <Suspense
         fallback={
-          <p className="mt-6" role="status">
-            Loading products…
-          </p>
+          <BrandLoader className="mt-6" label="Loading products…" />
         }
       >
         <ShopProducts filters={filters} />

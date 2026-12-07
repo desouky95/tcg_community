@@ -19,6 +19,7 @@ A shopper can add an available product variant and manage quantities or remove i
 
 ## Acceptance and verification
 
+- Loading states for the cart drawer use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Manually verify direct cart creation with items, single and batch additions, and quantity updates reject Coming Soon products. Confirm blocked items can still be removed and ordinary/Pre-order items remain usable.
 
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
@@ -37,6 +38,7 @@ A shopper can add an available product variant and manage quantities or remove i
 - `POST /api/cart/add` — purchase-form fallback that adds an item and returns to the product page.
 
 ## Related Files
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
 - apps/backend/src/workflows/hooks/product-availability.ts
 
 - apps/public-web/src/lib/commerce/cart-actions.ts

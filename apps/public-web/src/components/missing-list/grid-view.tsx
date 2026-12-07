@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { Button, Checkbox, ToggleGroup } from "@tcg/ui-web";
+import { BrandLoader, Button, Checkbox, ToggleGroup } from "@tcg/ui-web";
 import { Check, Search, X } from "lucide-react";
+import { SalePrice } from "../sale-price";
 import {
   cardsUrl,
   formatMoney,
@@ -18,6 +19,11 @@ import {
 type Filter = "all" | "in_stock" | "selected";
 const PAGE_SIZE = 24;
 
+function CardPrice({ card }: { card: MissingCard }) {
+  if (card.price === null) return "Price unavailable";
+  return <SalePrice price={formatMoney(card.price, card.currencyCode)} was={card.originalPrice ? formatMoney(card.originalPrice, card.currencyCode) : null} badge={card.promotion} withEnd />;
+}
+
 function CardTile({ card, selection }: { card: MissingCard; selection: Selection }) {
   const choice = selection.selected[card.variantId];
   const available = isAvailable(card);
@@ -31,7 +37,7 @@ function CardTile({ card, selection }: { card: MissingCard; selection: Selection
           <p className="font-display text-xs font-semibold tracking-wide text-primary-400">{card.number || "Card"}</p>
           <h3 className={`mt-0.5 line-clamp-2 font-semibold leading-snug ${available ? "" : "text-primary-400"}`}>{card.name || "Untitled card"}</h3>
           <p className="mt-1.5 text-sm font-bold tabular-nums">
-            {card.price !== null ? formatMoney(card.price, card.currencyCode) : "Price unavailable"}
+            <CardPrice card={card} />
           </p>
         </div>
       </div>
@@ -164,7 +170,7 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
       )}
 
       {loading && !showingSelected ? (
-        <p role="status" className="mt-6">Loading cards…</p>
+        <BrandLoader className="mt-6" label="Loading cards…" />
       ) : loadError && !showingSelected ? (
         <div role="alert" className="mt-6 rounded-lg border border-wax-line p-5">
           <p>{loadError}</p>

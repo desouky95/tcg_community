@@ -20,6 +20,7 @@ A signed-in customer can view and manage the delivery addresses saved to their M
 
 ## Acceptance and verification
 
+- Loading states for saved addresses use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Place signed-in orders with a new address, the same address, and a distinct address. The customer should see one entry per unique address. A guest order should create no saved address.
 
 - An authenticated customer can manage their own saved addresses, while guests and other customers cannot access or modify them.
@@ -38,6 +39,7 @@ A signed-in customer can view and manage the delivery addresses saved to their M
 - POST /store/community/account (service-only Medusa bridge)
 
 ## Related Files
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
 
 - apps/api/start/routes/v1/account.routes.ts
 - apps/backend/src/subscribers/order-address.ts

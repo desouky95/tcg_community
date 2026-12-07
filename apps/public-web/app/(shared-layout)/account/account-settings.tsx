@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
+import { BrandLoader,
   AuthField,
   AuthInput,
   Field,
@@ -82,8 +82,8 @@ export function PreferencesSection({ userId }: { userId: string }) {
   }
   if (query.isPending)
     return (
-      <Surface className={panel} role="status">
-        Loading preferences…
+      <Surface className={panel}>
+        <BrandLoader label="Loading preferences…" />
       </Surface>
     );
   if (query.isError)

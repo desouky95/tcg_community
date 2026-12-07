@@ -18,6 +18,7 @@ A user can authenticate with their AdonisJS account across the storefront and Co
 
 ## Acceptance and verification
 
+- Loading states for Facebook sign-in completion use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Check that the desktop authentication panel uses readable light text on Signal Navy, with lime emphasis on the headline and visible focus on the logo link.
 
 - Check that storefront social completion uses the shared auth fields, buttons, and links, with readable error messages and visible keyboard focus in both themes. The legacy Facebook entry redirects to social completion.
@@ -41,6 +42,7 @@ A user can authenticate with their AdonisJS account across the storefront and Co
 - N/A — no HTTP route
 
 ## Related Files
+- packages/ui-web/src/components/primitives/brand-logo/index.tsx
 
 - apps/api/database/migrations
 - apps/api/database/seeders

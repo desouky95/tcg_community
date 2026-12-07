@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AxiosError, type FacebookPendingResponse } from "@tcg/api-contracts";
 import { authDestination } from "../lib/auth/auth-destination";
 import { useAuthRedirect } from "../lib/auth/use-auth-redirect";
-import { AuthField, AuthInput, Button, TextLink } from "@tcg/ui-web";
+import { BrandLoader, AuthField, AuthInput, Button, TextLink } from "@tcg/ui-web";
 import { api } from "../lib/clients/adonis";
 
 
@@ -47,7 +47,7 @@ export function FacebookCompletion() {
   );
   return <div className="grid gap-4">
     {error && <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">{error} <TextLink asChild><Link href="/login">Return to sign in</Link></TextLink></p>}
-    {!pending && !error && <p role="status">Loading your social sign-in…</p>}
+    {!pending && !error && <BrandLoader label="Loading your social sign-in…" />}
     {pending && mode === "choose" && <><p>Choose how to continue. Confirm your password to connect this sign-in to your Next Pull account.</p><p>New here? <TextLink asChild><Link href="/signup">Create an account with a password</Link></TextLink>, then return to connect it.</p><Button tone="primary" className="dark:border-primary-200" onClick={() => setMode("login")}>Connect an existing account</Button></>}
     {pending && mode !== "choose" && <form onSubmit={submit} className="grid gap-4">
       {mode === "login" && <>{input("uid", "Email, username, or mobile", "text", { autoComplete: "username" })}{input("password", "Password", "password", { autoComplete: "current-password" })}</>}

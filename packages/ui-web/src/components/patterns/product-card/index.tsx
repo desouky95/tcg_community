@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "../../../lib/cn";
 import type { LinkComponent } from "../types";
 
@@ -6,7 +6,8 @@ export type ProductCardProps = Omit<ComponentPropsWithoutRef<"a">, "title"> & {
   href: string;
   title: string;
   image?: string | null;
-  price?: string;
+  /** Text, or markup such as a sale price with the old price struck through. */
+  price?: ReactNode;
   soldOut?: boolean;
   imageLoading?: "eager" | "lazy";
   Link?: LinkComponent;

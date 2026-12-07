@@ -34,6 +34,7 @@ Existing evidence pointer: apps/web/src/pages/ProfileEdit.tsx. This pointer is n
 
 ## UI Page Used
 - apps/public-web/app/(shared-layout)/account/page.tsx
+- apps/web/src/pages/ProfileEdit.tsx (`/profile/edit`): shared `Field`, `Input`, `Select`, `Switch` and `Button`; Egyptian-mobile validation matching the API; API 422 `error.details` mapped onto fields (taken email or mobile); empty mobile and governorate are omitted; translated loading, load-failure and save-failure states.
 
 ## Backend API Route Used
 - The account profile GET route uses the distinct generated name `account.profile.show`.
@@ -61,6 +62,9 @@ Existing evidence pointer: apps/web/src/pages/ProfileEdit.tsx. This pointer is n
 - apps/api/start/routes/v1/account.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
+- packages/ui-web/src/components/primitives/field/index.tsx
+- packages/locale/src/locales/en/common.json
+- packages/locale/src/locales/ar/common.json
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

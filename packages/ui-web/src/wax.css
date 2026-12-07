@@ -1580,8 +1580,7 @@
   .wax-chat-view [class*="rounded-[24px]"] {
     border-radius: 12px;
   }
-  .wax-profile-view > div > div,
-  .wax-profile-edit-view > div {
+  .wax-profile-view > div > div {
     box-shadow: none !important;
   }
   .wax-profile-view > div:first-child > div:first-child {
@@ -1591,12 +1590,6 @@
     background: var(--workspace-navy);
     border-radius: 12px;
     transform: none;
-  }
-  .wax-profile-edit-view {
-    max-width: 760px;
-  }
-  .wax-profile-edit-view > div {
-    border-radius: 0;
   }
   @media (max-width: 760px) {
     .wax-swap-view > div:first-child h1 {
