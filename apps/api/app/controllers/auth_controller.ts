@@ -1,4 +1,5 @@
 import User from '#models/user'
+import { authenticate } from '#services/login_service'
 import env from '#start/env'
 import {
   requestOtpValidator,
@@ -13,7 +14,6 @@ import {
 } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
-import hash from '@adonisjs/core/services/hash'
 import { DateTime } from 'luxon'
 import {
   consumeOtp,
@@ -31,6 +31,25 @@ import { confirmSignupEmail, requestSignupEmail } from '#services/signup_email_s
 import { confirmPasswordReset, requestPasswordReset } from '#services/password_reset_service'
 import { errors as vineErrors } from '@vinejs/vine'
 
+const duplicateMessages = {
+  username: 'This username is already taken. Try another one.',
+  email: 'An account already uses this email. Sign in or reset your password instead.',
+  mobile: 'An account already uses this mobile number. Sign in instead.',
+}
+
+/** Logs field and rule only (submitted values can be personal data), then rethrows. */
+function logValidationFailure(logger: HttpContext['logger'], msg: string) {
+  return (error: unknown): never => {
+    if (error instanceof vineErrors.E_VALIDATION_ERROR) {
+      const rules = (error.messages as Array<{ field: string; rule: string }>).map(
+        ({ field, rule }) => `${field}:${rule}`
+      )
+      logger.warn({ reason: 'validation_failed', rules }, msg)
+    }
+    throw error
+  }
+}
+
 export default class AuthController {
   async mobileVerificationDisabled({ response }: HttpContext) {
     return response.status(410).json(errorBody('otp_disabled', 'Mobile verification is temporarily disabled. Use password sign-in.'))
@@ -41,7 +60,10 @@ export default class AuthController {
     const { username } = await request.validateUsing(usernameAvailabilityValidator, {
       data: request.qs(),
     })
-    const user = await User.query().where('username', username).select('id').first()
+    const user = await User.query()
+      .whereRaw('lower(username) = ?', [username.toLowerCase()])
+      .select('id')
+      .first()
     return response.json({ data: { available: !user } })
   }
 
@@ -101,8 +123,10 @@ export default class AuthController {
   /**
    * Start Registration Flow (Signup)
    */
-  async signup({ request, response, serialize }: HttpContext) {
-    const data = await request.validateUsing(signupValidator)
+  async signup({ request, response, serialize, logger }: HttpContext) {
+    const data = await request
+      .validateUsing(signupValidator)
+      .catch(logValidationFailure(logger, 'signup rejected'))
 
     try {
       const user = await db.transaction(async (trx) => {
@@ -127,7 +151,13 @@ export default class AuthController {
         )
         return user
       })
-      const emailVerification = await requestSignupEmail(user.id).catch(() => false)
+      const emailVerification = await requestSignupEmail(user.id).catch((error) => {
+        logger.error({ err: error, userId: user.id }, 'signup verification email failed')
+        return false
+      })
+      if (!emailVerification)
+        logger.warn({ userId: user.id, reason: 'verification_email_unavailable' }, 'signup email not sent')
+      logger.info({ userId: user.id }, 'signup succeeded')
       return response.status(201).send(
         await serialize({
           user: UserTransformer.transform(user),
@@ -139,24 +169,27 @@ export default class AuthController {
       const candidate = error as { code?: string; constraint?: string }
       if (
         candidate.code === '23505' &&
-        /^users_(username|email|mobile)_unique$/.test(candidate.constraint ?? '')
+        /^users_(username|email|mobile)_(lower_)?unique$/.test(candidate.constraint ?? '')
       ) {
-        const field = candidate.constraint!.split('_')[1]
+        // A concurrent signup took the value after validation passed.
+        const field = candidate.constraint!.split('_')[1] as 'username' | 'email' | 'mobile'
+        logger.warn({ reason: 'duplicate_on_insert', field }, 'signup rejected')
         return response
           .status(422)
           .json(
             errorBody('validation_error', 'Request validation failed', [
-              { field, message: 'This value is already in use', code: 'unique' },
+              { field, message: duplicateMessages[field], code: 'database.unique' },
             ])
           )
       }
+      logger.error({ err: error }, 'signup failed')
       throw error
     }
   }
 
   async resendSignupEmail({ request, response }: HttpContext) {
     const { email } = await request.validateUsing(requestSignupEmailValidator)
-    const user = await User.query().where('email', email).select('id').first()
+    const user = await User.query().where('email', email.toLowerCase()).select('id').first()
     if (user) await requestSignupEmail(user.id).catch((error) => {
       if (!(error instanceof OtpCooldownError)) throw error
     })
@@ -247,31 +280,17 @@ export default class AuthController {
   /**
    * Email/Mobile & Password Login
    */
-  async login({ request, response, serialize, auth, session }: HttpContext) {
-    const { uid, password } = await request.validateUsing(loginValidator)
-
-    // Find user by email or mobile
-    const user = await User.query()
-      .where('email', uid)
-      .orWhere('mobile', uid)
-      .orWhere('username', uid)
-      .first()
-
-    if (!user || !user.password) {
-      return response.status(401).json({ error: 'Invalid credentials' })
+  async login({ request, response, serialize, auth, session, logger }: HttpContext) {
+    const { uid, password } = await request
+      .validateUsing(loginValidator)
+      .catch(logValidationFailure(logger, 'login rejected'))
+    const result = await authenticate(uid, password)
+    if ('failure' in result) {
+      const { status, code, message, log } = result.failure
+      logger.warn(log, 'login rejected')
+      return response.status(status).json(errorBody(code, message))
     }
-
-    // Verify password manually
-    const isValid = await hash.verify(user.password!, password)
-    if (!isValid) {
-      return response.status(401).json({ error: 'Invalid credentials' })
-    }
-
-    if (user.blocked || user.status !== 'active') {
-      return response
-        .status(403)
-        .json(errorBody('account_unavailable', 'This account is not available'))
-    }
+    const { user, uidType } = result
 
     user.lastLoginAt = DateTime.now()
     user.version += 1
@@ -279,6 +298,7 @@ export default class AuthController {
     await auth.use('web').login(user, !!request.input('remember_me'))
     session.put('auth_password_fingerprint', sessionFingerprint(user.password))
     if (await pendingFacebook(session)) session.put('facebook_link_user_id', user.id)
+    logger.info({ uidType, userId: user.id }, 'login succeeded')
 
     return serialize({
       user: UserTransformer.transform(user),

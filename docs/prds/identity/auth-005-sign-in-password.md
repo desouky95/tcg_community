@@ -10,6 +10,11 @@ Valid credentials create an authenticated session.
 
 ## Requirements
 
+- Login resolves the identifier case-insensitively: emails are stored lowercase, usernames match regardless of case, and Egyptian mobiles match on their 10 national digits whatever format was stored (`010…`, `2010…`, `+2010…`). When older data holds the same mobile on several accounts, the password selects the account.
+- Login failures use distinct `error.code` values and messages: `account_not_found` (401, worded for email, mobile or username), `password_not_set` (401, passwordless social account; directs to the provider or "Forgot password?"), `wrong_password` (401) and `account_unavailable` (403). Distinct messages reveal whether an identifier is registered, as signup validation already does.
+- Every login outcome is logged with a reason, identifier type and user id when known; identifiers, passwords and other submitted values are never logged.
+- Login identifier inputs disable auto-capitalization, auto-correction and spell-check.
+
 - Password sign-in establishes the session. Storefront entry checks email verification separately and redirects signed-in shoppers with unverified email to /verify-email.
 
 - After storefront sign-in, use Next.js navigation and refresh session-dependent content. For a Collector Disk destination, navigate the browser to the collector application.
@@ -35,6 +40,8 @@ Valid credentials create an authenticated session.
 - With an existing unverified session, open a filtered shop URL directly and via storefront navigation. Confirm the email, then retry the original URL and verify the filters are preserved. Repeat with a verified session and as a guest.
 
 - Manual verification for the temporary policy: signup returns 201 without an OTP challenge; the storefront goes to login; valid passwords work for unverified active accounts; wrong passwords and blocked accounts remain denied. Disabled OTP routes return 410 without writes. Mobile edits do not issue a challenge or redirect to verification. Existing OTP tests describe the suspended behavior and need revision when testing is authorized.
+
+- Sign in with an email in another case, a username in another case, and the mobile as `010…` and `+2010…`: each succeeds. An unknown identifier, a passwordless Google account and a wrong password each show their own message, and each attempt writes one `login rejected` or `login succeeded` log line without the identifier.
 
 - With browser cookies cleared, an auth submission first completes the uncached CSRF GET (204), then sends the session cookie and `X-XSRF-TOKEN` on the POST. A failed bootstrap must prevent the POST. Verify manually in production-like HTTPS; local development disables CSRF checks.
 
@@ -80,6 +87,9 @@ Existing evidence pointer: apps/web/src/pages/Login.tsx; apps/api AuthController
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
 - apps/web/src/pages/Login.tsx
+- `apps/api/app/models/user.ts` normalizes stored emails and mobiles and shares the mobile matching expression.
+- `apps/api/app/services/login_service.ts` resolves the identifier, picks the account by password and returns the login failure code, message and log fields.
+- `apps/api/database/migrations/1793500000000_normalize_user_identifiers.ts` lowercases stored emails and adds case-insensitive unique indexes on email and username.
 
 An existing account whose email is verified is linked automatically when Google reports the same verified email (case-insensitive); any other existing account must sign in with its password and explicitly confirm linking; a new account is created and linked only after mobile verification. Pending identities expire after 20 minutes and no identity is linked to an account with an unverified email. Provider access tokens are not stored. Production signup remains blocked until OTP delivery is configured.
 

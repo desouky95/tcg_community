@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import db from '@adonisjs/lucid/services/db'
 import CheckoutGuest from '#models/checkout_guest'
-import User from '#models/user'
+import User, { egyptMobileDigits, MOBILE_DIGITS_SQL } from '#models/user'
 import { EGYPT_GOVERNORATES } from '#validators/user'
 import env from '#start/env'
 
@@ -70,9 +70,17 @@ export async function linkCheckoutGuest({ email, cart_id: cartId }: Contact) {
 export async function accountConflicts(email?: string, phone?: string) {
   // Same normalization as the account created after the order.
   const mobile = phone?.replace(/[\s()-]/g, '')
+  const digits = mobile ? egyptMobileDigits(mobile) : null
   const [byEmail, byMobile] = await Promise.all([
-    email ? User.query().where('email', email).select('id').first() : null,
-    mobile ? User.query().where('mobile', mobile).select('id').first() : null,
+    email ? User.query().where('email', email.trim().toLowerCase()).select('id').first() : null,
+    mobile
+      ? (digits
+          ? User.query().whereRaw(`${MOBILE_DIGITS_SQL} = ?`, [digits])
+          : User.query().where('mobile', mobile)
+        )
+          .select('id')
+          .first()
+      : null,
   ])
   return [
     ...(byEmail ? [{ field: 'email', message: 'An account already uses this email. Sign in instead.', code: 'unique' }] : []),

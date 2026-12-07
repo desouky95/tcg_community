@@ -68,6 +68,9 @@ export function LoginForm({
           id="login-uid"
           {...register("uid")}
           type="text"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           autoComplete="username"
           placeholder="hello@nextpull.co"
           invalid={Boolean(errors.uid)}

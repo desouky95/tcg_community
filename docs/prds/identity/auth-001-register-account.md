@@ -30,6 +30,8 @@ A guest creates an unverified account and a signup verification challenge, then 
 - One Tap and the Google button share one nonce per sign-in attempt across storefront navigation. After a failed token submission, fetch a new nonce and render the button again so a retry uses the new nonce.
 
 - Collect full name, username, email, Egyptian mobile number, password and confirmation, and governorate. Enforce the server's validation and uniqueness constraints, including an 8–32 character password.
+- Emails are stored lowercase and are unique regardless of case; usernames keep their display casing but are unique regardless of case (availability checks too); Egyptian mobiles are stored as `+20XXXXXXXXXX` and a mobile is taken when any stored format of the same number exists. The same rules apply to profile edits and guest checkout accounts. Validation errors use field-specific messages.
+- Signup logs validation failures (field and rule only), insert-time duplicates, verification-email failures and success with the user id; submitted values are never logged.
 - Automatically check availability after a 350 ms pause for usernames with 3–50 letters, digits, or underscores. Inside the trailing edge of the input, show a circled check for available names or a circled X for names already in use, with status text available to screen readers. Signup still enforces uniqueness on submission.
 - Reject invalid and duplicate registrations. Commit the account before attempting email delivery, and report whether to check the inbox or request a new link. Never expose a password or verification token in the response.
 - Store email verification proofs as hashes. Successful issuance replaces the previous link after a 60-second cooldown and within the shared signup budget of 30 sends per rolling minute. Other verification purposes cannot confirm a signup email.
@@ -54,6 +56,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 - On a fresh storefront login page, confirm One Tap and the button share a single nonce request. After a failed Google token submission, confirm the button uses the refreshed nonce on retry.
 
 - When the legacy mobile signup flow is enabled, a valid submission creates one unverified user and one mobile signup challenge and returns 202. Only subsequent successful mobile verification establishes an authenticated session for that flow.
+- Signing up with an existing email, username or mobile in another case or format is rejected with that field's message.
 - Invalid, duplicate and failed requests do not create a partial registration. A verified user's login challenge remains separate from signup challenges.
 - On storefront and Collector Disk signup, type a known taken username and a free username. Verify the circled icons and screen-reader announcements, then edit quickly and confirm old results disappear. Check that lookup failures announce that availability could not be checked and signup still validates the username.
 - Verify the registration API, transaction rollback, purpose-specific resend and verification, form validation, errors and navigation. Production OTP delivery requires separate implementation and verification.
@@ -85,6 +88,8 @@ A guest creates an unverified account and a signup verification challenge, then 
 - `apps/api/app/services/signup_email_service.ts` issues and consumes verification links. `verification_mail_service.ts` renders and sends the email through Adonis Mail.
 - `apps/api/database/migrations/1793200000000_add_user_email_verification.ts` adds the email verification timestamp.
 - `apps/api/database/migrations/1793300000000_make_user_mobile_optional.ts` makes `users.mobile` nullable for guest-order accounts.
+- `apps/api/database/migrations/1793500000000_normalize_user_identifiers.ts` lowercases stored emails and adds case-insensitive unique indexes on email and username; it stops when existing accounts collide.
+- `apps/api/app/models/user.ts` normalizes email and mobile on save. `apps/api/app/services/checkout_guest_service.ts` checks guest contact conflicts with the same rules.
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts

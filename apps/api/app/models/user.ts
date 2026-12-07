@@ -14,12 +14,34 @@ const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   passwordColumnName: 'password',
 })
 
+const EG_MOBILE = /^(?:\+?20|0)?(1\d{9})$/
+
+/** National 10-digit part of an Egyptian mobile in any accepted format (010…, 2010…, +2010…). */
+export function egyptMobileDigits(value: string) {
+  return EG_MOBILE.exec(value.replace(/[\s()-]/g, ''))?.[1] ?? null
+}
+
+/** Stored form: +20XXXXXXXXXX for Egyptian mobiles; anything else is kept trimmed. */
+export function normalizeMobile(value: string) {
+  const digits = egyptMobileDigits(value)
+  return digits ? `+20${digits}` : value.trim()
+}
+
+/** Older rows mix 010…, 2010… and +2010…, so match on the trailing national digits. */
+export const MOBILE_DIGITS_SQL = "right(regexp_replace(mobile, '\\D', '', 'g'), 10)"
+
 export default class User extends compose(UserSchema, AuthFinder) {
   static accessTokens = DbAccessTokensProvider.forModel(User)
   declare currentAccessToken?: AccessToken
 
   @column.dateTime({ serializeAs: null })
   declare emailVerifiedAt: DateTime | null
+
+  @beforeSave()
+  static normalizeIdentifiers(user: User) {
+    if (user.$dirty.email && user.email) user.email = user.email.trim().toLowerCase()
+    if (user.$dirty.mobile && user.mobile) user.mobile = normalizeMobile(user.mobile)
+  }
 
   @beforeSave()
   static clearEmailVerificationOnChange(user: User) {

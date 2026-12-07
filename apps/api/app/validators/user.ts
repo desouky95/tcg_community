@@ -1,4 +1,6 @@
-import vine from '@vinejs/vine'
+import vine, { SimpleMessagesProvider } from '@vinejs/vine'
+import type { Database } from '@adonisjs/lucid/database'
+import { egyptMobileDigits, MOBILE_DIGITS_SQL } from '#models/user'
 
 /**
  * Shared rules for email and password.
@@ -11,6 +13,22 @@ const username = () =>
     .regex(/^[a-zA-Z0-9_]+$/)
 const email = () => vine.string().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(32)
+
+/** Unique across every stored format of the same Egyptian mobile; `exceptId` skips the caller. */
+const mobileIsFree = async (db: Database, value: string, exceptId?: number) => {
+  const digits = egyptMobileDigits(value)
+  const query = db.from('users').select('id')
+  if (digits) query.whereRaw(`${MOBILE_DIGITS_SQL} = ?`, [digits])
+  else query.where('mobile', value)
+  if (exceptId) query.whereNot('id', exceptId)
+  return !(await query.first())
+}
+const uniqueMobile = () =>
+  vine
+    .string()
+    .mobile({ locale: ['ar-EG'] })
+    .maxLength(20)
+    .unique((db, value) => mobileIsFree(db, value))
 
 export const EGYPT_GOVERNORATES = [
   'Cairo',
@@ -47,17 +65,29 @@ export const EGYPT_GOVERNORATES = [
  */
 export const signupValidator = vine.create({
   fullName: vine.string().minLength(3).maxLength(255),
-  username: username().unique({ table: 'users', column: 'username' }),
-  email: email().unique({ table: 'users', column: 'email' }),
-  mobile: vine
-    .string()
-    .mobile({ locale: ['ar-EG'] })
-    .maxLength(20)
-    .unique({ table: 'users', column: 'mobile' }),
+  username: username().unique({ table: 'users', column: 'username', caseInsensitive: true }),
+  email: email().unique({ table: 'users', column: 'email', caseInsensitive: true }),
+  mobile: uniqueMobile(),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
   governorate: vine.enum(EGYPT_GOVERNORATES),
   locale: vine.enum(['en', 'ar'] as const).optional(),
+})
+
+signupValidator.messagesProvider = new SimpleMessagesProvider({
+  'fullName.minLength': 'Full name must be at least 3 characters.',
+  'username.regex': 'Username can only contain letters, numbers and underscores.',
+  'username.minLength': 'Username must be at least 3 characters.',
+  'username.database.unique': 'This username is already taken. Try another one.',
+  'email.email': 'Enter a valid email address.',
+  'email.database.unique': 'An account already uses this email. Sign in or reset your password instead.',
+  'mobile.mobile': 'Enter a valid Egyptian mobile number, for example 010 1234 5678.',
+  'mobile.database.unique': 'An account already uses this mobile number. Sign in instead.',
+  'password.minLength': 'Password must be at least 8 characters.',
+  'password.maxLength': 'Password must be at most 32 characters.',
+  'passwordConfirmation.sameAs': "Passwords don't match.",
+  'governorate.enum': 'Choose your governorate.',
+  'required': 'The {{ field }} field is required.',
 })
 
 /** Account created from a just-placed guest order; email, name and phone come from the order. */
@@ -67,13 +97,7 @@ export const guestAccountValidator = vine.create({
 })
 
 /** The order phone is kept on the guest account only when it is a valid, unused EG mobile. */
-export const guestMobileValidator = vine.create({
-  mobile: vine
-    .string()
-    .mobile({ locale: ['ar-EG'] })
-    .maxLength(20)
-    .unique({ table: 'users', column: 'mobile' }),
-})
+export const guestMobileValidator = vine.create({ mobile: uniqueMobile() })
 
 export const usernameAvailabilityValidator = vine.create({ username: username() })
 
@@ -143,21 +167,16 @@ export const updateProfileValidator = vine.create({
     .unique({
       table: 'users',
       column: 'email',
-      filter: (db, value, field) => {
-        db.from('users').whereNot('id', field.meta.userId).where('email', value)
+      caseInsensitive: true,
+      filter: (query, _value, field) => {
+        query.whereNot('id', field.meta.userId)
       },
     })
     .optional(),
   mobile: vine
     .string()
     .mobile({ locale: ['ar-EG'] })
-    .unique({
-      table: 'users',
-      column: 'mobile',
-      filter: (db, value, field) => {
-        db.from('users').whereNot('id', field.meta.userId).where('mobile', value)
-      },
-    })
+    .unique((db, value, field) => mobileIsFree(db, value, field.meta.userId))
     .optional(),
   governorate: vine.enum(EGYPT_GOVERNORATES).optional(),
   notReadyForSwap: vine.boolean().optional(),
