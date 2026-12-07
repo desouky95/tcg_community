@@ -64,6 +64,12 @@ export function Checkout() {
   } = state;
   const promo = usePromoCode(setCart, providerId || undefined);
   const promoCode = enteredPromoCode(cart);
+  // The summary renders the field twice (phone card and desktop panel); focus the one on screen.
+  const focusPromoInput = () => {
+    const input = [...document.querySelectorAll<HTMLInputElement>("[data-promo-input]")].find((el) => el.offsetParent);
+    input?.focus({ preventScroll: true });
+    input?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   const shopLink = <Link href="/shop">Continue shopping</Link>;
   const currency = cart?.currency_code ?? "egp";
   const cartTotal = cart?.total;
@@ -286,6 +292,15 @@ export function Checkout() {
         error={errors.providerId?.message}
         empty="No supported payment methods are currently available. Please try again later or contact support."
       />
+      {!promoCode && (
+        <p className="mt-4 text-sm">
+          <TextLink asChild>
+            <button type="button" onClick={focusPromoInput}>
+              Have a promo code?
+            </button>
+          </TextLink>
+        </p>
+      )}
       {providerId === "pp_instapay_offline" &&
         instapay &&
         !instapayTotalChange &&

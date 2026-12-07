@@ -93,16 +93,20 @@ export function CheckoutChoices({
         {options.map(({ id, label, detail, input }) => (
           <label
             key={id}
-            className="flex cursor-pointer items-center gap-3 rounded-md border border-wax-line p-4"
+            className="flex min-h-control cursor-pointer items-start gap-3 rounded-md border border-wax-line p-4 transition-colors hover:border-primary-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-checked:border-secondary-500 has-checked:bg-secondary-500/5 sm:items-center motion-reduce:transition-none"
           >
             <input
               type="radio"
               {...input}
+              className="mt-0.5 size-5 shrink-0 accent-secondary-500 sm:mt-0"
               aria-invalid={!!error}
               aria-describedby={error ? errorId : undefined}
             />
-            <span className="flex-1 font-semibold">{label}</span>
-            {detail}
+            {/* Phones stack the detail under the name; wider screens keep it on the right. */}
+            <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <span className="font-semibold">{label}</span>
+              {detail && <span className="text-sm text-wax-muted sm:text-end">{detail}</span>}
+            </span>
           </label>
         ))}
         {!options.length && empty && <p role="status">{empty}</p>}
@@ -363,6 +367,7 @@ export function CheckoutPromoCode({
         <div className="flex gap-2">
           <Input
             ref={inputRef}
+            data-promo-input=""
             size="sm"
             autoComplete="off"
             autoCapitalize="characters"
