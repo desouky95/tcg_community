@@ -7,6 +7,8 @@ The user receives row-level validation before mutation. This is an established c
 
 ## Requirements
 
+- The preview is tied to the current checklist revision and accepts active base cards.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - The shared collection service rejects entry updates when the collection has no owner or checklist.

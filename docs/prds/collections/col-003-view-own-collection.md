@@ -7,6 +7,8 @@ The owner sees editable card states. This is an established capability; preserve
 
 ## Requirements
 
+- Checklist progress counts active base cards. Variants remain individually trackable and their quantities do not change base-card completion.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - The shared collection service rejects entry updates when the collection has no owner or checklist.

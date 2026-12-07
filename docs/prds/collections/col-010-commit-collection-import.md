@@ -7,6 +7,8 @@ Valid import rows commit with a summary and audit reference. This is an establis
 
 ## Requirements
 
+- Commit rechecks the reviewed checklist revision and collector progress version while holding the checklist lock. A stale preview returns HTTP 409 and must be recreated.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - The shared collection service rejects entry updates when the collection has no owner or checklist.

@@ -1,4 +1,5 @@
 import {
+  AlertDialog,
   Button,
   Field,
   Input,
@@ -15,22 +16,48 @@ import type { Checklist } from "@tcg/api-contracts";
 import { useChecklist } from "@tcg/react-query";
 import { useTranslation } from "react-i18next";
 import { CollectionCardsTable } from "../../checklists/CollectionCardsTable";
+import useStore from "../../../store/useStore";
 import { CategoriesSelect } from "../../patterns/CategoriesSelect";
 
-const EditForm = ({ checklist }: { checklist: Checklist }) => {
+const EditForm = ({ checklist, reload }: { checklist: Checklist; reload: () => Promise<Checklist | undefined> }) => {
   const {
     control,
     handleSubmit,
     saving,
     checklistFile,
     setChecklistFile,
+    replaceBases, setReplaceBases, replaceVariants, setReplaceVariants,
+    needsReview, reviewLatest, message, titles, titlesConfirmed, setTitlesConfirmed,
+    archive, archiving,
     t,
-  } = useCollectionEditForm({ checklist });
+  } = useCollectionEditForm({ checklist, reload });
+  const canArchive = useStore((state) => state.user?.role === "super_admin");
 
   return (
     <div className="grid gap-8">
       <Surface className="rounded-xl p-5 sm:p-7">
         <form onSubmit={handleSubmit} className="grid gap-6">
+          {message && <p role="alert" className="text-sm text-wax-ink">{message}</p>}
+          {needsReview && checklist.status !== "archived" && (
+            <div className="grid gap-2">
+              <p className="text-sm">{t("admin.collections.review_revision", { name: checklist.name, version: checklist.version })}</p>
+              <Button type="button" variant="outline" onClick={() => void reviewLatest()}>
+                {t("admin.collections.confirm_revision")}
+              </Button>
+            </div>
+          )}
+          {titles.length > 0 && (
+            <fieldset className="grid gap-2">
+              <legend>{t("admin.collections.review_titles")}</legend>
+              <ul className="list-disc ps-5">{titles.map((title) => (
+                <li key={title.key}><bdi>{title.number}</bdi> {t("admin.collections.title_change", { before: title.before, after: title.after })}</li>
+              ))}</ul>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={titlesConfirmed}
+                onChange={(event) => setTitlesConfirmed(event.target.checked)} />
+                {t("admin.collections.confirm_titles")}
+              </label>
+            </fieldset>
+          )}
           <div className="grid gap-6 lg:grid-cols-2">
             <Field
               label={t("admin.collections.xlsx")}
@@ -60,6 +87,18 @@ const EditForm = ({ checklist }: { checklist: Checklist }) => {
                   }
                 />
               </label>
+              {checklistFile && (
+                <div className="grid gap-2 pt-3 text-sm">
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={replaceBases}
+                    onChange={(event) => setReplaceBases(event.target.checked)} />
+                    {t("admin.collections.replace_bases")}
+                  </label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={replaceVariants}
+                    onChange={(event) => setReplaceVariants(event.target.checked)} />
+                    {t("admin.collections.replace_variants")}
+                  </label>
+                </div>
+              )}
             </Field>
             <Controller
               control={control}
@@ -216,7 +255,24 @@ const EditForm = ({ checklist }: { checklist: Checklist }) => {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-wax-line pt-6">
-            <Button type="submit" loading={saving}>
+            {canArchive && checklist.status !== "archived" && (
+              <AlertDialog.Root>
+                <AlertDialog.Trigger asChild>
+                  <Button type="button" variant="outline" tone="danger" disabled={needsReview}>{t("admin.collections.delete")}</Button>
+                </AlertDialog.Trigger>
+                <AlertDialog.Content>
+                  <AlertDialog.Title>{t("admin.collections.delete_title")}</AlertDialog.Title>
+                  <AlertDialog.Description>{t("admin.collections.delete_description", { name: checklist.name })}</AlertDialog.Description>
+                  <div className="mt-6 flex justify-end gap-3">
+                    <AlertDialog.Cancel asChild><Button variant="outline">{t("common.cancel")}</Button></AlertDialog.Cancel>
+                    <AlertDialog.Action asChild><Button tone="danger" loading={archiving} onClick={() => void archive()}>
+                      {t("admin.collections.confirm_delete")}
+                    </Button></AlertDialog.Action>
+                  </div>
+                </AlertDialog.Content>
+              </AlertDialog.Root>
+            )}
+            <Button type="submit" loading={saving} disabled={checklist.status === "archived" || needsReview || (titles.length > 0 && !titlesConfirmed)}>
               {t("admin.collections.publish")}
             </Button>
           </div>
@@ -282,6 +338,7 @@ export const CollectionEditForm = () => {
           <EditForm
             key={checklistQuery.data.id}
             checklist={checklistQuery.data}
+            reload={async () => (await checklistQuery.refetch()).data}
           />
         </Tabs.Content>
         <Tabs.Content value="checklist">

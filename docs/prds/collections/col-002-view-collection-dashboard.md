@@ -7,6 +7,8 @@ Collection progress summaries are shown. This is an established capability; pres
 
 ## Requirements
 
+- Dashboard completion counts active base cards only. Archived cards and variants do not change the active base-card completion ratio.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - The shared collection service rejects entry updates when the collection has no owner or checklist.

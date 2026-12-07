@@ -5,14 +5,20 @@ import pagination from './pagination_service.ts'
 import * as fs from 'node:fs'
 import app from '@adonisjs/core/services/app'
 import { Exception } from '@adonisjs/core/exceptions'
-import { access } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import drive from '@adonisjs/drive/services/main'
+import logger from '@adonisjs/core/services/logger'
+import env from '#start/env'
 import ExcelJS from 'exceljs'
 import { MultipartFile } from '@adonisjs/core/bodyparser'
 import * as xlsx from 'xlsx'
 import Card from '#models/card'
 import UserChecklistCard from '#models/user_checklist_card'
 import User from '#models/user'
+
+export const checklistExportContentType =
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
 xlsx.set_fs(fs)
 @inject()
 export class ChecklistService {
@@ -32,9 +38,23 @@ export class ChecklistService {
     const expand = qs.expand ?? ''
     const expendedFields = expand.split(',') as string[]
     const query = Checklist.query()
-      .if(/^\d+$/.test(slug), (q) => q.where('id', Number(slug)), (q) => q.where('slug', slug))
+      .if(
+        /^\d+$/.test(slug),
+        (q) => q.where('id', Number(slug)),
+        (q) => q.where('slug', slug)
+      )
 
-      .if(expendedFields.includes('cards'), (q) => q.preload('cards'))
+      .if(expendedFields.includes('cards'), (q) =>
+        q.preload('cards', (cards) =>
+          cards
+            .whereNot('status', 'archived')
+            .where((active) =>
+              active
+                .whereNull('baseCardId')
+                .orWhereHas('baseCard', (base) => base.whereNot('status', 'archived'))
+            )
+        )
+      )
       .if(expendedFields.includes('category'), (q) =>
         q.preload('category', (c) =>
           c.if(expendedFields.includes('category.parent'), (cp) => cp.preload('parent'))
@@ -42,63 +62,85 @@ export class ChecklistService {
       )
       .if(expendedFields.includes('subcategory'), (q) => q.preload('subcategory'))
       // Summary totals for base cards, without loading every card.
-      .withAggregate('cards', (q) => q.whereNull('variant').sum('need_count').as('needs'))
-      .withAggregate('cards', (q) => q.whereNull('variant').sum('hold_count').as('holds'))
-      .withAggregate('cards', (q) => q.whereNull('variant').sum('offer_count').as('offers'))
+      .withAggregate('cards', (q) =>
+        q.whereNull('variant').whereNot('status', 'archived').sum('need_count').as('needs')
+      )
+      .withAggregate('cards', (q) =>
+        q.whereNull('variant').whereNot('status', 'archived').sum('hold_count').as('holds')
+      )
+      .withAggregate('cards', (q) =>
+        q.whereNull('variant').whereNot('status', 'archived').sum('offer_count').as('offers')
+      )
 
     const result = await query.firstOrFail()
     return result
   }
 
-  async download(checklist: Checklist) {
+  async refreshExport(checklist: Checklist) {
+    if (env.get('API_DRIVE_DISK') !== 'spaces') return
+
     try {
-      const directory = app.makePath('storage', 'checklists')
-      const filename = `${checklist.slug}.xlsx`
-      const filePath = `checklists/${filename}`
-      if (!fs.existsSync(directory)) {
-        fs.mkdirSync(directory)
-      }
-
-      try {
-        await access(directory)
-      } catch {
-        throw new Error('Checklist not found.')
-      }
-
-      await checklist.load('cards', (cards) => cards.whereNull('variant').orderBy('order'))
-      const cards = checklist.cards.map((card) => ({
-        number: card.number,
-        name: card.name,
-        type: card.type,
-        section: card.section,
-      }))
-
-      const workbook = new ExcelJS.Workbook()
-      const worksheet = workbook.addWorksheet(checklist.name)
-      worksheet.columns = [
-        { header: 'Number', key: 'number', width: 14 },
-        { header: 'Name', key: 'name', width: 34 },
-        { header: 'Type', key: 'type', width: 18 },
-        { header: 'Section', key: 'section', width: 22 },
-        { header: 'Hold', key: 'holdCount', width: 12 },
-      ]
-      cards.forEach((card) => worksheet.addRow(card))
-      const header = worksheet.getRow(1)
-      header.font = { bold: true, color: { argb: 'FFF6F0E6' } }
-      header.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: 'FF17385E' },
-      }
-      header.height = 24
-      worksheet.views = [{ state: 'frozen', ySplit: 1 }]
-      const buffer = await workbook.xlsx.writeBuffer()
-
-      await drive.use('fs').put(filePath, Buffer.from(buffer))
-      return await drive.use().getStream(filePath)
-    } catch (error: Error | any) {
-      throw new Exception(error.message)
+      await this.download(checklist)
+    } catch (err) {
+      logger.error({ err, checklistId: checklist.id }, 'Could not refresh checklist export')
     }
+  }
+
+  async download(checklist: Checklist) {
+    const rows = await Card.query()
+      .where('checklistId', checklist.id)
+      .whereNull('variant')
+      .whereNot('status', 'archived')
+      .orderBy('order')
+      .orderBy('id')
+      .select('number', 'name', 'type', 'section')
+    const cards = rows.map(({ number, name, type, section }) => ({ number, name, type, section }))
+    const sheetName = checklist.name
+      .replace(/[\\/*?:\[\]]/g, ' ')
+      .slice(0, 31)
+      .trim()
+      .replace(/^[\s']+|[\s']+$/g, '')
+    const title = !sheetName || sheetName === 'History' ? 'Checklist' : sheetName
+    const disk = env.get('API_DRIVE_DISK') === 'spaces' ? drive.use('spaces') : undefined
+    // Immutable keys keep a slower export from replacing a newer card revision.
+    const revision = createHash('sha256')
+      .update(JSON.stringify([title, cards]))
+      .digest('hex')
+    const key = `checklist-exports/${checklist.id}/${revision}.xlsx`
+
+    if (disk) {
+      try {
+        if (await disk.exists(key)) return Buffer.from(await disk.getBytes(key))
+      } catch (err) {
+        logger.warn({ err, checklistId: checklist.id }, 'Could not read saved checklist export')
+      }
+    }
+
+    const workbook = new ExcelJS.Workbook()
+    const worksheet = workbook.addWorksheet(title)
+    worksheet.columns = [
+      { header: 'Number', key: 'number', width: 14 },
+      { header: 'Name', key: 'name', width: 34 },
+      { header: 'Type', key: 'type', width: 18 },
+      { header: 'Section', key: 'section', width: 22 },
+      { header: 'Hold', key: 'holdCount', width: 12 },
+    ]
+    worksheet.addRows(cards)
+    const header = worksheet.getRow(1)
+    header.font = { bold: true, color: { argb: 'FFF6F0E6' } }
+    header.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF17385E' },
+    }
+    header.height = 24
+    worksheet.views = [{ state: 'frozen', ySplit: 1 }]
+    const buffer = Buffer.from(await workbook.xlsx.writeBuffer())
+
+    await disk?.put(key, buffer, { contentType: checklistExportContentType }).catch((err) => {
+      logger.warn({ err, checklistId: checklist.id }, 'Could not save checklist export')
+    })
+    return buffer
   }
 
   async import(user: User, checklist: Checklist, file: MultipartFile, treatEmptyAsMissing = false) {

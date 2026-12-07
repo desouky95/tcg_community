@@ -47,6 +47,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['start']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'scrappers.approve': {
+    methods: ["POST"]
+    pattern: '/api/v1/admin/scrapper/jobs/:job/:key/approve'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { job: ParamValue; key: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['approve']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['approve']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/scrappers_controller').default['approve']>>>
+    }
+  }
   'catalogue.create_category': {
     methods: ["POST"]
     pattern: '/api/v1/categories'

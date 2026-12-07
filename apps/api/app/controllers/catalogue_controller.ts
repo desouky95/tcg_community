@@ -285,15 +285,18 @@ export default class CatalogueController {
   }
 
   async archiveChecklist({ request, params, response }: HttpContext) {
-    const checklist = await Checklist.find(params.id)
-    if (!checklist || checklist.status === 'archived')
-      return this.error(response, 'not_found', 'Checklist not found', 404)
-    const conflict = this.checkVersion(request, checklist.version)
-    if (conflict) return this.error(response, 'conflict', conflict, 409)
-    checklist.status = 'archived'
-    checklist.version += 1
-    await checklist.save()
-    return response.json(this.envelope(request, checklist))
+    return db.transaction(async (trx) => {
+      const checklist = await Checklist.query({ client: trx }).where('id', params.id).forUpdate().first()
+      if (!checklist) return this.error(response, 'not_found', 'Checklist not found', 404)
+      if (Number(request.input('expectedChecklistVersion', request.input('expectedVersion'))) !== checklist.version) {
+        return this.error(response, 'conflict', 'Checklist changed. Reload it before archiving.', 409)
+      }
+      if (checklist.status === 'archived') return this.error(response, 'not_found', 'Checklist not found', 404)
+      checklist.status = 'archived'
+      checklist.version += 1
+      await checklist.save()
+      return response.json(this.envelope(request, checklist))
+    })
   }
 
   async validateImport({ request, response, auth }: HttpContext) {

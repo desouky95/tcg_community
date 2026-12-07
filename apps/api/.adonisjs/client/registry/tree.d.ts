@@ -15,6 +15,13 @@ export interface ApiDefinition {
     blockUser: typeof routes['admin.block_user']
     listUsers: typeof routes['admin.list_users']
   }
+  scrappers: {
+    approve: typeof routes['scrappers.approve']
+    collections: typeof routes['scrappers.collections']
+    scrapped: typeof routes['scrappers.scrapped']
+    start: typeof routes['scrappers.start']
+    show: typeof routes['scrappers.show']
+  }
   catalogue: {
     createCategory: typeof routes['catalogue.create_category']
     updateCategory: typeof routes['catalogue.update_category']
@@ -95,12 +102,6 @@ export interface ApiDefinition {
     findOrCreate: typeof routes['conversations.find_or_create']
     show: typeof routes['conversations.show']
     storeMessage: typeof routes['conversations.store_message']
-  }
-  scrappers: {
-    collections: typeof routes['scrappers.collections']
-    scrapped: typeof routes['scrappers.scrapped']
-    start: typeof routes['scrappers.start']
-    show: typeof routes['scrappers.show']
   }
   swaps: {
     search: typeof routes['swaps.search']

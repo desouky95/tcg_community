@@ -26,6 +26,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"admin"],[0,"scrapper"],[0,"jobs"]],
     types: placeholder as Registry['admin.scrappers.start']['types'],
   },
+  'scrappers.approve': {
+    methods: ["POST"],
+    pattern: '/api/v1/admin/scrapper/jobs/:job/:key/approve',
+    tokens: [[0,"api"],[0,"v1"],[0,"admin"],[0,"scrapper"],[0,"jobs"],[1,"job"],[1,"key"],[0,"approve"]],
+    types: placeholder as Registry['scrappers.approve']['types'],
+  },
   'catalogue.create_category': {
     methods: ["POST"],
     pattern: '/api/v1/categories',

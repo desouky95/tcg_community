@@ -7,6 +7,8 @@ A version-checked batch succeeds atomically. This is an established capability; 
 
 ## Requirements
 
+- Plain-list saves send the collector progress version loaded by the editor. Stale saves retain local edits for review. Saving the active list preserves archived card quantities.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - The shared collection service rejects entry updates when the collection has no owner or checklist.

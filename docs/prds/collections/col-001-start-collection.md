@@ -7,6 +7,8 @@ A single owned collection is created for the checklist. This is an established c
 
 ## Requirements
 
+- Starting a collection takes the checklist lock before inserting the collector record so starts and admin card updates serialize.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - The shared collection service rejects entry updates when the collection has no owner or checklist.

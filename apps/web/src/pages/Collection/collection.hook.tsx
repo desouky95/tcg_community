@@ -66,7 +66,7 @@ const useProgress = (cards: Card[], unfilteredSource: unknown) => {
   const [progressSource, setProgressSource] = useState<unknown>();
   if (unfilteredSource && unfilteredSource !== progressSource) {
     setProgressSource(unfilteredSource);
-    setProgress(countProgress(cards));
+    setProgress(countProgress(cards.filter((card) => !card.variant && card.status !== "archived")));
   }
   return progress;
 };
@@ -126,7 +126,7 @@ export const useCollectionPage = () => {
   });
   const cards = useMemo(() => cardsData?.data ?? [], [cardsData?.data]);
   // userCard is present whenever the API returns the signed-in user's own quantities.
-  const isCollector = cards.some((card) => "userCard" in card);
+  const isCollector = Boolean(currentUser);
 
   // The cards response says whether the signed-in collector has started this checklist.
   const isTracking = isCollector && Boolean((cardsData?.meta as { tracking?: boolean } | undefined)?.tracking);

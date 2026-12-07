@@ -11,6 +11,8 @@ export default class Card extends CardSchema {
 
   @column()
   declare status: 'draft' | 'published' | 'archived'
+  @column({ serializeAs: null })
+  declare statusBeforeArchive: 'draft' | 'published' | null
   @column()
   declare version: number
   @column()

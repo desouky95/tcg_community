@@ -7,11 +7,14 @@ A checklist is created under an authorized category. This is an established capa
 
 ## Requirements
 
+- When provided, an XLSX or XLS workbook is validated before the checklist is created. Card-number cells preserve displayed values such as leading zeros.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
+- After the checklist and its imported cards commit, save the downloadable XLSX to private Spaces storage when enabled.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
 
 ## Acceptance and verification
@@ -27,7 +30,7 @@ Existing evidence pointer: apps/api ChecklistsController.store. This pointer is 
 - N/A — no dedicated UI page
 
 ## Backend API Route Used
-- N/A — no HTTP route
+- `POST /api/v1/checklists`
 
 ## Related Files
 - apps/web/src/components/molecules/CollectionForms.cover.test.tsx
@@ -35,6 +38,7 @@ Existing evidence pointer: apps/api ChecklistsController.store. This pointer is 
 - apps/web/src/components/molecules/CollectionAddForm/CollectionAddForm.tsx
 - apps/api/start/routes/v1/checklists.routes.ts
 - apps/api/app/controllers/checklists_controller.ts
+- apps/api/app/services/checklist_service.ts
 - apps/web/src/pages/Checklists.tsx
 - apps/public-web/app/(shared-layout)/checklists/page.tsx
 

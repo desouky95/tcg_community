@@ -23,18 +23,34 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function firecrawlHtml(value: unknown): string {
+function firecrawlPage(value: unknown) {
   if (
     isRecord(value) &&
     value.success === true &&
     isRecord(value.data) &&
     typeof value.data.html === 'string'
   ) {
-    return value.data.html
+    if (!isRecord(value.data.metadata) || typeof value.data.metadata.url !== 'string') {
+      throw new Error('Firecrawl did not report the resolved collection URL')
+    }
+    return { html: value.data.html, url: lastStickerUrl(value.data.metadata.url) }
   }
 
   const error = isRecord(value) && typeof value.error === 'string' ? value.error : 'unknown error'
   throw new Error(`Firecrawl did not return HTML: ${error}`)
+}
+
+export function lastStickerUrl(value: string) {
+  const url = new URL(value)
+  if (
+    url.origin !== 'https://www.laststicker.com' ||
+    url.username ||
+    url.password ||
+    !/^\/cards\/[^/]+(?:\/[^/]+)*\/?$/.test(url.pathname)
+  ) {
+    throw new Error('Unsupported LastSticker collection URL')
+  }
+  return url.origin + url.pathname.replace(/\/$/, '')
 }
 
 export function parseLastStickerCollection(
@@ -48,15 +64,19 @@ export function parseLastStickerCollection(
   const advertisedCardCount = nullableNumber(metadata.match(/Total cards:\s*([0-9,]+)/i)?.[1])
   const imageSource = $('#content img[src*="/i/album/"]').first().attr('src')
   const cards: ScrapedCard[] = []
+  let skippedRows = 0
 
   $('#checklist tbody tr').each((_index, row) => {
     const cells = $(row).find('td')
-    if (cells.length < 4) return
+    if (!cells.length) return
 
     const number = cells.eq(0).text().trim()
     const titleCell = cells.eq(1)
     const cardTitle = titleCell.find('a').first().text().trim()
-    if (!number || !cardTitle) return
+    if (cells.length < 4 || !number || !cardTitle) {
+      skippedRows++
+      return
+    }
 
     cards.push({
       number,
@@ -87,6 +107,7 @@ export function parseLastStickerCollection(
     title,
     year,
     advertisedCardCount,
+    skippedRows,
     checklistCardCount: cards.length,
     imageUrl: imageSource ? absoluteUrl(imageSource, config.url) : null,
     cards,
@@ -95,16 +116,13 @@ export function parseLastStickerCollection(
 
 export default class LastStickerScraper implements CollectionScraper<LastStickerCollectionConfig> {
   async scrape(config: LastStickerCollectionConfig): Promise<ScrapedCollection> {
-    const url = new URL(config.url)
-    if (url.protocol !== 'https:' || url.hostname !== 'www.laststicker.com') {
-      throw new Error(`Refusing to scrape an untrusted LastSticker URL: ${config.url}`)
-    }
+    const url = lastStickerUrl(config.url)
 
     const apiKey = env.get('API_FIRECRAWL_API_KEY')
     const response = await axios.post<unknown>(
       'https://api.firecrawl.dev/v2/scrape',
       {
-        url: config.url,
+        url,
         formats: ['html'],
         onlyMainContent: false,
         timeout: config.request.timeoutMs,
@@ -119,6 +137,7 @@ export default class LastStickerScraper implements CollectionScraper<LastSticker
       }
     )
 
-    return parseLastStickerCollection(config, firecrawlHtml(response.data))
+    const page = firecrawlPage(response.data)
+    return parseLastStickerCollection({ ...config, url: page.url }, page.html)
   }
 }

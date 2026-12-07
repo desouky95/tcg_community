@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useChecklist } from "../hooks/useChecklists";
@@ -30,7 +31,7 @@ export default function CollectionEdit() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { id } = useParams<{ id: string }>();
-  const { data: checklist, isLoading: checklistLoading } = useChecklist(id);
+  const { data: checklist, isLoading: checklistLoading, refetch: refetchChecklist } = useChecklist(id);
   const {
     data: userProgress,
     isLoading: progressLoading,
@@ -38,6 +39,10 @@ export default function CollectionEdit() {
   } = useUserChecklist(id!);
 
   const updateMutation = useUpdateUserChecklist();
+  const dirty = useRef(false);
+  const [loadedChecklistVersion, setLoadedChecklistVersion] = useState<number>();
+  const [loadedVersion, setLoadedVersion] = useState<number | null>(null);
+  const [stale, setStale] = useState(false);
 
   const [missingList, setMissingList] = useState(
     userProgress?.data?.missingList,
@@ -63,10 +68,16 @@ export default function CollectionEdit() {
   const [toolsOpen, setToolsOpen] = useState(false);
 
   useEffect(() => {
+    if (dirty.current) return;
+    setLoadedVersion(userProgress?.data?.version ?? null);
     setMissingList(userProgress?.data?.missingList);
     setDuplicatesList(userProgress?.data?.duplicatesList);
     setCollectedList(userProgress?.data?.collectedList);
   }, [userProgress?.data]);
+
+  useEffect(() => {
+    if (!dirty.current) setLoadedChecklistVersion(checklist?.version);
+  }, [checklist?.version]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -127,11 +138,13 @@ export default function CollectionEdit() {
   };
 
   const handleSave = async () => {
-    if (!id || updateMutation.isPending) return;
+    if (!id || updateMutation.isPending || stale) return;
     try {
       await updateMutation.mutateAsync({
         id,
         data: {
+          expectedVersion: loadedVersion,
+          expectedChecklistVersion: loadedChecklistVersion,
           missingList,
           duplicatesList,
           collectedList,
@@ -143,9 +156,14 @@ export default function CollectionEdit() {
       void queryClient.invalidateQueries({
         queryKey: ["checklists", "cards", id],
       });
+      dirty.current = false;
+      await refetchProgress();
       setRevision((value) => value + 1);
-    } catch {
-      // The mutation reports the error; preserve the current edits for retry.
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 409) {
+        setStale(true);
+        await Promise.all([refetchProgress(), refetchChecklist()]);
+      }
     }
   };
 
@@ -309,6 +327,21 @@ export default function CollectionEdit() {
         <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)]">
           <div className="grid min-w-0 gap-6">
             <Surface className="rounded-xl p-4 sm:p-7">
+              {stale && (
+                <div className="mb-4 grid gap-2 text-sm" role="alert">
+                  <p>{t("collection.progress_conflict")}</p>
+                  <dl>
+                    <div><dt>{t("collection.latest_owned")}</dt><dd>{userProgress?.data?.collectedList || "—"}</dd></div>
+                    <div><dt>{t("collection.latest_wanted")}</dt><dd>{userProgress?.data?.missingList || "—"}</dd></div>
+                    <div><dt>{t("collection.latest_offered")}</dt><dd>{userProgress?.data?.duplicatesList || "—"}</dd></div>
+                  </dl>
+                  <Button type="button" variant="outline" onClick={() => {
+                    setLoadedVersion(userProgress?.data?.version ?? null);
+                    setLoadedChecklistVersion(checklist?.version);
+                    setStale(false);
+                  }}>{t("collection.keep_edits")}</Button>
+                </div>
+              )}
               <form
                 id="collection-edit-form"
                 className="grid min-w-0 gap-6 sm:gap-8"
@@ -323,7 +356,7 @@ export default function CollectionEdit() {
                 >
                   <Textarea
                     value={missingList ?? ""}
-                    onChange={(event) => setMissingList(event.target.value)}
+                    onChange={(event) => { dirty.current = true; setMissingList(event.target.value); }}
                     placeholder="1, 2(2), 3(4)..."
                     className="min-h-32 text-base leading-relaxed sm:text-sm"
                   />
@@ -334,7 +367,7 @@ export default function CollectionEdit() {
                 >
                   <Textarea
                     value={duplicatesList ?? ""}
-                    onChange={(event) => setDuplicatesList(event.target.value)}
+                    onChange={(event) => { dirty.current = true; setDuplicatesList(event.target.value); }}
                     placeholder="10, 15, 22(2), 104..."
                     className="min-h-32 text-base leading-relaxed sm:text-sm"
                   />
@@ -342,7 +375,7 @@ export default function CollectionEdit() {
                 <Field label={t("collection_edit.my_collection")}>
                   <Textarea
                     value={collectedList ?? ""}
-                    onChange={(event) => setCollectedList(event.target.value)}
+                    onChange={(event) => { dirty.current = true; setCollectedList(event.target.value); }}
                     placeholder="1, 2, 3, 5, 6, 7, 8..."
                     className="min-h-32 text-base leading-relaxed sm:text-sm"
                   />

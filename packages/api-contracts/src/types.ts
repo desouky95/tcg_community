@@ -73,6 +73,7 @@ export type ExtendedUser = User & { categories: ExtendedCategory[] };
 
 export type UserChecklist = {
   id: string;
+  version?: number;
   checklistId: string;
   name: string;
   missingList: string | null;
@@ -105,6 +106,7 @@ export type Card = {
   section: string | null;
   variant: string | null;
   baseCardId: number | null;
+  status?: 'draft' | 'published' | 'archived';
   needCount?: number;
   holdCount?: number;
   offerCount?: number;
@@ -121,6 +123,8 @@ export type CardDetail = {
 
 export type Checklist = {
   id: string;
+  version?: number;
+  status?: 'draft' | 'published' | 'archived';
   type: "card" | "sticker";
   name: string;
   year: number;
@@ -316,12 +320,17 @@ export type ScrapperCollection = {
     content: {
       source: string;
       key: string;
-      sourceUrl: string;
+      sourceUrl?: string;
+      requestedUrl?: string;
+      outcome?: "updated" | "partial" | "review" | "relink" | "rejected" | "scraped";
+      reason?: string;
+      checklistId?: number;
       scrapedAt: Date;
       title: string;
       year: number;
       advertisedCardCount: number | null;
       checklistCardCount: number;
+      skippedRows?: number;
       imageUrl: string;
     };
   }[];

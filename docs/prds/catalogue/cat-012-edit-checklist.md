@@ -7,6 +7,9 @@ Checklist metadata and version are updated. This is an established capability; p
 
 ## Requirements
 
+- Checklist edits require the reviewed revision. A stale edit preserves the workbook and form inputs for review.
+- An XLSX or XLS upload merges card rows by printed number by default. Full checklist replacement archives omitted base cards, and variant replacement applies only to bases named in the workbook. Existing card IDs and collector quantities survive archival and restoration. Commerce-enabled checklists reject card removals. Substantive card-title changes require administrator confirmation.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
@@ -16,6 +19,7 @@ Checklist metadata and version are updated. This is an established capability; p
 - The administrator card list includes archived rows and omits collectors' personal card data.
 - Preload the current category for edit defaults and map a selected subcategory to both parent and subcategory IDs.
 - Allow authenticated `admin` and `super_admin` roles to update checklist details.
+- After the edit commits, ensure the XLSX for the current title and base cards exists in private Spaces storage when enabled. Storage errors are logged and the next download can retry saving the workbook.
 - Show both the parent category and selected subcategory in the admin collections list.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
 

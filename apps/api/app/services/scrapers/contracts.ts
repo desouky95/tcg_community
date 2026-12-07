@@ -68,15 +68,20 @@ export interface ScrapedCollection {
   readonly title: string
   readonly year: number | null
   readonly advertisedCardCount: number | null
+  readonly skippedRows?: number
   readonly checklistCardCount: number
   readonly imageUrl: string | null
   readonly cards: readonly ScrapedCard[]
 }
 
+export type ScrapeOutcome = 'updated' | 'partial' | 'review' | 'relink' | 'rejected' | 'scraped'
+
 export interface ScrapeJobResult {
   readonly collection: CollectionKey
   readonly cardCount: number
   readonly artifact: string
+  readonly outcome?: ScrapeOutcome
+  readonly reason?: string
 }
 
 interface BaseScrapeJob {

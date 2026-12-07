@@ -1,26 +1,49 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Checklist } from "@tcg/api-contracts";
-import { useUpdateChecklist } from "@tcg/react-query";
+import { useDeleteChecklist, useUpdateChecklist } from "@tcg/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import z from "zod";
+import { isAxiosError } from "axios";
 
 const MAX_COVER_IMAGE_SIZE = 5 * 1024 * 1024;
 const COVER_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export const useCollectionEditForm = ({
   checklist,
+  reload,
 }: {
   checklist: Checklist;
+  reload: () => Promise<Checklist | undefined>;
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const updateChecklist = useUpdateChecklist();
+  const archiveChecklist = useDeleteChecklist();
 
-  const [checklistFile, setChecklistFile] = useState<File | null>(null);
+  const [checklistFile, setChecklistFileState] = useState<File | null>(null);
+  const [replaceBases, setReplaceBases] = useState(false);
+  const [replaceVariants, setReplaceVariants] = useState(false);
+  const [expectedVersion, setExpectedVersion] = useState(checklist.version);
+  const [needsReview, setNeedsReview] = useState(false);
+  const [message, setMessage] = useState("");
+  const [titles, setTitles] = useState<{ number: string; before: string; after: string; key: string }[]>([]);
+  const [titlesConfirmed, setTitlesConfirmed] = useState(false);
+  const setChecklistFile = (file: File | null) => {
+    setChecklistFileState(file);
+    setTitles([]);
+    setTitlesConfirmed(false);
+  };
+  const reviewLatest = async () => {
+    const latest = await reload();
+    if (!latest || latest.status === "archived") return;
+    setExpectedVersion(latest.version);
+    setNeedsReview(false);
+    setMessage("");
+  };
 
   const schema = z.object({
     name: z.string().min(3, t("admin.collections.errors.name_min")),
@@ -72,6 +95,7 @@ export const useCollectionEditForm = ({
   const saving = updateChecklist.isPending;
 
   const onSubmit = handleSubmit(async (data) => {
+    if (needsReview || (titles.length && !titlesConfirmed)) return;
     try {
       const payload = new FormData();
       payload.append("name", data.name.trim());
@@ -79,7 +103,15 @@ export const useCollectionEditForm = ({
       payload.append("year", data.year);
       payload.append("totalCards", data.totalCards);
       payload.append("categoryId", data.categoryId);
-      if (checklistFile) payload.append("file", checklistFile);
+      if (expectedVersion !== undefined) payload.append("expectedChecklistVersion", String(expectedVersion));
+      if (checklistFile) {
+        payload.append("file", checklistFile);
+        payload.append("replaceBases", String(replaceBases));
+        payload.append("replaceVariants", String(replaceVariants));
+        if (titlesConfirmed) {
+          for (const title of titles) payload.append("confirmedTitles[]", title.key);
+        }
+      }
       if (data.coverImage) payload.append("coverImage", data.coverImage);
 
       await updateChecklist.mutateAsync({
@@ -89,16 +121,46 @@ export const useCollectionEditForm = ({
       toast.success(t("admin.collections.updated"));
 
       navigate("/admin/collections");
-    } catch {
-      toast.error(t("admin.collections.errors.save"));
+    } catch (error) {
+      if (isAxiosError(error)) {
+        const detail = error.response?.data?.error;
+        setMessage(detail?.message ?? t("admin.collections.errors.save"));
+        setTitlesConfirmed(false);
+        setTitles(detail?.titleConflicts ?? []);
+        if (error.response?.status === 409 && !detail?.titleConflicts?.length) {
+          setNeedsReview(true);
+          await reload();
+        }
+      } else {
+        setMessage(t("admin.collections.errors.save"));
+      }
     }
   });
+  const archive = async () => {
+    if (needsReview || !expectedVersion) return;
+    try {
+      await archiveChecklist.mutateAsync({ id: String(checklist.id), version: expectedVersion });
+      toast.success(t("admin.collections.deleted"));
+      navigate("/admin/collections");
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 409) {
+        setNeedsReview(true);
+        setTitles([]);
+        setTitlesConfirmed(false);
+        await reload();
+      }
+      setMessage(isAxiosError(error) ? error.response?.data?.error?.message ?? t("admin.collections.errors.delete") : t("admin.collections.errors.delete"));
+    }
+  };
   return {
     saving,
     handleSubmit: onSubmit,
     control,
     checklistFile,
     setChecklistFile,
+    replaceBases, setReplaceBases, replaceVariants, setReplaceVariants,
+    needsReview, reviewLatest, message, titles, titlesConfirmed, setTitlesConfirmed,
+    archive, archiving: archiveChecklist.isPending,
     t,
     errors,
     checklist,
