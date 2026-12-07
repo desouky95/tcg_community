@@ -13,18 +13,23 @@ const TILE_BATCH = 240;
 type Counts = Record<number, number>;
 type Change = (card: Card, delta: 1 | -1) => number | undefined;
 
-const entry = ([cardId, quantity]: [number, number]) => ({
-  cardId,
-  quantity,
-  // Spares are what a collector offers for swaps; a card at 0 goes back on the wanted list.
-  offeredQuantity: Math.max(quantity - 1, 0),
-  wanted: quantity === 0,
-});
+// Spares are what a collector offers for swaps. Holding a copy always takes a card off the wanted list;
+// only with auto-wanted on does a card at 0 go on it, otherwise `wanted` is omitted and the list is untouched.
+const toEntries = (batch: Map<number, number>, autoWanted: boolean) =>
+  [...batch].map(([cardId, quantity]) => ({
+    cardId,
+    quantity,
+    offeredQuantity: Math.max(quantity - 1, 0),
+    ...((quantity > 0 || autoWanted) && { wanted: quantity === 0 }),
+  }));
 
 const entriesPath = (id: string) => `/user-checklists/${encodeURIComponent(id)}/entries`;
 
-const getVersion = async (id: string) =>
-  (await api.http.get(`/user-checklists/${encodeURIComponent(id)}/details`)).data.data.version as number;
+const getDetails = async (id: string) =>
+  (await api.http.get(`/user-checklists/${encodeURIComponent(id)}/details`)).data.data as {
+    version: number;
+    autoWanted: boolean;
+  };
 
 const xsrfToken = () => {
   const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
@@ -39,6 +44,7 @@ export function useQuickTracker(id: string | undefined) {
   const countsRef = useRef(counts);
   const pending = useRef(new Map<number, number>());
   const version = useRef<number>(undefined);
+  const autoWanted = useRef(false);
   const saving = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -48,10 +54,15 @@ export function useQuickTracker(id: string | undefined) {
     saving.current = true;
     const batch = new Map(pending.current);
     pending.current.clear();
+    const load = async () => {
+      const details = await getDetails(id);
+      autoWanted.current = details.autoWanted;
+      return (version.current = details.version);
+    };
     const send = async () =>
       api.http.patch(entriesPath(id), {
-        expectedVersion: (version.current ??= await getVersion(id)),
-        entries: [...batch].map(entry),
+        expectedVersion: version.current ?? (await load()),
+        entries: toEntries(batch, autoWanted.current),
       });
     try {
       let response;
@@ -60,7 +71,7 @@ export function useQuickTracker(id: string | undefined) {
       } catch (error) {
         // Another tab or the edit page moved the version on; retry once against the latest.
         if ((error as { response?: { status?: number } }).response?.status !== 409) throw error;
-        version.current = await getVersion(id);
+        await load();
         response = await send();
       }
       version.current = response.data.data.version;
@@ -90,7 +101,7 @@ export function useQuickTracker(id: string | undefined) {
         keepalive: true,
         credentials: "include",
         headers: { "Content-Type": "application/json", ...(token && { "X-XSRF-TOKEN": token }) },
-        body: JSON.stringify({ expectedVersion: version.current, entries: [...pending.current].map(entry) }),
+        body: JSON.stringify({ expectedVersion: version.current, entries: toEntries(pending.current, autoWanted.current) }),
       });
       pending.current.clear();
     };

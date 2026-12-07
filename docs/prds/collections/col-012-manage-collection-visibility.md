@@ -19,6 +19,7 @@ Tracked collections are public. Collectors no longer choose a per-collection vis
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
 - Writes lock the collection and reject a stale `expectedVersion` with 409 (`Collection changed; refresh and try again`); a missing collection returns 404.
+- The share menu loads `GET /user-checklists/:id/settings` when opened and, on Share, saves the chosen sections and missing mode with `PUT /user-checklists/:id/settings` before copying or sharing the plain public link (no query string). A failed save shows an error and shares nothing. Settings do not use or bump the collection `version`.
 - The edit page's collection controls use the same share menu as the collection page (COL-003, COL-004) instead of showing a raw public link.
 
 ## Acceptance and verification
@@ -35,6 +36,7 @@ Existing evidence pointer: Public route exists; per-collection visibility contro
 ## Backend API Route Used
 - PUT /api/v1/user-checklists/:id/visibility (kept, unused by clients)
 - GET /api/v1/users/:userId/collections/:checklistId (public view behind the shared link)
+- GET, PUT /api/v1/user-checklists/:id/settings (share sections, missing mode, auto-wanted)
 
 ## Related Files
 - apps/api/start/routes/v1/users.routes.ts
@@ -47,6 +49,9 @@ Existing evidence pointer: Public route exists; per-collection visibility contro
 - apps/api/database/migrations/1793600000000_make_collections_public.ts
 - apps/api/tests/functional/collection_progress.spec.ts
 - apps/web/src/components/collections/ShareCollectionMenu.tsx
+- apps/api/app/validators/collection.ts
+- apps/api/app/models/user_checklist.ts
+- apps/api/database/migrations/1793700000000_add_collection_tracking_settings.ts
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

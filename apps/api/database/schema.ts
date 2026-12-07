@@ -524,8 +524,10 @@ export class UserChecklistCardSchema extends BaseModel {
 }
 
 export class UserChecklistSchema extends BaseModel {
-  static $columns = ['checklistId', 'collectedList', 'createdAt', 'duplicatesList', 'id', 'missingList', 'shareToken', 'updatedAt', 'userId', 'version', 'visibility'] as const
+  static $columns = ['autoWanted', 'checklistId', 'collectedList', 'createdAt', 'duplicatesList', 'id', 'missingList', 'shareLists', 'shareMissingMode', 'shareToken', 'updatedAt', 'userId', 'version', 'visibility'] as const
   $columns = UserChecklistSchema.$columns
+  @column()
+  declare autoWanted: boolean
   @column()
   declare checklistId: number | null
   @column()
@@ -538,6 +540,10 @@ export class UserChecklistSchema extends BaseModel {
   declare id: number
   @column()
   declare missingList: string | null
+  @column()
+  declare shareLists: string
+  @column()
+  declare shareMissingMode: string
   @column()
   declare shareToken: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })

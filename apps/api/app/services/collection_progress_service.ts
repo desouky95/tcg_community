@@ -15,7 +15,8 @@ export type CollectionEntry = {
   cardId: number
   quantity: number
   offeredQuantity: number
-  wanted: boolean
+  /** Omitted with `wantedQuantity`: the saved wanted count is kept. */
+  wanted?: boolean
   wantedQuantity?: number
 }
 export class CollectionError extends Error {
@@ -168,6 +169,12 @@ export async function lockCollection(
     throw new CollectionError(409, 'Collection changed; refresh and try again')
   return collection
 }
+// A plain `wanted: true` keeps the saved wanted count instead of resetting it to 1; no flag keeps it as is.
+function resolveWantedQuantity(entry: CollectionEntry, saved: number) {
+  if (entry.wantedQuantity !== undefined) return entry.wantedQuantity
+  if (entry.wanted === undefined) return saved
+  return entry.wanted ? Math.max(saved, 1) : 0
+}
 export async function applyEntries(
   trx: TransactionClientContract,
   collection: UserChecklist,
@@ -216,7 +223,7 @@ export async function applyEntries(
   const offered = quantityMapFromList(collection.duplicatesList)
   for (const entry of entries) {
     const number = numbers.get(entry.cardId)!
-    const wantedQuantity = entry.wantedQuantity ?? (entry.wanted ? 1 : 0)
+    const wantedQuantity = resolveWantedQuantity(entry, wanted.get(number) ?? 0)
     wantedQuantity > 0 ? wanted.set(number, wantedQuantity) : wanted.delete(number)
     entry.quantity > 0 ? held.set(number, entry.quantity) : held.delete(number)
     entry.offeredQuantity > 0 ? offered.set(number, entry.offeredQuantity) : offered.delete(number)
@@ -334,6 +341,7 @@ export async function previewSpreadsheet(
   file: MultipartFile,
   checklistId: number,
   treatEmptyAsMissing: boolean,
+  autoWanted: boolean,
   trx?: TransactionClientContract
 ) {
   if (!file.isValid || !file.tmpPath) throw new CollectionError(422, 'Upload a valid spreadsheet')
@@ -401,18 +409,34 @@ export async function previewSpreadsheet(
       })
       return
     }
+    // Export writes "Wanted quantity" as a number; hand-made sheets may say yes/no.
     const wantedValue = String(row[6] ?? '')
       .trim()
       .toLowerCase()
-    if (wantedValue && !['yes', 'no', 'true', 'false', '1', '0'].includes(wantedValue)) {
-      issues.push({ row: index + 2, message: 'Wanted must be yes or no' })
+    const flags: Record<string, number> = { yes: 1, true: 1, no: 0, false: 0 }
+    const wantedQuantity = wantedValue ? (flags[wantedValue] ?? Number(wantedValue)) : undefined
+    if (
+      wantedQuantity !== undefined &&
+      (!Number.isSafeInteger(wantedQuantity) || wantedQuantity < 0 || wantedQuantity > 1000)
+    ) {
+      issues.push({
+        row: index + 2,
+        message: 'Wanted must be yes, no or a whole number from 0 to 1000',
+      })
       return
     }
     entries.push({
       cardId: card.id,
       quantity,
       offeredQuantity,
-      wanted: wantedValue ? ['yes', 'true', '1'].includes(wantedValue) : quantity === 0,
+      // Empty Wanted cell: a held card leaves the wanted list; an unheld one joins it only with auto-wanted on.
+      wanted:
+        wantedQuantity !== undefined
+          ? wantedQuantity > 0
+          : quantity > 0 || autoWanted
+            ? quantity === 0
+            : undefined,
+      wantedQuantity,
     })
   })
   if (!entries.length && !issues.length) issues.push({ row: 0, message: 'No card rows found' })
@@ -425,14 +449,15 @@ export async function importPreviewToken(
   checklistId: number,
   version: number,
   checklistVersion: number,
-  emptyAsMissing: boolean
+  emptyAsMissing: boolean,
+  autoWanted: boolean
 ) {
   if (!file.tmpPath) throw new CollectionError(422, 'Upload a valid spreadsheet')
   const digest = createHash('sha256')
     .update(await readFile(file.tmpPath))
     .digest('hex')
   return createHmac('sha256', env.get('API_APP_KEY').release())
-    .update(`${userId}:${checklistId}:${version}:${checklistVersion}:${emptyAsMissing}:${digest}`)
+    .update(`${userId}:${checklistId}:${version}:${checklistVersion}:${emptyAsMissing}:${autoWanted}:${digest}`)
     .digest('hex')
 }
 export function validPreviewToken(expected: string, actual: string) {

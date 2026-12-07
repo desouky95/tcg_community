@@ -2,9 +2,12 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { ChevronDown } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, DropdownMenu, cn } from "@tcg/ui-web";
+import { api } from "../../lib/api";
 
 type MissingMode = "wanted" | "unowned";
+type ShareSettings = { shareLists: ("missing" | "duplicates")[]; shareMissingMode: MissingMode };
 
 type ShareCollectionMenuProps = {
   userId: string | number;
@@ -15,30 +18,43 @@ type ShareCollectionMenuProps = {
   className?: string;
 };
 
-/** Public link of a tracked collection; options only shape the shared view and never change saved lists. */
-const publicCollectionUrl = (
-  userId: string | number,
-  checklistId: string,
-  options: { missing: boolean; spares: boolean; mode: MissingMode },
-) => {
-  const url = new URL(
+/** Public link of a tracked collection. What it shows is saved on the server, so editing the URL can't widen it. */
+const publicCollectionUrl = (userId: string | number, checklistId: string) =>
+  new URL(
     `/collectors/${encodeURIComponent(userId)}/collections/${encodeURIComponent(checklistId)}`,
     window.location.origin,
-  );
-  if (!(options.missing && options.spares)) {
-    url.searchParams.set("lists", options.missing ? "missing" : "duplicates");
-  }
-  if (options.missing && options.mode === "unowned") url.searchParams.set("missing", "unowned");
-  return url.toString();
-};
+  ).toString();
+
+const settingsPath = (checklistId: string) => `/user-checklists/${encodeURIComponent(checklistId)}/settings`;
 
 export function ShareCollectionMenu({ userId, checklistId, title, children, className }: ShareCollectionMenuProps) {
   const { t } = useTranslation();
-  const [missing, setMissing] = useState(true);
-  const [spares, setSpares] = useState(true);
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const { data: saved } = useQuery({
+    queryKey: ["collection-settings", checklistId],
+    queryFn: async () => (await api.http.get(settingsPath(checklistId))).data.data as ShareSettings,
+    enabled: open,
+  });
+  // The checkboxes show the saved share settings until the collector changes them.
+  const [choice, setChoice] = useState<{ missing?: boolean; spares?: boolean }>({});
+  const missing = choice.missing ?? saved?.shareLists.includes("missing") ?? true;
+  const spares = choice.spares ?? saved?.shareLists.includes("duplicates") ?? true;
 
   const share = async (mode: MissingMode) => {
-    const url = publicCollectionUrl(userId, checklistId, { missing, spares, mode });
+    try {
+      const settings = (
+        await api.http.put(settingsPath(checklistId), {
+          shareLists: [...(missing ? ["missing"] : []), ...(spares ? ["duplicates"] : [])],
+          shareMissingMode: mode,
+        })
+      ).data.data as ShareSettings;
+      queryClient.setQueryData(["collection-settings", checklistId], settings);
+    } catch {
+      toast.error(t("collection.share_error"));
+      return;
+    }
+    const url = publicCollectionUrl(userId, checklistId);
     // Phones get the native share sheet; elsewhere the link goes to the clipboard.
     if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
       await navigator.share({ title, url }).catch(() => undefined);
@@ -57,7 +73,7 @@ export function ShareCollectionMenu({ userId, checklistId, title, children, clas
   const nothing = !missing && !spares;
 
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger asChild>
         <Button
           type="button"
@@ -74,10 +90,10 @@ export function ShareCollectionMenu({ userId, checklistId, title, children, clas
         <DropdownMenu.Label className="px-2.5 pt-1.5 pb-1 text-xs font-semibold text-wax-muted">
           {t("collection.share_menu.include")}
         </DropdownMenu.Label>
-        <DropdownMenu.CheckboxItem checked={missing} onCheckedChange={setMissing} onSelect={keepOpen}>
+        <DropdownMenu.CheckboxItem checked={missing} onCheckedChange={(value) => setChoice({ ...choice, missing: value === true })} onSelect={keepOpen}>
           {t("collection.share_menu.missing")}
         </DropdownMenu.CheckboxItem>
-        <DropdownMenu.CheckboxItem checked={spares} onCheckedChange={setSpares} onSelect={keepOpen}>
+        <DropdownMenu.CheckboxItem checked={spares} onCheckedChange={(value) => setChoice({ ...choice, spares: value === true })} onSelect={keepOpen}>
           {t("collection.share_menu.spares")}
         </DropdownMenu.CheckboxItem>
         <DropdownMenu.Separator />
@@ -89,6 +105,7 @@ export function ShareCollectionMenu({ userId, checklistId, title, children, clas
           <span className="font-semibold">{t("collection.share_menu.unowned")}</span>
           <span className="text-xs text-wax-muted">{t("collection.share_menu.unowned_hint")}</span>
         </DropdownMenu.Item>
+        <p className="px-2.5 pt-1 pb-1.5 text-xs text-wax-muted">{t("collection.share_menu.saved_note")}</p>
         {nothing && (
           <p role="status" className="px-2.5 py-1.5 text-xs font-semibold text-danger-600">
             {t("collection.share_menu.pick_one")}

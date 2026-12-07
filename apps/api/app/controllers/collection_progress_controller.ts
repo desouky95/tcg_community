@@ -10,6 +10,7 @@ import {
   collectionVisibilityValidator,
   collectionResetValidator,
   collectionImportValidator,
+  collectionSettingsValidator,
 } from '#validators/collection'
 import {
   CollectionError,
@@ -28,6 +29,12 @@ import {
   quantityMapFromList,
   cardQuantities,
 } from '#services/collection_progress_service'
+
+const collectionSettings = (collection: UserChecklist) => ({
+  autoWanted: collection.autoWanted,
+  shareLists: collection.shareLists.split(','),
+  shareMissingMode: collection.shareMissingMode,
+})
 
 export default class CollectionProgressController {
   private async run(ctx: HttpContext, fn: () => Promise<unknown>) {
@@ -148,6 +155,7 @@ export default class CollectionProgressController {
           version: collection.version,
           visibility: collection.visibility,
           shareToken: collection.shareToken,
+          ...collectionSettings(collection),
           missingList: serializeQuantityList(
             new Map(entries.map((entry) => [entry.number, entry.wantedQuantity]))
           ),
@@ -170,6 +178,26 @@ export default class CollectionProgressController {
         return applyEntries(trx, collection, input.entries)
       })
       return ctx.response.json({ data: { version } })
+    })
+  }
+  // Settings are not progress, so they neither need nor bump the collection version.
+  async settings(ctx: HttpContext) {
+    return this.run(ctx, async () => {
+      const checklist = await this.checklist(ctx.params.id)
+      const collection = await UserChecklist.query()
+        .where({ userId: ctx.auth.user!.id, checklistId: checklist.id })
+        .first()
+      if (!collection) throw new CollectionError(404, 'Collection not found')
+      if (ctx.request.method() === 'PUT') {
+        const input = await ctx.request.validateUsing(collectionSettingsValidator)
+        collection.merge({
+          autoWanted: input.autoWanted ?? collection.autoWanted,
+          shareLists: input.shareLists?.join(',') ?? collection.shareLists,
+          shareMissingMode: input.shareMissingMode ?? collection.shareMissingMode,
+        })
+        await collection.save()
+      }
+      return ctx.response.json({ data: collectionSettings(collection) })
     })
   }
   async visibility(ctx: HttpContext) {
@@ -225,6 +253,7 @@ export default class CollectionProgressController {
           input.file,
           locked.id,
           input.treatEmptyAsMissing ?? false,
+          collection.autoWanted,
           trx
         )
         const previewToken = await importPreviewToken(
@@ -233,7 +262,8 @@ export default class CollectionProgressController {
           locked.id,
           collection.version,
           locked.version,
-          input.treatEmptyAsMissing ?? false
+          input.treatEmptyAsMissing ?? false,
+          collection.autoWanted
         )
         return { ...result, version: collection.version, previewToken }
       })
@@ -260,7 +290,8 @@ export default class CollectionProgressController {
           locked.id,
           collection.version,
           locked.version,
-          input.treatEmptyAsMissing ?? false
+          input.treatEmptyAsMissing ?? false,
+          collection.autoWanted
         )
         if (!validPreviewToken(expectedToken, input.previewToken!)) {
           throw new CollectionError(409, 'The file or checklist changed. Run the preview again.')
@@ -269,6 +300,7 @@ export default class CollectionProgressController {
           input.file,
           locked.id,
           input.treatEmptyAsMissing ?? false,
+          collection.autoWanted,
           trx
         )
         if (preview.issues.length) return { issues: preview.issues }
@@ -412,6 +444,8 @@ export default class CollectionProgressController {
           'uc.missing_list',
           'uc.duplicates_list',
           'uc.collected_list',
+          'uc.share_lists',
+          'uc.share_missing_mode',
           'u.username',
           'u.privacy_preferences',
           'c.name as checklist_name'
@@ -440,13 +474,13 @@ export default class CollectionProgressController {
           result.set(number, (result.get(number) ?? 0) + 1)
         return result
       }
-      // The sharer picks the link's contents: `lists` limits the sections, `missing=unowned`
-      // reads every card they hold no copy of as missing. Both only shape this view; nothing is saved.
+      // The owner's saved share settings decide what is shown; a link's `lists` can only narrow
+      // them, so editing the URL never reveals a section or missing mode the owner did not pick.
       const qs = ctx.request.qs()
-      const lists = new Set(
-        typeof qs.lists === 'string' ? qs.lists.split(',') : ['missing', 'duplicates']
-      )
-      const unownedAsMissing = qs.missing === 'unowned'
+      const allowed = String(collection.share_lists ?? 'missing,duplicates').split(',')
+      const requested = typeof qs.lists === 'string' ? qs.lists.split(',') : allowed
+      const lists = new Set(allowed.filter((list) => requested.includes(list)))
+      const unownedAsMissing = collection.share_missing_mode === 'unowned'
       const missingCounts = quantities(collection.missing_list)
       const duplicateCounts = quantities(collection.duplicates_list)
       const heldCounts = quantities(collection.collected_list)

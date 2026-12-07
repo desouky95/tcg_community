@@ -15,7 +15,7 @@ type Shared = {
 export default function SharedCollection() {
   const { token, userId, checklistId } = useParams();
   const { t } = useTranslation();
-  // The sharer's link options (sections, unowned-as-missing) pass straight through; the API validates them.
+  // Link options pass through; the API only lets them narrow the owner's saved share settings.
   const [searchParams] = useSearchParams();
   const options = searchParams.toString();
   const [data, setData] = useState<Shared>();

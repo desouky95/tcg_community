@@ -60,7 +60,7 @@ export default function CollectionEdit() {
   const [collectedList, setCollectedList] = useState(
     userProgress?.data?.collectedList,
   );
-  const [treatEmptyAsMissing, setTreatEmptyAsMissing] = useState(true);
+  const [treatEmptyAsMissing, setTreatEmptyAsMissing] = useState(false);
   const [revision, setRevision] = useState(0);
   const [preview, setPreview] = useState<{
     file: File;

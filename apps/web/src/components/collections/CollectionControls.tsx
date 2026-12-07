@@ -4,10 +4,10 @@ import { Download, Share2, Trash2 } from "lucide-react";
 import { api } from "../../lib/api";
 import { useTcgSession } from "@tcg/react-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, Field, Input } from "@tcg/ui-web";
+import { Button, Checkbox, Field, Input } from "@tcg/ui-web";
 import { ShareCollectionMenu } from "./ShareCollectionMenu";
 
-type Details = { version: number };
+type Details = { version: number; autoWanted: boolean };
 
 const RESET_WORD = "RESET";
 
@@ -79,6 +79,11 @@ export default function CollectionControls({
       refresh();
       setMessage(t("collection.controls.removed"));
     }, "collection.controls.remove_error");
+  const setAutoWanted = (autoWanted: boolean) =>
+    run(async () => {
+      await api.http.put(`/user-checklists/${id}/settings`, { autoWanted });
+      setDetails((current) => current && { ...current, autoWanted });
+    }, "collection.controls.settings_error");
   const download = () =>
     run(async () => {
       const response = await api.http.get(`/user-checklists/${id}/export`, { responseType: "blob" });
@@ -127,6 +132,19 @@ export default function CollectionControls({
               {t("collection.controls.export")}
             </Button>
           </div>
+          <label htmlFor="collection-auto-wanted" className="flex min-h-11 cursor-pointer items-start gap-2.5 text-sm font-semibold text-wax-ink">
+            <Checkbox
+              id="collection-auto-wanted"
+              className="mt-0.5"
+              checked={details.autoWanted}
+              disabled={pending}
+              onCheckedChange={(checked) => setAutoWanted(checked === true)}
+            />
+            <span>
+              {t("collection.controls.auto_wanted")}
+              <span className="block text-xs font-normal text-wax-muted">{t("collection.controls.auto_wanted_hint")}</span>
+            </span>
+          </label>
           <div className="grid gap-3 rounded-lg border border-danger-600/30 p-3">
             <div>
               <h3 className="text-sm font-bold text-danger-600">{t("collection.controls.remove_title")}</h3>

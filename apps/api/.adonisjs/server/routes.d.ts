@@ -15,6 +15,7 @@ export type ScannedRoutes = {
     'auth.oauth_verify': { paramsTuple: [ParamValue]; params: {'provider': ParamValue} }
     'auth.otp_login': { paramsTuple?: []; params?: {} }
     'auth.password_recovery': { paramsTuple?: []; params?: {} }
+    'collection_progress.update_settings': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'account.profile.show': { paramsTuple?: []; params?: {} }
   }
   GET: {
@@ -39,6 +40,7 @@ export type ScannedRoutes = {
     'auth.password_recovery': { paramsTuple?: []; params?: {} }
   }
   PUT: {
+    'collection_progress.update_settings': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   DELETE: {
   }

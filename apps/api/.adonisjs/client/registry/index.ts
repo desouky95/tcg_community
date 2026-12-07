@@ -440,6 +440,18 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"user-checklists"],[1,"id"],[0,"entries"]],
     types: placeholder as Registry['collection_progress.batch']['types'],
   },
+  'collection_progress.settings': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/user-checklists/:id/settings',
+    tokens: [[0,"api"],[0,"v1"],[0,"user-checklists"],[1,"id"],[0,"settings"]],
+    types: placeholder as Registry['collection_progress.settings']['types'],
+  },
+  'collection_progress.update_settings': {
+    methods: ["PUT"],
+    pattern: '/api/v1/user-checklists/:id/settings',
+    tokens: [[0,"api"],[0,"v1"],[0,"user-checklists"],[1,"id"],[0,"settings"]],
+    types: placeholder as Registry['collection_progress.update_settings']['types'],
+  },
   'collection_progress.visibility': {
     methods: ["PUT"],
     pattern: '/api/v1/user-checklists/:id/visibility',

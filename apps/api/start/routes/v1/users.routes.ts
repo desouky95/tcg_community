@@ -18,6 +18,10 @@ export default () => {
       router.post('/:id/start', [() => import('#controllers/collection_progress_controller'), 'start'])
       router.get('/:id/details', [() => import('#controllers/collection_progress_controller'), 'details'])
       router.patch('/:id/entries', [() => import('#controllers/collection_progress_controller'), 'batch'])
+      router.get('/:id/settings', [() => import('#controllers/collection_progress_controller'), 'settings'])
+      router
+        .put('/:id/settings', [() => import('#controllers/collection_progress_controller'), 'settings'])
+        .as('collection_progress.update_settings')
       router.put('/:id/visibility', [() => import('#controllers/collection_progress_controller'), 'visibility'])
       router.post('/:id/reset', [() => import('#controllers/collection_progress_controller'), 'reset'])
       router.post('/:id/import/preview', [() => import('#controllers/collection_progress_controller'), 'preview'])

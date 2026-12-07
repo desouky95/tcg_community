@@ -119,6 +119,8 @@ export interface ApiDefinition {
     start: typeof routes['collection_progress.start']
     details: typeof routes['collection_progress.details']
     batch: typeof routes['collection_progress.batch']
+    settings: typeof routes['collection_progress.settings']
+    updateSettings: typeof routes['collection_progress.update_settings']
     visibility: typeof routes['collection_progress.visibility']
     reset: typeof routes['collection_progress.reset']
     preview: typeof routes['collection_progress.preview']

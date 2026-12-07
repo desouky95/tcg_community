@@ -19,7 +19,7 @@ A visibility-filtered collection is shown without private notes. This is an esta
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
 - Public and shared views read missing and duplicate counts from `missing_list` / `duplicates_list`; details and export read wanted counts from `missing_list`. Saves also persist per-card `wanted_quantity`.
-- The sharer controls the link. `lists=missing` or `lists=duplicates` limits the response to one section (default: both); `missing=unowned` lists every card the collector holds no copy of as missing (quantity at least 1), alongside wanted cards. These options only shape the view; nothing is saved, so the stored wanted list stays accurate for swaps. The response echoes `lists` and `missingMode`.
+- The owner's saved share settings decide what the view shows: `user_checklists.share_lists` (`missing`, `duplicates`, or both; default both) and `share_missing_mode` (`wanted` default, or `unowned`, which lists every card the collector holds no copy of as missing, quantity at least 1, alongside wanted cards). A link's `lists` query can only narrow the saved sections; `missing=unowned` in the URL is ignored. Editing the URL therefore never reveals a section or mode the owner did not pick. The stored wanted list is never changed by sharing. The response echoes `lists` and `missingMode`.
 - The web share page forwards the link's query string to the API, shows only the returned sections, notes when missing includes every unowned card, and shows a copy count on missing cards only above one. Its loading, unavailable and byline text is localized.
 
 ## Acceptance and verification
@@ -42,6 +42,8 @@ Existing evidence pointer: apps/web/src/pages/Collection.tsx. This pointer is no
 - apps/web/src/pages/CollectionEdit.tsx
 - apps/web/src/pages/SharedCollection.tsx
 - apps/web/src/components/collections/ShareCollectionMenu.tsx
+- apps/api/app/models/user_checklist.ts
+- apps/api/database/migrations/1793700000000_add_collection_tracking_settings.ts
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

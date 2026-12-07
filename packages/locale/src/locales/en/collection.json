@@ -95,14 +95,15 @@
   },
   "back_to_top": "Back to top",
   "share_menu": {
-    "include": "Include in link",
+    "include": "Include in shared collection",
     "missing": "Missing cards",
     "spares": "Spares",
     "saved": "Share my saved lists",
     "saved_hint": "Missing shows only cards on your wanted list.",
     "unowned": "Share with every unowned card as missing",
-    "unowned_hint": "Only this link counts unowned cards as missing. Your saved lists don't change.",
-    "pick_one": "Choose at least one list to share."
+    "unowned_hint": "Saved for your shared collection: every card you don't hold shows as missing. Your saved lists don't change.",
+    "pick_one": "Choose at least one list to share.",
+    "saved_note": "Saved for this collection. Visitors can't show more by editing the link."
   },
   "controls": {
     "title": "Collection controls",
@@ -117,6 +118,9 @@
     "remove_confirm": "Type {{word}} to confirm",
     "remove": "Remove collection",
     "remove_error": "Could not remove the collection. Refresh and try again.",
-    "removed": "Collection removed."
+    "removed": "Collection removed.",
+    "auto_wanted": "Add cards to my wanted list automatically",
+    "auto_wanted_hint": "When on, a card tapped down to 0, or imported with Hold 0 and an empty Wanted cell, goes on your wanted list. On by default. Getting a copy always takes a card off the wanted list.",
+    "settings_error": "Could not save the setting. Try again."
   }
 }

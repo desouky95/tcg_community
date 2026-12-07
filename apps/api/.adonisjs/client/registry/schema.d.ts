@@ -944,6 +944,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/collection_progress_controller').default['batch']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'collection_progress.settings': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/user-checklists/:id/settings'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/collection').collectionSettingsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/collection_progress_controller').default['settings']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/collection_progress_controller').default['settings']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/collection_progress_controller').default['settings']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'collection_progress.update_settings': {
+    methods: ["PUT"]
+    pattern: '/api/v1/user-checklists/:id/settings'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/collection').collectionSettingsValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/collection').collectionSettingsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/collection_progress_controller').default['settings']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/collection_progress_controller').default['settings']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/collection_progress_controller').default['settings']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'collection_progress.visibility': {
     methods: ["PUT"]
     pattern: '/api/v1/user-checklists/:id/visibility'

@@ -16,6 +16,9 @@ export default class UserChecklist extends UserChecklistSchema {
   @column({ serializeAs: null })
   declare shareToken: string | null
 
+  @column()
+  declare shareMissingMode: 'wanted' | 'unowned'
+
 
   @belongsTo(() => Checklist, {
     foreignKey: 'checklistId',

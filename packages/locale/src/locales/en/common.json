@@ -486,7 +486,7 @@
     "import_excel": "Import Excel",
     "import_success": "Checklist imported successfully from Excel",
     "import_error": "Error importing Excel file. Please check the format.",
-    "import_help": "Import card numbers from Excel. Columns should contain 'Missing', 'Duplicates', or 'Collected'.",
+    "import_help": "Import an Excel file laid out like the export: card Number in column A, then Hold (E), Offer (F) and Wanted quantity (G). Cards not in the file stay as they are.",
     "treat_empty_as_missing": "Include empty Hold as missing",
     "preview_error": "Could not read this file. Check it's an .xlsx or .xls checklist export and try again.",
     "commit_error": "Could not import. Your collection changed since the preview; choose the file again.",
