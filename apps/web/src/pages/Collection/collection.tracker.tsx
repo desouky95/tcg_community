@@ -1,9 +1,10 @@
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import type { Card } from "@tcg/api-contracts";
-import { Accordion, TrackerTile } from "@tcg/ui-web";
+import { Accordion, ToggleGroup, TrackerTile } from "@tcg/ui-web";
+import { groupCards, markerTypes, type CardGroup, type GroupBy } from "./collection.grouping";
 import { api } from "../../lib/api";
 
 const SAVE_DELAY = 600;
@@ -130,53 +131,40 @@ const retainTouched = (previous: Card[], cards: Card[], counts: Counts) => {
   return [...kept, ...cards.filter((card) => !seen.has(card.id))];
 };
 
-const groupBySection = (cards: Card[], fallback: string) => {
-  const sections = new Map<string, Card[]>();
-  for (const card of cards) {
-    const key = card.section?.trim() || fallback;
-    const list = sections.get(key);
-    if (list) list.push(card);
-    else sections.set(key, [card]);
-  }
-  return [...sections];
-};
+type ChecklistKind = "card" | "sticker";
+const GROUP_BY_OPTIONS = ["auto", "section", "type"] as const satisfies readonly GroupBy[];
+// Sticker albums read by page (team); card sets by subset (base, inserts, autographs).
+const DEFAULT_GROUP_BY: Record<ChecklistKind, GroupBy> = { sticker: "section", card: "type" };
 
-const QuickTile = memo(function QuickTile({ card, count, onChange }: { card: Card; count: number; onChange: Change }) {
-  const { t } = useTranslation();
-  return (
-    <TrackerTile
-      number={card.number}
-      name={card.name}
-      count={count}
-      onIncrement={() => onChange(card, 1)}
-      onDecrement={() => onChange(card, -1)}
-      label={t("collection.tracker.tile_label", { number: card.number, name: card.name, count })}
-      decrementLabel={t("collection.tracker.decrement_label", { number: card.number, name: card.name })}
-    />
-  );
-});
+/** "Group by" choice, remembered in this browser separately for sticker albums and card sets. */
+function useGroupBy(kind: ChecklistKind) {
+  const storageKey = `collection-group-by:${kind}`;
+  const [mode, setMode] = useState<GroupBy>(() => {
+    const stored = localStorage.getItem(storageKey);
+    return GROUP_BY_OPTIONS.find((option) => option === stored) ?? DEFAULT_GROUP_BY[kind];
+  });
+  const choose = (value: GroupBy) => {
+    setMode(value);
+    localStorage.setItem(storageKey, value);
+  };
+  return [mode, choose] as const;
+}
 
-type TrackerGridProps = {
-  /** Base cards matching the current search and show filter; must keep its identity while unchanged. */
-  cards: Card[];
-  tracker: Tracker;
-  /** Changes when the collector changes search or filter; tapped cards are retained only within one key. */
-  resetKey: string;
-};
-
-export function TrackerGrid({ cards, tracker, resetKey }: TrackerGridProps) {
-  const { t } = useTranslation();
-  const { counts, change } = tracker;
-
+/** Cards on screen: tapped cards stay in place until search or the filter changes. */
+function useShownCards(cards: Card[], resetKey: string, counts: Counts) {
   const [snapshot, setSnapshot] = useState({ key: resetKey, source: cards, shown: cards });
   let shown = cards;
   if (snapshot.key === resetKey) shown = snapshot.source === cards ? snapshot.shown : retainTouched(snapshot.shown, cards, counts);
   if (snapshot.key !== resetKey || snapshot.source !== cards) setSnapshot({ key: resetKey, source: cards, shown });
+  return shown;
+}
 
+/** How many tiles to mount; grows by a batch as the sentinel nears the viewport. */
+function useTileBudget(resetKey: string, total: number) {
   const [limit, setLimit] = useState({ key: resetKey, value: TILE_BATCH });
   if (limit.key !== resetKey) setLimit({ key: resetKey, value: TILE_BATCH });
   const sentinel = useRef<HTMLDivElement>(null);
-  const hasMore = limit.value < shown.length;
+  const hasMore = limit.value < total;
   useEffect(() => {
     const node = sentinel.current;
     if (!hasMore || !node) return;
@@ -187,11 +175,145 @@ export function TrackerGrid({ cards, tracker, resetKey }: TrackerGridProps) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [hasMore, limit.value]);
+  return { budget: limit.value, sentinel, hasMore };
+}
 
-  const sections = groupBySection(shown, t("collection.tracker.no_section"));
-  // Track collapsed sections so sections revealed later by search or filter start open.
+/** Splits the tile budget across groups in print order, so batches fill the page from the top. */
+const budgetGroups = (groups: CardGroup[], budget: number) => {
+  let left = budget;
+  return groups.flatMap((group) => {
+    if (left <= 0) return [];
+    const visible = group.cards.slice(0, left);
+    left -= visible.length;
+    const ids = new Set(visible.map((card) => card.id));
+    const sub = group.sub?.map((item) => ({ group: item, visible: item.cards.filter((card) => ids.has(card.id)) }));
+    return [{ group, visible, sub }];
+  });
+};
+
+const QuickTile = memo(function QuickTile({
+  card,
+  tag,
+  count,
+  onChange,
+}: {
+  card: Card;
+  tag?: string;
+  count: number;
+  onChange: Change;
+}) {
+  const { t } = useTranslation();
+  const name = tag ? `${card.name} (${tag})` : card.name;
+  return (
+    <TrackerTile
+      number={card.number}
+      name={card.name}
+      tag={tag}
+      count={count}
+      onIncrement={() => onChange(card, 1)}
+      onDecrement={() => onChange(card, -1)}
+      label={t("collection.tracker.tile_label", { number: card.number, name, count })}
+      decrementLabel={t("collection.tracker.decrement_label", { number: card.number, name })}
+    />
+  );
+});
+
+type TileContext = { countOf: (card: Card) => number; tagOf: (card: Card) => string | undefined; onChange: Change };
+
+function TileGrid({ cards, tiles }: { cards: Card[]; tiles: TileContext }) {
+  return (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2 pt-1 sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]">
+      {cards.map((card) => (
+        <QuickTile key={card.id} card={card} tag={tiles.tagOf(card)} count={tiles.countOf(card)} onChange={tiles.onChange} />
+      ))}
+    </div>
+  );
+}
+
+function GroupProgress({ cards, countOf }: { cards: Card[]; countOf: TileContext["countOf"] }) {
+  const { t } = useTranslation();
+  const owned = cards.filter((card) => countOf(card) > 0).length;
+  const done = owned === cards.length;
+  return (
+    <span className={`font-mono text-xs font-semibold tabular-nums ${done ? "text-signature-lime-700 dark:text-signature-lime-400" : "text-wax-muted"}`}>
+      {t("collection.tracker.section_progress", { owned, total: cards.length })}
+    </span>
+  );
+}
+
+type BudgetedGroup = ReturnType<typeof budgetGroups>[number];
+
+function GroupPanel({ entry, tiles }: { entry: BudgetedGroup; tiles: TileContext }) {
+  const { group, visible, sub } = entry;
+  return (
+    <Accordion.Item value={group.key} className="group rounded-lg border border-wax-line bg-wax-card">
+      <Accordion.Trigger className="min-h-12 gap-3 px-3 text-sm data-[state=open]:text-wax-ink">
+        <bdi className="min-w-0 flex-1 truncate">{group.label}</bdi>
+        <GroupProgress cards={group.cards} countOf={tiles.countOf} />
+      </Accordion.Trigger>
+      <Accordion.Content className="px-3 pb-3">
+        {sub ? (
+          <div className="grid gap-4">
+            {sub.filter((item) => item.visible.length > 0).map((item) => (
+              <section key={item.group.key} aria-label={item.group.label} className="grid gap-1.5">
+                <h4 className="flex items-center justify-between gap-3 border-b border-wax-line pb-1 text-xs font-semibold text-wax-ink">
+                  <bdi className="min-w-0 truncate">{item.group.label}</bdi>
+                  <GroupProgress cards={item.group.cards} countOf={tiles.countOf} />
+                </h4>
+                <TileGrid cards={item.visible} tiles={tiles} />
+              </section>
+            ))}
+          </div>
+        ) : (
+          <TileGrid cards={visible} tiles={tiles} />
+        )}
+      </Accordion.Content>
+    </Accordion.Item>
+  );
+}
+
+function GroupByControl({ value, onChange }: { value: GroupBy; onChange: (value: GroupBy) => void }) {
+  const { t } = useTranslation();
+  return (
+    <ToggleGroup.Root
+      type="single"
+      value={value}
+      onValueChange={(next) => next && onChange(next as GroupBy)}
+      aria-label={t("collection.tracker.group_by")}
+      className="inline-flex gap-1 rounded-md bg-wax-input p-1"
+    >
+      {GROUP_BY_OPTIONS.map((option) => (
+        <ToggleGroup.Item key={option} value={option} className="min-h-9 px-2.5 text-xs whitespace-nowrap">
+          {t(`collection.tracker.group.${option}`)}
+        </ToggleGroup.Item>
+      ))}
+    </ToggleGroup.Root>
+  );
+}
+
+type TrackerGridProps = {
+  /** Base cards matching the current search and show filter; must keep its identity while unchanged. */
+  cards: Card[];
+  tracker: Tracker;
+  /** Changes when the collector changes search or filter; tapped cards are retained only within one key. */
+  resetKey: string;
+  /** Sets the default grouping: section for sticker albums, type for card sets. */
+  kind: ChecklistKind;
+};
+
+export function TrackerGrid({ cards, tracker, resetKey, kind }: TrackerGridProps) {
+  const { t } = useTranslation();
+  const { counts, change } = tracker;
+  const [mode, setMode] = useGroupBy(kind);
+  const shown = useShownCards(cards, resetKey, counts);
+  const { budget, sentinel, hasMore } = useTileBudget(`${resetKey}|${mode}`, shown.length);
+
+  const labels = { noSection: t("collection.tracker.no_section"), mainSet: t("collection.tracker.main_set") };
+  const groups = useMemo(() => groupCards(shown, mode, labels), [shown, mode, labels.noSection, labels.mainSet]);
+  const markers = useMemo(() => (mode === "type" ? new Set<string>() : markerTypes(shown)), [shown, mode]);
+  // Track collapsed groups so groups revealed later by search or filter start open.
   const [collapsed, setCollapsed] = useState<string[]>([]);
-  const names = sections.map(([name]) => name);
+  const keys = groups.map((group) => group.key);
 
   const [message, setMessage] = useState("");
   const onChange = useCallback<Change>((card, delta) => {
@@ -200,44 +322,33 @@ export function TrackerGrid({ cards, tracker, resetKey }: TrackerGridProps) {
     return next;
   }, [change, t]);
 
-  const countOf = (card: Card) => counts[card.id] ?? card.userCard?.quantity ?? 0;
-  let budget = limit.value;
+  const tiles: TileContext = {
+    countOf: (card) => counts[card.id] ?? card.userCard?.quantity ?? 0,
+    tagOf: (card) => {
+      const type = card.type?.trim();
+      return type && markers.has(type) ? type : undefined;
+    },
+    onChange,
+  };
 
   return (
     <div className="grid gap-2 pb-6">
-      <p className="text-xs text-wax-muted">{t("collection.tracker.hint")}</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <p className="text-xs text-wax-muted">{t("collection.tracker.hint")}</p>
+        <GroupByControl value={mode} onChange={setMode} />
+      </div>
       <p className="sr-only" role="status" aria-live="polite">{message}</p>
       <Accordion.Root
         type="multiple"
-        value={names.filter((name) => !collapsed.includes(name))}
+        value={keys.filter((key) => !collapsed.includes(key))}
         onValueChange={(open) =>
-          setCollapsed([...collapsed.filter((name) => !names.includes(name)), ...names.filter((name) => !open.includes(name))])
+          setCollapsed([...collapsed.filter((key) => !keys.includes(key)), ...keys.filter((key) => !open.includes(key))])
         }
         className="grid gap-2"
       >
-        {sections.map(([name, sectionCards]) => {
-          if (budget <= 0) return null;
-          const visible = sectionCards.slice(0, budget);
-          budget -= visible.length;
-          const owned = sectionCards.filter((card) => countOf(card) > 0).length;
-          return (
-            <Accordion.Item key={name} value={name} className="group rounded-lg border border-wax-line bg-wax-card">
-              <Accordion.Trigger className="min-h-12 gap-3 px-3 text-sm data-[state=open]:text-wax-ink">
-                <bdi className="min-w-0 flex-1 truncate">{name}</bdi>
-                <span className={`font-mono text-xs font-semibold tabular-nums ${owned === sectionCards.length ? "text-signature-lime-700 dark:text-signature-lime-400" : "text-wax-muted"}`}>
-                  {t("collection.tracker.section_progress", { owned, total: sectionCards.length })}
-                </span>
-              </Accordion.Trigger>
-              <Accordion.Content className="px-3 pb-3">
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2 pt-1 sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]">
-                  {visible.map((card) => (
-                    <QuickTile key={card.id} card={card} count={countOf(card)} onChange={onChange} />
-                  ))}
-                </div>
-              </Accordion.Content>
-            </Accordion.Item>
-          );
-        })}
+        {budgetGroups(groups, budget).map((entry) => (
+          <GroupPanel key={entry.group.key} entry={entry} tiles={tiles} />
+        ))}
       </Accordion.Root>
       {hasMore && <div ref={sentinel} aria-hidden="true" className="h-px" />}
     </div>

@@ -10,6 +10,8 @@ export type TrackerTileProps = {
   /** Printed card or sticker number. */
   number: string;
   name?: string;
+  /** Short variant marker such as "Foil" or "Metal", shown in the top-start corner. */
+  tag?: string;
   /** Copies held: owned + duplicates. */
   count: number;
   onIncrement: () => void;
@@ -59,9 +61,47 @@ function useLongPress(onLongPress: () => void) {
 
 const DECREMENT_KEYS = ["Backspace", "Delete", "-"];
 
+const tileClass = (count: number) =>
+  cn(
+    "focus-ring relative flex aspect-square w-full min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md border p-1.5 text-center select-none [-webkit-touch-callout:none]",
+    "motion-safe:transition-[transform,background-color,border-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.94]",
+    count === 0
+      ? "border-dashed border-wax-line bg-transparent text-wax-muted hover:border-wax-ink/40 hover:text-wax-ink"
+      : "border-signature-lime-600/40 bg-signature-lime-500 text-ink-900 hover:bg-signature-lime-400",
+  );
+
+function TileTag({ tag, held }: { tag: string; held: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute start-1 top-1 max-w-[55%] truncate rounded-sm px-1 text-[0.5625rem] leading-4 font-bold tracking-wide uppercase",
+        held ? "bg-ink-900/10 text-ink-900" : "bg-wax-input text-wax-muted",
+      )}
+    >
+      <bdi>{tag}</bdi>
+    </span>
+  );
+}
+
+function CountBadge({ count }: { count: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute end-1 top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[0.6875rem] font-bold tabular-nums",
+        count > 1 ? "bg-primary-500 text-white" : "bg-ink-900/10 text-ink-900",
+      )}
+    >
+      {count}
+    </span>
+  );
+}
+
 export const TrackerTile = memo(function TrackerTile({
   number,
   name,
+  tag,
   count,
   onIncrement,
   onDecrement,
@@ -91,12 +131,7 @@ export const TrackerTile = memo(function TrackerTile({
           event.preventDefault();
           decrement();
         }}
-        className={cn(
-          "focus-ring relative flex aspect-square w-full min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md border p-1.5 text-center select-none [-webkit-touch-callout:none]",
-          "motion-safe:transition-[transform,background-color,border-color] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.94]",
-          count === 0 && "border-dashed border-wax-line bg-transparent text-wax-muted hover:border-wax-ink/40 hover:text-wax-ink",
-          count > 0 && "border-signature-lime-600/40 bg-signature-lime-500 text-ink-900 hover:bg-signature-lime-400",
-        )}
+        className={tileClass(count)}
       >
         <span className="font-display text-base leading-none font-bold tabular-nums sm:text-lg">
           <bdi>{number}</bdi>
@@ -106,17 +141,8 @@ export const TrackerTile = memo(function TrackerTile({
             <bdi>{name}</bdi>
           </span>
         )}
-        {count > 0 && (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute end-1 top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[0.6875rem] font-bold tabular-nums",
-              count > 1 ? "bg-primary-500 text-white" : "bg-ink-900/10 text-ink-900",
-            )}
-          >
-            {count}
-          </span>
-        )}
+        {tag && <TileTag tag={tag} held={count > 0} />}
+        {count > 0 && <CountBadge count={count} />}
       </button>
       {count > 0 && (
         // Out of the tab order (keyboard users have Delete); screen readers still reach it by swiping.

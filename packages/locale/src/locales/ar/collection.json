@@ -90,7 +90,14 @@
     "save_error": "تعذّر حفظ آخر التغييرات. حدّث الصفحة وحاول مرة أخرى.",
     "view_label": "طريقة عرض البطاقات",
     "announce": "رقم {{number}}: العدد {{count, number}}",
-    "decrement_label": "إزالة نسخة من {{name}} رقم {{number}}"
+    "decrement_label": "إزالة نسخة من {{name}} رقم {{number}}",
+    "main_set": "المجموعة الأساسية",
+    "group_by": "تجميع البطاقات حسب",
+    "group": {
+      "auto": "تلقائي",
+      "section": "القسم",
+      "type": "النوع"
+    }
   },
   "back_to_top": "العودة إلى الأعلى",
   "share_menu": {

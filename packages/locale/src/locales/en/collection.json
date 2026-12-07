@@ -84,7 +84,14 @@
     "save_error": "Could not save your last changes. Refresh and try again.",
     "view_label": "Card index view",
     "announce": "#{{number}}: {{count, number}} held",
-    "decrement_label": "Remove one copy of {{name}} #{{number}}"
+    "decrement_label": "Remove one copy of {{name}} #{{number}}",
+    "main_set": "Main set",
+    "group_by": "Group cards by",
+    "group": {
+      "auto": "Auto",
+      "section": "Section",
+      "type": "Type"
+    }
   },
   "back_to_top": "Back to top",
   "share_menu": {

@@ -199,7 +199,7 @@ export function Collection() {
           />
           <div ref={setStickyMarker} aria-hidden="true" />
           {activeView === "grid" && !isLoadingCards && rows.length > 0 && (
-            <TrackerGrid cards={gridCards} tracker={tracker} resetKey={`${show}|${query}`} />
+            <TrackerGrid cards={gridCards} tracker={tracker} resetKey={`${show}|${query}`} kind={collection.type} />
           )}
           {(isLoadingCards || (activeView === "list" && rows.length > 0)) && (
             <DataTable.Root
