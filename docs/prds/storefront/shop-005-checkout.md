@@ -38,6 +38,8 @@ A shopper submits delivery and payment details for a NextPull order.
 - Adonis then sends the signup verification link, links the Medusa account customer, moves only that order to it, signs the shopper in, and clears the claim. Earlier guest orders with the same email are not attached. An email that already has an account gets a Sign in prompt and nothing is created. If the order move fails after the user is created, the claim remembers the user and a retry completes the link without creating a second account. Anyone can register another person's email, the same squatting risk as signup.
 - Require the storefront server’s checkout credential and the reviewed customer ID before Medusa completes any cart. Verify the matching Adonis session before authorizing an account-linked cart. For a guest cart, Medusa also requires proof for the current cart, guest customer, and contact email.
 - Bootstrap Adonis CSRF cookies through the same storefront endpoint that receives checkout POSTs. Forward the browser’s `X-XSRF-TOKEN` header and Adonis session cookies for Shield validation. Treat upstream redirects as checkout errors. Guest checkout supports host-only cookies. Across storefront and API subdomains, signed-in checkout uses the shared Adonis session cookie domain.
+- The order summary has a Promo code field until the order is placed. On phones the summary card (collapsed, showing the total) and the promo field sit above the checkout steps; on desktop the summary stays in view while scrolling, with the promo field just above the totals. Long item lists scroll inside the summary (at most 40% of the screen height), so the promo field and totals stay visible. Each line shows unit price × quantity (store carts don’t return `items.total` by default). Codes match case-insensitively (`summer` applies `SUMMER`), and only one code can be on a cart: applying another replaces it, and Remove takes it off. The discount row shows the code, e.g. "Discount (SUMMER)". Automatic promotions still apply and are not shown as a code. An unknown code shows "This code isn’t valid."; a code that exists but does not apply (draft, expired, or rules unmet) shows "This code doesn’t apply to your cart." and leaves any previous code in place. After a promo change, the chosen payment method is prepared again for the new total.
+- Promo codes are applied only through `POST`/`DELETE /store/carts/:id/promo-code`, which requires the storefront checkout credential. The storefront forwards the shopper’s IP (`x-next-pull-client-ip`, from `x-forwarded-for`). Attempts are limited to 10 per 15 minutes per IP and per cart (429, "Too many attempts. Try again in 15 minutes."). The counters use Medusa's cache module, which is Redis when `REDIS_URL` is set and per-process memory otherwise. Medusa's own `POST /store/carts/:id/promotions` and `promo_codes` on cart create/update are rejected.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
@@ -64,6 +66,7 @@ A shopper submits delivery and payment details for a NextPull order.
 - As a guest, tick Create an account in Contact, enter a password, and place an order. Verify the confirmation shows Account created. Verify the user is signed in and unverified, the verification email arrives, and the order appears under Account orders while earlier guest orders for that email do not. Verify that with the box ticked, an email or phone already used by an account shows an error on that field while typing or on ticking, clears when changed or unticked, and blocks Contact, while unticking lets the same details continue. Verify that an existing email at order time gets Sign in, a taken or invalid delivery phone still creates the account with no mobile, and that no account can be created after 60 minutes, from another browser, or twice.
 - Verify that direct Medusa cart completion without the storefront credential is rejected for both guest and account carts. Verify that a guest proof for another cart or email is rejected, and that a correctly verified guest cart can complete. Expire the session for an account-linked cart and check that checkout asks the shopper to sign back in. Verify that signed-in orders appear under the linked account.
 - Verify that the confirmation receipt matches the order's items, quantities, adjustments, and total. Replay `order.placed` and verify only one email is sent.
+- Apply a valid code in lower case and verify the discount and "Discount (CODE)". Apply a second code and verify it replaces the first; remove it and verify the original total. Verify that unknown, draft, and unmet-rule codes show their messages and keep the previous code. Apply a code after choosing a payment method, then place the order. Make 11 attempts within 15 minutes and verify the 11th is refused. Verify that direct calls to `/store/carts/:id/promotions` and to the promo-code route without the storefront credential are rejected.
 
 ## UI Page Used
 
@@ -72,6 +75,7 @@ A shopper submits delivery and payment details for a NextPull order.
 - apps/backend/src/admin/routes/payment-settings/page.tsx
 
 ## Backend API Route Used
+- `POST /store/carts/:id/promo-code` (`{ code }`) and `DELETE /store/carts/:id/promo-code` — storefront credential only; case-insensitive single-code apply/remove with rate limit. Returns 400 invalid, 422 not applicable, 429 rate-limited.
 - `POST /store/carts/:id/complete` — requires the storefront checkout credential and the reviewed cart customer, then validates guest verification and current product availability before placing an order.
 
 - Medusa Store API: cart retrieval and update, shipping options and calculation, shipping method selection, payment provider and session, and cart completion.
@@ -135,6 +139,12 @@ A shopper submits delivery and payment details for a NextPull order.
 - apps/public-web/src/lib/commerce/cart-customer.server.ts
 - apps/backend/src/lib/guest-checkout-proof.ts
 - apps/backend/src/api/checkout-authorization.ts
+- apps/backend/src/api/promo-code-guard.ts
+- apps/backend/src/api/store/carts/[id]/promo-code/route.ts
+- apps/backend/src/api/store/carts/[id]/promo-code/validators.ts
+- apps/public-web/src/lib/commerce/checkout-actions.ts
+- apps/public-web/app/(shared-layout)/checkout/use-promo-code.ts
+- packages/ui-web/src/components/patterns/checkout/index.tsx
 - apps/backend/src/api/middlewares.ts
 - apps/backend/integration-tests/http/checkout-authorization.spec.ts
 - .env.example

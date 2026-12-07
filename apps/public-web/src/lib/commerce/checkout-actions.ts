@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { checkoutReview } from "./checkout-review";
 import type { HttpTypes } from "@medusajs/types";
 import { sdk } from "../clients/medusa";
@@ -106,6 +106,50 @@ export async function saveContact(input: unknown) {
       message: "We couldn’t save your contact details. Please try again.",
     };
   }
+}
+
+const PROMO_MESSAGES: Record<number, string> = {
+  400: "This code isn’t valid.",
+  422: "This code doesn’t apply to your cart.",
+  429: "Too many attempts. Try again in 15 minutes.",
+};
+
+async function promoCodeRequest(method: "POST" | "DELETE", code?: string) {
+  const id = await cartId();
+  const checkoutKey = process.env.PUBLIC_WEB_MEDUSA_CHECKOUT_KEY;
+  if (!id || !checkoutKey)
+    return { kind: "error" as const, message: "Promo codes are unavailable right now." };
+  const forwarded = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim();
+  try {
+    await sdk.client.fetch(`/store/carts/${id}/promo-code`, {
+      method,
+      body: code === undefined ? undefined : { code },
+      headers: {
+        authorization: `Bearer ${checkoutKey}`,
+        "x-next-pull-client-ip": forwarded || (await headers()).get("x-real-ip") || "",
+      },
+    });
+    const { cart } = await sdk.store.cart.retrieve(id);
+    return { kind: "ready" as const, cart };
+  } catch (error) {
+    const status = (error as { status?: number }).status ?? 0;
+    return {
+      kind: "error" as const,
+      message: PROMO_MESSAGES[status] ?? "Promo codes are unavailable right now. Try again.",
+    };
+  }
+}
+
+/** Applies one code, matched case-insensitively; it replaces any code already on the cart. */
+export async function applyPromoCode(input: unknown) {
+  const code = typeof input === "string" ? input.trim() : "";
+  if (!code || code.length > 50)
+    return { kind: "error" as const, message: "Enter a promo code." };
+  return promoCodeRequest("POST", code);
+}
+
+export async function removePromoCode() {
+  return promoCodeRequest("DELETE");
 }
 
 export type CheckoutAddress = {

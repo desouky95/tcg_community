@@ -518,5 +518,6 @@ export function useCheckout() {
     setStep,
     loadCart,
     submit,
+    setCart,
   };
 }

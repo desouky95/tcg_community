@@ -13,6 +13,7 @@ import {
   CheckoutContact,
   CheckoutDelivery,
   CheckoutReview,
+  CheckoutPromoCode,
   CheckoutStatus,
   CheckoutSummary,
 } from "@tcg/ui-web";
@@ -21,6 +22,7 @@ import { GoogleSignInButton } from "../../../src/components/GoogleSignInButton";
 import { money, stepKeys, steps, useCheckout } from "./use-checkout";
 import { CheckoutConfirmation } from "./checkout-confirmation";
 import { checkoutBindings } from "./checkout-bindings";
+import { enteredPromoCode, usePromoCode } from "./use-promo-code";
 
 export function Checkout() {
   const state = useCheckout();
@@ -58,7 +60,10 @@ export function Checkout() {
     setStep,
     loadCart,
     submit,
+    setCart,
   } = state;
+  const promo = usePromoCode(setCart, providerId || undefined);
+  const promoCode = enteredPromoCode(cart);
   const shopLink = <Link href="/shop">Continue shopping</Link>;
   const currency = cart?.currency_code ?? "egp";
   const cartTotal = cart?.total;
@@ -101,7 +106,8 @@ export function Checkout() {
         variant: item.variant_title,
         quantity: item.quantity,
         thumbnail: item.thumbnail,
-        total: money(item.total, currency),
+        // Store carts don't return items.total by default; the line price before discounts matches the Subtotal row.
+        total: money(item.unit_price * item.quantity, currency),
       }))}
       subtotal={money(cart?.subtotal, currency)}
       delivery={
@@ -115,7 +121,19 @@ export function Checkout() {
           ? `−${money(cart.discount_total, currency)}`
           : undefined
       }
+      discountLabel={promoCode ? `Discount (${promoCode})` : undefined}
       total={money(cart?.total, currency)}
+      promo={
+        order === null && (
+          <CheckoutPromoCode
+            code={promoCode}
+            busy={promo.busy || busy}
+            message={promo.message}
+            onApply={(code) => void promo.apply(code)}
+            onRemove={() => void promo.remove()}
+          />
+        )
+      }
     />
   );
   if (order !== null) {

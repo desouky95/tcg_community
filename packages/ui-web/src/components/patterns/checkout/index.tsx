@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentPropsWithRef, ReactNode, Ref } from "react";
+import { useRef, useState, type ComponentPropsWithRef, type ReactNode, type Ref } from "react";
 import { Button, Field, Input, Surface, TextLink } from "../../primitives";
 
 type InputProps = Omit<ComponentPropsWithRef<"input">, "size">;
@@ -312,50 +312,137 @@ export function CheckoutStatus({
     </main>
   );
 }
+export function CheckoutPromoCode({
+  code,
+  busy = false,
+  message,
+  onApply,
+  onRemove,
+}: {
+  /** The code on the cart, if any. Only one code can be applied. */
+  code?: string;
+  busy?: boolean;
+  message?: { text: string; error?: boolean };
+  onApply: (code: string) => void;
+  onRemove: () => void;
+}) {
+  const [value, setValue] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const status = message && (
+    <p className={message.error ? "m-0 text-xs text-danger-600 dark:text-red-300" : "m-0 text-xs text-wax-muted"} role={message.error ? "alert" : "status"}>
+      {message.text}
+    </p>
+  );
+  if (code)
+    return (
+      <div className="mt-5 grid gap-2 border-t border-wax-line pt-5">
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span>
+            Promo code <strong className="font-semibold">{code}</strong>
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            loading={busy}
+            aria-label={`Remove promo code ${code}`}
+            onClick={() => {
+              onRemove();
+              requestAnimationFrame(() => inputRef.current?.focus());
+            }}
+          >
+            Remove
+          </Button>
+        </div>
+        {status}
+      </div>
+    );
+  const apply = () => value.trim() && onApply(value.trim());
+  return (
+    <div className="mt-5 border-t border-wax-line pt-5">
+      <Field label="Promo code" error={message?.error ? message.text : undefined}>
+        <div className="flex gap-2">
+          <Input
+            ref={inputRef}
+            size="sm"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={50}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter") return;
+              event.preventDefault();
+              apply();
+            }}
+          />
+          <Button variant="outline" size="sm" loading={busy} disabled={!value.trim()} onClick={apply}>
+            Apply
+          </Button>
+        </div>
+      </Field>
+      {!message?.error && status}
+    </div>
+  );
+}
 function SummaryContents({
   lines,
   subtotal,
   delivery,
   tax,
   discount,
+  discountLabel = "Discount",
   total,
+  promo,
 }: {
   lines: CheckoutLine[];
   subtotal: string;
   delivery: string;
   tax: string;
   discount?: string;
+  discountLabel?: string;
   total: string;
+  /** Rendered between the lines and the totals, e.g. `CheckoutPromoCode`. */
+  promo?: ReactNode;
 }) {
   return (
     <div className="mt-5">
-      <ul className="space-y-4">
-        {lines.map((item) => (
-          <li key={item.id} className="flex gap-3">
-            {item.thumbnail && (
-              <img
-                src={item.thumbnail}
-                alt=""
-                className="size-16 shrink-0 rounded-md bg-paper-200 object-contain"
-              />
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{item.title}</p>
-              {item.variant && (
-                <p className="text-sm text-wax-muted">{item.variant}</p>
+      {/* Long carts scroll inside the list so the promo field and totals stay in view. */}
+      <div
+        role="region"
+        aria-label="Items in your order"
+        tabIndex={0}
+        className="max-h-[40vh] overflow-y-auto overscroll-contain pe-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-500"
+      >
+        <ul className="space-y-4">
+          {lines.map((item) => (
+            <li key={item.id} className="flex gap-3">
+              {item.thumbnail && (
+                <img
+                  src={item.thumbnail}
+                  alt=""
+                  className="size-16 shrink-0 rounded-md bg-paper-200 object-contain"
+                />
               )}
-              <p className="text-sm">Qty: {item.quantity}</p>
-            </div>
-            <span className="text-sm font-semibold">{item.total}</span>
-          </li>
-        ))}
-      </ul>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{item.title}</p>
+                {item.variant && (
+                  <p className="text-sm text-wax-muted">{item.variant}</p>
+                )}
+                <p className="text-sm">Qty: {item.quantity}</p>
+              </div>
+              <span className="text-sm font-semibold">{item.total}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {promo}
       <dl className="mt-5 space-y-2 border-t border-wax-line pt-5 text-sm">
         {[
           ["Subtotal", subtotal],
           ["Delivery", delivery],
           ["Tax", tax],
-          ...(discount ? [["Discount", discount]] : []),
+          ...(discount ? [[discountLabel, discount]] : []),
         ].map(([name, value]) => (
           <div key={name} className="flex justify-between">
             <dt>{name}</dt>
@@ -372,13 +459,17 @@ function SummaryContents({
 }
 export function CheckoutSummary(props: Parameters<typeof SummaryContents>[0]) {
   return (
-    <aside>
-      <details className="rounded-xl border border-wax-line p-5 lg:hidden">
-        <summary className="cursor-pointer font-display text-lg font-semibold">
-          Order summary · {props.total}
-        </summary>
-        <SummaryContents {...props} />
-      </details>
+    // Phones: summary and promo field come before the steps, so the code can be entered without scrolling past the form.
+    <aside className="order-first lg:order-none lg:sticky lg:top-8 lg:self-start">
+      <div className="rounded-xl border border-wax-line p-5 lg:hidden">
+        <details>
+          <summary className="cursor-pointer font-display text-lg font-semibold">
+            Order summary · {props.total}
+          </summary>
+          <SummaryContents {...props} promo={undefined} />
+        </details>
+        {props.promo}
+      </div>
       <Surface className="hidden rounded-xl p-6 lg:block">
         <h2 className="font-display text-xl font-semibold">Order summary</h2>
         <SummaryContents {...props} />

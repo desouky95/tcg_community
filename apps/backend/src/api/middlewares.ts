@@ -1,5 +1,7 @@
 import multer from "multer";
 import { authorizeCheckout } from "./checkout-authorization";
+import { limitPromoAttempts, rejectPromoCodes, requireStorefront } from "./promo-code-guard";
+import { PostPromoCodeSchema } from "./store/carts/[id]/promo-code/validators";
 import {
   configureStoreSearch,
   defineMiddlewares,
@@ -34,6 +36,21 @@ export default defineMiddlewares({
       method: "POST",
       middlewares: [authorizeCheckout],
     },
+    {
+      matcher: "/store/carts/:id/promo-code",
+      method: "POST",
+      middlewares: [requireStorefront, limitPromoAttempts, validateAndTransformBody(PostPromoCodeSchema)],
+    },
+    {
+      matcher: "/store/carts/:id/promo-code",
+      method: "DELETE",
+      middlewares: [requireStorefront],
+    },
+    ...["/store/carts", "/store/carts/:id", "/store/carts/:id/promotions"].map((matcher) => ({
+      matcher,
+      method: "POST" as const,
+      middlewares: [rejectPromoCodes],
+    })),
     ...(["POST", "DELETE"] as const).map((method) => ({
       matcher: "/admin/push-devices",
       method,
