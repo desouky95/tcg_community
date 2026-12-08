@@ -12,12 +12,17 @@ Administrators create draft products from an external card collection or CSV, th
 - CSV headers are matched case-insensitively and in any order. The create CSV requires `number,name,price,quantity`; the update CSV requires `variant_id,card_number,card_name,price,quantity,active`. Both accept optional `section` and `type` columns, which may be empty and are never imported.
 - The create CSV template includes empty `section` and `type` columns. Lists created from a collection store each card's catalog section and type (rarity) in variant metadata (`card_section`, `card_type`) so the exported CSV includes them; CSV-created and older lists export them empty.
 - Variants keep the card order given at creation (the catalog API order for collection lists, file order for CSV lists) via `variant_rank`; the manage page and exported CSV list cards in that order. Lists created before this have rank 0 for every variant and keep database order.
+- After a collection is loaded on the create-from-collection page, administrators pick which cards become variants with an Include checkbox per card (plus "Include shown" / "Exclude shown" for the current search and view, and an "Included" view). Only included cards are sent; excluded cards are not validated. At least one card must be included.
+- The same page exports a collection CSV `catalog_card_id,card_number,card_name,section,type,include,price,quantity,active` and imports it back before the product exists. Import requires `catalog_card_id,price,quantity,active`; `include` (default true), identity, section, and type columns are optional, and identity/section/type are never imported. Rows must reference cards of the loaded collection once; cards missing from the file are excluded. The created product stays linked to the AdonisJS collection and cards through `catalog_collection_id` and `catalog_card_id` metadata.
 - Import accepts a complete CSV matching every product variant once; invalid or incomplete files do not change the draft.
 - Imported values are reviewed in the product manager and saved through the existing update route.
 - The update endpoint accepts request bodies up to 2 MB; larger bodies remain rejected.
 - Authentication, validation, and stock-location checks remain enforced.
 - The Missing lists page lists only missing-list products, filtered and paginated on the server with title search.
 - Card editing uses a paginated table (50 rows) with search, an "All / Need attention / Available" view, and one summary of invalid cards instead of per-row alerts; inputs flag their own errors.
+- The card table (create and Manage cards pages) shows each card's section and type and filters by them ("All sections" / "All types" plus each distinct value; blank and "-" values are not listed). Filters appear only when cards have values, so CSV-created lists show none. Filters combine with search and view, and bulk edits with no selection apply to the filtered rows.
+- The card table (create and Manage cards pages) has row selection and a bulk-edit bar: set price, set quantity, make available or unavailable (and include/exclude on the create-from-collection page). Bulk edits apply to the selected cards, or to every card matching the current search and view when none are selected; results stay unsaved for review like manual edits.
+- Several missing-list products may link to the same catalog collection, each with its own subset of cards (subsets may overlap); the storefront reads each product's own variants and uses the checklist only for order, section, and type.
 - Collections are chosen from a searchable, paginated table in a focus modal; choosing one loads its cards.
 - The create button states what is still missing; leaving a page with unsaved card edits asks for confirmation; creating navigates to the new list's manage page.
 - Pages use Medusa admin sections and breadcrumbs.
@@ -29,6 +34,7 @@ Administrators create draft products from an external card collection or CSV, th
 - Existing authentication and card validation remain in place.
 - Exported CSV can be re-imported without edits; duplicate, unknown, missing, or malformed variant rows are rejected.
 - Imported quantity, price, and availability changes persist after save.
+- A downloaded collection CSV re-imports unchanged; setting `include` to false or deleting rows leaves those cards out of the created product; unknown or duplicate card IDs and non-boolean `include`/`active` values are rejected.
 
 ## UI Page Used
 

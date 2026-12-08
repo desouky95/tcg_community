@@ -1,4 +1,4 @@
-export type DraftCard = { key: string; id?: string; number: string; name: string; price: string; quantity: string; active: boolean; section?: string; type?: string }
+export type DraftCard = { key: string; id?: string; number: string; name: string; price: string; quantity: string; active: boolean; section?: string; type?: string; include?: boolean }
 
 // Maps header names (case-insensitive, any order) to column indexes; optional columns may be absent.
 function columns(header: string[] | undefined, required: string[], optional: string[]) {
@@ -41,13 +41,46 @@ export function parseCsv(text: string): DraftCard[] {
   })
 }
 
-export function serializeUpdateCsv(cards: DraftCard[]): string {
+function toCsv(header: string, rows: string[][]): string {
   const quote = (value: string) => `"${value.replace(/"/g, '""')}"`
-  const safeText = (value: string) => /^[\s]*[=+@-]/.test(value) ? `'${value}` : value
-  return [
-    "variant_id,card_number,card_name,section,type,price,quantity,active",
-    ...cards.map(card => [card.id!, safeText(card.number), safeText(card.name), safeText(card.section ?? ""), safeText(card.type ?? ""), card.price, card.quantity, String(card.active)].map(quote).join(",")),
-  ].join("\r\n") + "\r\n"
+  return [header, ...rows.map(row => row.map(quote).join(","))].join("\r\n") + "\r\n"
+}
+const safeText = (value: string) => /^[\s]*[=+@-]/.test(value) ? `'${value}` : value
+
+export function serializeUpdateCsv(cards: DraftCard[]): string {
+  return toCsv("variant_id,card_number,card_name,section,type,price,quantity,active",
+    cards.map(card => [card.id!, safeText(card.number), safeText(card.name), safeText(card.section ?? ""), safeText(card.type ?? ""), card.price, card.quantity, String(card.active)]))
+}
+
+// Collection CSV: one row per catalog card; `include` picks which cards become variants.
+export function serializeCollectionCsv(cards: DraftCard[]): string {
+  return toCsv("catalog_card_id,card_number,card_name,section,type,include,price,quantity,active",
+    cards.map(card => [card.id!, safeText(card.number), safeText(card.name), safeText(card.section ?? ""), safeText(card.type ?? ""), String(card.include !== false), card.price, card.quantity, String(card.active)]))
+}
+
+const bool = (value: string, name: string, row: number) => {
+  const v = value.trim().toLowerCase()
+  if (v !== "true" && v !== "false") throw new Error(`Row ${row}: ${name} must be true or false`)
+  return v === "true"
+}
+
+// Cards missing from the file are left out of the product.
+export function parseCollectionCsv(text: string, current: DraftCard[]): DraftCard[] {
+  const rows = parseRows(text)
+  const col = columns(rows[0], ["catalog_card_id", "price", "quantity", "active"], ["card_number", "card_name", "section", "type", "include"])
+  const records = rows.slice(1).filter(row => row.some(value => value.trim()))
+  if (!records.length) throw new Error("The file contains no cards")
+  const byId = new Map(current.map(card => [card.id, card]))
+  const edits = new Map<string, DraftCard>()
+  records.forEach((row, index) => {
+    if (row.length !== rows[0].length) throw new Error(`Row ${index + 2}: expected ${rows[0].length} columns`)
+    const id = row[col.catalog_card_id].trim()
+    const card = byId.get(id)
+    if (!card || edits.has(id)) throw new Error(`Row ${index + 2}: card ID is not in this collection or is duplicated`)
+    const include = col.include === undefined || !row[col.include].trim() || bool(row[col.include], "include", index + 2)
+    edits.set(id, { ...card, price: row[col.price].trim(), quantity: row[col.quantity].trim() || "0", active: bool(row[col.active], "active", index + 2), include })
+  })
+  return current.map(card => edits.get(card.id!) ?? { ...card, include: false })
 }
 
 export function parseUpdateCsv(text: string, current: DraftCard[]): DraftCard[] {
@@ -59,13 +92,12 @@ export function parseUpdateCsv(text: string, current: DraftCard[]): DraftCard[] 
   const seen = new Set<string>()
   return records.map((row, index) => {
     if (row.length !== rows[0].length) throw new Error(`Row ${index + 2}: expected ${rows[0].length} columns`)
-    const [id, price, quantity, rawActive] = [col.variant_id, col.price, col.quantity, col.active].map(i => row[i].trim())
-    const active = rawActive.toLowerCase()
+    const [id, price, quantity] = [col.variant_id, col.price, col.quantity].map(i => row[i].trim())
     const card = byId.get(id)
     if (!card || seen.has(id)) throw new Error(`Row ${index + 2}: unknown or duplicate variant ID`)
-    if (active !== "true" && active !== "false") throw new Error(`Row ${index + 2}: active must be true or false`)
+    const active = bool(row[col.active], "active", index + 2)
     seen.add(id)
-    return { ...card, price, quantity, active: active === "true" }
+    return { ...card, price, quantity, active }
   })
 }
 
@@ -73,6 +105,7 @@ export function cardErrors(cards: DraftCard[], defaultPrice = '', external = fal
   const counts = new Map<string, number>()
   cards.forEach(c => { const key = external ? c.id : c.number.trim().toLowerCase(); if (key) counts.set(key, (counts.get(key) || 0) + 1) })
   return cards.map(c => {
+    if (c.include === false) return ''
     const price = c.price.trim() || defaultPrice.trim()
     const key = external ? c.id : c.number.trim().toLowerCase()
     const errors: string[] = []

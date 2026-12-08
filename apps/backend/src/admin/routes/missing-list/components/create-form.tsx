@@ -6,10 +6,10 @@ import { useNavigate } from "react-router-dom";
 import { sdk } from "../../../lib/client";
 import { CardTable } from "./card-table";
 import { CollectionPicker, type Collection } from "./collection-picker";
-import { cardErrors, downloadCsv, parseCsv, type DraftCard } from "./csv";
+import { cardErrors, downloadCsv, parseCollectionCsv, parseCsv, serializeCollectionCsv, type DraftCard } from "./csv";
 import { useUnsavedGuard } from "./use-unsaved-guard";
 
-type CatalogCard = { id: string; number: string; name: string };
+type CatalogCard = { id: string; number: string; name: string; section?: string | null; rarity?: string | null };
 type Source = "external" | "csv";
 
 const TEMPLATE = "number,name,section,type,price,quantity\n1,Example card,,,10.00,1\n";
@@ -28,7 +28,7 @@ async function fetchCollectionCards(id: string): Promise<DraftCard[]> {
     current++;
   }
   if (all.length !== total) throw new Error("Could not load every card in the collection");
-  return all.map((c) => ({ ...c, key: c.id, price: "", quantity: "0", active: false }));
+  return all.map((c) => ({ id: c.id, number: c.number, name: c.name, section: c.section ?? "", type: c.rarity ?? "", key: c.id, price: "", quantity: "0", active: false, include: true }));
 }
 
 function blockersFor(form: { title: string; location: string; cards: DraftCard[]; invalid: number; external: boolean }) {
@@ -37,6 +37,7 @@ function blockersFor(form: { title: string; location: string; cards: DraftCard[]
     !title.trim() && "enter a product title",
     !location && "choose a stock location",
     !cards.length && (external ? "choose a collection" : "upload a CSV file"),
+    cards.length > 0 && !cards.some((c) => c.include !== false) && "include at least one card",
     invalid > 0 && `fix ${invalid} card${invalid === 1 ? "" : "s"} that need attention`,
   ].filter(Boolean) as string[];
 }
@@ -72,7 +73,7 @@ export function CreateForm({ source }: { source: Source }) {
           title: title.trim(),
           location_id: location,
           ...(collection ? { collection_id: collection.id } : {}),
-          cards: cards.map((c) => ({
+          cards: cards.filter((c) => c.include !== false).map((c) => ({
             ...(c.id ? { id: c.id } : {}),
             number: c.number,
             name: c.name,
@@ -97,7 +98,8 @@ export function CreateForm({ source }: { source: Source }) {
       {external ? (
         <CollectionSource
           collection={collection}
-          count={cards.length}
+          cards={cards}
+          onCards={setCards}
           loading={loadCards.isPending}
           onSelect={(c) => {
             setCollection(c);
@@ -122,7 +124,7 @@ export function CreateForm({ source }: { source: Source }) {
           Cards
         </Heading>
         {cards.length ? (
-          <CardTable cards={cards} errors={errors} onChange={setCards} editableIdentity={!external} defaultPrice={defaultPrice} />
+          <CardTable cards={cards} errors={errors} onChange={setCards} editableIdentity={!external} selectable={external} defaultPrice={defaultPrice} />
         ) : (
           <Text size="small" className="text-ui-fg-subtle">
             {external ? "Choose a collection to list its cards here." : "Upload a CSV file to list its cards here."}
@@ -140,7 +142,7 @@ function FormHeader({ external }: { external: boolean }) {
       <Heading level="h1">{external ? "Create from collection" : "Import CSV"}</Heading>
       <Text size="small" className="text-ui-fg-subtle">
         {external
-          ? "Load a card collection, set prices and stock, then save it as a draft product."
+          ? "Load a card collection, pick the cards to sell, set prices and stock (here or by CSV), then save it as a draft product."
           : "Upload a card list, review prices and stock, then save it as a draft product."}
       </Text>
     </div>
@@ -149,11 +151,28 @@ function FormHeader({ external }: { external: boolean }) {
 
 function CollectionSource(props: {
   collection: Collection | null;
-  count: number;
+  cards: DraftCard[];
+  onCards: (cards: DraftCard[]) => void;
   loading: boolean;
   onSelect: (collection: Collection) => void;
 }) {
-  const { collection, count, loading, onSelect } = props;
+  const { collection, cards, onCards, loading, onSelect } = props;
+  const [fileError, setFileError] = useState("");
+
+  async function readCsv(event: React.ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    setFileError("");
+    if (!file) return;
+    try {
+      onCards(parseCollectionCsv(await file.text(), cards));
+    } catch (error) {
+      setFileError(error instanceof Error ? error.message : "Unable to read file");
+    } finally {
+      input.value = "";
+    }
+  }
+
   return (
     <section aria-labelledby="source-heading" className="grid gap-3 px-6 py-4">
       <Heading level="h2" id="source-heading">
@@ -168,7 +187,7 @@ function CollectionSource(props: {
         ) : collection ? (
           <Text size="small" weight="plus">
             {collection.name}
-            {collection.year ? ` (${collection.year})` : ""} · {count} cards
+            {collection.year ? ` (${collection.year})` : ""} · {cards.length} cards
           </Text>
         ) : (
           <Text size="small" className="text-ui-fg-subtle">
@@ -176,6 +195,37 @@ function CollectionSource(props: {
           </Text>
         )}
       </div>
+      {cards.length > 0 && !loading && (
+        <div className="grid gap-2">
+          <Text size="small" className="text-ui-fg-subtle">
+            Download the collection as CSV, edit include, price, quantity and active, then upload it back. Cards
+            missing from the file are left out; card identity columns are not imported.
+          </Text>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              size="small"
+              variant="secondary"
+              onClick={() => downloadCsv(serializeCollectionCsv(cards), `${collection?.name || "collection"}-missing-list.csv`)}
+            >
+              Download CSV
+            </Button>
+            <Input
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="Collection CSV file"
+              aria-invalid={!!fileError}
+              aria-describedby={fileError ? "collection-csv-error" : undefined}
+              className="max-w-sm"
+              onChange={readCsv}
+            />
+          </div>
+          {fileError && (
+            <Text id="collection-csv-error" size="small" role="alert" className="text-ui-fg-error">
+              {fileError}
+            </Text>
+          )}
+        </div>
+      )}
     </section>
   );
 }
