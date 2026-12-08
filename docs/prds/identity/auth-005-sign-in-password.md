@@ -30,6 +30,7 @@ Valid credentials create an authenticated session.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- Password fields use `AuthPasswordInput` (`packages/ui-web/src/components/patterns/auth-input`): an eye button toggles show/hide, labelled "Show password"/"Hide password" with `aria-pressed`.
 
 ## Acceptance and verification
 
@@ -64,6 +65,7 @@ Existing evidence pointer: apps/public-web/src/components/LoginForm.tsx; apps/ap
 - POST /api/v1/auth/login
 
 ## Related Files
+- packages/ui-web/src/components/patterns/auth-input/index.tsx
 
 - `apps/public-web/src/lib/auth/google-identity.ts` shares Google initialization and refreshes the nonce and button on failure.
 - `apps/public-web/proxy.ts` applies the storefront verification redirect.

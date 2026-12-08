@@ -74,6 +74,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"checklists"],[1,"id"]],
     types: placeholder as Registry['checklists.update']['types'],
   },
+  'checklists.unpublish': {
+    methods: ["POST"],
+    pattern: '/api/v1/checklists/:id/unpublish',
+    tokens: [[0,"api"],[0,"v1"],[0,"checklists"],[1,"id"],[0,"unpublish"]],
+    types: placeholder as Registry['checklists.unpublish']['types'],
+  },
   'catalogue.validate_import': {
     methods: ["POST"],
     pattern: '/api/v1/admin/catalogue-imports/validate',

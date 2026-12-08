@@ -309,8 +309,11 @@
         "cover_size": "Cover image must be 5 MB or smaller.",
         "save": "The checklist could not be saved. Try again.",
         "delete": "The checklist could not be archived. Try again.",
-        "not_found": "This checklist could not be found."
-      }
+        "not_found": "This checklist could not be found.",
+        "unpublish": "The checklist could not be unpublished. Try again."
+      },
+      "unpublish": "Unpublish",
+      "unpublished": "Checklist moved to draft"
     }
   },
   "category_not_found": "Category not found",
@@ -474,19 +477,22 @@
     "unowned_note": "Includes every card this collector doesn't own yet."
   },
   "collection_edit": {
-    "duplicates_hint": "Use 22(2) for two copies of card 22 available to offer.",
-    "missing_hint": "Use 22(2) when you need two copies of card 22.",
+    "duplicates_hint": "Use 22(2) for two copies of card 22 available to offer. Cards listed here count as held too.",
+    "missing_hint": "Card numbers you still need, e.g. 1, 2, 3. A count like 2(2) is read as card 2 once.",
+    "collection_hint": "Card numbers you have in your album, e.g. 1, 2, 3. A count like 4(4) is read as card 4 once; put extra copies in Duplicates.",
     "title": "Edit My Collection",
     "save": "Save Changes",
     "missing_list": "Missing List (comma separated numbers)",
     "duplicates": "Duplicates List (comma separated numbers)",
     "my_collection": "My Collection List (comma separated numbers)",
     "success": "Collection updated successfully",
-    "placeholder": "e.g. 1, 2, 3, 5, 10...",
+    "missing_placeholder": "e.g. 4, 9, 17",
+    "duplicates_placeholder": "e.g. 10, 22(2), 104",
+    "collection_placeholder": "e.g. 1, 2, 3, 5",
     "import_excel": "Import Excel",
     "import_success": "Checklist imported successfully from Excel",
     "import_error": "Error importing Excel file. Please check the format.",
-    "import_help": "Import an Excel file laid out like the export: card Number in column A, then Hold (E), Offer (F) and Wanted quantity (G). Cards not in the file stay as they are.",
+    "import_help": "Download the sample, fill Hold with how many copies you own (3 = one for your album and 2 to offer), leave Offer empty, then import it. Files you export from your collection work too. Cards not in the file stay as they are.",
     "treat_empty_as_missing": "Include empty Hold as missing",
     "preview_error": "Could not read this file. Check it's an .xlsx or .xls checklist export and try again.",
     "commit_error": "Could not import. Your collection changed since the preview; choose the file again.",
@@ -503,11 +509,14 @@
     "tools_description": "Import a spreadsheet, share, export or remove this collection.",
     "unsaved": "Unsaved changes",
     "saved": "All changes saved",
+    "nothing_saved": "Nothing saved yet",
     "save_error": "Could not save. Check the lists use card numbers like 1, 2(2), 15 and try again.",
     "leave_title": "Leave without saving?",
     "leave_description": "Your changes to these lists haven't been saved and will be lost.",
     "leave_stay": "Keep editing",
-    "leave_confirm": "Leave without saving"
+    "leave_confirm": "Leave without saving",
+    "download_sample": "Download sample file",
+    "sample_error": "Could not download the sample file."
   },
   "onboarding": {
     "replay": "Take the tour",

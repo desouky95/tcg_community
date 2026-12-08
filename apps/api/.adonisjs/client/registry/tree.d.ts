@@ -37,6 +37,7 @@ export interface ApiDefinition {
   checklists: {
     store: typeof routes['checklists.store']
     update: typeof routes['checklists.update']
+    unpublish: typeof routes['checklists.unpublish']
     index: typeof routes['checklists.index']
     cover: typeof routes['checklists.cover']
     show: typeof routes['checklists.show']

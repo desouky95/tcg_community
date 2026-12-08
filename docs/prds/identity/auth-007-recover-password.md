@@ -11,6 +11,7 @@ An active, unblocked user can request a password reset email and set a new passw
 - Use a hashed, single-use, 30-minute token bound to the user and their current email. Put the proof in the storefront URL fragment and use HTTPS outside development. The storefront keeps the proof in memory and removes the fragment from the current history entry when the form loads.
 - Apply the signup password rules and require confirmation. Consume the proof, save the password and increment user version, and delete all access tokens in one transaction. A password fingerprint mismatch rejects prior web sessions.
 - Provide localized email, neutral request feedback, and a storefront recovery action for an expired or invalid link.
+- The new-password and confirm fields use `AuthPasswordInput` with an eye toggle; its labels follow the page language ("Show/Hide password", "إظهار/إخفاء كلمة المرور").
 
 ## Acceptance and verification
 
@@ -30,6 +31,7 @@ An active, unblocked user can request a password reset email and set a new passw
 - POST `/api/v1/auth/password-recovery` (`auth.password_recovery`) returns 410.
 
 ## Related Files
+- packages/ui-web/src/components/patterns/auth-input/index.tsx
 
 - `apps/api/start/routes/v1/auth.routes.ts`, `apps/api/app/controllers/auth_controller.ts`, and `apps/api/app/validators/user.ts`
 - `apps/api/app/services/password_reset_service.ts`, `identity_service.ts`, `signup_email_service.ts`, and `verification_mail_service.ts` in the same services directory

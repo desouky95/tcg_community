@@ -19,6 +19,8 @@ Checklist metadata and version are updated. This is an established capability; p
 - The administrator card list includes archived rows and omits collectors' personal card data.
 - Preload the current category for edit defaults and map a selected subcategory to both parent and subcategory IDs.
 - Allow authenticated `admin` and `super_admin` roles to update checklist details.
+- Saving a `draft` checklist (for example one created by the scraper) publishes it: the checklist and its draft cards become `published` in the same transaction. Published checklists keep their status.
+- `admin` and `super_admin` can unpublish a published checklist from the edit form (`POST /checklists/:id/unpublish` with `expectedChecklistVersion`). It and its published cards return to `draft` in one transaction; a stale version or non-published checklist returns 409. Saving the form publishes it again.
 - After the edit commits, ensure the XLSX for the current title and base cards exists in private Spaces storage when enabled. Storage errors are logged and the next download can retry saving the workbook.
 - Show both the parent category and selected subcategory in the admin collections list.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
@@ -41,6 +43,7 @@ Existing evidence pointer: apps/api ChecklistsController.update. This pointer is
 - `GET /api/v1/checklists` (admin collections list, including category and subcategory)
 - `GET /api/v1/checklists/:id/cards` (admin catalogue view)
 - `PUT /api/v1/checklists/:id`
+- `POST /api/v1/checklists/:id/unpublish`
 
 ## Related Files
 - apps/web/src/components/patterns/CategoriesSelect.tsx

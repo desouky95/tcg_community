@@ -13,6 +13,8 @@
   "browse_catalogues": "Browse catalogues",
   "download": "Download",
   "download_checklist": "Download checklist",
+  "download_collection": "Download my collection",
+  "download_error": "Could not download your collection.",
   "edit": "Edit",
   "summary": "Collection summary",
   "card_index": "Card index",
@@ -122,5 +124,12 @@
     "auto_wanted": "Add cards to my wanted list automatically",
     "auto_wanted_hint": "When on, a card tapped down to 0, or imported with Hold 0 and an empty Wanted cell, goes on your wanted list. On by default. Getting a copy always takes a card off the wanted list.",
     "settings_error": "Could not save the setting. Try again."
-  }
+  },
+  "conflict_title": "Your collection changed elsewhere",
+  "progress_conflict": "It was saved from another tab or device after you opened this page. Review the latest lists, then keep your edits and save, or load the latest lists.",
+  "latest_wanted": "Latest missing list",
+  "latest_offered": "Latest duplicates list",
+  "latest_owned": "Latest collection list",
+  "keep_edits": "Keep my edits",
+  "load_latest": "Load latest lists"
 }

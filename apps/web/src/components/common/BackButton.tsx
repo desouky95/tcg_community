@@ -1,34 +1,36 @@
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { IconButton, cn } from "@tcg/ui-web";
 
 interface BackButtonProps {
   to?: string;
   className?: string;
 }
 
-export function BackButton({ to, className = "" }: BackButtonProps) {
+export function BackButton({ to, className }: BackButtonProps) {
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  // The arrow mirrors and nudges toward "back" in either direction; reduced motion keeps it still.
+  const arrow = (
+    <ArrowLeft
+      aria-hidden="true"
+      className="size-5 transition-transform rtl:-scale-x-100 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+    />
+  );
+  const classes = cn("group shrink-0", className);
 
-  const buttonClasses = `p-3 bg-card border border-border rounded-2xl hover:bg-muted transition-all group shadow-sm flex items-center justify-center w-fit ${className}`;
-
-  const ArrowComponent = i18n.language == "ar" ? ArrowRight : ArrowLeft;
   if (to) {
     return (
-      <Link to={to} className={buttonClasses} aria-label={t("common.back")}>
-        <ArrowComponent className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-      </Link>
+      <IconButton asChild variant="outline" aria-label={t("common.back")} className={classes}>
+        <Link to={to}>{arrow}</Link>
+      </IconButton>
     );
   }
 
   return (
-    <button
-      onClick={() => navigate(-1)}
-      className={buttonClasses}
-      aria-label={t("common.back")}
-    >
-      <ArrowComponent className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-    </button>
+    <IconButton type="button" variant="outline" aria-label={t("common.back")} className={classes} onClick={() => navigate(-1)}>
+      {arrow}
+    </IconButton>
   );
 }

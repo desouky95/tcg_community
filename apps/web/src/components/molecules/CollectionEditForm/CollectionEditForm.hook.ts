@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Checklist } from "@tcg/api-contracts";
-import { useDeleteChecklist, useUpdateChecklist } from "@tcg/react-query";
+import { useDeleteChecklist, useUnpublishChecklist, useUpdateChecklist } from "@tcg/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -23,6 +23,7 @@ export const useCollectionEditForm = ({
   const navigate = useNavigate();
   const updateChecklist = useUpdateChecklist();
   const archiveChecklist = useDeleteChecklist();
+  const unpublishChecklist = useUnpublishChecklist();
 
   const [checklistFile, setChecklistFileState] = useState<File | null>(null);
   const [replaceBases, setReplaceBases] = useState(false);
@@ -152,6 +153,21 @@ export const useCollectionEditForm = ({
       setMessage(isAxiosError(error) ? error.response?.data?.error?.message ?? t("admin.collections.errors.delete") : t("admin.collections.errors.delete"));
     }
   };
+  const unpublish = async () => {
+    if (needsReview || !expectedVersion) return;
+    try {
+      await unpublishChecklist.mutateAsync({ id: String(checklist.id), version: expectedVersion });
+      toast.success(t("admin.collections.unpublished"));
+      const latest = await reload();
+      if (latest) setExpectedVersion(latest.version);
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 409) {
+        setNeedsReview(true);
+        await reload();
+      }
+      setMessage(isAxiosError(error) ? error.response?.data?.error?.message ?? t("admin.collections.errors.unpublish") : t("admin.collections.errors.unpublish"));
+    }
+  };
   return {
     saving,
     handleSubmit: onSubmit,
@@ -161,6 +177,7 @@ export const useCollectionEditForm = ({
     replaceBases, setReplaceBases, replaceVariants, setReplaceVariants,
     needsReview, reviewLatest, message, titles, titlesConfirmed, setTitlesConfirmed,
     archive, archiving: archiveChecklist.isPending,
+    unpublish, unpublishing: unpublishChecklist.isPending,
     t,
     errors,
     checklist,

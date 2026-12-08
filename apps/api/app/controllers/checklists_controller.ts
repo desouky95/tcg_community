@@ -222,12 +222,20 @@ export default class ChecklistsController {
         ) {
           throw new ChecklistUpdateError(409, 'Checklist changed. Reload it before saving.')
         }
+        // Saving from the edit form is the Publish action: scraped drafts go live with their cards.
+        const publishing = checklist.status === 'draft'
+        if (publishing) checklist.status = 'published'
         if (rows)
           await updateChecklistCards(trx, checklist, rows, {
             replaceBases: data.replaceBases,
             replaceVariants: data.replaceVariants,
             confirmedTitles: data.confirmedTitles,
           })
+        if (publishing)
+          await Card.query({ client: trx })
+            .where('checklistId', checklist.id)
+            .where('status', 'draft')
+            .update({ status: 'published' })
         checklist.version += 1
         const slug = stringHelpers.slug(data.name)
 
@@ -266,6 +274,32 @@ export default class ChecklistsController {
       console.error('Update error:', err)
       return response.internalServerError({ error: 'Failed to update checklist.' })
     }
+  }
+
+  // Reverse of publishing on save: hide the checklist and its published cards from collectors.
+  async unpublish({ params, request, response }: HttpContext) {
+    const result = await db.transaction(async (trx) => {
+      const checklist = await Checklist.query({ client: trx })
+        .where('id', params.id)
+        .forUpdate()
+        .firstOrFail()
+      if (
+        checklist.status !== 'published' ||
+        Number(request.input('expectedChecklistVersion')) !== checklist.version
+      )
+        return null
+      await Card.query({ client: trx })
+        .where('checklistId', checklist.id)
+        .where('status', 'published')
+        .update({ status: 'draft' })
+      checklist.status = 'draft'
+      checklist.version += 1
+      await checklist.save()
+      return checklist
+    })
+    if (!result)
+      return response.conflict({ error: { message: 'Checklist changed. Reload it before unpublishing.' } })
+    return response.api(result)
   }
 
   async destroy({ params, response }: HttpContext) {

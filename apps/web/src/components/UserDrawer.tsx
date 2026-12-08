@@ -7,6 +7,7 @@ import {
   Moon,
   Settings,
   ShieldCheck,
+  ShoppingBag,
   Store,
   Sun,
   UserPlus,
@@ -139,6 +140,9 @@ export default function UserDrawer({
               </Link>
             </>
           )}
+          <a href={import.meta.env.VITE_PUBLIC_WEB_URL} className="focus-ring">
+            <ShoppingBag aria-hidden="true" /> Next Pull store
+          </a>
         </nav>
         <section
           className="mt-auto grid gap-3 border-t border-wax-line pt-5"

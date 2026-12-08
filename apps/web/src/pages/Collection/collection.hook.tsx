@@ -6,6 +6,7 @@ import { api } from "../../lib/api";
 import useStore from "../../store/useStore";
 import { useMemo, useState } from "react";
 import { saveAs } from "file-saver";
+import toast from "react-hot-toast";
 import {
   type SortingState,
   type ColumnFiltersState,
@@ -174,13 +175,25 @@ export const useCollectionPage = () => {
     setShow("all");
   };
 
-  const handleDownloadExcel = () => {
-    download(undefined, {
-      onSuccess(data) {
-        const blob = new Blob([data], { type: "application/vnd.ms-excel" });
-        saveAs(blob, `${collection?.slug}.xlsx`);
-      },
-    });
+  const handleDownloadExcel = async () => {
+    if (!isTracking) {
+      download(undefined, {
+        onSuccess(data) {
+          const blob = new Blob([data], { type: "application/vnd.ms-excel" });
+          saveAs(blob, `${collection?.slug}.xlsx`);
+        },
+      });
+      return;
+    }
+    // A collector gets their own quantities; save pending taps first so the file matches the grid.
+    try {
+      // shortcut: flush returns early while a save is in flight, so a tap from the last ~1s may miss the file.
+      await tracker.flush();
+      const response = await api.http.get(`/user-checklists/${encodeURIComponent(id!)}/export`, { responseType: "blob" });
+      saveAs(response.data, `${collection?.slug ?? id}-collection.xlsx`);
+    } catch {
+      toast.error(t("collection.download_error"));
+    }
   };
 
   return {

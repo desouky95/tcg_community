@@ -176,6 +176,7 @@ export function Collection() {
               shareUserId={isTracking ? currentUser?.id : undefined}
               shareTitle={collection.name}
               onDownload={handleDownloadExcel}
+              downloadLabel={isTracking ? t("collection.download_collection") : t("collection.download_checklist")}
             />
           </div>
 
@@ -303,6 +304,7 @@ type CollectionActionsProps = {
   canEdit: boolean;
   editSecondary: boolean;
   onDownload: () => void;
+  downloadLabel: string;
   /** Set only while the signed-in collector tracks this checklist. */
   shareUserId?: string | number;
   shareTitle: string;
@@ -310,7 +312,7 @@ type CollectionActionsProps = {
 
 const COLUMNS = ["grid-cols-1", "grid-cols-2", "grid-cols-3"];
 
-function CollectionActions({ id, canEdit, editSecondary, onDownload, shareUserId, shareTitle }: CollectionActionsProps) {
+function CollectionActions({ id, canEdit, editSecondary, onDownload, downloadLabel, shareUserId, shareTitle }: CollectionActionsProps) {
   const { t } = useTranslation();
   const canShare = Boolean(id && shareUserId);
   return (
@@ -322,11 +324,11 @@ function CollectionActions({ id, canEdit, editSecondary, onDownload, shareUserId
         tone="success"
         type="button"
         onClick={onDownload}
-        aria-label={t("collection.download_checklist")}
+        aria-label={downloadLabel}
       >
         <FileSpreadsheet aria-hidden="true" />
         <span className="lg:hidden">{t("collection.download")}</span>
-        <span className="hidden lg:inline">{t("collection.download_checklist")}</span>
+        <span className="hidden lg:inline">{downloadLabel}</span>
       </Button>
       {canEdit && (
         <Button asChild className="w-full whitespace-nowrap md:w-auto" size="sm" variant={editSecondary ? "outline" : undefined}>

@@ -51,6 +51,13 @@ export default () => {
     .use(middleware.admin({ allowAdmin: true }))
 
   router
+    .post('/checklists/:id/unpublish', [
+      () => import('#controllers/checklists_controller'),
+      'unpublish',
+    ])
+    .use(middleware.admin({ allowAdmin: true }))
+
+  router
     .group(() => {
       router.post('/catalogue-imports/validate', [
         () => import('#controllers/catalogue_controller'),

@@ -7,12 +7,13 @@ import {
   useUpdateUserChecklist,
 } from "../hooks/useUserChecklists";
 import Layout from "../components/Layout";
-import { Save, FileSpreadsheet, Settings2, X } from "lucide-react";
+import { AlertTriangle, Download, RotateCcw, Save, FileSpreadsheet, Settings2, X } from "lucide-react";
 import { cn } from "@tcg/ui-web";
 import { BackButton } from "../components/common/BackButton";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-hot-toast";
 import { api } from "../lib/api";
+import { saveAs } from "file-saver";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMediaQuery } from "@reactuses/core";
 import CollectionControls from "../components/collections/CollectionControls";
@@ -142,6 +143,16 @@ export default function CollectionEdit() {
     }
   };
 
+  // The checklist download is the import sample: export columns, quantities left empty.
+  const downloadSample = async () => {
+    try {
+      const response = await api.http.get(`/checklists/${id}/download`, { responseType: "blob" });
+      saveAs(response.data, `${checklist?.slug ?? id}-sample.xlsx`);
+    } catch {
+      toast.error(t("collection_edit.sample_error"));
+    }
+  };
+
   const handleSave = async () => {
     if (!id || updateMutation.isPending || stale) return;
     try {
@@ -161,9 +172,10 @@ export default function CollectionEdit() {
       void queryClient.invalidateQueries({
         queryKey: ["checklists", "cards", id],
       });
-      await refetchProgress();
+      // Clear dirty first so the refetch replaces the fields with the saved, normalized lists.
       dirty.current = false;
       setUnsaved(false);
+      await refetchProgress();
       toast.success(t("collection_edit.success"));
       setRevision((value) => value + 1);
     } catch (error) {
@@ -177,20 +189,50 @@ export default function CollectionEdit() {
     }
   };
 
+  // Drops local edits and shows the saved lists: after a conflict, or once the collection is removed.
+  const loadLatest = async () => {
+    dirty.current = false;
+    setUnsaved(false);
+    setStale(false);
+    const [{ data: progress }, { data: latestChecklist }] = await Promise.all([refetchProgress(), refetchChecklist()]);
+    setLoadedVersion(progress?.data?.version ?? null);
+    setLoadedChecklistVersion(latestChecklist?.version);
+    setMissingList(progress?.data?.missingList);
+    setDuplicatesList(progress?.data?.duplicatesList);
+    setCollectedList(progress?.data?.collectedList);
+  };
+
   const loading = checklistLoading || progressLoading;
 
   if (loading) {
     return (
       <Layout>
+        {/* Same frame as the loaded page (header, form, desktop aside), so nothing jumps when data lands. */}
         <div
           role="status"
           aria-label={t("common.loading")}
-          className="grid gap-6"
+          className="wax-workspace-view mx-auto grid w-full max-w-screen-2xl gap-8"
         >
-          <Skeleton className="h-10 w-1/3" />
-          <Skeleton className="h-40" />
-          <Skeleton className="h-40" />
-          <Skeleton className="h-40" />
+          <div className="flex items-start gap-3 border-b border-wax-line pb-6 sm:gap-4">
+            <Skeleton className="size-11 shrink-0 rounded-md" />
+            <div className="grid flex-1 gap-3">
+              <Skeleton className="h-9 w-3/5 max-w-sm" />
+              <Skeleton className="h-5 w-2/5 max-w-48" />
+            </div>
+            <Skeleton className="h-11 w-24 shrink-0 rounded-md lg:h-12.5 lg:w-40" />
+          </div>
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)]">
+            <Surface className="grid gap-6 rounded-xl p-4 sm:gap-8 sm:p-7">
+              {[0, 1, 2].map((field) => (
+                <div key={field} className="grid gap-2">
+                  <Skeleton className="h-3 w-48" />
+                  <Skeleton className="h-32 rounded-md" />
+                  <Skeleton className="h-3 w-3/4" />
+                </div>
+              ))}
+            </Surface>
+            <Skeleton className="hidden h-96 rounded-xl lg:block" />
+          </div>
         </div>
       </Layout>
     );
@@ -219,9 +261,21 @@ export default function CollectionEdit() {
     </Button>
   );
 
+  // No saved version yet means nothing was ever saved, so "All changes saved" would be false.
+  const saveStatus = (className: string) => (
+    <p className={className} aria-live="polite">
+      {unsaved
+        ? t("collection_edit.unsaved")
+        : loadedVersion === null
+          ? t("collection_edit.nothing_saved")
+          : t("collection_edit.saved")}
+    </p>
+  );
+
   // One divided stack: the desktop aside wraps it in a surface, the mobile sheet shows it bare.
   const tools = (
-    <div className="grid min-w-0 gap-6 divide-y divide-wax-line wrap-anywhere [&>*:not(:first-child)]:pt-6">
+    // Rule on top of each later section (Tailwind v4 divide-y borders the bottom, flush under the last button).
+    <div className="grid min-w-0 gap-6 wrap-anywhere [&>*:not(:first-child)]:border-t [&>*:not(:first-child)]:border-wax-line [&>*:not(:first-child)]:pt-6">
       <section aria-labelledby="collection-import-title" className="grid gap-3">
         <div>
           <h2 id="collection-import-title" className="font-display text-lg font-bold text-wax-ink">
@@ -256,6 +310,10 @@ export default function CollectionEdit() {
           aria-hidden="true"
           tabIndex={-1}
         />
+        <Button type="button" variant="ghost" className="w-full sm:w-fit" onClick={downloadSample}>
+          <Download className="size-4" aria-hidden="true" />
+          {t("collection_edit.download_sample")}
+        </Button>
         <Button
           type="button"
           variant="outline"
@@ -318,6 +376,7 @@ export default function CollectionEdit() {
           onChanged={() => {
             void refetchProgress();
           }}
+          onRemoved={() => void loadLatest()}
         />
       )}
     </div>
@@ -335,7 +394,10 @@ export default function CollectionEdit() {
             description={checklist.name}
             actions={
               isDesktop ? (
-                saveButton()
+                <div className="flex items-center gap-4">
+                  {saveStatus("text-sm font-semibold text-wax-muted")}
+                  {saveButton()}
+                </div>
               ) : (
                 <Button
                   type="button"
@@ -356,19 +418,53 @@ export default function CollectionEdit() {
           <div className="grid min-w-0 gap-6">
             <Surface className="rounded-xl p-4 sm:p-7">
               {stale && (
-                <div className="mb-4 grid gap-2 text-sm" role="alert">
-                  <p>{t("collection.progress_conflict")}</p>
-                  <dl>
-                    <div><dt>{t("collection.latest_owned")}</dt><dd>{userProgress?.data?.collectedList || "—"}</dd></div>
-                    <div><dt>{t("collection.latest_wanted")}</dt><dd>{userProgress?.data?.missingList || "—"}</dd></div>
-                    <div><dt>{t("collection.latest_offered")}</dt><dd>{userProgress?.data?.duplicatesList || "—"}</dd></div>
+                <section
+                  role="alert"
+                  aria-labelledby="collection-conflict-title"
+                  className="mb-6 grid gap-4 rounded-lg border border-danger-600/40 bg-danger-600/10 p-4 text-sm"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger-600 dark:text-red-300" aria-hidden="true" />
+                    <div className="grid gap-1">
+                      <h2 id="collection-conflict-title" className="font-bold text-wax-ink">
+                        {t("collection.conflict_title")}
+                      </h2>
+                      <p className="text-wax-muted">{t("collection.progress_conflict")}</p>
+                    </div>
+                  </div>
+                  <dl className="grid gap-3">
+                    {[
+                      ["latest_wanted", userProgress?.data?.missingList],
+                      ["latest_offered", userProgress?.data?.duplicatesList],
+                      ["latest_owned", userProgress?.data?.collectedList],
+                    ].map(([key, list]) => (
+                      <div key={key} className="grid gap-1">
+                        <dt className="text-xs font-extrabold text-wax-ink">{t(`collection.${key}`)}</dt>
+                        <dd dir="ltr" className="max-h-24 overflow-auto overscroll-contain rounded-md border border-wax-line bg-wax-input/40 px-3 py-2 text-start tabular-nums wrap-anywhere text-wax-ink">
+                          {list || "—"}
+                        </dd>
+                      </div>
+                    ))}
                   </dl>
-                  <Button type="button" variant="outline" onClick={() => {
-                    setLoadedVersion(userProgress?.data?.version ?? null);
-                    setLoadedChecklistVersion(checklist?.version);
-                    setStale(false);
-                  }}>{t("collection.keep_edits")}</Button>
-                </div>
+                  <div className="grid gap-2 sm:flex">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      tone="primary"
+                      onClick={() => {
+                        setLoadedVersion(userProgress?.data?.version ?? null);
+                        setLoadedChecklistVersion(checklist?.version);
+                        setStale(false);
+                      }}
+                    >
+                      {t("collection.keep_edits")}
+                    </Button>
+                    <Button type="button" variant="ghost" onClick={loadLatest}>
+                      <RotateCcw className="size-4" aria-hidden="true" />
+                      {t("collection.load_latest")}
+                    </Button>
+                  </div>
+                </section>
               )}
               <form
                 id="collection-edit-form"
@@ -383,9 +479,10 @@ export default function CollectionEdit() {
                   hint={t("collection_edit.missing_hint")}
                 >
                   <Textarea
+                    dir="ltr"
                     value={missingList ?? ""}
                     onChange={(event) => { markDirty(); setMissingList(event.target.value); }}
-                    placeholder="1, 2(2), 3(4)..."
+                    placeholder={t("collection_edit.missing_placeholder")}
                     className="min-h-32 text-base leading-relaxed sm:text-sm"
                   />
                 </Field>
@@ -394,17 +491,22 @@ export default function CollectionEdit() {
                   hint={t("collection_edit.duplicates_hint")}
                 >
                   <Textarea
+                    dir="ltr"
                     value={duplicatesList ?? ""}
                     onChange={(event) => { markDirty(); setDuplicatesList(event.target.value); }}
-                    placeholder="10, 15, 22(2), 104..."
+                    placeholder={t("collection_edit.duplicates_placeholder")}
                     className="min-h-32 text-base leading-relaxed sm:text-sm"
                   />
                 </Field>
-                <Field label={t("collection_edit.my_collection")}>
+                <Field
+                  label={t("collection_edit.my_collection")}
+                  hint={t("collection_edit.collection_hint")}
+                >
                   <Textarea
+                    dir="ltr"
                     value={collectedList ?? ""}
                     onChange={(event) => { markDirty(); setCollectedList(event.target.value); }}
-                    placeholder="1, 2, 3, 5, 6, 7, 8..."
+                    placeholder={t("collection_edit.collection_placeholder")}
                     className="min-h-32 text-base leading-relaxed sm:text-sm"
                   />
                 </Field>
@@ -422,10 +524,8 @@ export default function CollectionEdit() {
       {!isDesktop && (
         <>
           {/* Sticky save bar above the mobile nav, so saving never needs a scroll back to the top. */}
-          <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 border-t border-wax-line bg-wax-card px-4 py-2.5 xl:bottom-0">
-            <p className="min-w-0 flex-1 truncate text-xs font-semibold text-wax-muted" aria-live="polite">
-              {unsaved ? t("collection_edit.unsaved") : t("collection_edit.saved")}
-            </p>
+          <div className="fixed inset-x-0 bottom-[var(--mobile-nav-h,calc(4rem+env(safe-area-inset-bottom)))] z-40 flex items-center gap-3 border-t border-wax-line bg-wax-card px-4 py-2.5">
+            {saveStatus("min-w-0 flex-1 truncate text-xs font-semibold text-wax-muted")}
             {saveButton("shrink-0")}
           </div>
           <Dialog.Root open={toolsOpen} onOpenChange={setToolsOpen}>

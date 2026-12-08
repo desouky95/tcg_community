@@ -15,6 +15,7 @@ Owned quantity changes atomically. This is an established capability; preserve c
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Quick-tap saves send `wanted: false` whenever the card is left with 1+ copies, and `wanted: true` at 0 only when the collection's auto-wanted setting is on (COL-007); the tracker reads it with the version from `/details`.
+- Grid taps: each tap adds one copy; the first is held, the rest are offered (1 tap = hold 1, 2 taps = hold 1 + offer 1, 3 taps = hold 1 + offer 2). The collected list stores held cards without counts.
 - Every save recomputes the checklist's anonymous wanted/held/offered card totals from all collections (any visibility) of active, unblocked users. The hourly `CalcChecklist` job applies the same rule through `recomputeCollectionCounts`.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
 

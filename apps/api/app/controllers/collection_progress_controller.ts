@@ -388,12 +388,11 @@ export default class CollectionProgressController {
       cards.forEach((card) =>
         sheet.addRow({
           ...card,
+          // Hold is the album copy (0 or 1); Offer counts the spares on top of it.
           quantity:
-            card.quantity ??
-            Math.max(
-              held.get(card.number) ?? 0,
-              (offered.get(card.number) ?? 0) > 0 ? (offered.get(card.number) ?? 0) + 1 : 0
-            ),
+            (card.quantity ?? Math.max(held.get(card.number) ?? 0, offered.get(card.number) ?? 0)) > 0
+              ? 1
+              : 0,
           offer: card.offered_quantity ?? offered.get(card.number) ?? 0,
           wanted: wanted.get(card.number) ?? 0,
         })

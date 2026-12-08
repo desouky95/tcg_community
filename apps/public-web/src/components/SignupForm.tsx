@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AxiosError } from "@tcg/api-contracts";
 import { useAuth, useUsernameAvailability } from "@tcg/react-query";
-import { AuthField, AuthInput, AuthSelect, Button, SignupUsernameField } from "@tcg/ui-web";
+import { AuthField, AuthInput, AuthPasswordInput, AuthSelect, Button, SignupUsernameField } from "@tcg/ui-web";
 import { LegalLinks } from "./legal-links";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { authQuery, type AuthDestination } from "../lib/auth/auth-destination";
@@ -137,10 +137,9 @@ export function SignupForm({
             />
           </AuthField>
           <AuthField id="signup-password" label="Password">
-            <AuthInput
+            <AuthPasswordInput
               id="signup-password"
               name="password"
-              type="password"
               autoComplete="new-password"
               required
               minLength={8}
@@ -148,10 +147,9 @@ export function SignupForm({
             />
           </AuthField>
           <AuthField id="signup-confirm" label="Confirm password">
-            <AuthInput
+            <AuthPasswordInput
               id="signup-confirm"
               name="passwordConfirmation"
-              type="password"
               autoComplete="new-password"
               required
               minLength={8}

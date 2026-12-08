@@ -88,6 +88,8 @@ export function useQuickTracker(id: string | undefined) {
     if (pending.current.size) return flush();
     void queryClient.invalidateQueries({ queryKey: ["checklists", "cards", id] });
     void queryClient.invalidateQueries({ queryKey: ["collection-summaries"] });
+    // The edit page reads lists and version from here; a stale copy saves old lists or conflicts.
+    void queryClient.invalidateQueries({ queryKey: ["user-checklist", id] });
   }, [id, queryClient, t]);
 
   useEffect(() => {
@@ -126,7 +128,7 @@ export function useQuickTracker(id: string | undefined) {
     return next;
   }, [flush]);
 
-  return { counts, change };
+  return { counts, change, flush };
 }
 
 type Tracker = ReturnType<typeof useQuickTracker>;

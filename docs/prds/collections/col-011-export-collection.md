@@ -7,7 +7,8 @@ The owner downloads a versioned export. This is an established capability; prese
 
 ## Requirements
 
-- Personal collection workbooks include quantities for active base cards. Archived quantities are retained in the collection.
+- Personal collection workbooks include quantities for active base cards. Hold is the album copy (0 or 1); Offer is the spare copies; Wanted quantity is 0 or 1. Archived quantities are retained in the collection.
+- The collection page's Download action serves this export once the user tracks the checklist (see COL-003).
 
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
@@ -23,19 +24,20 @@ The owner downloads a versioned export. This is an established capability; prese
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
-Existing evidence pointer: No current implementation. This pointer is not a fresh implementation audit.
+Existing evidence pointer: `CollectionProgressController.export`, called from the collection page download. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
-- N/A — no dedicated UI page
+- `/collection/:id` (Download my collection, while tracking)
 
 ## Backend API Route Used
-- N/A — no HTTP route
+- `GET /api/v1/user-checklists/:id/export`
 
 ## Related Files
 - apps/api/start/routes/v1/users.routes.ts
 - apps/api/app/controllers/collection_progress_controller.ts
 - apps/api/app/services/collection_progress_service.ts
 - apps/web/src/pages/CollectionEdit.tsx
+- apps/web/src/pages/Collection/collection.hook.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

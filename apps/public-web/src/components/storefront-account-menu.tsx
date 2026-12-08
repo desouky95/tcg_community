@@ -1,7 +1,7 @@
 "use client";
 
 import { DropdownMenu } from "@tcg/ui-web/components/radix/dropdown-menu";
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useStorefrontLogout } from "../lib/auth/use-storefront-logout";
 
@@ -37,6 +37,14 @@ export function StorefrontAccountMenu({
             Your account
           </Link>
         </DropdownMenu.Item>
+        {process.env.NEXT_PUBLIC_APP_URL && (
+          <DropdownMenu.Item asChild>
+            <a href={process.env.NEXT_PUBLIC_APP_URL}>
+              <LayoutDashboard aria-hidden="true" className="size-4" />
+              Collector desk
+            </a>
+          </DropdownMenu.Item>
+        )}
         <DropdownMenu.Item
           disabled={logout.isPending}
           onSelect={(event) => {

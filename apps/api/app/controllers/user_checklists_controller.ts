@@ -78,28 +78,23 @@ export default class UserChecklistsController {
         const created = prior ?? (await startCollection(trx, auth.user!.id, checklist.id, true))
         if (!created) throw new CollectionError(500, 'Could not start collection')
         const collection = await lockCollection(trx, auth.user!.id, checklist.id, created.version)
-        const list = (submitted: string | undefined, saved: string | null) =>
+        const list = (submitted: string | null | undefined, saved: string | null) =>
           submitted === undefined
             ? quantityMapFromList(saved)
             : parseQuantityList(submitted, numbers)
         const wanted = list(data.missingList, collection.missingList)
         const held = list(data.collectedList, collection.collectedList)
         const offered = list(data.duplicatesList, collection.duplicatesList)
-        const existing = await trx
-          .from('user_checklist_cards')
-          .where('user_checklist_id', collection.id)
         const entries = cards.map((card) => {
-          const savedCard = existing.find((item) => item.card_id === card.id)
+          // Owned = album copy + offered spares; a card listed only as a duplicate is held too.
           const offeredQuantity = offered.get(card.number) ?? 0
-          const quantity =
-            held.get(card.number) ??
-            (offeredQuantity ? Math.max(savedCard?.quantity ?? 0, offeredQuantity + 1) : 0)
+          const quantity = held.has(card.number) || offeredQuantity ? 1 + offeredQuantity : 0
           return {
             cardId: card.id,
             quantity,
             offeredQuantity,
             wanted: wanted.has(card.number),
-            wantedQuantity: wanted.get(card.number) ?? 0,
+            wantedQuantity: wanted.has(card.number) ? 1 : 0,
           }
         })
         await applyEntries(trx, collection, entries)

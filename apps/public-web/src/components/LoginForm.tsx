@@ -10,7 +10,7 @@ import { useAuth } from "@tcg/react-query";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { LockKeyhole, Mail } from "lucide-react";
-import { AuthField, AuthInput, Button, TextLink } from "@tcg/ui-web";
+import { AuthField, AuthInput, AuthPasswordInput, Button, TextLink } from "@tcg/ui-web";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import styles from "./LoginForm.module.css";
 
@@ -85,10 +85,9 @@ export function LoginForm({
         icon={<LockKeyhole aria-hidden="true" />}
         error={errors.password?.message}
       >
-        <AuthInput
+        <AuthPasswordInput
           id="login-password"
           {...register("password")}
-          type="password"
           autoComplete="current-password"
           placeholder="••••••••"
           invalid={Boolean(errors.password)}

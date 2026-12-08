@@ -20,7 +20,7 @@ Checklist details never include collectors’ private collection rows.
 - The Collector Disk card index shows non-archived checklist cards to signed-in collectors before they start a collection. The separate card response can include personal quantities scoped to the requesting collector.
 - The Collector Disk card index mounts rows in batches of 100 as the reader scrolls, and the table body re-renders only when server rows or language change, so typing in search stays responsive on large checklists. `aria-rowcount` and `aria-rowindex` expose the full row count while rows are still unmounted.
 - The Collector Disk breadcrumb starts at the workspace home catalogue (`/`) and uses expanded category, parent, and subcategory data to link to the home catalogue filtered by that category (`/?category=<slug>`). The missing-checklist action also returns to `/`.
-- The authenticated checklist download serves an XLSX of the ordered base cards. With Spaces enabled, it reads the private object for the current export contents and saves missing workbooks. If object storage is unavailable, the API generates and sends the workbook directly.
+- The authenticated checklist download serves an XLSX of the ordered base cards in the collection export layout, with empty Hold, Offer and Wanted quantity columns. The saved object key hashes the title, cards and columns, so a column change produces a new workbook. With Spaces enabled, it reads the private object for the current export contents and saves missing workbooks. If object storage is unavailable, the API generates and sends the workbook directly.
 
 ## Acceptance and verification
 

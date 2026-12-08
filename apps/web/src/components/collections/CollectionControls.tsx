@@ -17,11 +17,14 @@ export default function CollectionControls({
   title,
   revision,
   onChanged,
+  onRemoved,
 }: {
   id: string;
   title: string;
   revision: number;
   onChanged?: () => void;
+  /** The collection is gone: the parent should drop any unsaved edits of it. */
+  onRemoved?: () => void;
 }) {
   const { t } = useTranslation();
   const { user } = useTcgSession();
@@ -77,6 +80,7 @@ export default function CollectionControls({
       setDetails(null);
       setConfirmation("");
       refresh();
+      onRemoved?.();
       setMessage(t("collection.controls.removed"));
     }, "collection.controls.remove_error");
   const setAutoWanted = (autoWanted: boolean) =>

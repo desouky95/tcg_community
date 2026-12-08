@@ -223,9 +223,11 @@ export async function applyEntries(
   const offered = quantityMapFromList(collection.duplicatesList)
   for (const entry of entries) {
     const number = numbers.get(entry.cardId)!
-    const wantedQuantity = resolveWantedQuantity(entry, wanted.get(number) ?? 0)
+    // A card is wanted or not: missing counts like 2(2) are not tracked.
+    const wantedQuantity = Math.min(resolveWantedQuantity(entry, wanted.get(number) ?? 0), 1)
     wantedQuantity > 0 ? wanted.set(number, wantedQuantity) : wanted.delete(number)
-    entry.quantity > 0 ? held.set(number, entry.quantity) : held.delete(number)
+    // The collected list holds the album copy only; spares live in the duplicates list.
+    entry.quantity > 0 ? held.set(number, 1) : held.delete(number)
     entry.offeredQuantity > 0 ? offered.set(number, entry.offeredQuantity) : offered.delete(number)
     await UserChecklistCard.updateOrCreate(
       {
@@ -393,22 +395,15 @@ export async function previewSpreadsheet(
       issues.push({ row: index + 2, message: 'Hold must be a nonnegative whole number' })
       return
     }
+    // Without an Offer cell, Hold is the copies owned (the sample file); with one, Hold is the album copy.
     const offeredValue = row[5]
-    const offeredQuantity =
-      offeredValue === '' || offeredValue === null || offeredValue === undefined
-        ? Math.max(0, quantity - 1)
-        : Number(offeredValue)
-    if (
-      !Number.isSafeInteger(offeredQuantity) ||
-      offeredQuantity < 0 ||
-      offeredQuantity > quantity
-    ) {
-      issues.push({
-        row: index + 2,
-        message: 'Offer must be a nonnegative whole number no greater than Hold',
-      })
+    const offerGiven = !(offeredValue === '' || offeredValue === null || offeredValue === undefined)
+    const offeredQuantity = offerGiven ? Number(offeredValue) : Math.max(0, quantity - 1)
+    if (!Number.isSafeInteger(offeredQuantity) || offeredQuantity < 0) {
+      issues.push({ row: index + 2, message: 'Offer must be a nonnegative whole number' })
       return
     }
+    const owned = offerGiven ? (quantity > 0 || offeredQuantity > 0 ? 1 + offeredQuantity : 0) : quantity
     // Export writes "Wanted quantity" as a number; hand-made sheets may say yes/no.
     const wantedValue = String(row[6] ?? '')
       .trim()
@@ -427,14 +422,14 @@ export async function previewSpreadsheet(
     }
     entries.push({
       cardId: card.id,
-      quantity,
+      quantity: owned,
       offeredQuantity,
       // Empty Wanted cell: a held card leaves the wanted list; an unheld one joins it only with auto-wanted on.
       wanted:
         wantedQuantity !== undefined
           ? wantedQuantity > 0
-          : quantity > 0 || autoWanted
-            ? quantity === 0
+          : owned > 0 || autoWanted
+            ? owned === 0
             : undefined,
       wantedQuantity,
     })

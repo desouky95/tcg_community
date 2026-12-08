@@ -37,6 +37,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 - Store email verification proofs as hashes. Successful issuance replaces the previous link after a 60-second cooldown and within the shared signup budget of 30 sends per rolling minute. Other verification purposes cannot confirm a signup email.
 - Show validation and request errors while retaining the form, and prevent duplicate submissions while pending. Email confirmation records ownership without creating a session.
 - Legacy mobile OTP delivery is a development-only mock when the mobile flow is enabled. Signup email uses Adonis Mail and Resend.
+- Password fields use `AuthPasswordInput` (`packages/ui-web/src/components/patterns/auth-input`): an eye button toggles show/hide, labelled "Show password"/"Hide password" with `aria-pressed`.
 
 ## Acceptance and verification
 
@@ -81,6 +82,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 - `POST /api/v1/auth/email-verification/resend` accepts replacement requests without exposing account existence.
 
 ## Related Files
+- packages/ui-web/src/components/patterns/auth-input/index.tsx
 
 - `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - `packages/emails/src/account.tsx` supplies the localized verification template.

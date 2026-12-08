@@ -151,6 +151,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'checklists.unpublish': {
+    methods: ["POST"]
+    pattern: '/api/v1/checklists/:id/unpublish'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['unpublish']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['unpublish']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['unpublish']>>>
+    }
+  }
   'catalogue.validate_import': {
     methods: ["POST"]
     pattern: '/api/v1/admin/catalogue-imports/validate'

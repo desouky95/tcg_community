@@ -28,7 +28,7 @@ const EditForm = ({ checklist, reload }: { checklist: Checklist; reload: () => P
     setChecklistFile,
     replaceBases, setReplaceBases, replaceVariants, setReplaceVariants,
     needsReview, reviewLatest, message, titles, titlesConfirmed, setTitlesConfirmed,
-    archive, archiving,
+    archive, archiving, unpublish, unpublishing,
     t,
   } = useCollectionEditForm({ checklist, reload });
   const canArchive = useStore((state) => state.user?.role === "super_admin");
@@ -271,6 +271,11 @@ const EditForm = ({ checklist, reload }: { checklist: Checklist; reload: () => P
                   </div>
                 </AlertDialog.Content>
               </AlertDialog.Root>
+            )}
+            {checklist.status === "published" && (
+              <Button type="button" variant="outline" loading={unpublishing} disabled={needsReview} onClick={() => void unpublish()}>
+                {t("admin.collections.unpublish")}
+              </Button>
             )}
             <Button type="submit" loading={saving} disabled={checklist.status === "archived" || needsReview || (titles.length > 0 && !titlesConfirmed)}>
               {t("admin.collections.publish")}

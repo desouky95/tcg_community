@@ -103,8 +103,18 @@ export class ChecklistService {
     const title = !sheetName || sheetName === 'History' ? 'Checklist' : sheetName
     const disk = env.get('API_DRIVE_DISK') === 'spaces' ? drive.use('spaces') : undefined
     // Immutable keys keep a slower export from replacing a newer card revision.
+    // Same columns as the collection export, so a filled sample and an export import the same way.
+    const columns = [
+      { header: 'Number', key: 'number', width: 14 },
+      { header: 'Name', key: 'name', width: 34 },
+      { header: 'Type', key: 'type', width: 18 },
+      { header: 'Section', key: 'section', width: 22 },
+      { header: 'Hold', key: 'hold', width: 12 },
+      { header: 'Offer', key: 'offer', width: 12 },
+      { header: 'Wanted quantity', key: 'wanted', width: 18 },
+    ]
     const revision = createHash('sha256')
-      .update(JSON.stringify([title, cards]))
+      .update(JSON.stringify([title, cards, columns]))
       .digest('hex')
     const key = `checklist-exports/${checklist.id}/${revision}.xlsx`
 
@@ -118,13 +128,7 @@ export class ChecklistService {
 
     const workbook = new ExcelJS.Workbook()
     const worksheet = workbook.addWorksheet(title)
-    worksheet.columns = [
-      { header: 'Number', key: 'number', width: 14 },
-      { header: 'Name', key: 'name', width: 34 },
-      { header: 'Type', key: 'type', width: 18 },
-      { header: 'Section', key: 'section', width: 22 },
-      { header: 'Hold', key: 'holdCount', width: 12 },
-    ]
+    worksheet.columns = columns
     worksheet.addRows(cards)
     const header = worksheet.getRow(1)
     header.font = { bold: true, color: { argb: 'FFF6F0E6' } }

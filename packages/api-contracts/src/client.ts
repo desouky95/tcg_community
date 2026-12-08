@@ -299,6 +299,12 @@ export function createApiClient(options: ApiClientOptions) {
         data,
         requestConfig(false, requestOptions),
       ),
+    unpublishChecklist: (id: string, expectedChecklistVersion: number, requestOptions?: ApiRequestOptions) =>
+      http.post<APIResponse<Checklist>>(
+        `/checklists/${id}/unpublish`,
+        { expectedChecklistVersion },
+        requestConfig(false, requestOptions),
+      ),
     deleteChecklist: (id: string, expectedChecklistVersion?: number, requestOptions?: ApiRequestOptions) =>
       http.delete<APIResponse<Checklist>>(
         `/checklists/${id}`,

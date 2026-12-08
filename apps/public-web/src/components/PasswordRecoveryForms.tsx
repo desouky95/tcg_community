@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { AxiosError } from "@tcg/api-contracts";
-import { AuthField, AuthInput, Button, TextLink } from "@tcg/ui-web";
+import { AuthField, AuthInput, AuthPasswordInput, Button, TextLink } from "@tcg/ui-web";
 import { api } from "../lib/clients/adonis";
 
 const errorClass = "m-0 text-sm text-danger-600 dark:text-red-300";
@@ -101,6 +101,8 @@ const newPasswordCopy = {
     mismatch: "The passwords don’t match.",
     error: "We couldn’t change your password. Check it and try again.",
     save: "Set new password",
+    show: "Show password",
+    hide: "Hide password",
   },
   ar: {
     hint: "اختر كلمة مرور من ٨ إلى ٣٢ حرفًا.",
@@ -109,6 +111,8 @@ const newPasswordCopy = {
     mismatch: "كلمتا المرور غير متطابقتين.",
     error: "تعذّر تغيير كلمة المرور. تحقق منها وحاول مرة أخرى.",
     save: "تغيير كلمة المرور",
+    show: "إظهار كلمة المرور",
+    hide: "إخفاء كلمة المرور",
   },
 };
 
@@ -149,10 +153,10 @@ function NewPasswordForm({ arabic, proof, onInvalid }: {
         {copy.hint}
       </p>
       <AuthField id="new-password" label={copy.password}>
-        <AuthInput id="new-password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={32} disabled={pending} />
+        <AuthPasswordInput showLabel={copy.show} hideLabel={copy.hide} id="new-password" name="password" autoComplete="new-password" required minLength={8} maxLength={32} disabled={pending} />
       </AuthField>
       <AuthField id="confirm-password" label={copy.confirmation} error={status === "mismatch" ? copy.mismatch : undefined}>
-        <AuthInput id="confirm-password" name="passwordConfirmation" type="password" autoComplete="new-password" required minLength={8} maxLength={32} disabled={pending} />
+        <AuthPasswordInput showLabel={copy.show} hideLabel={copy.hide} id="confirm-password" name="passwordConfirmation" autoComplete="new-password" required minLength={8} maxLength={32} disabled={pending} />
       </AuthField>
       {status === "error" && (
         <p role="alert" className={errorClass}>{copy.error}</p>

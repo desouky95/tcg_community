@@ -325,6 +325,17 @@ export function useUpdateChecklist() {
   });
 }
 
+export function useUnpublishChecklist() {
+  const { client } = useApiHooksContext();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { id: string; version: number }) =>
+      (await client.unpublishChecklist(input.id, input.version)).data,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.checklists }),
+  });
+}
+
 export function useDeleteChecklist() {
   const { client } = useApiHooksContext();
   const queryClient = useQueryClient();

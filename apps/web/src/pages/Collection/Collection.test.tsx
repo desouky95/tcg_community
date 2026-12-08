@@ -12,7 +12,7 @@ vi.mock("./collection.hook", () => ({
 }));
 
 vi.mock("./collection.tracker", () => ({
-  useQuickTracker: () => ({ counts: {}, change: vi.fn() }),
+  useQuickTracker: () => ({ counts: {}, change: vi.fn(), flush: vi.fn() }),
   TrackerGrid: () => null,
 }));
 

@@ -17,6 +17,7 @@ Collection progress summaries are shown. This is an established capability; pres
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- The workspace account drawer links signed-in users and guests to the Next Pull store at `VITE_PUBLIC_WEB_URL`.
 
 ## Acceptance and verification
 
@@ -42,6 +43,7 @@ Collection progress summaries live on the dedicated `/my-collections` page (apps
 - apps/web/src/pages/Dashboard/Dashboard.tsx
 - apps/web/src/components/Header.tsx
 - apps/web/src/components/MobileNav.tsx
+- apps/web/src/components/UserDrawer.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.
