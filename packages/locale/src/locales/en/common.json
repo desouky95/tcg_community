@@ -508,5 +508,95 @@
     "leave_description": "Your changes to these lists haven't been saved and will be lost.",
     "leave_stay": "Keep editing",
     "leave_confirm": "Leave without saving"
+  },
+  "onboarding": {
+    "replay": "Take the tour",
+    "next": "Next",
+    "back": "Back",
+    "done": "Got it",
+    "skip": "Skip tour",
+    "progress": "{{current}} of {{total}}",
+    "desk": {
+      "welcome": {
+        "title": "Welcome to your collector desk",
+        "description": "Next Pull helps you track the cards and stickers you own, spot what you're missing, and manage your spares. Here's a quick look around."
+      },
+      "search": {
+        "title": "Find a checklist",
+        "description": "Search the catalogue by set, series, or year."
+      },
+      "categories": {
+        "title": "Browse by category",
+        "description": "Narrow the catalogue to the categories and sets you collect."
+      },
+      "first_checklist": {
+        "title": "Open a checklist",
+        "description": "Open any checklist to see every card in it and start your own collection."
+      },
+      "my_collections": {
+        "title": "My collections",
+        "description": "Every checklist you track lives here, with your progress."
+      },
+      "swaps": {
+        "title": "Swaps are coming",
+        "description": "Soon you'll be able to trade your spares with other collectors."
+      },
+      "account": {
+        "title": "Your account",
+        "description": "Profile, settings, language and theme are here. You can replay this tour from here at any time."
+      }
+    },
+    "collectionStart": {
+      "intro": {
+        "title": "This is a checklist",
+        "description": "Every card in the set is listed here. Start tracking it to build your own collection."
+      },
+      "community": {
+        "title": "Community totals",
+        "description": "How many cards collectors want, hold, and offer across this checklist. It's a quick read on what's in demand."
+      },
+      "card_list": {
+        "title": "Every card in the set",
+        "description": "Each row shows a card and how many collectors want it, hold it, or offer it. Search above to find a card."
+      },
+      "actions": {
+        "title": "Download or edit",
+        "description": "Download the checklist as a spreadsheet, or use Edit my list to enter your cards in bulk."
+      },
+      "start": {
+        "title": "Start tracking",
+        "description": "Start tracking this checklist to save what you own. We'll show you how to mark cards next."
+      }
+    },
+    "collectionTracker": {
+      "progress": {
+        "title": "Your progress",
+        "description": "How many cards you own out of the full set, plus how many are missing and how many spares you have."
+      },
+      "search": {
+        "title": "Find a card",
+        "description": "Search by card number, name, type, or section."
+      },
+      "view": {
+        "title": "Grid or table",
+        "description": "The quick-tap grid is for marking cards fast. The table shows the details and what the community wants."
+      },
+      "show": {
+        "title": "Filter your cards",
+        "description": "Show everything, only what you own, what you're missing, or your spares. Handy for making a swap list."
+      },
+      "tiles": {
+        "title": "Tap to mark a card",
+        "description": "Tap a card to add a copy, long-press to remove one. Changes save automatically."
+      },
+      "table": {
+        "title": "Card details",
+        "description": "Each row shows whether you own the card and how many collectors want, hold, or offer it. Switch to the grid to mark cards."
+      },
+      "actions": {
+        "title": "Edit, share, download",
+        "description": "Use Edit my list to update many cards at once, share your collection with other collectors, or download it as a spreadsheet."
+      }
+    }
   }
 }

@@ -88,6 +88,7 @@ export default function Header({
                 <Link
                   key={to}
                   to={to}
+                  data-tour={`nav:${to}`}
                   className="focus-ring"
                   aria-current={isActive(to) ? "page" : undefined}
                 >
@@ -104,6 +105,7 @@ export default function Header({
               size="sm"
               ref={accountTrigger}
               type="button"
+              data-tour="account-menu"
               onClick={() => setIsDrawerOpen(true)}
               className="[&_span]:hidden [&_span]:font-mono [&_span]:text-utility md:[&_span]:block [&_svg]:size-8 [&_svg]:bg-wax-navy [&_svg]:p-2 [&_svg]:text-wax-paper focus-ring"
               aria-label="Open account menu"

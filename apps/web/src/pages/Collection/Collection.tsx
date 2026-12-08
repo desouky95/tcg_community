@@ -34,6 +34,7 @@ import { useMotionValueEvent, useScroll } from "motion/react";
 import useStore from "../../store/useStore";
 import { TrackerGrid } from "./collection.tracker";
 import { ShareCollectionMenu } from "../../components/collections/ShareCollectionMenu";
+import { useOnboardingTour } from "../../components/onboarding/useOnboardingTour";
 
 export function Collection() {
   const {
@@ -86,6 +87,9 @@ export function Collection() {
     // Roughly two screens down: far enough that scrolling back up is a chore.
     setShowBackToTop(current > window.innerHeight * 2);
   });
+
+  useOnboardingTour("collectionStart", isCollector && Boolean(progress) && !isTracking);
+  useOnboardingTour("collectionTracker", isTracking && !isLoadingCards && !hasCardsError);
 
   if (isLoading) {
     return (
@@ -310,7 +314,7 @@ function CollectionActions({ id, canEdit, editSecondary, onDownload, shareUserId
   const { t } = useTranslation();
   const canShare = Boolean(id && shareUserId);
   return (
-    <div className={`wax-collection-actions grid min-w-0 flex-1 gap-2 md:flex-none ${COLUMNS[Number(canEdit) + Number(canShare)]}`}>
+    <div data-tour="collection-actions" className={`wax-collection-actions grid min-w-0 flex-1 gap-2 md:flex-none ${COLUMNS[Number(canEdit) + Number(canShare)]}`}>
       <Button
         className="w-full whitespace-nowrap md:w-auto"
         size="sm"
@@ -354,6 +358,7 @@ function CommunityStats({ stats }: { stats: ReturnType<typeof useCollectionPage>
   ] as const;
   return (
     <section
+      data-tour="community-stats"
       className="wax-collection-stats hidden md:col-span-2 md:grid md:grid-cols-4 md:border-t md:border-wax-line [&>div]:gap-1 [&>div]:px-2 [&>div]:py-1.5 [&_strong]:text-base lg:[&_strong]:text-lg"
       aria-label={t("collection.community")}
     >
@@ -386,6 +391,7 @@ function CardIndexToolbar({ table, show, setShow, counts, showCount, view, setVi
       </label>
       <Input
         id="collection-search"
+        data-tour="card-search"
         type="search"
         placeholder={t("collection.search_placeholder")}
         value={table.state.globalFilter}
@@ -393,13 +399,14 @@ function CardIndexToolbar({ table, show, setShow, counts, showCount, view, setVi
         className="min-w-0 flex-1 basis-40 md:basis-56"
       />
       {view && (
-        <ViewToggle
-          value={view}
-          onChange={setView}
-          labels={{ grid: t("collection.tracker.grid_view"), list: t("collection.tracker.table_view") }}
-          groupLabel={t("collection.tracker.view_label")}
-          className="shrink-0"
-        />
+        <div data-tour="card-view" className="shrink-0">
+          <ViewToggle
+            value={view}
+            onChange={setView}
+            labels={{ grid: t("collection.tracker.grid_view"), list: t("collection.tracker.table_view") }}
+            groupLabel={t("collection.tracker.view_label")}
+          />
+        </div>
       )}
       {counts && <ShowFilter show={show} setShow={setShow} counts={counts} />}
       <span className="shrink-0 font-mono text-xs text-wax-muted tabular-nums" aria-live="polite">
@@ -444,6 +451,7 @@ function ShowFilter({ show, setShow, counts }: { show: Show; setShow: (value: Sh
       value={show}
       onValueChange={(value) => value && setShow(value as Show)}
       aria-label={t("collection.show_label")}
+      data-tour="card-show"
       className="order-last grid w-full grid-cols-4 gap-1 rounded-md bg-wax-input p-1 md:order-none md:flex md:w-auto"
     >
       {SHOW_OPTIONS.map((option) => (
@@ -560,6 +568,7 @@ function ProgressBlock({ isLoading, isTracking, progress, startTracking }: Progr
   if (!isTracking) {
     return (
       <section
+        data-tour="start-tracking"
         aria-labelledby="collection-start-title"
         className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-wax-line bg-wax-card px-4 py-3 md:col-span-2"
       >
@@ -592,7 +601,7 @@ function ProgressBlock({ isLoading, isTracking, progress, startTracking }: Progr
   const complete = total > 0 && missing === 0;
   const pct = total ? (owned / total) * 100 : 0;
   return (
-    <section aria-labelledby="collection-progress-title" className="grid gap-2 md:col-span-2">
+    <section data-tour="collection-progress" aria-labelledby="collection-progress-title" className="grid gap-2 md:col-span-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="collection-progress-title" className="font-display text-xl font-bold tabular-nums text-wax-ink">
           {t("collection.owned_of_total", { owned, total })}
@@ -657,7 +666,7 @@ const CardRows = memo(function CardRows({ table, data }: CardRowsProps) {
   }, [hasMore, limit]);
 
   return (
-    <DataTable.Body>
+    <DataTable.Body data-tour="card-rows">
       {rows.slice(0, limit).map((row, index) => (
         <DataTable.Row key={row.id} aria-rowindex={index + 2}>
           {row.getVisibleCells().map((cell) => (

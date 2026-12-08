@@ -17,6 +17,7 @@ import {
 import Layout from "../../components/Layout";
 import { DEFAULT_FILTERS, useDashboard, type CatalogueFilterValues } from "./dashboard.hook";
 import { CatalogueFilters } from "./CatalogueFilters";
+import { useOnboardingTour } from "../../components/onboarding/useOnboardingTour";
 
 const RouterLink = Link as unknown as LinkComponent;
 const DEFAULT_KEY = JSON.stringify(DEFAULT_FILTERS);
@@ -53,6 +54,7 @@ export function Dashboard() {
   } = useDashboard();
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  useOnboardingTour("desk", !isLoading);
   const labels = { cardSet: t("dashboard.card_set"), stickerSet: t("dashboard.sticker_set"), cards: t("dashboard.cards") };
   const totalText = total.toLocaleString(document.documentElement.lang || undefined);
   const activeParent = categories?.data.find(
@@ -178,7 +180,7 @@ export function Dashboard() {
             searchStuck ? "lg:ms-[calc(15rem+1.75rem)] xl:ms-[calc(17rem+1.75rem)]" : ""
           }`}
         >
-          <div className="flex gap-2">
+          <div className="flex gap-2" data-tour="search">
             <SearchBox
               id="catalogue-search"
               value={query || ""}
@@ -203,6 +205,7 @@ export function Dashboard() {
             </Button>
           </div>
           <nav
+            data-tour="categories"
             aria-label={t("dashboard.categories")}
             className="mt-3 flex gap-2 overflow-x-auto pb-1 pe-10 [scrollbar-width:thin] [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] lg:hidden rtl:[mask-image:linear-gradient(to_left,#000_calc(100%-2.5rem),transparent)]"
           >
@@ -247,7 +250,7 @@ export function Dashboard() {
         </div>
 
         <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[17rem_minmax(0,1fr)]">
-          <aside aria-labelledby="catalogue-filters-title" className="hidden lg:block">
+          <aside data-tour="categories" aria-labelledby="catalogue-filters-title" className="hidden lg:block">
             <div className="sticky top-2 flex max-h-[calc(100dvh-0.5rem-4.5rem-env(safe-area-inset-bottom))] flex-col pt-4 xl:max-h-[calc(100dvh-0.5rem)]">
               <h2 id="catalogue-filters-title" className="mb-4 shrink-0 font-display text-lg font-bold text-wax-ink">
                 {t("dashboard.filters_title")}
@@ -259,7 +262,7 @@ export function Dashboard() {
             </div>
           </aside>
 
-          <section aria-labelledby="catalogue-results-title" className={`pt-6 transition-opacity ${isUpdating ? "opacity-60" : ""}`}>
+          <section data-tour="catalogue-results" aria-labelledby="catalogue-results-title" className={`pt-6 transition-opacity ${isUpdating ? "opacity-60" : ""}`}>
             <h2 id="catalogue-results-title" className="sr-only">
               {totalText} {t("dashboard.collection_count")}
             </h2>

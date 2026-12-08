@@ -30,6 +30,7 @@
     "axios": "catalog:",
     "clsx": "catalog:",
     "dayjs": "catalog:",
+    "driver.js": "catalog:",
     "file-saver": "catalog:",
     "flag-icons": "catalog:",
     "framer-motion": "^12.38.0",

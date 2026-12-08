@@ -233,7 +233,7 @@ type TileContext = { countOf: (card: Card) => number; tagOf: (card: Card) => str
 
 function TileGrid({ cards, tiles }: { cards: Card[]; tiles: TileContext }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2 pt-1 sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]">
+    <div data-tour="card-tiles" className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2 pt-1 sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]">
       {cards.map((card) => (
         <QuickTile key={card.id} card={card} tag={tiles.tagOf(card)} count={tiles.countOf(card)} onChange={tiles.onChange} />
       ))}

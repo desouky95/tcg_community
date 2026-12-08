@@ -1,5 +1,6 @@
 import toast from "react-hot-toast";
 import {
+  Compass,
   Globe,
   LogIn,
   LogOut,
@@ -13,12 +14,13 @@ import {
   X,
 } from "lucide-react";
 import type { RefObject } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, Dialog, IconButton, ToggleGroup } from "@tcg/ui-web";
 import { useStore } from "../store/useStore";
 import { useTheme } from "./ThemeProvider";
 import { useAuth, useTcgSession } from "@tcg/react-query";
+import { resetOnboarding } from "./onboarding/useOnboardingTour";
 
 export default function UserDrawer({
   isOpen,
@@ -29,7 +31,8 @@ export default function UserDrawer({
   onClose: () => void;
   triggerRef?: RefObject<HTMLButtonElement | null>;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const user = useStore((state) => state.user);
   const { user: tcgUser, clearSession } = useTcgSession();
   const { theme, setTheme } = useTheme();
@@ -103,6 +106,18 @@ export default function UserDrawer({
               <Link to="/settings" onClick={onClose}>
                 <Settings aria-hidden="true" /> Account settings
               </Link>
+              <button
+                type="button"
+                className="flex min-h-control items-center gap-3 border-b border-wax-line text-start hover:text-wax-red focus-ring"
+                onClick={() => {
+                  resetOnboarding(user.id);
+                  onClose();
+                  // Routes remount per navigation, so the Desk picks the tour up again.
+                  navigate("/");
+                }}
+              >
+                <Compass aria-hidden="true" /> {t("onboarding.replay")}
+              </button>
               {tcgUser?.role !== "user" && (
                 <Link to="/admin" onClick={onClose}>
                   <ShieldCheck aria-hidden="true" /> Admin

@@ -25,7 +25,7 @@ export default function MobileNav() {
         );
         const active = location.pathname === to || location.pathname.startsWith(`${to}/`);
         return (
-          <Link key={to} to={to} aria-current={active ? "page" : undefined} className="focus-ring">
+          <Link key={to} to={to} data-tour={`nav:${to}`} aria-current={active ? "page" : undefined} className="focus-ring">
             <Icon aria-hidden="true" />
             <span>{t(label)}</span>
           </Link>
