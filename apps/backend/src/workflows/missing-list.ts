@@ -41,7 +41,7 @@ export const createMissingListWorkflow = createWorkflow("create-missing-list", f
     title: prepared.title, status: ProductStatus.DRAFT,
     metadata: { type: "missing_list", location_id: prepared.location_id, catalog_collection_id: prepared.collection_id ?? null, catalog_collection_name: prepared.collectionName ?? null },
     options: [{ title: "Card", values: prepared.cards.map((c, i) => c.id ?? String(i + 1)) }],
-    variants: prepared.cards.map((c, i) => ({ title: `${c.number} — ${c.name}`, options: { Card: c.id ?? String(i + 1) }, prices: [{ currency_code: "egp", amount: c.price }], manage_inventory: true, allow_backorder: false, metadata: { card_number: c.number, card_name: c.name, catalog_card_id: c.id ?? null, card_section: c.section ?? null, card_type: c.type ?? null, active: c.active, quantity: c.quantity, price: c.price } })),
+    variants: prepared.cards.map((c, i) => ({ title: `${c.number} — ${c.name}`, variant_rank: i, options: { Card: c.id ?? String(i + 1) }, prices: [{ currency_code: "egp", amount: c.price }], manage_inventory: true, allow_backorder: false, metadata: { card_number: c.number, card_name: c.name, catalog_card_id: c.id ?? null, card_section: c.section ?? null, card_type: c.type ?? null, active: c.active, quantity: c.quantity, price: c.price } })),
   }] }))
   const products = createProductsWorkflow.runAsStep({ input: productInput })
   const ids = transform({ products, prepared }, ({ products, prepared }) => ({ productId: products[0].id, locationId: prepared.location_id }))

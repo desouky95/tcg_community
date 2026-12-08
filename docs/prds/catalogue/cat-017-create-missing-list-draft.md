@@ -11,6 +11,7 @@ Administrators create draft products from an external card collection or CSV, th
 - The product manager exports a CSV containing each variant ID, card identity, section, type, price, quantity, and availability.
 - CSV headers are matched case-insensitively and in any order. The create CSV requires `number,name,price,quantity`; the update CSV requires `variant_id,card_number,card_name,price,quantity,active`. Both accept optional `section` and `type` columns, which may be empty and are never imported.
 - The create CSV template includes empty `section` and `type` columns. Lists created from a collection store each card's catalog section and type (rarity) in variant metadata (`card_section`, `card_type`) so the exported CSV includes them; CSV-created and older lists export them empty.
+- Variants keep the card order given at creation (the catalog API order for collection lists, file order for CSV lists) via `variant_rank`; the manage page and exported CSV list cards in that order. Lists created before this have rank 0 for every variant and keep database order.
 - Import accepts a complete CSV matching every product variant once; invalid or incomplete files do not change the draft.
 - Imported values are reviewed in the product manager and saved through the existing update route.
 - The update endpoint accepts request bodies up to 2 MB; larger bodies remain rejected.
