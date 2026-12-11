@@ -14,6 +14,7 @@ type Product = {
   metadata: { catalog_collection_name?: string | null } | null;
   variants: {
     id: string;
+    reserved: number;
     metadata: {
       card_number: string;
       card_name: string;
@@ -37,6 +38,7 @@ const toDraftCards = (product?: Product): DraftCard[] =>
     price: String(v.metadata.price),
     quantity: String(v.metadata.quantity),
     active: v.metadata.active,
+    reserved: v.reserved,
   })) ?? [];
 
 const isChanged = (card: DraftCard, previous?: DraftCard) =>

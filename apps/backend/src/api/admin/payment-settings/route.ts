@@ -1,57 +1,56 @@
-import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http";
+import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
 import { updateRegionsWorkflow } from "@medusajs/medusa/core-flows";
 import {
+  enabledRegionPaymentProviders,
   isEgyptEgpRegion,
+  paymentRegionFields,
   readPaymentSettings,
   type PaymentRegion,
 } from "../../../lib/offline-payment-settings";
 import type { UpdatePaymentSettings } from "./validators";
 
-export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
-  const { data } = await query.graph({
-    entity: "region",
-    fields: ["id", "name", "currency_code", "countries.iso_2", "metadata"],
-    pagination: { take: 100, skip: 0 },
-  });
+function adminPaymentSettings(region: PaymentRegion) {
+  const providers = enabledRegionPaymentProviders(region).map(({ id }) => id);
+  const fallback = region.metadata?.fallback_payment_provider;
+  return {
+    ...readPaymentSettings(region),
+    egypt_egp: isEgyptEgpRegion(region),
+    provider_ids: providers,
+    fallback_payment_provider: typeof fallback === "string" && providers.includes(fallback) ? fallback : "",
+  };
+}
 
-  return res.json({
-    regions: (data as PaymentRegion[])
-      .filter(isEgyptEgpRegion)
-      .map(readPaymentSettings),
-  });
+export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
+  const { data } = await query.graph({ entity: "region", fields: paymentRegionFields });
+  return res.json({ regions: data.map(adminPaymentSettings) });
 }
 
 export async function POST(
-  req: MedusaRequest<UpdatePaymentSettings>,
+  req: AuthenticatedMedusaRequest<UpdatePaymentSettings>,
   res: MedusaResponse,
 ) {
-  const { region_id, instapay_url, whatsapp_number } = req.validatedBody;
+  const { region_id, instapay_url, whatsapp_number, fallback_payment_provider } = req.validatedBody;
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
-  const { data } = await query.graph({
+  const { data: [region] } = await query.graph({
     entity: "region",
-    fields: ["id", "name", "currency_code", "countries.iso_2", "metadata"],
+    fields: paymentRegionFields,
     filters: { id: region_id },
   });
-  const region = data[0] as PaymentRegion | undefined;
-
-  if (!region || !isEgyptEgpRegion(region)) {
-    return res.status(404).json({ message: "Egypt / EGP region not found." });
+  if (!region) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Region not found.");
+  if (fallback_payment_provider && !adminPaymentSettings(region).provider_ids.includes(fallback_payment_provider)) {
+    throw new MedusaError(MedusaError.Types.INVALID_DATA, "Choose a fallback provider enabled in this region.");
   }
 
-  const { result } = await updateRegionsWorkflow(req.scope).run({
-    input: {
-      selector: { id: region.id },
-      update: {
-        metadata: {
-          ...(region.metadata ?? {}),
-          instapay_url,
-          instapay_whatsapp_number: whatsapp_number,
-        },
-      },
-    },
+  const metadata = {
+    ...region.metadata,
+    ...(isEgyptEgpRegion(region) && { instapay_url, instapay_whatsapp_number: whatsapp_number }),
+    ...(fallback_payment_provider !== undefined && { fallback_payment_provider: fallback_payment_provider || null }),
+  };
+  await updateRegionsWorkflow(req.scope).run({
+    input: { selector: { id: region.id }, update: { metadata } },
   });
 
-  return res.json({ region: readPaymentSettings(result[0] as PaymentRegion) });
+  return res.json({ region: adminPaymentSettings({ ...region, metadata }) });
 }

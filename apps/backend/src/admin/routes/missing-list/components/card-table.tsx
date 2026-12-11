@@ -53,11 +53,12 @@ function matches(card: DraftCard, f: Filters) {
   );
 }
 
-function buildColumns({ latest, editableIdentity, selectable, showGroup, defaultPrice }: {
+function buildColumns({ latest, editableIdentity, selectable, showGroup, showReserved, defaultPrice }: {
   latest: React.MutableRefObject<{ cards: DraftCard[]; onChange: (cards: DraftCard[]) => void }>;
   editableIdentity: boolean;
   selectable: boolean;
   showGroup: boolean;
+  showReserved: boolean;
   defaultPrice: string;
 }) {
   const update = (index: number, patch: Partial<DraftCard>) => {
@@ -148,6 +149,19 @@ function buildColumns({ latest, editableIdentity, selectable, showGroup, default
           className: "w-24",
         }),
     }),
+    ...(showReserved
+      ? [
+          helper.display({
+            id: "reserved",
+            header: "Reserved",
+            cell: ({ row }) => (
+              <Text size="small" className="tabular-nums" title="Held by placed orders not yet fulfilled">
+                {row.original.card.reserved ?? 0}
+              </Text>
+            ),
+          }),
+        ]
+      : []),
     helper.display({
       id: "available",
       header: "Available",
@@ -234,9 +248,10 @@ export function CardTable({
 
 
   const showGroup = sections.length > 0 || types.length > 0;
+  const showReserved = cards.some((c) => c.reserved !== undefined);
   const columns = useMemo(
-    () => buildColumns({ latest, editableIdentity, selectable, showGroup, defaultPrice }),
-    [editableIdentity, selectable, showGroup, defaultPrice],
+    () => buildColumns({ latest, editableIdentity, selectable, showGroup, showReserved, defaultPrice }),
+    [editableIdentity, selectable, showGroup, showReserved, defaultPrice],
   );
 
   const table = useDataTable({
@@ -283,6 +298,7 @@ export function CardTable({
       </DataTable>
       <Text size="small" className="text-ui-fg-muted">
         Available cards are stocked in the store at their quantity; other cards stay at 0.
+        {showReserved && " Reserved units belong to placed orders not yet fulfilled; the store sells quantity minus reserved."}
       </Text>
     </div>
   );

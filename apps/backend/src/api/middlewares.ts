@@ -1,5 +1,6 @@
 import multer from "multer";
 import { authorizeCheckout } from "./checkout-authorization";
+import { validateCartPaymentSession } from "./cart-payment-session";
 import { limitPromoAttempts, rejectPromoCodes, requireStorefront } from "./promo-code-guard";
 import { PostPromoCodeSchema } from "./store/carts/[id]/promo-code/validators";
 import {
@@ -21,6 +22,7 @@ import {
 import {
   GetPaymentInstructionsSchema,
   UpdatePaymentSettingsSchema,
+  UpdatePaymentBlocklistSchema,
 } from "./admin/payment-settings/validators";
 import { PostProductAttributesSchema } from "./admin/products/[id]/attributes/validators";
 import {
@@ -35,6 +37,11 @@ export default defineMiddlewares({
       matcher: "/store/carts/:id/complete",
       method: "POST",
       middlewares: [authorizeCheckout],
+    },
+    {
+      matcher: "/store/payment-collections/:id/payment-sessions",
+      method: "POST",
+      middlewares: [validateCartPaymentSession],
     },
     {
       matcher: "/store/carts/:id/promo-code",
@@ -72,6 +79,14 @@ export default defineMiddlewares({
       middlewares: [
         authenticate("user", ["session", "bearer", "api-key"]),
         validateAndTransformBody(UpdatePaymentSettingsSchema),
+      ],
+    },
+    {
+      matcher: "/admin/payment-settings/blocklist",
+      method: "POST",
+      middlewares: [
+        authenticate("user", ["session", "bearer", "api-key"]),
+        validateAndTransformBody(UpdatePaymentBlocklistSchema),
       ],
     },
     {

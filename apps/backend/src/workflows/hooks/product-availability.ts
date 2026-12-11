@@ -1,5 +1,5 @@
 import type { MedusaContainer } from "@medusajs/framework/types";
-import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
+import { ContainerRegistrationKeys, MedusaError, PaymentSessionStatus } from "@medusajs/framework/utils";
 import {
   addToCartWorkflow,
   completeCartWorkflow,
@@ -7,6 +7,7 @@ import {
   transferCartCustomerWorkflow,
   updateLineItemInCartWorkflow,
 } from "@medusajs/medusa/core-flows";
+import { assertCartPaymentProviders, getCartPaymentOptions } from "../../lib/cart-payment-providers";
 import { guestCheckoutProofKey, hasGuestCheckoutProof } from "../../lib/guest-checkout-proof";
 
 async function validateAvailability(
@@ -58,4 +59,19 @@ completeCartWorkflow.hooks.validate(async ({ cart }, { container }) => {
   }
   // Read current product types: a product may have changed since it was added.
   await validateAvailability(cart.items ?? [], container);
+
+  if (cart.completed_at) return;
+  const { payment_providers } = await getCartPaymentOptions(cart.id, container);
+  // Match the sessions Medusa considers for authorization.
+  const processable = new Set<string>([
+    PaymentSessionStatus.PENDING,
+    PaymentSessionStatus.REQUIRES_MORE,
+    PaymentSessionStatus.AUTHORIZED,
+    PaymentSessionStatus.CAPTURED,
+    PaymentSessionStatus.PENDING_AUTHORIZATION,
+  ]);
+  const providerIds = (cart.payment_collection?.payment_sessions ?? [])
+    .filter(({ status }: { status: string }) => processable.has(status))
+    .map(({ provider_id }: { provider_id: string }) => provider_id);
+  assertCartPaymentProviders(payment_providers, providerIds);
 });

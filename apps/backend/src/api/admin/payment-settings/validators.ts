@@ -21,6 +21,7 @@ export const UpdatePaymentSettingsSchema = z
     region_id: z.string().trim().min(1).max(255),
     instapay_url: httpsUrl,
     whatsapp_number: whatsappNumber,
+    fallback_payment_provider: z.string().trim().max(255).optional(),
   })
   .superRefine(({ instapay_url, whatsapp_number }, context) => {
     if (Boolean(instapay_url) !== Boolean(whatsapp_number)) {
@@ -32,6 +33,15 @@ export const UpdatePaymentSettingsSchema = z
   });
 
 export type UpdatePaymentSettings = z.infer<typeof UpdatePaymentSettingsSchema>;
+
+export const UpdatePaymentBlocklistSchema = z.strictObject({
+  region_id: z.string().trim().min(1).max(255),
+  product_id: z.string().trim().min(1).max(255),
+  provider_id: z.string().trim().min(1).max(255),
+  blocked: z.boolean(),
+});
+
+export type UpdatePaymentBlocklist = z.infer<typeof UpdatePaymentBlocklistSchema>;
 
 export const GetPaymentInstructionsSchema = z.strictObject({
   region_id: z.string().trim().min(1).max(255),

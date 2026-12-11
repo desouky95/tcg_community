@@ -1,4 +1,4 @@
-export type DraftCard = { key: string; id?: string; number: string; name: string; price: string; quantity: string; active: boolean; section?: string; type?: string; include?: boolean }
+export type DraftCard = { key: string; id?: string; number: string; name: string; price: string; quantity: string; active: boolean; section?: string; type?: string; include?: boolean; reserved?: number }
 
 // Maps header names (case-insensitive, any order) to column indexes; optional columns may be absent.
 function columns(header: string[] | undefined, required: string[], optional: string[]) {

@@ -428,17 +428,21 @@ export function useCheckout() {
           setCart(result.cart);
           setProviders(result.providers);
           setInstapay(result.instapay);
-          if (confirmedShipping.current !== getValues("shippingId"))
+          if (confirmedShipping.current !== getValues("shippingId") ||
+            !result.providers.some(({ id }) => id === getValues("providerId")))
             setValue("providerId", "");
           confirmedShipping.current = getValues("shippingId");
           advanceTo(2);
         }
       } else if (step === 2) {
         const result = await selectPayment(getValues("providerId"));
-        if (result.kind === "error") setError(result.message);
+        if (result.kind === "payment-unavailable") {
+          setError(result.message);
+          advanceTo(1);
+        } else if (result.kind === "error") setError(result.message);
         else {
           setCart(result.cart);
-          if (result.instapay) setInstapay(result.instapay);
+          setInstapay(result.instapay);
           advanceTo(3);
         }
       } else if (cart?.total != null && cart.currency_code) {
@@ -462,6 +466,7 @@ export function useCheckout() {
           );
         } else {
           setError(result.message);
+          if (result.kind === "payment-unavailable") advanceTo(1);
           if (result.kind === "uncertain") setUncertain(true);
         }
       }

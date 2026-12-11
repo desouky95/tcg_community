@@ -8,21 +8,22 @@ import { getStorefrontUserId } from "../clients/adonis.server";
 import { retrieveCartWithCustomer } from "./cart-customer.server";
 
 const COOKIE = "next_pull_cart";
-const MANUAL = "pp_system_default";
-const INSTAPAY = "pp_instapay_offline";
-const COD = "pp_cod_offline";
+const NO_PAYMENT_METHOD = "No payment method is available for these items";
+const PAYMENT_UNAVAILABLE =
+  "The selected payment method is no longer available for these items. Choose another payment method.";
 
-type InstapaySettings = { instapay_url: string; whatsapp_number: string };
+function cartPaymentOptions(id: string) {
+  return sdk.client.fetch<{
+    payment_providers: HttpTypes.StorePaymentProvider[];
+    instapay: { instapay_url: string; whatsapp_number: string } | null;
+  }>(`/store/carts/${encodeURIComponent(id)}/payment-providers`, { cache: "no-store" });
+}
 
-async function instapaySettings(regionId: string) {
-  try {
-    const result = await sdk.client.fetch<{ instapay: InstapaySettings | null }>(
-      `/store/payment-instructions?region_id=${encodeURIComponent(regionId)}`,
-    );
-    return result.instapay;
-  } catch {
-    return null;
-  }
+function paymentUnavailable(error: unknown) {
+  return error instanceof Error &&
+    (error.message === NO_PAYMENT_METHOD || error.message === PAYMENT_UNAVAILABLE)
+    ? { kind: "payment-unavailable" as const, message: error.message }
+    : null;
 }
 
 async function cartId() {
@@ -79,14 +80,8 @@ export async function getInstapayHandoff() {
     return null;
 
   try {
-    const [settings, { payment_providers }] = await Promise.all([
-      instapaySettings(cart.region_id),
-      sdk.store.payment.listPaymentProviders({ region_id: cart.region_id }),
-    ]);
-    if (!settings || !payment_providers.some(({ id }) => id === INSTAPAY))
-      return null;
-
-    return { total: cart.total, ...settings };
+    const { instapay } = await cartPaymentOptions(cart.id);
+    return instapay ? { total: cart.total, ...instapay } : null;
   } catch {
     return null;
   }
@@ -257,31 +252,12 @@ export async function selectShipping(optionId: string) {
       option_id: optionId,
     });
     if (!cart.region_id) throw new Error("Missing region");
-    const { payment_providers } = await sdk.store.payment.listPaymentProviders({
-      region_id: cart.region_id,
-    });
-    const eligibleForOffline =
-      cart.currency_code === "egp" &&
-      cart.shipping_address?.country_code?.toLowerCase() === "eg";
-    const regionProviders = payment_providers.filter(
-      (provider) => provider.id === MANUAL,
-    );
-    const settings = eligibleForOffline
-      ? await instapaySettings(cart.region_id)
-      : null;
-    if (eligibleForOffline) {
-      regionProviders.push(
-        ...payment_providers.filter(
-          (provider) =>
-            provider.id === COD || (provider.id === INSTAPAY && settings),
-        ),
-      );
-    }
+    const { payment_providers: providers, instapay } = await cartPaymentOptions(id);
     return {
       kind: "ready" as const,
       cart,
-      providers: regionProviders,
-      instapay: settings,
+      providers,
+      instapay,
     };
   } catch {
     return {
@@ -293,7 +269,7 @@ export async function selectShipping(optionId: string) {
 
 export async function selectPayment(providerId: string) {
   const id = await cartId();
-  if (!id || ![MANUAL, INSTAPAY, COD].includes(providerId))
+  if (!id || typeof providerId !== "string" || !providerId)
     return {
       kind: "error" as const,
       message: "Choose an available payment method.",
@@ -301,21 +277,9 @@ export async function selectPayment(providerId: string) {
   try {
     const { cart } = await sdk.store.cart.retrieve(id);
     if (!cart.region_id) throw new Error("Missing region");
-    const isOffline = providerId === INSTAPAY || providerId === COD;
-    const isEgyptEgp =
-      cart.currency_code === "egp" &&
-      cart.shipping_address?.country_code?.toLowerCase() === "eg";
-    const settings = providerId === INSTAPAY
-      ? await instapaySettings(cart.region_id)
-      : null;
-    if (isOffline && !isEgyptEgp) throw new Error("Unavailable provider");
-    if (providerId === INSTAPAY && !settings)
-      throw new Error("InstaPay settings unavailable");
-    const { payment_providers } = await sdk.store.payment.listPaymentProviders({
-      region_id: cart.region_id,
-    });
-    if (!payment_providers.some((provider) => provider.id === providerId))
-      throw new Error("Unavailable provider");
+    const { payment_providers: providers, instapay } = await cartPaymentOptions(id);
+    if (!providers.some(({ id }) => id === providerId))
+      return { kind: "payment-unavailable" as const, message: providers.length ? PAYMENT_UNAVAILABLE : NO_PAYMENT_METHOD };
     await sdk.store.payment.initiatePaymentSession(cart, {
       provider_id: providerId,
     });
@@ -323,10 +287,10 @@ export async function selectPayment(providerId: string) {
     return {
       kind: "ready" as const,
       cart: updated.cart,
-      instapay: settings,
+      instapay,
     };
-  } catch {
-    return {
+  } catch (error) {
+    return paymentUnavailable(error) ?? {
       kind: "error" as const,
       message: "We couldn’t prepare payment. Please try again.",
     };
@@ -388,7 +352,9 @@ export async function placeOrder(
       };
     (await cookies()).delete(COOKIE);
     return { kind: "order" as const, displayId: result.order.display_id };
-  } catch(error) {
+  } catch (error) {
+    const unavailable = paymentUnavailable(error);
+    if (unavailable) return unavailable;
     console.log({error})
     return {
       kind: "uncertain" as const,

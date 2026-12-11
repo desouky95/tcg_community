@@ -2,15 +2,29 @@ export type PaymentRegion = {
   id: string;
   name: string;
   currency_code: string;
-  countries?: { iso_2?: string | null }[] | null;
+  countries?: ({ iso_2?: string | null } | null)[] | null;
   metadata?: Record<string, unknown> | null;
+  payment_providers?: (PaymentProvider | null)[] | null;
 };
+
+type PaymentProvider = { id: string; is_enabled: boolean };
+
+export function enabledRegionPaymentProviders(region: Pick<PaymentRegion, "payment_providers">) {
+  return (region.payment_providers ?? []).filter(
+    (provider): provider is PaymentProvider => provider?.is_enabled === true,
+  );
+}
+
+export const paymentRegionFields = [
+  "id", "name", "currency_code", "countries.iso_2", "metadata",
+  "payment_providers.id", "payment_providers.is_enabled",
+];
 
 export function isEgyptEgpRegion(region: PaymentRegion) {
   return (
     region.currency_code.toLowerCase() === "egp" &&
     region.countries?.length === 1 &&
-    region.countries[0].iso_2?.toLowerCase() === "eg"
+    region.countries[0]?.iso_2?.toLowerCase() === "eg"
   );
 }
 

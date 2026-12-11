@@ -14,6 +14,7 @@ Administrators create draft products from an external card collection or CSV, th
 - Variants keep the card order given at creation (the catalog API order for collection lists, file order for CSV lists) via `variant_rank`; the manage page and exported CSV list cards in that order. Lists created before this have rank 0 for every variant and keep database order.
 - After a collection is loaded on the create-from-collection page, administrators pick which cards become variants with an Include checkbox per card (plus "Include shown" / "Exclude shown" for the current search and view, and an "Included" view). Only included cards are sent; excluded cards are not validated. At least one card must be included.
 - The same page exports a collection CSV `catalog_card_id,card_number,card_name,section,type,include,price,quantity,active` and imports it back before the product exists. Import requires `catalog_card_id,price,quantity,active`; `include` (default true), identity, section, and type columns are optional, and identity/section/type are never imported. Rows must reference cards of the loaded collection once; cards missing from the file are excluded. The created product stays linked to the AdonisJS collection and cards through `catalog_collection_id` and `catalog_card_id` metadata.
+- The Manage cards page shows a read-only Reserved column per card: units held by placed orders not yet fulfilled (the location level's `reserved_quantity`). The storefront sells quantity minus reserved.
 - The admin order page shows a "Missing-list cards" widget listing each missing-list line item's card number and name (from the variant's `card_number`/`card_name` metadata), list, and quantity, because the built-in summary shows only the catalog-ID option value. Orders without such items show no widget.
 - Import accepts a complete CSV matching every product variant once; invalid or incomplete files do not change the draft.
 - Imported values are reviewed in the product manager and saved through the existing update route.
@@ -35,6 +36,7 @@ Administrators create draft products from an external card collection or CSV, th
 - Existing authentication and card validation remain in place.
 - Exported CSV can be re-imported without edits; duplicate, unknown, missing, or malformed variant rows are rejected.
 - Imported quantity, price, and availability changes persist after save.
+- After an order with a missing-list card is placed and before it is fulfilled, the Manage cards page shows that card's Reserved count increased while its quantity is unchanged.
 - An order with missing-list cards shows their number, name, list, and quantity in the widget; other orders do not show it.
 - A downloaded collection CSV re-imports unchanged; setting `include` to false or deleting rows leaves those cards out of the created product; unknown or duplicate card IDs and non-boolean `include`/`active` values are rejected.
 

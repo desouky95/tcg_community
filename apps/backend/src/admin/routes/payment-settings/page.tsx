@@ -4,18 +4,25 @@ import {
   Container,
   Heading,
   Input,
+  Select,
   Text,
   toast,
 } from "@medusajs/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { sdk } from "../../lib/client";
+import { ProductBlocklist } from "./product-blocklist";
+
+const NO_FALLBACK = "none";
 
 type RegionSettings = {
   region_id: string;
   region_name: string;
   instapay_url: string;
   whatsapp_number: string;
+  egypt_egp: boolean;
+  provider_ids: string[];
+  fallback_payment_provider: string;
 };
 
 const PaymentSettingsPage = () => {
@@ -36,6 +43,7 @@ const PaymentSettingsPage = () => {
           region_id: settings.region_id,
           instapay_url: settings.instapay_url,
           whatsapp_number: settings.whatsapp_number,
+          fallback_payment_provider: settings.fallback_payment_provider,
         },
       }),
     onSuccess: async () => {
@@ -50,7 +58,7 @@ const PaymentSettingsPage = () => {
       <div className="px-6 py-4">
         <Heading level="h1">Payment settings</Heading>
         <Text className="mt-2 text-ui-fg-subtle">
-          Configure InstaPay details for Egypt / EGP checkout. InstaPay stays hidden until both fields are valid. Enable pp_instapay_offline and pp_cod_offline only in the Egypt / EGP region’s payment providers.
+          Set a fallback for each region and manage product payment blocks. InstaPay requires a valid payment link and WhatsApp number for Egypt / EGP checkout.
         </Text>
       </div>
       {isLoading ? (
@@ -63,39 +71,62 @@ const PaymentSettingsPage = () => {
           return (
             <section key={region.region_id} className="grid gap-4 px-6 py-5">
               <Heading level="h2">{region.region_name}</Heading>
-              <label className="grid gap-1" htmlFor={`instapay-url-${region.region_id}`}>
-                <Text>InstaPay payment link</Text>
-                <Input
-                  id={`instapay-url-${region.region_id}`}
-                  type="url"
-                  placeholder="https://…"
-                  value={draft.instapay_url}
-                  onChange={(event) => setDrafts((current) => ({ ...current, [region.region_id]: { ...draft, instapay_url: event.target.value } }))}
-                />
-              </label>
-              <label className="grid gap-1" htmlFor={`whatsapp-${region.region_id}`}>
-                <Text>WhatsApp number (international format)</Text>
-                <Input
-                  id={`whatsapp-${region.region_id}`}
-                  type="tel"
-                  placeholder="+201234567890"
-                  value={draft.whatsapp_number}
-                  onChange={(event) => setDrafts((current) => ({ ...current, [region.region_id]: { ...draft, whatsapp_number: event.target.value } }))}
-                />
-              </label>
+              {region.egypt_egp && (
+                <>
+                  <label className="grid gap-1" htmlFor={`instapay-url-${region.region_id}`}>
+                    <Text>InstaPay payment link</Text>
+                    <Input
+                      id={`instapay-url-${region.region_id}`}
+                      type="url"
+                      placeholder="https://…"
+                      value={draft.instapay_url}
+                      onChange={(event) => setDrafts((current) => ({ ...current, [region.region_id]: { ...draft, instapay_url: event.target.value } }))}
+                    />
+                  </label>
+                  <label className="grid gap-1" htmlFor={`whatsapp-${region.region_id}`}>
+                    <Text>WhatsApp number (international format)</Text>
+                    <Input
+                      id={`whatsapp-${region.region_id}`}
+                      type="tel"
+                      placeholder="+201234567890"
+                      value={draft.whatsapp_number}
+                      onChange={(event) => setDrafts((current) => ({ ...current, [region.region_id]: { ...draft, whatsapp_number: event.target.value } }))}
+                    />
+                  </label>
+                </>
+              )}
+              <div className="grid gap-1">
+                <Text>Fallback payment provider</Text>
+                <Select
+                  value={draft.fallback_payment_provider || NO_FALLBACK}
+                  onValueChange={(value) => setDrafts((current) => ({
+                    ...current,
+                    [region.region_id]: { ...draft, fallback_payment_provider: value === NO_FALLBACK ? "" : value },
+                  }))}
+                >
+                  <Select.Trigger aria-label={`Fallback payment provider for ${region.region_name}`}>
+                    <Select.Value />
+                  </Select.Trigger>
+                  <Select.Content>
+                    <Select.Item value={NO_FALLBACK}>No fallback</Select.Item>
+                    {region.provider_ids.map((id) => <Select.Item key={id} value={id}>{id}</Select.Item>)}
+                  </Select.Content>
+                </Select>
+              </div>
               <div>
                 <Button
-                  disabled={save.isPending || Boolean(draft.instapay_url) !== Boolean(draft.whatsapp_number)}
+                  disabled={save.isPending || (region.egypt_egp && Boolean(draft.instapay_url) !== Boolean(draft.whatsapp_number))}
                   onClick={() => save.mutate(draft)}
                 >
                   Save settings
                 </Button>
               </div>
+              <ProductBlocklist regionId={region.region_id} providers={region.provider_ids} />
             </section>
           );
         })
       ) : (
-        <Text className="px-6 py-4">No region configured for Egypt / EGP.</Text>
+        <Text className="px-6 py-4">No regions configured.</Text>
       )}
     </Container>
   );

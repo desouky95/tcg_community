@@ -290,7 +290,7 @@ export function Checkout() {
         legend="Choose an available payment method."
         options={paymentOptions}
         error={errors.providerId?.message}
-        empty="No supported payment methods are currently available. Please try again later or contact support."
+        empty="No payment method is available for these items"
       />
       {!promoCode && (
         <p className="mt-4 text-sm">
