@@ -1,5 +1,8 @@
 export function safeHref(value: string) {
-  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  if (value.startsWith("/")) {
+    if (value.startsWith("//") || value.includes("\\") || /[\t\r\n]/.test(value)) return undefined;
+    return value;
+  }
   try {
     const url = new URL(value);
     return ["https:", "http:", "mailto:"].includes(url.protocol) ? url.href : undefined;

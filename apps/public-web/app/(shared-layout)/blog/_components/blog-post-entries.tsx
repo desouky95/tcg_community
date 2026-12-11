@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { blogPath } from "#lib/cms/blog-path";
 import type { BlogPostSummary } from "#lib/cms/editorial.server";
 import { safeImage } from "../../../../src/components/editorial/safe-url";
 
@@ -8,7 +9,7 @@ function copy(post: BlogPostSummary, isArabic: boolean) {
   return {
     title: isArabic ? post.titleAr : post.titleEn,
     excerpt: (isArabic ? post.excerptAr : post.excerptEn) || (isArabic ? post.excerptEn : post.excerptAr),
-    href: `/blog/${encodeURIComponent(post.slug)}`,
+    href: blogPath(post.slug, isArabic ? "ar" : "en"),
     cover: post.cover?.url ? safeImage(post.cover.url) : undefined,
   };
 }
@@ -60,9 +61,9 @@ export function PostRow({ post, isArabic, date }: EntryProps) {
         <span aria-hidden="true" className="hidden sm:block" />
       )}
       <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-2 sm:col-start-2">
-        <h3 className="font-display text-xl leading-snug font-semibold tracking-tight text-balance wrap-anywhere sm:text-2xl">
+        <h2 className="font-display text-xl leading-snug font-semibold tracking-tight text-balance wrap-anywhere sm:text-2xl">
           <Link href={href} className={titleLink}>{title}</Link>
-        </h3>
+        </h2>
         {excerpt && <p className="line-clamp-2 max-w-[60ch] leading-relaxed text-muted-foreground">{excerpt}</p>}
       </div>
       <time

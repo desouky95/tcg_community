@@ -72,6 +72,7 @@
   - [AUTH-015: Deactivate account](identity/auth-015-deactivate-account.md)
   - [AUTH-016: Export personal data](identity/auth-016-export-personal-data.md)
   - [AUTH-017: Delete or anonymize personal data](identity/auth-017-delete-personal-data.md)
+  - [AUTH-018: Manage member access](identity/auth-018-manage-member-access.md)
 - **notifications**
   - [NTF-001: List notifications](notifications/ntf-001-list-notifications.md)
   - [NTF-002: Mark notification read](notifications/ntf-002-mark-notification-read.md)
@@ -90,6 +91,7 @@
   - [PLAT-005: Verify database setup](platform/plat-005-verify-database-setup.md)
   - [PLAT-006: Configure swap operations](platform/plat-006-configure-swap-operations.md)
   - [PLAT-008: Maintain Medusa admin session](platform/plat-008-maintain-medusa-admin-session.md)
+  - [PLAT-011: View Collector Disk admin overview](platform/plat-011-view-collector-admin-overview.md)
 - **reviews**
   - [REV-001: View collector reviews](reviews/rev-001-view-collector-reviews.md)
   - [REV-002: Check review eligibility](reviews/rev-002-check-review-eligibility.md)

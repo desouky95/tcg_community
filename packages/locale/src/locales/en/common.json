@@ -109,6 +109,28 @@
   },
   "admin": {
     "scraper": {
+      "title": "Scraper jobs",
+      "job_details": "Job details",
+      "job_collection": "Job / collection",
+      "source": "Source",
+      "year": "Year",
+      "scraped_at": "Scraped at",
+      "open_source": "Open source",
+      "show_job": "Show collections for {{name}}",
+      "hide_job": "Hide collections for {{name}}",
+      "new_job": "New scraper job",
+      "source_description": "Enter up to 20 collection URLs to scrape.",
+      "source_url": "Source URL {{index}}",
+      "invalid_url": "Enter a full URL starting with https:// or http://.",
+      "remove_source": "Remove source URL {{index}}",
+      "add_source": "Add another URL",
+      "queue_job": "Queue job",
+      "queued": "Scraper job queued.",
+      "queue_error": "Could not queue the job. Check the source URLs and try again.",
+      "discard_title": "Discard this job?",
+      "discard_description": "The URLs you entered will be cleared.",
+      "keep_editing": "Keep editing",
+      "discard": "Discard URLs",
       "complete_preview": "{{count}} cards in the preview. Omitted base cards can be archived.",
       "partial_preview": "{{count}} cards in the partial preview. Omitted cards will be kept.",
       "updated": "Updated",
@@ -145,6 +167,7 @@
       "toggle_theme": "Toggle color theme"
     },
     "dashboard": {
+      "count_unavailable": "Count unavailable",
       "title": "Community operations",
       "subtitle": "Keep member access, published checklists, and the catalogue structure accurate from one workspace.",
       "management_areas": "Management areas",
@@ -154,6 +177,16 @@
       "restricted": "{{count}} restricted",
       "published": "Published sets",
       "parent_categories": "Parent categories"
+    },
+    "scraper_history": {
+      "date": "Date",
+      "queued": "Queued",
+      "running": "Scraping",
+      "failed": "Job failed",
+      "empty_title": "No scraper jobs yet",
+      "empty_description": "Completed scraper jobs will appear here.",
+      "error_title": "Scraper history unavailable",
+      "error_description": "Refresh the page to try again."
     },
     "users": {
       "title": "Member Directory",

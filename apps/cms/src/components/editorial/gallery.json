@@ -1,0 +1,26 @@
+{
+  "collectionName": "components_editorial_gallery",
+  "info": {
+    "displayName": "Gallery"
+  },
+  "options": {},
+  "attributes": {
+    "headingEn": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "headingAr": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "items": {
+      "type": "component",
+      "component": "editorial.gallery-image",
+      "repeatable": true,
+      "required": true,
+      "min": 1
+    }
+  }
+}

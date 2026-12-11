@@ -1,17 +1,19 @@
 import scrapersConfig from '#config/scrapers'
 import Checklist from '#models/checklist'
+import ScrapeArtifact from '#models/scrape_artifact'
+import ScrapeJob from '#models/scrape_job'
 import { ChecklistUpdateError } from '#services/checklist_card_updates'
 import { applyScrapedCards, scrapeIsComplete } from '#services/scrapers/scrape_card_updates'
 import { ChecklistService } from '#services/checklist_service'
 import {
   collectionKey,
   scrapeJobId,
+  type ScrapeArtifactData,
   type ScrapeJobResult,
   type ScrapeJobSnapshot,
   type ScraperCollectionConfig,
   type CollectionKey,
   type ScrapedCollection,
-  type ScrapeOutcome,
 } from '#services/scrapers/contracts'
 import LastStickerScraper, { lastStickerUrl } from '#services/scrapers/laststicker_scraper'
 import app from '@adonisjs/core/services/app'
@@ -25,15 +27,9 @@ import { join } from 'node:path'
 
 export class UnknownScraperCollectionError extends Error {}
 
-type ScrapeArtifact = Partial<ScrapedCollection> & {
-  requestedUrl: string
-  outcome: ScrapeOutcome
-  reason?: string
-  checklistId?: number
-  checklistVersion?: number
-  checklistType?: Checklist['type']
-}
 const previewLifetime = 24 * 60 * 60 * 1000
+const jobHeartbeatInterval = 30_000
+const jobHeartbeatLifetime = 120_000
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown scraper failure'
@@ -55,50 +51,88 @@ class ScrapeJobRunner {
   }
 
   async listScrappedJobs() {
-    const relativeDirectory = join(scrapersConfig.outputDirectory)
-    const directory = app.tmpPath(relativeDirectory)
-
-    const jobs = await readdir(directory, { withFileTypes: true }).catch((error: unknown) => {
-      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return []
-      throw error
-    })
-    const approvals = jobs.length
-      ? await db
-          .from('checklist_scrape_approvals')
-          .select('id', 'checklist_id')
-          .where((query) => {
-            for (const job of jobs) query.orWhereLike('id', `${job.name}:%`)
-          })
-      : []
-    const approved = new Map(approvals.map((item) => [item.id, item.checklist_id]))
-    const jobsWithCollections = []
-    for (const job of jobs) {
+    const directory = app.tmpPath(scrapersConfig.outputDirectory)
+    // A terminal job is published after its artifacts, so read job state first.
+    const snapshots = await ScrapeJob.all()
+    const staleBefore = Date.now() - jobHeartbeatLifetime
+    const [shared, localJobs] = await Promise.all([
+      ScrapeArtifact.query().select('id', db.raw("artifact - 'cards' as artifact")),
+      readdir(directory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return []
+        throw error
+      }),
+    ])
+    const artifacts = new Map(shared.map(({ id, artifact }) => [id, artifact]))
+    for (const job of localJobs) {
       if (!job.isDirectory()) continue
-      const collections = []
       for await (const collection of glob(join(directory, job.name, '*.json'), {
         withFileTypes: true,
       })) {
-        const content = JSON.parse(
+        const id = `${job.name}:${collection.name.slice(0, -5)}`
+        if (artifacts.has(id)) continue
+        const { cards, ...content } = JSON.parse(
           await readFile(join(directory, job.name, collection.name), 'utf-8')
-        )
-        delete content.cards
-        const applied = approved.get(`${job.name}:${collection.name.slice(0, -5)}`)
-        if (applied) {
-          content.outcome =
-            content.advertisedCardCount === content.checklistCardCount && content.skippedRows === 0
-              ? 'updated'
-              : 'partial'
-          content.checklistId = applied
-          delete content.reason
-        }
-        collections.push({
-          name: collection.name,
-          content,
-        })
+        ) as ScrapeArtifactData
+        artifacts.set(id, content)
       }
-      jobsWithCollections.push({ job, collections })
     }
-    return jobsWithCollections
+    const approvals = artifacts.size
+      ? await db.from('checklist_scrape_approvals').select('id', 'checklist_id')
+      : []
+    const approved = new Map(approvals.map((item) => [item.id, item.checklist_id]))
+    const jobs = new Map<string, { name: string; content: ScrapeArtifactData }[]>()
+    for (const [id, content] of artifacts) {
+      const separator = id.indexOf(':')
+      const job = id.slice(0, separator)
+      const key = id.slice(separator + 1)
+      const applied = approved.get(id)
+      if (applied) {
+        content.outcome =
+          content.advertisedCardCount === content.checklistCardCount && content.skippedRows === 0
+            ? 'updated'
+            : 'partial'
+        content.checklistId = applied
+        delete content.reason
+      }
+      const collection = { name: `${key}.json`, content }
+      const collections = jobs.get(job)
+      if (collections) collections.push(collection)
+      else jobs.set(job, [collection])
+    }
+    const history = snapshots.map((snapshot) => {
+      const collections = jobs.get(snapshot.id) ?? []
+      jobs.delete(snapshot.id)
+      const pending = snapshot.status === 'queued' || snapshot.status === 'running'
+      return {
+        job: {
+          name: snapshot.id,
+          parentPath: directory,
+          createdAt: snapshot.createdAt.toUTC().toISO(),
+          status:
+            pending && snapshot.updatedAt.toMillis() < staleBefore
+              ? ('failed' as const)
+              : snapshot.status,
+        },
+        collections,
+      }
+    })
+    for (const [name, collections] of jobs) {
+      const [firstScrapedAt] = collections.flatMap(({ content }) => content.scrapedAt ?? []).sort()
+      history.push({
+        job: {
+          name,
+          parentPath: directory,
+          createdAt: firstScrapedAt ?? null,
+          status: 'completed',
+        },
+        collections,
+      })
+    }
+    return history.sort(
+      (a, b) =>
+        (b.job.createdAt ?? '').localeCompare(a.job.createdAt ?? '') ||
+        a.job.name.localeCompare(b.job.name)
+    )
   }
 
   listJobs() {
@@ -110,10 +144,10 @@ class ScrapeJobRunner {
     return jobs
   }
 
-  enqueue(
+  async enqueue(
     requestedCollections?: readonly string[],
     requestedUrls?: readonly string[]
-  ): ScrapeJobSnapshot {
+  ): Promise<ScrapeJobSnapshot> {
     const collections = requestedUrls?.length
       ? requestedUrls.map((url) => {
           let canonical: string
@@ -136,10 +170,11 @@ class ScrapeJobRunner {
       : this.#resolveCollections(requestedCollections)
     const unique = [...new Map(collections.map((config) => [config.key, config])).values()]
     const id = scrapeJobId(randomUUID())
+    const record = await ScrapeJob.create({ id, status: 'queued' })
     const job = {
       id,
       collections: unique.map(({ key }) => key),
-      createdAt: new Date().toISOString(),
+      createdAt: record.createdAt.toJSDate().toISOString(),
       status: 'queued',
     } as const satisfies ScrapeJobSnapshot
 
@@ -175,14 +210,27 @@ class ScrapeJobRunner {
   async #drain(): Promise<void> {
     if (this.#draining) return
     this.#draining = true
+    let runningId: string | undefined
+    const heartbeat = setInterval(() => {
+      const ids = runningId ? [runningId, ...this.#pending] : this.#pending
+      if (!ids.length) return
+      void ScrapeJob.query()
+        .whereIn('id', ids)
+        .whereIn('status', ['queued', 'running'])
+        .update({ updated_at: new Date() })
+        .catch((error: unknown) =>
+          logger.error({ err: error }, 'Could not refresh scrape job heartbeat')
+        )
+    }, jobHeartbeatInterval)
+    heartbeat.unref()
 
     try {
       while (this.#pending.length > 0) {
-        const id = this.#pending.shift()
-        if (!id) continue
-        await this.#run(id)
+        runningId = this.#pending.shift()!
+        await this.#run(runningId)
       }
     } finally {
+      clearInterval(heartbeat)
       this.#draining = false
     }
   }
@@ -192,16 +240,16 @@ class ScrapeJobRunner {
     if (!queued || queued.status !== 'queued') return
 
     const startedAt = new Date().toISOString()
-    this.#jobs.set(id, { ...queued, status: 'running', startedAt })
     const results: ScrapeJobResult[] = []
 
     try {
+      await this.#setJobStatus({ ...queued, status: 'running', startedAt })
       for (const key of queued.collections) {
         const config = this.#jobCollections.get(id)?.find((item) => item.key === key)
         if (!config) throw new UnknownScraperCollectionError(`Missing scraper config: ${key}`)
         await this.#respectRequestInterval(config.request.minIntervalMs)
 
-        let artifact: ScrapeArtifact = { requestedUrl: config.url, outcome: 'rejected' }
+        let artifact: ScrapeArtifactData = { requestedUrl: config.url, outcome: 'rejected' }
         try {
           const collection = await this.#scrape(config)
           artifact = { ...artifact, ...collection, checklistType: config.type }
@@ -212,7 +260,7 @@ class ScrapeJobRunner {
         results.push(await this.#writeArtifact(id, key, artifact))
       }
 
-      this.#jobs.set(id, {
+      await this.#setJobStatus({
         ...queued,
         status: 'completed',
         startedAt,
@@ -222,16 +270,26 @@ class ScrapeJobRunner {
       logger.info({ scrapeJobId: id, results }, 'Scrape job completed')
     } catch (error) {
       const message = errorMessage(error)
-      this.#jobs.set(id, {
+      await this.#setJobStatus({
         ...queued,
         status: 'failed',
         startedAt,
         finishedAt: new Date().toISOString(),
         error: message,
+      }).catch((statusError: unknown) => {
+        logger.error({ err: statusError, scrapeJobId: id }, 'Could not publish scrape job failure')
       })
       logger.error({ error: message, scrapeJobId: id }, 'Scrape job failed')
     }
     this.#jobCollections.delete(id)
+  }
+
+  async #setJobStatus(job: ScrapeJobSnapshot) {
+    this.#jobs.set(job.id, job)
+    await ScrapeJob.query().where('id', job.id).update({
+      status: job.status,
+      updated_at: new Date(),
+    })
   }
 
   #scrape(config: ScraperCollectionConfig): Promise<ScrapedCollection> {
@@ -245,9 +303,9 @@ class ScrapeJobRunner {
   }
 
   async #applyLinked(
-    artifact: ScrapeArtifact,
+    artifact: ScrapeArtifactData,
     collection: ScrapedCollection
-  ): Promise<ScrapeArtifact> {
+  ): Promise<ScrapeArtifactData> {
     if (!scrapersConfig.insertIntoDb) return { ...artifact, outcome: 'scraped' }
     const requestedUrl = lastStickerUrl(artifact.requestedUrl)
     const sourceUrl = lastStickerUrl(collection.sourceUrl)
@@ -301,12 +359,7 @@ class ScrapeJobRunner {
     const previous = await db.from('checklist_scrape_approvals').where('id', id).first()
     if (previous) return priorResult(previous)
 
-    const path = app.tmpPath(join(scrapersConfig.outputDirectory, job, `${key}.json`))
-    const json = await readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') throw new ChecklistUpdateError(410, 'The scrape preview expired')
-      throw error
-    })
-    const artifact = JSON.parse(json) as ScrapableArtifact
+    const artifact = await this.#readArtifact(job, key)
     if (!artifact.scrapedAt || Date.now() - Date.parse(artifact.scrapedAt) >= previewLifetime) {
       throw new ChecklistUpdateError(410, 'The scrape preview expired')
     }
@@ -375,10 +428,22 @@ class ScrapeJobRunner {
     return result.data
   }
 
+  async #readArtifact(job: string, key: string): Promise<ScrapableArtifact> {
+    const shared = await ScrapeArtifact.find(`${job}:${key}`)
+    if (shared) return shared.artifact as ScrapableArtifact
+
+    const path = app.tmpPath(join(scrapersConfig.outputDirectory, job, `${key}.json`))
+    const json = await readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') throw new ChecklistUpdateError(410, 'The scrape preview expired')
+      throw error
+    })
+    return JSON.parse(json) as ScrapableArtifact
+  }
+
   async #writeArtifact(
     id: string,
     key: CollectionKey,
-    artifact: ScrapeArtifact
+    artifact: ScrapeArtifactData
   ): Promise<ScrapeJobResult> {
     const relativeDirectory = join(scrapersConfig.outputDirectory, id)
     const directory = app.tmpPath(relativeDirectory)
@@ -386,6 +451,7 @@ class ScrapeJobRunner {
     const path = join(directory, filename)
     await mkdir(directory, { recursive: true })
     await writeFile(`${path}.tmp`, JSON.stringify(artifact), 'utf8')
+    await ScrapeArtifact.create({ id: `${id}:${key}`, artifact })
     await rename(`${path}.tmp`, path)
     return {
       collection: key,
@@ -397,6 +463,6 @@ class ScrapeJobRunner {
   }
 }
 
-type ScrapableArtifact = ScrapedCollection & ScrapeArtifact
+type ScrapableArtifact = ScrapedCollection & ScrapeArtifactData
 
 export const scrapeJobRunner = new ScrapeJobRunner()

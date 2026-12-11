@@ -1,5 +1,255 @@
 import type { Schema, Struct } from '@strapi/strapi';
 
+export interface EditorialCallout extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_callout';
+  info: {
+    displayName: 'Callout';
+  };
+  attributes: {
+    bodyAr: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    bodyEn: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    headingAr: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    headingEn: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+  };
+}
+
+export interface EditorialCard extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_card';
+  info: {
+    displayName: 'Editorial Card';
+  };
+  attributes: {
+    addressAr: Schema.Attribute.String;
+    addressEn: Schema.Attribute.String;
+    bodyAr: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    bodyEn: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    highlightsAr: Schema.Attribute.Text;
+    highlightsEn: Schema.Attribute.Text;
+    image: Schema.Attribute.Media<'images'>;
+    links: Schema.Attribute.Component<'editorial.link', true>;
+    mapQuery: Schema.Attribute.String;
+    subtitleAr: Schema.Attribute.String;
+    subtitleEn: Schema.Attribute.String;
+    titleAr: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    titleEn: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+  };
+}
+
+export interface EditorialCards extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_cards';
+  info: {
+    displayName: 'Cards';
+  };
+  attributes: {
+    headingAr: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    headingEn: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    items: Schema.Attribute.Component<'editorial.card', true> &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+  };
+}
+
+export interface EditorialCta extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_cta';
+  info: {
+    displayName: 'Call to Action';
+  };
+  attributes: {
+    bodyAr: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    bodyEn: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    headingAr: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    headingEn: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    link: Schema.Attribute.Component<'editorial.link', false> &
+      Schema.Attribute.Required;
+  };
+}
+
+export interface EditorialFaq extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_faq';
+  info: {
+    displayName: 'FAQ';
+  };
+  attributes: {
+    headingAr: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    headingEn: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    items: Schema.Attribute.Component<'editorial.faq-item', true> &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+  };
+}
+
+export interface EditorialFaqItem extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_faq_item';
+  info: {
+    displayName: 'FAQ Item';
+  };
+  attributes: {
+    answerAr: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    answerEn: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    questionAr: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    questionEn: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+  };
+}
+
+export interface EditorialGallery extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_gallery';
+  info: {
+    displayName: 'Gallery';
+  };
+  attributes: {
+    headingAr: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    headingEn: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    items: Schema.Attribute.Component<'editorial.gallery-image', true> &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+  };
+}
+
+export interface EditorialGalleryImage extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_gallery_image';
+  info: {
+    displayName: 'Gallery Image';
+  };
+  attributes: {
+    altAr: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    altEn: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    captionAr: Schema.Attribute.String;
+    captionEn: Schema.Attribute.String;
+    image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+  };
+}
+
+export interface EditorialLink extends Struct.ComponentSchema {
+  collectionName: 'components_editorial_link';
+  info: {
+    displayName: 'Editorial Link';
+  };
+  attributes: {
+    href: Schema.Attribute.String & Schema.Attribute.Required;
+    labelAr: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+    labelEn: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        minLength: 1;
+      }>;
+  };
+}
+
 export interface EditorialMarkdown extends Struct.ComponentSchema {
   collectionName: 'components_editorial_markdowns';
   info: {
@@ -9,6 +259,8 @@ export interface EditorialMarkdown extends Struct.ComponentSchema {
   attributes: {
     bodyAr: Schema.Attribute.RichText;
     bodyEn: Schema.Attribute.RichText;
+    headingAr: Schema.Attribute.String;
+    headingEn: Schema.Attribute.String;
   };
 }
 
@@ -200,6 +452,15 @@ export interface SliderHeroSlider extends Struct.ComponentSchema {
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
+      'editorial.callout': EditorialCallout;
+      'editorial.card': EditorialCard;
+      'editorial.cards': EditorialCards;
+      'editorial.cta': EditorialCta;
+      'editorial.faq': EditorialFaq;
+      'editorial.faq-item': EditorialFaqItem;
+      'editorial.gallery': EditorialGallery;
+      'editorial.gallery-image': EditorialGalleryImage;
+      'editorial.link': EditorialLink;
       'editorial.markdown': EditorialMarkdown;
       'editorial.products': EditorialProducts;
       'general.page-transition': GeneralPageTransition;

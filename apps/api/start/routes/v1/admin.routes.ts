@@ -5,12 +5,15 @@ export default () => {
   router
     .group(() => {
       router
-        .get('/done', [() => import('#controllers/scrappers_controller'), 'scrapped'])
+        .get('/done', [() => import('#controllers/scrappers_controller'), 'history'])
         .as('admin.scrappers.scrapped')
       router
         .post('/jobs', [() => import('#controllers/scrappers_controller'), 'start'])
         .as('admin.scrappers.start')
-      router.post('/jobs/:job/:key/approve', [() => import('#controllers/scrappers_controller'), 'approve'])
+      router.post('/jobs/:job/:key/approve', [
+        () => import('#controllers/scrappers_controller'),
+        'approve',
+      ])
     })
     .prefix('/admin/scrapper')
     .use(middleware.admin({ allowAdmin: true }))

@@ -3,6 +3,8 @@
   "info": { "displayName": "Markdown", "icon": "feather" },
   "options": {},
   "attributes": {
+    "headingEn": { "type": "string" },
+    "headingAr": { "type": "string" },
     "bodyEn": { "type": "richtext" },
     "bodyAr": { "type": "richtext" }
   }

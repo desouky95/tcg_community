@@ -1,5 +1,6 @@
 import path from "node:path";
 import { withStrapiTypes } from "strapi-typed-client/next";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/is-bot";
 
 import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
@@ -23,6 +24,8 @@ const nextConfig: NextConfig = {
     incomingRequests: true,
   },
   cacheComponents: true,
+  // Include Googlebot so canonical and hreflang arrive in the head for blog URLs.
+  htmlLimitedBots: new RegExp(`Googlebot|${HTML_LIMITED_BOT_UA_RE.source}`, HTML_LIMITED_BOT_UA_RE.flags),
 };
 
 export default nextConfig;

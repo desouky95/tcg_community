@@ -553,8 +553,18 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
     markdownEn: Schema.Attribute.RichText;
     publishedAt: Schema.Attribute.DateTime;
     sections: Schema.Attribute.DynamicZone<
-      ['editorial.markdown', 'editorial.products']
+      [
+        'editorial.markdown',
+        'editorial.products',
+        'editorial.cards',
+        'editorial.callout',
+        'editorial.cta',
+        'editorial.faq',
+        'editorial.gallery',
+      ]
     >;
+    showTableOfContents: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
     slug: Schema.Attribute.UID<'titleEn'> & Schema.Attribute.Required;
     titleAr: Schema.Attribute.String & Schema.Attribute.Required;
     titleEn: Schema.Attribute.String & Schema.Attribute.Required;

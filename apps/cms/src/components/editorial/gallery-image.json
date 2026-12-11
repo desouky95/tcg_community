@@ -1,0 +1,33 @@
+{
+  "collectionName": "components_editorial_gallery_image",
+  "info": {
+    "displayName": "Gallery Image"
+  },
+  "options": {},
+  "attributes": {
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "altEn": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "altAr": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "captionEn": {
+      "type": "string"
+    },
+    "captionAr": {
+      "type": "string"
+    }
+  }
+}

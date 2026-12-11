@@ -1,3 +1,6 @@
+import { TextLink } from "@tcg/ui-web";
+import { blogPath } from "../lib/cms/blog-path";
+import { BlogSectionContent, blogSectionText, editorialHeading } from "./editorial/blog-sections";
 import { createElement, Suspense, type ReactNode } from "react";
 import type { EditorialEntry } from "../lib/cms/editorial.server";
 import { EditorialMarkdown, proseClassName } from "./editorial/editorial-markdown";
@@ -112,22 +115,65 @@ export function EditorialContent({ entry, locale, kind, comments }: Props) {
   const sections = entry.sections ?? [];
   const legacy = sections.length ? undefined : legacyBody(entry, locale);
 
+  const blogSections = sections.map((section) => ({
+    section,
+    id: `section-${section.__component.slice("editorial.".length)}-${section.id}`,
+    title: kind === "blog" && section.__component !== "editorial.products"
+      ? pick(locale, section.headingEn, section.headingAr, hasText)
+      : undefined,
+  }));
+  const contents = entry.showTableOfContents && blogSections.filter(({ title }) => title);
+  const lead = blogSections[0];
+  const contentsAfterLead = lead?.section.__component === "editorial.markdown" && !lead.title &&
+    pick(locale, lead.section.bodyEn, lead.section.bodyAr, hasText);
+  const contentsNav = contents && contents.length > 1 && (
+    <details className="mx-auto my-8 max-w-[68ch] rounded-xl border border-wax-line px-5">
+      <summary className="focus-ring min-h-11 cursor-pointer rounded py-3 font-display text-sm font-semibold">
+        {locale === "ar" ? "محتويات المقال" : "In this article"}
+      </summary>
+      <nav aria-label={locale === "ar" ? "محتويات المقال" : "Article contents"} className="border-t border-wax-line pb-3">
+        <ul>
+          {contents.map(({ id, title }) => (
+            <li key={id}><TextLink href={`#${id}`} className="inline-flex min-h-11 items-center wrap-anywhere">{title}</TextLink></li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  );
   const readingText = legacy
     ? legacy.md ?? blockText(legacy.blocks ?? [])
-    : sections.map((s) => (s.__component === "editorial.markdown" ? pick(locale, s.bodyEn, s.bodyAr, hasText) ?? "" : "")).join(" ");
+    : blogSections.map(({ section }) => {
+      if (section.__component === "editorial.markdown") return pick(locale, section.bodyEn, section.bodyAr, hasText);
+      if (section.__component !== "editorial.products") return blogSectionText(section, locale);
+    }).join(" ");
   const published = kind === "blog" && entry.publishedAt ? new Date(entry.publishedAt) : undefined;
 
   return (
     <div
+      data-blog-article={kind === "blog" ? "" : undefined}
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
       className="mx-auto max-w-360 px-gutter py-12 text-foreground selection:bg-signature-lime-300 selection:text-primary-500 sm:py-20"
     >
       <article>
-        <header className="mx-auto mb-12 max-w-[68ch] border-b border-wax-line pb-8 sm:mb-14 sm:pb-10">
-          <h1 className="font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.02] font-bold tracking-[-0.03em] text-balance wrap-anywhere">
+        <header
+          className={`mx-auto mb-12 max-w-[68ch] border-b border-wax-line pb-8 sm:mb-14 sm:pb-10 ${kind === "blog" ? "lg:max-w-5xl" : ""}`}
+        >
+          <h1
+            className={`font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.02] font-bold tracking-[-0.03em] text-balance wrap-anywhere ${kind === "blog" ? "lg:text-5xl lg:leading-[1.12] lg:rtl:leading-[1.2] lg:rtl:tracking-normal" : ""}`}
+          >
             {title}
           </h1>
+          {kind === "blog" && (
+            <TextLink
+              href={blogPath(entry.slug, locale === "ar" ? "en" : "ar")}
+              hrefLang={locale === "ar" ? "en" : "ar"}
+              lang={locale === "ar" ? "en" : "ar"}
+              className="mt-3 inline-flex min-h-11 items-center"
+            >
+              {locale === "ar" ? "Read in English" : "اقرأ بالعربية"}
+            </TextLink>
+          )}
           {published && (
             <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-sm font-semibold text-muted-foreground tabular-nums">
               <time dateTime={entry.publishedAt!}>
@@ -142,20 +188,29 @@ export function EditorialContent({ entry, locale, kind, comments }: Props) {
           )}
         </header>
 
+        {!contentsAfterLead && contentsNav}
+
         {legacy ? (
           <div lang={legacy.lang} dir={legacy.lang === "ar" ? "rtl" : "ltr"} className={`mx-auto max-w-[68ch] ${proseClassName}`}>
             {legacy.md ? <EditorialMarkdown>{legacy.md}</EditorialMarkdown> : legacy.blocks?.map((b, i) => renderBlock(b, String(i)))}
           </div>
         ) : (
-          sections.map((section) => {
+          blogSections.map(({ section, id, title }, index) => {
             if (section.__component === "editorial.markdown") {
               const body = pick(locale, section.bodyEn, section.bodyAr, hasText);
               const lang = sourceLocale(locale, body, section.bodyEn);
-              return body ? (
-                <div key={`md-${section.id}`} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`mx-auto max-w-[68ch] not-first:mt-6 ${proseClassName}`}>
-                  <EditorialMarkdown>{body}</EditorialMarkdown>
+              return (body || title) ? (
+                <div key={id} className="mx-auto max-w-[68ch] not-first:mt-6">
+                  {title && <h2 id={id} className={`mb-5 scroll-mt-24 ${editorialHeading}`}>{title}</h2>}
+                  <div lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={proseClassName}>
+                    {body && <EditorialMarkdown>{body}</EditorialMarkdown>}
+                  </div>
+                  {index === 0 && contentsAfterLead && contentsNav}
                 </div>
               ) : null;
+            }
+            if (section.__component !== "editorial.products") {
+              return kind === "blog" && <BlogSectionContent key={id} section={section} locale={locale} id={id} title={title} />;
             }
             const ids = (section.products ?? []).map((p) => p.medusaId);
             return ids.length ? (
@@ -169,7 +224,7 @@ export function EditorialContent({ entry, locale, kind, comments }: Props) {
             ) : null;
           })
         )}
-        {kind === "blog" && <BlogShare path={`/blog/${entry.slug}`} title={title} locale={locale} />}
+        {kind === "blog" && <BlogShare path={blogPath(entry.slug, locale)} title={title} locale={locale} />}
       </article>
       {comments}
     </div>

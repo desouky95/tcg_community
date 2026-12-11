@@ -1,22 +1,13 @@
-import { useMemo } from "react";
+import { useCategories, useChecklists, useUsers } from "@tcg/react-query";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, LibraryBig, Tags, Users } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useDashboardStats } from "../../hooks/useDashboard";
 
 export default function AdminDashboard() {
   const { t } = useTranslation();
-  const { categories, collections, isLoading, users } = useDashboardStats();
-
-  const stats = useMemo(
-    () => ({
-      users: users?.length ?? 0,
-      restricted: users?.filter((user) => user.blocked).length ?? 0,
-      collections: collections?.length ?? 0,
-      categories: categories?.data?.length ?? 0,
-    }),
-    [categories, collections, users],
-  );
+  const users = useUsers();
+  const collections = useChecklists();
+  const categories = useCategories();
 
   const destinations = [
     {
@@ -24,15 +15,19 @@ export default function AdminDashboard() {
       icon: Users,
       title: t("admin.navigation.users"),
       description: t("admin.dashboard.users_description"),
-      value: stats.users,
-      detail: t("admin.dashboard.restricted", { count: stats.restricted }),
+      query: users,
+      value: users.data?.length,
+      detail: t("admin.dashboard.restricted", {
+        count: users.data?.filter((user) => user.blocked).length,
+      }),
     },
     {
       to: "/admin/collections",
       icon: LibraryBig,
       title: t("admin.navigation.collections"),
       description: t("admin.dashboard.collections_description"),
-      value: stats.collections,
+      query: collections,
+      value: collections.data?.filter((checklist) => checklist.status === "published").length,
       detail: t("admin.dashboard.published"),
     },
     {
@@ -40,7 +35,8 @@ export default function AdminDashboard() {
       icon: Tags,
       title: t("admin.navigation.categories"),
       description: t("admin.dashboard.categories_description"),
-      value: stats.categories,
+      query: categories,
+      value: categories.data?.meta?.total ?? categories.data?.data.length,
       detail: t("admin.dashboard.parent_categories"),
     },
   ];
@@ -65,7 +61,7 @@ export default function AdminDashboard() {
         </h2>
         <div className="divide-y divide-wax-line border-y border-wax-line bg-card">
           {destinations.map(
-            ({ to, icon: Icon, title, description, value, detail }) => (
+            ({ to, icon: Icon, title, description, query, value, detail }) => (
               <Link
                 key={to}
                 to={to}
@@ -83,22 +79,28 @@ export default function AdminDashboard() {
                   </span>
                 </span>
                 <span className="sm:text-end">
-                  {isLoading ? (
+                  {query.isLoading ? (
                     <span role="status" className="block">
                       <span
-                        className="block h-7 w-16 animate-pulse bg-muted"
+                        className="block h-7 w-16 bg-muted motion-safe:animate-pulse"
                         aria-hidden="true"
                       />
                       <span className="sr-only">{t("common.loading")}</span>
                     </span>
+                  ) : query.isError || value === undefined ? (
+                    <span className="text-sm text-wax-muted">
+                      {t("admin.dashboard.count_unavailable")}
+                    </span>
                   ) : (
-                    <strong className="block font-display text-3xl font-extrabold tabular-nums text-foreground">
-                      {value}
-                    </strong>
+                    <>
+                      <strong className="block font-display text-3xl font-extrabold tabular-nums text-foreground">
+                        {value}
+                      </strong>
+                      <small className="font-mono text-utility uppercase tracking-wider text-muted-foreground">
+                        {detail}
+                      </small>
+                    </>
                   )}
-                  <small className="font-mono text-utility uppercase tracking-wider text-muted-foreground">
-                    {detail}
-                  </small>
                 </span>
                 <ArrowRight
                   className="hidden size-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1 sm:block rtl:rotate-180 rtl:group-hover:-translate-x-1 rtl:group-focus-visible:-translate-x-1"

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { blogPath } from "../../lib/cms/blog-path";
 import { getStorefrontUser } from "../../lib/clients/adonis.server";
 import { authQuery } from "../../lib/auth/auth-destination";
 import { getApprovedComments } from "../../lib/cms/comments.server";
@@ -14,7 +15,7 @@ export async function BlogComments({ blogDocumentId, slug, locale }: Props) {
     cookies().then((c) => getStorefrontUser(c.toString())).catch(() => null),
   ]);
   const date = new Intl.DateTimeFormat(ar ? "ar-EG" : "en-GB", { dateStyle: "medium", timeZone: "Africa/Cairo" });
-  const query = authQuery("public", `/blog/${encodeURIComponent(slug)}#comments`);
+  const query = authQuery("public", `${blogPath(slug, locale)}#comments`);
   const count = comments?.length ?? 0;
 
   return (

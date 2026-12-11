@@ -676,16 +676,26 @@ export function useScrapperList(requestOptions?: ApiRequestOptions) {
       getQueryKey(defaultQuery, requestOptions),
     ),
     queryFn: async () => (await client.getScrapperList(requestOptions)).data,
-    refetchInterval: 5000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+    refetchInterval: (query) =>
+      query.state.data?.data.some(({ job }) => job.status === "queued" || job.status === "running")
+        ? 5000
+        : false,
   });
 }
 
 export function useStartScrapperJob(requestOptions?: ApiRequestOptions) {
   const { client } = useApiHooksContext();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationKey: [],
     mutationFn: async (urls: string[]) =>
       (await client.startScrapperJob(urls, requestOptions)).data,
+    onSuccess: async () => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.scrapperList });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.scrapperList });
+    },
   });
 }
 

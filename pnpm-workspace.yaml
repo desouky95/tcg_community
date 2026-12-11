@@ -133,6 +133,8 @@ catalogs:
   typescript5:
     typescript: ^5.6.2
 permissions:
+  '@apollo/protobufjs':
+    build: true
   '@firebase/util':
     build: true
   '@tanstack/react-table':

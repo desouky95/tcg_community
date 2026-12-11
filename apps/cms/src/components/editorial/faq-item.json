@@ -1,0 +1,29 @@
+{
+  "collectionName": "components_editorial_faq_item",
+  "info": {
+    "displayName": "FAQ Item"
+  },
+  "options": {},
+  "attributes": {
+    "questionEn": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "questionAr": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "answerEn": {
+      "type": "richtext",
+      "required": true,
+      "minLength": 1
+    },
+    "answerAr": {
+      "type": "richtext",
+      "required": true,
+      "minLength": 1
+    }
+  }
+}

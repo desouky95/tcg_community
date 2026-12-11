@@ -20,14 +20,24 @@ async function markdownSections(sections: MarkdownSection[] = []) {
   return [...markdown.filter((s) => !ids.includes(s.id!)), ...loaded];
 }
 
+// Strapi validates the required bilingual fields and nested items before inserting a published row.
+const bilingualBodySections = new Set(["editorial.cards", "editorial.callout", "editorial.cta", "editorial.faq"]);
+
 export default {
   // Strapi publishes a draft by inserting a new published row.
   async beforeCreate({ params: { data } }: { params: { data: BlogData } }) {
     if (!data.publishedAt) return;
 
-    const sections = await markdownSections(data.sections ?? []);
-    const hasEnglish = data.markdownEn?.trim() || data.contentEn?.length || sections.some((s) => s.bodyEn?.trim());
-    const hasArabic = data.markdownAr?.trim() || data.contentAr?.length || sections.some((s) => s.bodyAr?.trim());
+    const sections = data.sections ?? [];
+    if (sections.some((section) => bilingualBodySections.has(section.__component ?? ""))) return;
+
+    const markdown = await markdownSections(sections);
+    const hasEnglish = sections.length
+      ? markdown.some((section) => section.bodyEn?.trim())
+      : data.markdownEn?.trim() || data.contentEn?.length;
+    const hasArabic = sections.length
+      ? markdown.some((section) => section.bodyAr?.trim())
+      : data.markdownAr?.trim() || data.contentAr?.length;
     if (!hasEnglish || !hasArabic) {
       throw new errors.ValidationError("Add English and Arabic blog content before publishing.");
     }

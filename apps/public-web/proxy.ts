@@ -4,10 +4,64 @@ import { NextRequest, NextResponse } from "next/server";
 import type { APIResponse, User } from "@tcg/api-contracts";
 import { authQuery } from "./src/lib/auth/auth-destination";
 import { createServerApiClient } from "./src/lib/clients/adonis.server";
+import { hasPublishedBlogPost } from "./src/lib/cms/editorial.server";
 
 const storePath = /^\/(?:$|(?:shop|categories|collections|checkout)(?:\/|$))/;
 
+function blogNotFound(language: string | undefined) {
+  const arabic = language === "ar";
+  const title = arabic ? "المقال غير متاح" : "Article not found";
+  const link = arabic ? "الرجوع إلى المدونة" : "Back to the blog";
+  const locale = arabic ? "ar" : "en";
+  const direction = arabic ? "rtl" : "ltr";
+  return new NextResponse(`<!doctype html><html lang="${locale}" dir="${direction}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | Next Pull</title></head><body><main><h1>${title}</h1><a href="/blog">${link}</a></main></body></html>`, {
+    status: 404,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Language": locale,
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
+    },
+  });
+}
+
 export async function proxy(request: NextRequest) {
+  if (request.method === "GET" || request.method === "HEAD") {
+    const post = request.nextUrl.pathname.match(/^\/blog\/([^/]+)(?:\/([^/]+))?$/);
+    if (post) {
+      const [, encodedSlug, locale] = post;
+      const preferredLocale = request.cookies.get("i18next")?.value;
+      const responseLocale = locale === "en" || locale === "ar" ? locale : preferredLocale;
+      if (locale && locale !== "en" && locale !== "ar") return blogNotFound(responseLocale);
+
+      let slug: string;
+      try {
+        slug = decodeURIComponent(encodedSlug);
+      } catch {
+        return blogNotFound(responseLocale);
+      }
+
+      // Resolve missing posts before Next.js can commit a streamed 200 response.
+      try {
+        if (!(await hasPublishedBlogPost(slug))) return blogNotFound(responseLocale);
+      } catch (error) {
+        console.error("Unable to check the published blog slug", error);
+        return new NextResponse("Blog temporarily unavailable", {
+          status: 503,
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
+
+      if (!locale) {
+        const url = request.nextUrl.clone();
+        url.pathname += preferredLocale === "ar" ? "/ar" : "/en";
+        return NextResponse.redirect(url, { headers: { "Cache-Control": "private, no-store" } });
+      }
+      request.cookies.set("i18next", locale);
+      return NextResponse.next({ request: { headers: request.headers } });
+    }
+  }
+
   if (
     request.nextUrl.pathname === "/marketplace" ||
     request.nextUrl.pathname.startsWith("/marketplace/")

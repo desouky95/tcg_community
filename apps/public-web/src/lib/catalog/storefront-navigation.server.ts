@@ -1,4 +1,5 @@
 import "server-only";
+import { blogPath } from "../cms/blog-path";
 import type { StorefrontNavigation } from "@tcg/ui-web/next";
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
@@ -218,7 +219,7 @@ export async function getStorefrontNavigation(
       if (!slug) return;
       const title = arabic ? record.titleAr?.trim() : record.titleEn?.trim();
       return {
-        href: `/${entry.kind === "page" ? "pages" : "blog"}/${encodeURIComponent(slug)}`,
+        href: entry.kind === "blog" ? blogPath(slug, locale) : `/pages/${encodeURIComponent(slug)}`,
         label: label || title || record.titleEn?.trim() || "",
         image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined,
       };

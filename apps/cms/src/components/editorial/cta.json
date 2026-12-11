@@ -1,0 +1,35 @@
+{
+  "collectionName": "components_editorial_cta",
+  "info": {
+    "displayName": "Call to Action"
+  },
+  "options": {},
+  "attributes": {
+    "headingEn": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "headingAr": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "bodyEn": {
+      "type": "richtext",
+      "required": true,
+      "minLength": 1
+    },
+    "bodyAr": {
+      "type": "richtext",
+      "required": true,
+      "minLength": 1
+    },
+    "link": {
+      "type": "component",
+      "component": "editorial.link",
+      "repeatable": false,
+      "required": true
+    }
+  }
+}

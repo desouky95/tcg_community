@@ -76,6 +76,15 @@ export interface ScrapedCollection {
 
 export type ScrapeOutcome = 'updated' | 'partial' | 'review' | 'relink' | 'rejected' | 'scraped'
 
+export type ScrapeArtifactData = Partial<ScrapedCollection> & {
+  requestedUrl: string
+  outcome: ScrapeOutcome
+  reason?: string
+  checklistId?: number
+  checklistVersion?: number
+  checklistType?: LastStickerCollectionConfig['type']
+}
+
 export interface ScrapeJobResult {
   readonly collection: CollectionKey
   readonly cardCount: number

@@ -27,6 +27,8 @@ Checklist metadata and version are updated. This is an established capability; p
 
 ## Acceptance and verification
 
+- In Checklists, check a populated table at phone width in English and Arabic. Vertical swipes over rows scroll the page. Horizontal swipes reveal the remaining columns from the correct starting edge. Empty and error messages fit the page width and are visible immediately.
+
 - Build maintenance: The edit form omits development-only form debug panels; existing cover fixtures include the required checklist slug and aggregate counts. Verified by the collector production build; scenario tests were not run.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
@@ -35,6 +37,8 @@ Checklist metadata and version are updated. This is an established capability; p
 Existing evidence pointer: apps/api ChecklistsController.update. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
+
+- `apps/web` `/admin/collections`
 - `apps/web/src/components/molecules/CollectionEditForm/CollectionEditForm.tsx`
 - `/admin/collections/:id/edit`
 

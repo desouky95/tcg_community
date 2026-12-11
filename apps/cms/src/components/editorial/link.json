@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_editorial_link",
+  "info": {
+    "displayName": "Editorial Link"
+  },
+  "options": {},
+  "attributes": {
+    "labelEn": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "labelAr": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "href": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

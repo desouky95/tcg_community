@@ -317,6 +317,8 @@ export type ScrapperCollection = {
   job: {
     name: string;
     parentPath: string;
+    createdAt: string | null;
+    status: "queued" | "running" | "completed" | "failed";
   };
   collections: {
     name: string;

@@ -71,7 +71,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              '(function(){try{var m=document.cookie.match(/(?:^|; )i18next=([^;]*)/);if(m){var l=decodeURIComponent(m[1]);if(l==="en"||l==="ar")document.documentElement.lang=l}}catch(e){}})()',
+              '(function(){try{var b=location.pathname.match(/^\\/blog\\/[^/]+\\/(en|ar)\\/?$/);if(b){document.documentElement.lang=b[1];return}var m=document.cookie.match(/(?:^|; )i18next=([^;]*)/);if(m){var l=decodeURIComponent(m[1]);if(l==="en"||l==="ar")document.documentElement.lang=l}}catch(e){}})()',
           }}
         />
       </head>

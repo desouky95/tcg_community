@@ -1,0 +1,42 @@
+{
+  "collectionName": "components_editorial_card",
+  "info": {
+    "displayName": "Editorial Card"
+  },
+  "options": {},
+  "attributes": {
+    "titleEn": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "titleAr": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "bodyEn": {
+      "type": "richtext",
+      "required": true,
+      "minLength": 1
+    },
+    "bodyAr": {
+      "type": "richtext",
+      "required": true,
+      "minLength": 1
+    },
+    "subtitleEn": { "type": "string" },
+    "subtitleAr": { "type": "string" },
+    "highlightsEn": { "type": "text" },
+    "highlightsAr": { "type": "text" },
+    "image": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "addressEn": { "type": "string" },
+    "addressAr": { "type": "string" },
+    "mapQuery": { "type": "string" },
+    "links": {
+      "type": "component",
+      "component": "editorial.link",
+      "repeatable": true
+    }
+  }
+}

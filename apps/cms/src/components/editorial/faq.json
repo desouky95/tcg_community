@@ -1,0 +1,26 @@
+{
+  "collectionName": "components_editorial_faq",
+  "info": {
+    "displayName": "FAQ"
+  },
+  "options": {},
+  "attributes": {
+    "headingEn": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "headingAr": {
+      "type": "string",
+      "required": true,
+      "minLength": 1
+    },
+    "items": {
+      "type": "component",
+      "component": "editorial.faq-item",
+      "repeatable": true,
+      "required": true,
+      "min": 1
+    }
+  }
+}

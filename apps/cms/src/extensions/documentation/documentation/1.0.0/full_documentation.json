@@ -20,7 +20,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "x-generation-date": "2026-12-10T12:53:57.085Z"
+    "x-generation-date": "2026-12-11T15:07:59.816Z"
   },
   "x-strapi-config": {
     "plugins": [
@@ -7218,6 +7218,21 @@
                     },
                     {
                       "$ref": "#/components/schemas/EditorialProductsComponent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EditorialCardsComponent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EditorialCalloutComponent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EditorialCtaComponent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EditorialFaqComponent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EditorialGalleryComponent"
                     }
                   ]
                 },
@@ -7225,9 +7240,17 @@
                   "propertyName": "__component",
                   "mapping": {
                     "editorial.markdown": "#/components/schemas/EditorialMarkdownComponent",
-                    "editorial.products": "#/components/schemas/EditorialProductsComponent"
+                    "editorial.products": "#/components/schemas/EditorialProductsComponent",
+                    "editorial.cards": "#/components/schemas/EditorialCardsComponent",
+                    "editorial.callout": "#/components/schemas/EditorialCalloutComponent",
+                    "editorial.cta": "#/components/schemas/EditorialCtaComponent",
+                    "editorial.faq": "#/components/schemas/EditorialFaqComponent",
+                    "editorial.gallery": "#/components/schemas/EditorialGalleryComponent"
                   }
                 }
+              },
+              "showTableOfContents": {
+                "type": "boolean"
               },
               "markdownEn": {
                 "type": "string"
@@ -7493,6 +7516,21 @@
                 },
                 {
                   "$ref": "#/components/schemas/EditorialProductsComponent"
+                },
+                {
+                  "$ref": "#/components/schemas/EditorialCardsComponent"
+                },
+                {
+                  "$ref": "#/components/schemas/EditorialCalloutComponent"
+                },
+                {
+                  "$ref": "#/components/schemas/EditorialCtaComponent"
+                },
+                {
+                  "$ref": "#/components/schemas/EditorialFaqComponent"
+                },
+                {
+                  "$ref": "#/components/schemas/EditorialGalleryComponent"
                 }
               ]
             },
@@ -7500,9 +7538,17 @@
               "propertyName": "__component",
               "mapping": {
                 "editorial.markdown": "#/components/schemas/EditorialMarkdownComponent",
-                "editorial.products": "#/components/schemas/EditorialProductsComponent"
+                "editorial.products": "#/components/schemas/EditorialProductsComponent",
+                "editorial.cards": "#/components/schemas/EditorialCardsComponent",
+                "editorial.callout": "#/components/schemas/EditorialCalloutComponent",
+                "editorial.cta": "#/components/schemas/EditorialCtaComponent",
+                "editorial.faq": "#/components/schemas/EditorialFaqComponent",
+                "editorial.gallery": "#/components/schemas/EditorialGalleryComponent"
               }
             }
+          },
+          "showTableOfContents": {
+            "type": "boolean"
           },
           "markdownEn": {
             "type": "string"
@@ -7556,6 +7602,12 @@
               "editorial.markdown"
             ]
           },
+          "headingEn": {
+            "type": "string"
+          },
+          "headingAr": {
+            "type": "string"
+          },
           "bodyEn": {
             "type": "string"
           },
@@ -7593,6 +7645,650 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Product"
+            }
+          }
+        }
+      },
+      "EditorialLinkComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelAr": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string"
+          }
+        }
+      },
+      "EditorialCardComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "titleEn": {
+            "type": "string"
+          },
+          "titleAr": {
+            "type": "string"
+          },
+          "bodyEn": {
+            "type": "string"
+          },
+          "bodyAr": {
+            "type": "string"
+          },
+          "subtitleEn": {
+            "type": "string"
+          },
+          "subtitleAr": {
+            "type": "string"
+          },
+          "highlightsEn": {
+            "type": "string"
+          },
+          "highlightsAr": {
+            "type": "string"
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "alternativeText": {
+                "type": "string"
+              },
+              "caption": {
+                "type": "string"
+              },
+              "focalPoint": {},
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "formats": {},
+              "hash": {
+                "type": "string"
+              },
+              "ext": {
+                "type": "string"
+              },
+              "mime": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number",
+                "format": "float"
+              },
+              "url": {
+                "type": "string"
+              },
+              "previewUrl": {
+                "type": "string"
+              },
+              "provider": {
+                "type": "string"
+              },
+              "provider_metadata": {},
+              "related": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "documentId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "folder": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "documentId": {
+                    "type": "string"
+                  }
+                }
+              },
+              "folderPath": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "publishedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "createdBy": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "documentId": {
+                    "type": "string"
+                  }
+                }
+              },
+              "updatedBy": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "documentId": {
+                    "type": "string"
+                  }
+                }
+              },
+              "locale": {
+                "type": "string"
+              },
+              "localizations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "documentId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "addressEn": {
+            "type": "string"
+          },
+          "addressAr": {
+            "type": "string"
+          },
+          "mapQuery": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialLinkComponent"
+            }
+          }
+        }
+      },
+      "EditorialCardsComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "__component": {
+            "type": "string",
+            "enum": [
+              "editorial.cards"
+            ]
+          },
+          "headingEn": {
+            "type": "string"
+          },
+          "headingAr": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialCardComponent"
+            }
+          }
+        }
+      },
+      "EditorialCalloutComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "__component": {
+            "type": "string",
+            "enum": [
+              "editorial.callout"
+            ]
+          },
+          "headingEn": {
+            "type": "string"
+          },
+          "headingAr": {
+            "type": "string"
+          },
+          "bodyEn": {
+            "type": "string"
+          },
+          "bodyAr": {
+            "type": "string"
+          }
+        }
+      },
+      "EditorialCtaComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "__component": {
+            "type": "string",
+            "enum": [
+              "editorial.cta"
+            ]
+          },
+          "headingEn": {
+            "type": "string"
+          },
+          "headingAr": {
+            "type": "string"
+          },
+          "bodyEn": {
+            "type": "string"
+          },
+          "bodyAr": {
+            "type": "string"
+          },
+          "link": {
+            "$ref": "#/components/schemas/EditorialLinkComponent"
+          }
+        }
+      },
+      "EditorialFaqItemComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "questionEn": {
+            "type": "string"
+          },
+          "questionAr": {
+            "type": "string"
+          },
+          "answerEn": {
+            "type": "string"
+          },
+          "answerAr": {
+            "type": "string"
+          }
+        }
+      },
+      "EditorialFaqComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "__component": {
+            "type": "string",
+            "enum": [
+              "editorial.faq"
+            ]
+          },
+          "headingEn": {
+            "type": "string"
+          },
+          "headingAr": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialFaqItemComponent"
+            }
+          }
+        }
+      },
+      "EditorialGalleryImageComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "alternativeText": {
+                "type": "string"
+              },
+              "caption": {
+                "type": "string"
+              },
+              "focalPoint": {},
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "formats": {},
+              "hash": {
+                "type": "string"
+              },
+              "ext": {
+                "type": "string"
+              },
+              "mime": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number",
+                "format": "float"
+              },
+              "url": {
+                "type": "string"
+              },
+              "previewUrl": {
+                "type": "string"
+              },
+              "provider": {
+                "type": "string"
+              },
+              "provider_metadata": {},
+              "related": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "documentId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "folder": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "documentId": {
+                    "type": "string"
+                  }
+                }
+              },
+              "folderPath": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "publishedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "createdBy": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "documentId": {
+                    "type": "string"
+                  }
+                }
+              },
+              "updatedBy": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "documentId": {
+                    "type": "string"
+                  }
+                }
+              },
+              "locale": {
+                "type": "string"
+              },
+              "localizations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "documentId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "altEn": {
+            "type": "string"
+          },
+          "altAr": {
+            "type": "string"
+          },
+          "captionEn": {
+            "type": "string"
+          },
+          "captionAr": {
+            "type": "string"
+          }
+        }
+      },
+      "EditorialGalleryComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "__component": {
+            "type": "string",
+            "enum": [
+              "editorial.gallery"
+            ]
+          },
+          "headingEn": {
+            "type": "string"
+          },
+          "headingAr": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditorialGalleryImageComponent"
             }
           }
         }

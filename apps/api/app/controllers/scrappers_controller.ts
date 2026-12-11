@@ -26,6 +26,13 @@ export default class ScrappersController {
   }
 
   async scrapped({ response }: HttpContext) {
+    const history = await scrapeJobRunner.listScrappedJobs()
+    return response.json({
+      data: history.filter(({ collections }) => collections.length),
+    })
+  }
+
+  async history({ response }: HttpContext) {
     return response.json({
       data: await scrapeJobRunner.listScrappedJobs(),
     })
@@ -35,7 +42,7 @@ export default class ScrappersController {
     const { collections, urls } = await request.validateUsing(startScrapeJobValidator)
 
     try {
-      const job = scrapeJobRunner.enqueue(collections, urls)
+      const job = await scrapeJobRunner.enqueue(collections, urls)
 
       return response.status(202).json({ data: job })
     } catch (error) {

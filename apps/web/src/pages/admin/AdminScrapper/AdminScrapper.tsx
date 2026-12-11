@@ -1,7 +1,7 @@
 import { useChecklists, useScrapperList } from "@tcg/react-query";
-import { Button, DataTable, IconButton, PageHeading } from "@tcg/ui-web";
-import { ChevronDown, Link, Plus } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Button, DataTable, EmptyState, IconButton, PageHeading } from "@tcg/ui-web";
+import { ChevronDown, Link } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../../../lib/api";
 import { isAxiosError } from "axios";
@@ -9,12 +9,20 @@ import type { Checklist, ScrapperCollection } from "@tcg/api-contracts";
 import { ScrapperModal } from "../../../components/patterns/ScrapperModal";
 
 export const AdminScrapper = () => {
-  const { data, refetch } = useScrapperList();
+  const { data, isLoading, isError, refetch } = useScrapperList();
+  const jobs = data?.data ?? [];
+  const showState = !isLoading && jobs.length === 0;
   const { data: checklists = [], refetch: refetchChecklists } = useChecklists();
 
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
-  const { t } = useTranslation();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { t, i18n } = useTranslation();
+
+  useEffect(() => {
+    const refreshOnFocus = () => void refetch({ cancelRefetch: false });
+    window.addEventListener("focus", refreshOnFocus);
+    return () => window.removeEventListener("focus", refreshOnFocus);
+  }, [refetch]);
+
   const toggleExpanded = (id: string) => {
     setExpandedIds((current) => {
       const next = new Set(current);
@@ -24,117 +32,132 @@ export const AdminScrapper = () => {
     });
   };
 
-  const handleOnClose = (open: boolean) => {
-    setIsDialogOpen(open);
-  };
-
   return (
-    <div className="grid gap-8">
-      <ScrapperModal open={isDialogOpen} onOpenChange={handleOnClose} />
+    <div className="grid grid-cols-1 gap-8">
       <PageHeading
         size="xl"
-        title={"Scrapper Jobs"}
-        // description={t("admin.categories.subtitle")}
-        actions={
-          <div className="flex gap-4">
-            <Button onClick={() => setIsDialogOpen(true)}>
-              View Collections
-            </Button>
-            <Button onClick={() => setIsDialogOpen(true)}>
-              <Plus aria-hidden="true" className="size-4" />
-              Add Scrapper Job
-            </Button>
-          </div>
-        }
+        title={t("admin.scraper.title")}
+        actions={<ScrapperModal />}
       />
 
-      <DataTable.Root scrollLabel="Scrapper jobs">
-        <DataTable.Table className="min-w-190">
-          <DataTable.Header>
-            <DataTable.Row>
-              <DataTable.Head className="w-14">
-                <span className="sr-only">Expand job</span>
-              </DataTable.Head>
-              <DataTable.Head>Job / collection</DataTable.Head>
-              <DataTable.Head>Source</DataTable.Head>
-              <DataTable.Head>Year</DataTable.Head>
-              <DataTable.Head>Scrapped at</DataTable.Head>
-            </DataTable.Row>
-          </DataTable.Header>
-          <DataTable.Body>
-            {data?.data.map((scrapper) => {
-              const isExpanded = expandedIds.has(scrapper.job.name);
-              const children = scrapper.collections ?? [];
+      {showState ? (
+        <EmptyState role={isError ? "alert" : undefined}>
+          <div>
+            <p className="font-display text-xl font-bold">
+              {t(isError ? "admin.scraper_history.error_title" : "admin.scraper_history.empty_title")}
+            </p>
+            <p className="mt-1 text-sm text-wax-muted">
+              {t(isError ? "admin.scraper_history.error_description" : "admin.scraper_history.empty_description")}
+            </p>
+          </div>
+        </EmptyState>
+      ) : (
+        <DataTable.Root
+          dir={i18n.dir()}
+          scrollLabel={t("admin.navigation.scrapper")}
+          viewportClassName="overscroll-auto overscroll-x-contain"
+        >
+          <DataTable.Table className="min-w-190">
+            <DataTable.Header>
+              <DataTable.Row>
+                <DataTable.Head className="w-14">
+                  <span className="sr-only">{t("admin.scraper.job_details")}</span>
+                </DataTable.Head>
+                <DataTable.Head>{t("admin.scraper.job_collection")}</DataTable.Head>
+                <DataTable.Head>{t("admin.scraper.source")}</DataTable.Head>
+                <DataTable.Head>{t("admin.scraper.year")}</DataTable.Head>
+                <DataTable.Head>{t("admin.scraper_history.date")}</DataTable.Head>
+              </DataTable.Row>
+            </DataTable.Header>
+            <DataTable.Body aria-busy={isLoading}>
+              {isLoading && <DataTable.LoadingRows columns={5} label={t("common.loading")} />}
+              {jobs.map(({ job, collections }) => {
+                const isExpanded = expandedIds.has(job.name);
+                const children = collections ?? [];
 
-              return (
-                <Fragment key={scrapper.job.name}>
-                  <DataTable.Row tone="muted">
-                    <DataTable.Cell className="py-3">
-                      <IconButton
-                        variant="ghost"
-                        aria-label={t(
-                          isExpanded
-                            ? "admin.categories.collapse"
-                            : "admin.categories.expand",
-                          { name: scrapper.job.name }
+                return (
+                  <Fragment key={job.name}>
+                    <DataTable.Row tone="muted">
+                      <DataTable.Cell className="py-3">
+                        <IconButton
+                          variant="ghost"
+                          aria-label={t(
+                            isExpanded
+                              ? "admin.scraper.hide_job"
+                              : "admin.scraper.show_job",
+                            { name: job.name }
+                          )}
+                          aria-expanded={isExpanded}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            toggleExpanded(job.name);
+                          }}
+                          disabled={children.length === 0}
+                        >
+                          <ChevronDown
+                            aria-hidden="true"
+                            className={`size-4 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                          />
+                        </IconButton>
+                      </DataTable.Cell>
+                      <DataTable.Cell
+                        colSpan={3}
+                        className="font-bold text-wax-ink"
+                      >
+                        {job.name}
+                        {job.status && job.status !== "completed" && (
+                          <p className="text-sm font-normal text-wax-muted">
+                            {t(`admin.scraper_history.${job.status}`)}
+                          </p>
                         )}
-                        aria-expanded={isExpanded}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          toggleExpanded(scrapper.job.name);
-                        }}
-                        disabled={children.length === 0}
-                      >
-                        <ChevronDown
-                          aria-hidden="true"
-                          className={`size-4 transition-transform ${isExpanded ? "rotate-180" : ""}`}
-                        />
-                      </IconButton>
-                    </DataTable.Cell>
-                    <DataTable.Cell
-                      colSpan={4}
-                      className="font-bold text-wax-ink"
-                    >
-                      {scrapper.job.name}
-                    </DataTable.Cell>
-                  </DataTable.Row>
+                      </DataTable.Cell>
+                      <DataTable.Cell>
+                        {job.createdAt ? new Date(job.createdAt).toLocaleString(i18n.language) : "—"}
+                      </DataTable.Cell>
+                    </DataTable.Row>
 
-                  {isExpanded &&
-                    children.map((collection) => (
-                      <DataTable.Row
-                        key={`${scrapper.job.name}-${collection.name}`}
-                      >
-                        <DataTable.Cell />
-                        <DataTable.Cell>
-                          <ScrapeReview job={scrapper.job.name} entry={collection}
-                            checklists={checklists} refresh={async () => { await Promise.all([refetch(), refetchChecklists()]); }} />
-                        </DataTable.Cell>
-                        <DataTable.Cell>
-                          {(collection.content.sourceUrl ?? collection.content.requestedUrl) && <Button variant="ghost" asChild>
-                            <a
-                              target="_blank"
-                              rel="noreferrer"
-                              href={collection.content.sourceUrl ?? collection.content.requestedUrl}
-                            >
-                              Open Source
-                              <Link size={14} />
-                            </a>
-                          </Button>}
-                        </DataTable.Cell>
-                        <DataTable.Cell>
-                          {collection.content.year}
-                        </DataTable.Cell>
-                        <DataTable.Cell>
-                          {collection.content.scrapedAt ? new Date(collection.content.scrapedAt).toUTCString() : "—"}
-                        </DataTable.Cell>
-                      </DataTable.Row>
-                    ))}
-                </Fragment>
-              );
-            })}
-          </DataTable.Body>
-        </DataTable.Table>
-      </DataTable.Root>
+                    {isExpanded &&
+                      children.map((collection) => (
+                        <DataTable.Row
+                          key={`${job.name}-${collection.name}`}
+                        >
+                          <DataTable.Cell />
+                          <DataTable.Cell>
+                            <ScrapeReview job={job.name} entry={collection}
+                              checklists={checklists} refresh={async () => { await Promise.all([refetch(), refetchChecklists()]); }} />
+                          </DataTable.Cell>
+                          <DataTable.Cell>
+                            {(collection.content.sourceUrl ?? collection.content.requestedUrl) && <Button variant="ghost" asChild>
+                              <a
+                                target="_blank"
+                                rel="noreferrer"
+                                href={collection.content.sourceUrl ?? collection.content.requestedUrl}
+                              >
+                                {t("admin.scraper.open_source")}
+                                <Link size={14} />
+                              </a>
+                            </Button>}
+                          </DataTable.Cell>
+                          <DataTable.Cell>
+                            {collection.content.year}
+                          </DataTable.Cell>
+                          <DataTable.Cell>
+                            {collection.content.scrapedAt
+                              ? new Date(collection.content.scrapedAt).toLocaleString(i18n.language, {
+                                  timeZone: "UTC",
+                                  timeZoneName: "short",
+                                })
+                              : "—"}
+                          </DataTable.Cell>
+                        </DataTable.Row>
+                      ))}
+                  </Fragment>
+                );
+              })}
+            </DataTable.Body>
+          </DataTable.Table>
+        </DataTable.Root>
+      )}
     </div>
   );
 };
