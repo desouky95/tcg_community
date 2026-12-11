@@ -12,7 +12,7 @@ export async function ProductRail({ heading, medusaIds, locale }: Props) {
   const products = await getHomepageProducts(medusaIds).catch(() => null);
   if (products?.length === 0) return null;
   const [visuals, badges] = await Promise.all([
-    getMissingListVisuals((products ?? []).filter((p) => p.metadata?.type === "missing_list").map((p) => p.id)),
+    getMissingListVisuals(products ?? []),
     getPromotionBadges(),
   ]);
   const label = heading || (locale === "ar" ? "منتجات في هذا المقال" : "Products in this story");

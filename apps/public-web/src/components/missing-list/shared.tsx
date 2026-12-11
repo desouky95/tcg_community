@@ -30,8 +30,6 @@ export type Selection = {
   selectMany: (items: SelectedCard[]) => void;
 };
 
-export const LOW_STOCK = 3;
-
 export const maxQuantity = (card: MissingCard) => Math.min(card.availableQuantity, 99);
 export const isAvailable = (card: MissingCard) => card.availableQuantity > 0 && card.price !== null;
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -51,11 +49,7 @@ export function cardsUrl(productId: string, params: Record<string, string>) {
 export function StockNote({ card }: { card: MissingCard }) {
   if (card.availableQuantity <= 0) return <span className="text-sm font-semibold text-primary-400">Sold out</span>;
   if (card.price === null) return <span className="text-sm font-semibold text-primary-400">Price unavailable</span>;
-  return card.availableQuantity <= LOW_STOCK ? (
-    <span className="text-sm font-semibold text-warning-600">Only {card.availableQuantity} left</span>
-  ) : (
-    <span className="text-sm text-primary-400">In stock</span>
-  );
+  return <span className="text-sm text-primary-400">In stock</span>;
 }
 
 export function QuantityStepper({

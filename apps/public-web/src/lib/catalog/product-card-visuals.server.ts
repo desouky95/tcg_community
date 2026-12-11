@@ -43,12 +43,26 @@ async function fetchMissingListVisuals(ids: string[]) {
   ) satisfies Record<string, MissingListVisual>;
 }
 
-export async function getMissingListVisuals(medusaIds: string[]) {
-  const ids = [...new Set(medusaIds)].sort();
-  if (!ids.length) return {} satisfies Record<string, MissingListVisual>;
-  try {
-    return await fetchMissingListVisuals(ids);
-  } catch {
-    return {} satisfies Record<string, MissingListVisual>;
+type CardProduct = { id: string; metadata?: Record<string, unknown> | null; thumbnail?: string | null; images?: { url: string }[] | null };
+
+/** Pack visuals for the missing-list products in a list. CMS media wins; without CMS stickers the
+ * product's own Medusa images (minus the cover) become the stickers, so every list with images can open. */
+export async function getMissingListVisuals(products: CardProduct[]) {
+  const lists = products.filter((product) => product.metadata?.type === "missing_list");
+  const ids = [...new Set(lists.map((product) => product.id))].sort();
+  let cms: Record<string, MissingListVisual> = {};
+  if (ids.length) {
+    try {
+      cms = await fetchMissingListVisuals(ids);
+    } catch {}
   }
+  return Object.fromEntries(
+    lists.map((product) => {
+      const visual = cms[product.id];
+      const stickers = visual?.stickers.length
+        ? visual.stickers
+        : (product.images ?? []).map((image) => image.url).filter((url) => url && url !== product.thumbnail);
+      return [product.id, { thumbnail: visual?.thumbnail, stickers }];
+    }),
+  ) satisfies Record<string, MissingListVisual>;
 }

@@ -29,6 +29,7 @@ export * from "./listing-preview";
 export * from "./marketplace-hero";
 export * from "./filters-dialog";
 export * from './hero-slider'
+export * from './product-carousel'
 export * from "./social-auth-button";
 
 export * from "./product-card";

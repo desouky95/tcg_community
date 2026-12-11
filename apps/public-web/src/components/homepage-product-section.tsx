@@ -1,8 +1,8 @@
-import { BrandLoader, Badge } from "@tcg/ui-web";
+import { BrandLoader, Badge, ProductCarousel } from "@tcg/ui-web";
 import Link from "next/link";
 import { ProductCardActions } from "./product-card-actions";
 import { ShopProductCard } from "./shop-product-card";
-import { quickAddVariant } from "../lib/catalog/collection-queries";
+import { quickAddVariant, stockStatus } from "../lib/catalog/collection-queries";
 import { getMissingListVisuals } from "../lib/catalog/product-card-visuals.server";
 import { lowestProductPrice } from "../lib/catalog/homepage-product-queries";
 import { productCardPriceView } from "./product-card-price";
@@ -31,11 +31,7 @@ export async function ProductSection({
     products = null;
   }
   const [visuals, badges] = await Promise.all([
-    getMissingListVisuals(
-      (products ?? [])
-        .filter((product) => product.metadata?.type === "missing_list")
-        .map((product) => product.id),
-    ),
+    getMissingListVisuals(products ?? []),
     getPromotionBadges(),
   ]);
 
@@ -76,13 +72,18 @@ export async function ProductSection({
         ) : products.length === 0 ? (
           <p>No products are available here yet.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+          <ProductCarousel label={section.heading} dark={dark}>
             {products.map((product) => {
               const price = lowestProductPrice(product);
               return (
                 product.metadata?.type === "missing_list" ? (
-                  <ShopProductCard
+                  // Same surface as the normal cards beside it.
+                  <div
                     key={product.id}
+                    className={`h-full rounded-xl ${dark ? "bg-paper-50" : "bg-paper-200"} p-2 pb-3`}
+                  >
+                  <ShopProductCard
+                    Link={Link}
                     href={`/shop/${product.id}`}
                     title={product.title}
                     image={product.thumbnail}
@@ -90,13 +91,15 @@ export async function ProductSection({
                     productType={product.type?.value}
                     isMissingList
                     missingListVisuals={visuals[product.id]}
+                    soldOut={stockStatus(product) === "out-of-stock"}
                     wishlistVariantId={product.variants?.[0]?.id}
                   />
+                  </div>
                 ) : (
-                  <div key={product.id} className="group/card @container/card relative">
+                  <div key={product.id} className="group/card @container/card relative h-full">
                   <Link
                     href={`/shop/${product.id}`}
-                    className={`group focus-ring block overflow-hidden rounded-xl ${dark ? "bg-paper-50" : "bg-paper-200 "} p-2 pb-5 text-primary-500 hover:bg-signature-lime-300`}
+                    className={`group focus-ring block h-full overflow-hidden rounded-xl ${dark ? "bg-paper-50" : "bg-paper-200 "} p-2 pb-5 text-primary-500 hover:bg-signature-lime-300`}
                   >
                     <div className="aspect-square overflow-hidden rounded-[10px] bg-paper-200">
                       {product.thumbnail && (
@@ -132,7 +135,7 @@ export async function ProductSection({
                 )
               );
             })}
-          </div>
+          </ProductCarousel>
         )}
       </div>
     </section>

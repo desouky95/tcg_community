@@ -109,10 +109,7 @@ export async function ProductListing({
     invalidRange,
   } = result;
   const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
-  const missingListIds = products
-    .filter((product) => product.metadata?.type === "missing_list")
-    .map((product) => product.id);
-  const [visuals, badges] = await Promise.all([getMissingListVisuals(missingListIds), getPromotionBadges()]);
+  const [visuals, badges] = await Promise.all([getMissingListVisuals(products), getPromotionBadges()]);
   const url = (overrides: Partial<CollectionFilters>) =>
     filterQuery({ ...filters, ...overrides });
   const chips = activeChips(filters, facets, currency);

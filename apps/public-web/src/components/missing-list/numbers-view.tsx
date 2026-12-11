@@ -8,7 +8,6 @@ import {
   cardsUrl,
   formatMoney,
   isAvailable,
-  LOW_STOCK,
   maxQuantity,
   plural,
   type CardPage,
@@ -109,7 +108,7 @@ function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; s
                 const choice = selection.selected[card.variantId];
                 const available = isAvailable(card);
                 const label = tileLabel(card.number, prefix);
-                const status = !available ? "sold out" : card.availableQuantity <= LOW_STOCK ? `only ${card.availableQuantity} left` : "in stock";
+                const status = available ? "in stock" : "sold out";
                 return (
                   <button
                     key={card.variantId}
@@ -130,9 +129,6 @@ function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; s
                     <span className={label.length > 4 ? "break-words px-0.5 text-center text-[0.6875rem] leading-tight" : ""}>{label}</span>
                     {choice && choice.quantity > 1 && (
                       <span className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-[0.6875rem] text-primary-500">×{choice.quantity}</span>
-                    )}
-                    {available && !choice && card.availableQuantity <= LOW_STOCK && (
-                      <span aria-hidden="true" className="absolute bottom-1.5 size-1.5 rounded-full bg-warning-500" />
                     )}
                   </button>
                 );
