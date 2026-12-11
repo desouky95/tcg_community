@@ -54,6 +54,8 @@ module.exports = defineConfig({
 
   projectConfig: {
     databaseUrl,
+    // Redis session store; without it express-session falls back to a leaking MemoryStore.
+    redisUrl: process.env.BACKEND_REDIS_URL,
     sessionOptions: {
       ttl: 30 * 24 * 60 * 60 * 1000,
       rolling: true,

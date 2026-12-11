@@ -31,7 +31,7 @@ const EditForm = ({ checklist, reload }: { checklist: Checklist; reload: () => P
     archive, archiving, unpublish, unpublishing,
     t,
   } = useCollectionEditForm({ checklist, reload });
-  const canArchive = useStore((state) => state.user?.role === "super_admin");
+  const canArchive = useStore((state) => state.user?.role !== "user");
 
   return (
     <div className="grid gap-8">

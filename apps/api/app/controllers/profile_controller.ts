@@ -1,5 +1,5 @@
 import User, { normalizeMobile } from '#models/user'
-import UserTransformer from '#transformers/user_transformer'
+import UserTransformer, { profileCollections } from '#transformers/user_transformer'
 import type { HttpContext } from '@adonisjs/core/http'
 import { updateProfileValidator } from '#validators/user'
 
@@ -30,9 +30,19 @@ export default class ProfileController {
     const id = params.id
     if (id) {
       const user = await User.findByOrFail('id', id)
-      const privacy = JSON.parse(user.privacyPreferences ?? '{}') as { showProfile?: boolean }
-      if (user.status !== 'active' || user.blocked || privacy.showProfile === false) return { data: null }
+      const privacy = JSON.parse(user.privacyPreferences ?? '{}') as {
+        showProfile?: boolean
+        showCollection?: boolean
+      }
+      const isAdmin = auth.user?.role === 'admin' || auth.user?.role === 'super_admin'
+      if (!isAdmin && (user.status !== 'active' || user.blocked || privacy.showProfile === false))
+        return { data: null }
+      const collections =
+        isAdmin || privacy.showCollection !== false
+          ? await profileCollections(user.id, !isAdmin)
+          : { checklists: [], categories: [] }
       return serialize({
+        ...collections,
         id: user.id,
         username: user.username,
         fullName: user.fullName,

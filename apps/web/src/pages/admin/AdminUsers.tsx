@@ -104,7 +104,7 @@ export default function AdminUsers() {
                               <strong className="text-base font-black tracking-tight text-foreground">
                                 {user.fullName}
                               </strong>
-                              {user.role === "super_admin" && (
+                              {user.role !== "user" && (
                                 <span className="rounded-full border border-success-500/20 bg-success-500/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-success-600">
                                   {t("admin.users.admin_badge")}
                                 </span>
@@ -154,7 +154,7 @@ export default function AdminUsers() {
                         </div>
                       </DataTable.Cell>
                       <DataTable.Cell align="end">
-                        {user.role !== "super_admin" && (
+                        {user.role === "user" && (
                           <Button
                             size="sm"
                             tone={user.blocked ? "success" : "danger"}

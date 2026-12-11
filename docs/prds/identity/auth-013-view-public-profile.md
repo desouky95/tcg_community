@@ -8,6 +8,7 @@ Only public collector information is returned.
 ## Requirements
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
+- Tracked collections: other members see only `public` collections, none when the owner's `showCollection` is off, and only the lists named in each collection's `shareLists`. `admin` and `super_admin` see every collection with all lists, including inactive, blocked or hidden profiles.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
@@ -20,10 +21,10 @@ Only public collector information is returned.
 Existing evidence pointer: apps/web/src/pages/Profile.tsx; apps/api ProfileController.show. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
-- N/A — no dedicated UI page
+- `apps/web` `/profile/:id`
 
 ## Backend API Route Used
-- N/A — no HTTP route
+- `GET /api/v1/users/:id`
 
 ## Related Files
 - apps/api/start/routes/v1/auth.routes.ts
@@ -31,6 +32,9 @@ Existing evidence pointer: apps/web/src/pages/Profile.tsx; apps/api ProfileContr
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
 - apps/web/src/App.tsx
+- apps/web/src/pages/Profile.tsx
+- apps/api/app/controllers/profile_controller.ts
+- apps/api/app/transformers/user_transformer.ts
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

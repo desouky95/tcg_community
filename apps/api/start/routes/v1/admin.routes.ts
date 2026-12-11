@@ -16,7 +16,7 @@ export default () => {
       ])
     })
     .prefix('/admin/scrapper')
-    .use(middleware.admin({ allowAdmin: true }))
+    .use(middleware.admin())
 
   router
     .group(() => {
@@ -37,7 +37,7 @@ export default () => {
         'createSubcategory',
       ])
     })
-    .use(middleware.admin({ allowAdmin: true }))
+    .use(middleware.admin())
 
   router
     .group(() => {
@@ -51,14 +51,14 @@ export default () => {
 
   router
     .put('/checklists/:id', [() => import('#controllers/checklists_controller'), 'update'])
-    .use(middleware.admin({ allowAdmin: true }))
+    .use(middleware.admin())
 
   router
     .post('/checklists/:id/unpublish', [
       () => import('#controllers/checklists_controller'),
       'unpublish',
     ])
-    .use(middleware.admin({ allowAdmin: true }))
+    .use(middleware.admin())
 
   router
     .group(() => {

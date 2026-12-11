@@ -45,26 +45,50 @@ export default class UserTransformer extends BaseTransformer<User> {
   }
 
   async toExtendedProfile() {
-    const userCollections = await UserChecklist.query()
-      .where('user_id', this.resource.id)
-      .preload('checklist', (q) => q.preload('category').preload('subcategory'))
-      .where('user_id', this.resource.id)
-    const userCategories = userCollections
-      .map((_) => _.checklist.categoryId)
-      .filter((_) => _) as number[]
-    const userSubCategories = userCollections
-      .map((_) => _.checklist.subcategoryId)
-      .map((_) => _) as number[]
+    return { ...this.toProfile(), ...(await profileCollections(this.resource.id)) }
+  }
+}
 
-    const categories = await Category.query()
-      .whereIn('id', userCategories)
-      .preload('children', (q) =>
-        q
-          .preload('userChecklists', (uc) =>
-            uc.where('user_id', this.resource.id).preload('checklist')
-          )
-          .whereIn('id', userSubCategories)
-      )
-    return { ...this.toProfile(), categories: CategoryTransformer.transform(categories) }
+const LIST_COLUMNS = {
+  missing: 'missingList',
+  duplicates: 'duplicatesList',
+  collected: 'collectedList',
+} as const
+
+// publicOnly: other members see only public collections, with lists narrowed to the owner's share settings.
+export async function profileCollections(userId: number, publicOnly = false) {
+  const checklists = await UserChecklist.query()
+    .where('user_id', userId)
+    .if(publicOnly, (q) => q.where('visibility', 'public'))
+    .preload('checklist', (q) => q.preload('category').preload('subcategory'))
+  const categoryIds = checklists.map((_) => _.checklist.categoryId).filter((_) => _) as number[]
+  const subcategoryIds = checklists.map((_) => _.checklist.subcategoryId) as number[]
+
+  const categories = await Category.query()
+    .whereIn('id', categoryIds)
+    .preload('children', (q) =>
+      q
+        .preload('userChecklists', (uc) =>
+          uc
+            .where('user_id', userId)
+            .if(publicOnly, (v) => v.where('visibility', 'public'))
+            .preload('checklist')
+        )
+        .whereIn('id', subcategoryIds)
+    )
+
+  if (publicOnly) {
+    const narrow = (uc: UserChecklist) => {
+      const shared = (uc.shareLists ?? 'missing,duplicates').split(',')
+      for (const [list, column] of Object.entries(LIST_COLUMNS))
+        if (!shared.includes(list)) uc[column] = null
+    }
+    checklists.forEach(narrow)
+    categories.forEach((c) => c.children.forEach((sub) => sub.userChecklists.forEach(narrow)))
+  }
+
+  return {
+    checklists: UserChecklistTransformer.transform(checklists),
+    categories: CategoryTransformer.transform(categories),
   }
 }

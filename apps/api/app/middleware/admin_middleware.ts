@@ -3,11 +3,7 @@ import type { NextFn } from '@adonisjs/core/types/http'
 import { sessionFingerprint } from '#services/identity_service'
 
 export default class AdminMiddleware {
-  async handle(
-    ctx: HttpContext,
-    next: NextFn,
-    options: { allowAdmin?: boolean } = {}
-  ) {
+  async handle(ctx: HttpContext, next: NextFn) {
     /**
      * Middleware logic goes here (before the next call)
      */
@@ -23,7 +19,7 @@ export default class AdminMiddleware {
       })
     }
 
-    if (user.role !== 'super_admin' && !(options.allowAdmin && user.role === 'admin')) {
+    if (user.role !== 'admin' && user.role !== 'super_admin') {
       return ctx.response.status(403).json({ error: { code: 'forbidden', message: 'Administrator access required' } })
     }
 

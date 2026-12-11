@@ -10,6 +10,9 @@ export default class AdminController {
   async blockUser({ params, request, response }: HttpContext) {
     const user = await User.findOrFail(params.id)
     const { blocked } = request.only(['blocked'])
+    if (user.role === 'admin' || user.role === 'super_admin') {
+      return response.forbidden({ error: { code: 'forbidden', message: 'Administrators cannot be blocked' } })
+    }
 
     user.blocked = !!blocked
     await user.save()

@@ -6,7 +6,8 @@ Administrators can review member status and reputation in Collector Disk and res
 
 ## Requirements
 
-- Show member information, status, reputation, and available actions to administrators.
+- Show member information, status, reputation, and available actions to administrators. `admin` and `super_admin` roles have the same access.
+- Administrator accounts (`admin`, `super_admin`) cannot be blocked; the block route returns 403 and the page hides the action for them.
 - Keep the directory scrollable at phone widths in English and Arabic. Vertical swipes over rows scroll the page, and horizontal swipes reveal the rest of the table.
 - Display empty and failure messages within the page width.
 
@@ -33,6 +34,7 @@ Administrators can review member status and reputation in Collector Disk and res
 - `apps/api/start/routes/v1/users.routes.ts`
 - `apps/api/start/routes/v1/admin.routes.ts`
 - `apps/api/app/controllers/admin_controller.ts`
+- `apps/api/app/middleware/admin_middleware.ts`
 
 ## After Implementation
 
