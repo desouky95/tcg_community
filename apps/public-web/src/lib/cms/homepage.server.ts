@@ -120,6 +120,25 @@ export async function getPageTransition(): Promise<PageTransitionState> {
   }
 }
 
+async function fetchSeasonalTheme() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("strapi:storefront-content");
+  return strapiClient.seasonalTheme.find(
+    { status: "published", populate: { logo: true, logo_dark: true } },
+    { cache: "no-store" },
+  );
+}
+
+// Unpublished (404) or Strapi down both mean the theme is off.
+export async function getSeasonalTheme() {
+  try {
+    return await fetchSeasonalTheme();
+  } catch {
+    return null;
+  }
+}
+
 export function getStrapiURL(path = "") {
   return process.env.NODE_ENV === "development" &&
     path.startsWith("/") &&

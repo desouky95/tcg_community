@@ -1,0 +1,45 @@
+{
+  "kind": "singleType",
+  "collectionName": "seasonal_themes",
+  "info": {
+    "singularName": "seasonal-theme",
+    "pluralName": "seasonal-themes",
+    "displayName": "Seasonal Theme",
+    "description": "Publish to turn the storefront holiday theme on; unpublish to turn it off."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "message": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "message_ar": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "snow": {
+      "type": "boolean",
+      "default": true,
+      "required": true
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "logo_dark": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    }
+  }
+}

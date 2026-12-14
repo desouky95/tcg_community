@@ -46,6 +46,7 @@ An authorized editor publishes storefront content.
 - Missing or unpublished blog slugs return HTTP 404 for both language URLs and the legacy URL. The proxy checks the published slug before the article streams. The 404 uses the requested language and links back to the Blog index. A failed CMS availability check returns HTTP 503.
 - In Dev Compose, the storefront fetches Strapi content over the Compose network and serves browser-facing media URLs using the public Strapi origin.
 - If optional page-transition content is unavailable, the shared storefront layout still renders without transition images.
+- Editors switch the seasonal theme with the Strapi "Seasonal Theme" single type: publish turns it on and unpublish turns it off, with no deploy. When published, the shared layout shows the `@tcg/ui-web` `SeasonalBanner`: a navy garland of bulbs twinkling on independent rhythms above the header on every shared-layout page with an optional message (`message_ar` for Arabic, falling back to `message`; blank messages show the garland alone) and, when `snow` is on, the homepage hero alone gets a canvas `Snowfall` (depth-sized flakes with sway and slow wind gusts, drawn at 1x density, no pointer input, paused offscreen); shop, account and checkout never show snow. Both are `aria-hidden`; under `prefers-reduced-motion` the snow shows one still frame and the lights stop animating. If `logo` is set, the header shows it in place of the animated brand logo, with `logo_dark` in the dark theme (falling back to `logo`); upload the designer's supplied holiday artwork, never a retyped or altered wordmark. If the entry is unpublished or Strapi fails, nothing renders and the standard logo returns.
 - Editors arrange hero and selected-product sections in the homepage dynamic zone. Product details and prices remain owned by Medusa.
 - Standard cards in homepage collection sections use a four-line scrollable title area at phone widths and wrap the full title at wider widths.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
@@ -84,6 +85,7 @@ An authorized editor publishes storefront content.
 - Verify the main flow, validation and failure handling, including retries and concurrent changes where applicable.
 - Verify integration with the owning service and its persisted state.
 - Warm the storefront cache, publish or unpublish a homepage or transition entry, and verify the next fresh server request reflects the change. Repeat with an invalid bearer secret and verify the webhook returns HTTP 401.
+- Publish the Seasonal Theme entry and verify the lights strip, message and snow appear on the next request. Verify snow appears only over the homepage hero and not on `/shop` or `/checkout`. Switch `snow` off and verify the hero snow disappears. Upload a holiday `logo` and verify it replaces the header logo in light and dark themes. Unpublish it and verify the storefront looks as before, including the animated logo.
 - Open the localhost storefront and verify that local hero, banner and transition images load through the published Strapi port. Verify absolute storage URLs still load from their original hosts.
 
 ## UI Page Used
@@ -121,6 +123,7 @@ An authorized editor publishes storefront content.
 - `POST /api/revalidate` — expires every cached storefront page and `use cache` entry, including Medusa store data such as support contact. Use the same `Bearer <secret>` header; meant for manual operator use.
 - Medusa `POST /admin/storefront-cache` — admin-only proxy behind the Clear cache button on Settings > Store. Calls the storefront `POST /api/revalidate` with `BACKEND_STOREFRONT_REVALIDATE_SECRET` (same value as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`) against `BACKEND_STOREFRONT_URL`.
 - `GET /api/homepage` — retrieves published homepage sections.
+- `GET /api/seasonal-theme` — returns the published seasonal theme, or 404 when unpublished (theme off). Grant the storefront API token permission to find Seasonal Theme.
 - `POST /admin/products/:id/sync-cms` — synchronizes one product to Strapi.
 - Medusa product lifecycle events — synchronize product type and catalog fields.
 - Strapi Content API: `GET /api/products` — provides product media to storefront cards.
@@ -133,6 +136,14 @@ An authorized editor publishes storefront content.
 - packages/ui-web/src/components/patterns/whatsapp-button/index.tsx
 - packages/ui-web/src/components/next/public-shell/index.tsx
 - apps/public-web/app/(shared-layout)/layout.tsx
+- packages/ui-web/src/components/patterns/seasonal-banner/index.tsx
+- packages/ui-web/src/components/patterns/seasonal-banner/snowfall.tsx
+- apps/public-web/app/(shared-layout)/page.tsx
+- packages/ui-web/src/tokens.css
+- packages/ui-web/src/components/next/public-header/index.tsx
+- apps/public-web/src/lib/cms/homepage.server.ts
+- apps/cms/src/api/seasonal-theme/content-types/seasonal-theme/schema.json
+- packages/strapi-client/src/generated/client.ts
 - apps/public-web/src/components/footer-navigation.tsx
 - apps/public-web/src/components/commerce-route.tsx
 - apps/backend/src/api/store/support-contact/route.ts

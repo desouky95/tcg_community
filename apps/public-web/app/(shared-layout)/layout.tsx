@@ -2,13 +2,13 @@ import { FooterLegalLinks, FooterNavigation, FooterOrderHelp, FooterSocialLinks 
 import { StorefrontSearch } from "../../src/components/storefront-search";
 import { CommerceRoute } from "../../src/components/commerce-route";
 import { PublicShell } from "@tcg/ui-web/next";
-import { BrandLoader, WhatsAppButton } from "@tcg/ui-web";
+import { BrandLoader, SeasonalBanner, WhatsAppButton } from "@tcg/ui-web";
 import { cookies } from "next/headers";
 import { cacheLife, io } from "next/cache";
 import { Suspense } from "react";
 import { SharedPageTransition } from "./shared-page-transition";
 import { createServerApiClient } from "../../src/lib/clients/adonis.server";
-import { getPageTransition, getStrapiURL } from "#lib/cms/homepage.server";
+import { getPageTransition, getSeasonalTheme, getStrapiURL, mediaURL } from "#lib/cms/homepage.server";
 import { CartButton } from "../../src/providers/CartProvider";
 import { WishlistLink } from "../../src/components/wishlist";
 import { getStorefrontNavigation } from "../../src/lib/catalog/storefront-navigation.server";
@@ -39,6 +39,27 @@ async function getSupportContact(): Promise<SupportContact> {
   }
 }
 
+type SeasonalTheme = Awaited<ReturnType<typeof getSeasonalTheme>>;
+type LogoMedia = NonNullable<NonNullable<SeasonalTheme>["logo"]>;
+
+const logoImage = (media: LogoMedia, className: string) => (
+  // The header link already names the destination, so the logo image is decorative.
+  <img src={mediaURL(media)} width={media.width ?? undefined} height={media.height ?? undefined} alt="" className={className} />
+);
+
+// Holiday logo from the published Seasonal Theme; the dark variant falls back to the light one.
+function seasonalLogo(theme: SeasonalTheme) {
+  const light = theme?.logo;
+  if (!light) return undefined;
+  const dark = theme.logo_dark ?? light;
+  return (
+    <>
+      {logoImage(light, "h-auto w-full dark:hidden")}
+      {logoImage(dark, "hidden h-auto w-full dark:block")}
+    </>
+  );
+}
+
 type ShellProps = {
   authenticated: boolean;
   username?: string;
@@ -47,6 +68,7 @@ type ShellProps = {
   navigation: Awaited<ReturnType<typeof getStorefrontNavigation>>;
   support: SupportContact;
   images: string[];
+  logo?: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -58,6 +80,7 @@ function SharedShell({
   navigation,
   support,
   images,
+  logo,
   children,
 }: ShellProps) {
   const { links, ...menu } = navigation;
@@ -72,6 +95,7 @@ function SharedShell({
       navigation={menu}
       cartAction={<><WishlistLink /><CartButton /></>}
       search={<StorefrontSearch arabic={navigation.dir === "rtl"} />}
+      logo={logo}
       accountAction={
         authenticated ? (
           <StorefrontAccountMenu username={username} />
@@ -140,16 +164,25 @@ export default async function Layout({
   await io();
   const applink = process.env.NEXT_PUBLIC_APP_URL;
   const locale = (await cookies()).get("i18next")?.value === "ar" ? "ar" : "en";
-  const [config, page_transition, navigation, support] = await Promise.all([
+  const [config, page_transition, navigation, support, seasonal] = await Promise.all([
     getPublicConfig(),
     getPageTransition(),
     getStorefrontNavigation(locale),
     getSupportContact(),
+    getSeasonalTheme(),
   ]);
 
   const images = (page_transition?.packs ?? []).map((_) => getStrapiURL(_.url));
+  const logo = seasonalLogo(seasonal);
 
   return (
+    <>
+    {seasonal ? (
+      <SeasonalBanner
+        dir={locale === "ar" ? "rtl" : "ltr"}
+        message={(locale === "ar" && seasonal.message_ar?.trim()) || seasonal.message}
+      />
+    ) : null}
     <Suspense
       fallback={
         <SharedShell
@@ -159,6 +192,7 @@ export default async function Layout({
           navigation={navigation}
           support={support}
           images={images}
+          logo={logo}
         >
           <section
             className="mx-auto max-w-360 px-gutter py-section"
@@ -175,9 +209,11 @@ export default async function Layout({
         navigation={navigation}
           support={support}
         images={images}
+        logo={logo}
       >
         {children}
       </AuthenticatedShell>
     </Suspense>
+    </>
   );
 }
