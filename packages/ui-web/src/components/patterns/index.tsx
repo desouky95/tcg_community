@@ -23,6 +23,7 @@ export * from "./search-rail";
 export * from "./trust-strip";
 export * from "./public-footer";
 export * from "./section-heading";
+export * from "./breadcrumbs";
 export * from "./category-row";
 export * from "./category-index-item";
 export * from "./listing-preview";

@@ -1,4 +1,5 @@
-import { BrandLoader } from "@tcg/ui-web";
+import { BrandLoader, Breadcrumbs } from "@tcg/ui-web";
+import Link from "next/link";
 import { Suspense } from "react";
 import { parseCollectionFilters } from "../../../../src/lib/catalog/collection-queries";
 import { listFilterOptions } from "../../../../src/lib/catalog/shop-data.server";
@@ -20,8 +21,14 @@ export default async function ShopPage({
 }) {
   const filters = parseCollectionFilters(await searchParams);
   return (
-    <section className="mx-auto max-w-360 px-gutter pb-24 pt-12 text-primary-500 sm:pt-16">
+    <section className="mx-auto max-w-360 px-gutter pb-24 pt-6 text-primary-500 sm:pt-10">
       <CommerceCustomerLink />
+      <Breadcrumbs
+        className="mb-3"
+        Link={Link}
+        origin={process.env.NEXT_PUBLIC_STOREFRONT_URL}
+        items={[{ label: "Home", href: "/" }, { label: "Shop" }]}
+      />
       <ListingHeader title="Shop" />
       {/* Unkeyed: on filter changes the old results stay, dimmed, while the new ones load. */}
       <Suspense

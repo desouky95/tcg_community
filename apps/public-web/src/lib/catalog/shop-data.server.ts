@@ -119,6 +119,16 @@ export async function listFilterOptions() {
   };
 }
 
+/** Breadcrumb trail for a category: its enabled ancestors root-first, then itself. Empty when hidden. */
+export function categoryTrail(categories: FilterOption[], id: string) {
+  const at = categories.findIndex((option) => option.id === id);
+  const trail = at < 0 ? [] : [categories[at]];
+  // Options are in tree order, so each ancestor is the nearest earlier option one level up.
+  for (let index = at - 1; index >= 0 && trail[0].depth > 0; index--)
+    if (categories[index].depth === trail[0].depth - 1) trail.unshift(categories[index]);
+  return trail.map((option) => ({ label: option.name, href: `/categories/${option.handle}` }));
+}
+
 const indexedOrders: Record<string, NonNullable<HttpTypes.StoreSearchQuery["pagination"]>["order"]> = {
   newest: { created_at: "DESC" },
   oldest: { created_at: "ASC" },

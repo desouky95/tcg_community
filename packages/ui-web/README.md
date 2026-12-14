@@ -37,7 +37,7 @@ Molecules centralized here:
 - Catalogue: `ChecklistCard`, `ChecklistListItem`, `ViewToggle`.
 - Marketplace: `SearchBox`, `FilterSelect`, `MarketplaceToolbar`,
   `MarketplaceCard`, `MarketplaceHeroAction`, `EmptyStatePanel`.
-- Public discovery: `SearchRail`, `CategoryIndexItem`, `CategoryRow`,
+- Public discovery: `Breadcrumbs`, `SearchRail`, `CategoryIndexItem`, `CategoryRow`,
   `SectionHeading`, `ListingPreview`, `ProductCard`, `CardSpecimen`, `TrustStrip`,
   `ActivityPanel`, `PublicFooter`.
 

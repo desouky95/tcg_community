@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge } from "@tcg/ui-web";
+import { Badge, Breadcrumbs } from "@tcg/ui-web";
 import { notFound } from "next/navigation";
 import { CommerceCustomerLink } from "../commerce-customer-link";
 import { ProductGallery } from "./_components/product-gallery";
@@ -7,6 +7,7 @@ import { PurchasePanel } from "./_components/purchase-panel";
 import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
 import { getProductDetail as fetchProductDetail } from "#lib/catalog/product-detail.server";
+import { categoryTrail, listFilterOptions } from "#lib/catalog/shop-data.server";
 import type { Metadata } from "next";
 import { cache } from "react";
 
@@ -33,15 +34,29 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   };
 }
 
+type Product = Extract<Awaited<ReturnType<typeof getProductDetail>>, { kind: "ready" }>["product"];
+
+/** Crumbs between Shop and the product: the listing it was opened from (?collection= or ?category=), else its deepest category. */
+async function listingTrail(product: Product, fromCategory?: string, fromCollection?: string) {
+  const { categories, collections } = await listFilterOptions().catch(() => ({ categories: [], collections: [] }));
+  const collection = collections.find((option) => option.handle === fromCollection && option.id === product.collection_id);
+  if (collection) return [{ label: collection.name, href: `/collections/${collection.handle}` }];
+  const within = categories.find((option) => option.handle === fromCategory)?.ids ?? [];
+  const owned = categories.filter((option) => product.categories?.some((category) => category.id === option.id));
+  const preferred = owned.filter((option) => within.includes(option.id));
+  const deepest = (preferred.length ? preferred : owned).sort((a, b) => b.depth - a.depth)[0];
+  return deepest ? categoryTrail(categories, deepest.id) : [];
+}
+
 export default async function ProductPage({
   params,
   searchParams,
 }: {
   params: Promise<{ handle: string }>;
-  searchParams: Promise<{ cart?: string }>;
+  searchParams: Promise<{ cart?: string; category?: string; collection?: string }>;
 }) {
   const { handle } = await params;
-  const { cart } = await searchParams;
+  const { cart, category: fromCategory, collection: fromCollection } = await searchParams;
   const result = await getProductDetail(handle);
   if (result.kind === "not-found") notFound();
   if (result.kind === "unavailable")
@@ -76,13 +91,17 @@ export default async function ProductPage({
   return (
     <section className="mx-auto max-w-360 px-gutter pb-24 pt-10 text-primary-500 sm:pt-14">
       <CommerceCustomerLink />
-      <nav aria-label="Breadcrumb" className="mb-7 text-sm">
-        <Link href="/shop" className="focus-ring underline underline-offset-4">
-          Shop
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span>{product.title}</span>
-      </nav>
+      <Breadcrumbs
+        className="mb-5"
+        Link={Link}
+        origin={process.env.NEXT_PUBLIC_STOREFRONT_URL}
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Shop", href: "/shop" },
+          ...(await listingTrail(product, fromCategory, fromCollection)),
+          { label: product.title },
+        ]}
+      />
       <h1 className="sr-only">{product.title}</h1>
       {isMissingList && product.type?.value === "Pre-order" && (
         <Badge tone="warning" className="mb-4">Pre-order — ships when available</Badge>
