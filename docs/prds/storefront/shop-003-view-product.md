@@ -19,6 +19,7 @@ A shopper can inspect a product before purchase.
 - Product pages emit Open Graph and Twitter metadata (title, description, canonical URL, product thumbnail and gallery images as absolute URLs) so links shared on Facebook, X and WhatsApp show a product preview.
 - Request `+variants.metadata` with product details so Medusa Variant Images can read per-variant image metadata.
 - Present product images in a swipeable gallery with a selectable, horizontally scrollable thumbnail strip. Size the gallery to keep the image and thumbnails together in the initial viewport when space permits.
+- The first gallery image loads with high priority and the rest lazily; gallery and thumbnail images are resized copies served through `next/image`.
 - Group the product title and purchase controls beside the gallery on wide screens and below it on smaller screens; place the full description after the purchase controls.
 - Display a nonempty product description with its line breaks; omit the section when the description is blank.
 - Keep the space between the gallery and product information consistent as the gallery resizes with the viewport.
@@ -108,6 +109,7 @@ A shopper can inspect a product before purchase.
 - apps/backend/src/integrations/strapi/product-sync.ts
 - apps/cms/src/api/product/content-types/product/schema.json
 - apps/cms/src/api/product-variant/content-types/product-variant/schema.json
+- apps/public-web/src/lib/images.ts
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

@@ -49,6 +49,8 @@ const config = ({
           forcePathStyle : false,
           params: {
             Bucket: env("CMS_DO_SPACE_BUCKET"),
+            // Strapi adds a hash to every file name, so an uploaded file never changes and browsers may keep it for a year.
+            CacheControl: "public, max-age=31536000, immutable",
           },
         },
       },

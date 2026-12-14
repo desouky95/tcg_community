@@ -42,6 +42,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Keep direct links to Home, Shop, and Collector Disk available while the published navigation document is missing or invalid. A `/shop` link is a plain link on desktop and mobile. Strapi continues to own existing storefront editorial content and missing-list artwork.
 - Next.js resolves a collection by handle and reads its products, region-calculated prices and available inventory from Medusa; unpublished products are not shown.
 - Product list and homepage queries request `+variants.metadata` for Medusa Variant Images.
+- Uploaded images in DigitalOcean Spaces (Medusa product images, Strapi hero, banner, listing-banner and pack images) are served through `next/image` (`resizedImage` in `src/lib/images.ts`) as resized AVIF or WebP copies with `srcSet`; other hosts keep the original URL. Product and missing-list cards request the size of a card (half the screen on phones, a quarter from `lg`). The first listing card, the first hero slide and the listing banner load with high priority; the rest of the grid, carousels, the homepage banner strip and missing-list pack covers load lazily. The banner strip reserves its height from the Strapi image size.
 - Collection pages use a shared product card with prominent artwork, playful brand-color geometry, price and available stock status.
 - Product cards on listings, homepage sections and editorial rails show the lowest variant price; when variant prices differ the label reads `From <price>` (`productCardPrice` in `apps/public-web/src/lib/catalog/homepage-product-queries.ts`).
 - Sale display: when a Medusa sale price list lowers the shown price (`original_amount` above `calculated_amount`), the old price is struck through before the new one. When a live automatic promotion targets one of the product's variants by `items.variant_id` (CAT-018), a label such as `20% off · Members only` sits above the price. Code promotions are never advertised, so private codes stay private. Labels come from `GET /store/promotion-badges`, cached for minutes, and are empty when it fails. Cards render it through `productCardPriceView`.
@@ -76,6 +77,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Add a sale price list and a live automatic promotion on one variant; after the listing cache refreshes, verify the card shows the label and the struck-through old price. Verified locally in the browser on `/shop`.
 - At desktop width on `/shop`, a category page and a collection page, select two values of one attribute and one of another; verify results widen within an attribute and narrow across attributes, counts update, focus stays on the checkbox, Sort by and Apply price work, and chips remove single values. Repeat in the phone drawer with Apply. In a group with more than eight values, search with different casing and accents, check the no-match message, tick a match, clear the search and verify the tick remains. Verify Clear all on a category page stays on that page.
 - Publish, unpublish and omit a Listing Banner and verify the banner and plain header on desktop and mobile, including a broken image.
+- In DevTools Network on `/shop`, the homepage and a product page, verify product, hero and banner images load from `/_next/image` as AVIF or WebP at about their shown width, only the first screen's images load before scrolling (missing-list pack covers included), and the first listing image, hero and listing banner have high priority.
 - Check all published sections in both languages on desktop and mobile. Verify group-wide links, promo links, keyboard tab order, Escape focus restoration, navigation dismissal, touch interaction, and RTL drawer placement.
 - Hover between desktop sections with different content heights, then move into the panel. Verify that it stays open, resizes to the active section, and reveals the new content. Repeat with reduced motion and verify immediate transitions.
 - Verify representative category and collection destinations against published Medusa records. Change a Medusa handle and verify the link updates after cache revalidation. Reorder draft items, confirm the published order persists, then publish and verify the storefront updates.
@@ -201,6 +203,11 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - apps/backend/src/search/helpers/resolve-product-ids.ts
 - apps/backend/medusa-config.ts
 - apps/public-web/app/(shared-layout)/checklists/page.tsx
+- apps/public-web/src/lib/images.ts
+- apps/public-web/next.config.ts
+- packages/ui-web/src/components/patterns/hero-slider/index.tsx
+- apps/public-web/src/lib/cms/homepage.server.ts
+- apps/public-web/app/(shared-layout)/page.tsx
 
 ## After Implementation
 

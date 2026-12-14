@@ -1,5 +1,6 @@
 "use client";
 
+import { resizedImage } from "../lib/images";
 import { BrandLoader } from "@tcg/ui-web";
 import {
   createContext,
@@ -241,7 +242,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                   >
                     {item.thumbnail && (
                       <img
-                        src={item.thumbnail}
+                        {...resizedImage(item.thumbnail, "80px")}
                         alt=""
                         className="size-20 shrink-0 rounded-md bg-paper-200 object-contain"
                       />

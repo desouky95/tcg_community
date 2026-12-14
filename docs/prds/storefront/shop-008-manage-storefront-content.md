@@ -24,6 +24,7 @@ An authorized editor publishes storefront content.
 
 - The storefront caches published homepage and transition content with the Next.js hours profile. Strapi publish, unpublish, and delete webhooks expire both reads on demand.
 - Homepage collection products use a two-minute revalidation interval. Missing-list visuals retain the minutes profile, with outage fallback outside the cache.
+- Strapi uploads to DigitalOcean Spaces carry `Cache-Control: public, max-age=31536000, immutable`; file names are hashed, so a replaced image gets a new URL. Files uploaded before this setting need their metadata updated once in Spaces.
 
 - Strapi owns editorial content and publication; Next.js displays published content only.
 - Storefront Navigation sections accept an optional destination (path, category, or collection). A valid destination makes the section label a direct link instead of a dropdown, using the section's English and Arabic labels. Leave destination unset for the existing groups and promotion menu.

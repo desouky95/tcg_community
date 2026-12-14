@@ -1,5 +1,6 @@
 "use client";
 
+import { resizedImage } from "../lib/images";
 import { ArrowRight, Package } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@tcg/ui-web";
@@ -58,7 +59,7 @@ export function StorefrontSearchResults({
               >
                 <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-sm bg-muted text-wax-muted">
                   {document.thumbnail
-                    ? <img src={document.thumbnail} alt="" className="size-full object-contain" />
+                    ? <img {...resizedImage(document.thumbnail, "36px")} alt="" className="size-full object-contain" />
                     : <Package aria-hidden="true" className="size-4" />}
                 </span>
                 <span className="line-clamp-2 wrap-anywhere">{document.title}</span>

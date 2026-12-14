@@ -11,6 +11,7 @@ import {
   mapHeroSlides,
   mediaURL,
 } from "../../src/lib/cms/homepage.server";
+import { resizedImage } from "../../src/lib/images";
 
 type Sections = Extract<
   Awaited<ReturnType<typeof getHomepage>>,
@@ -40,9 +41,12 @@ function renderSection(section: Sections[number]) {
       return image ? (
         <div>
           <img
-            src={image}
+            {...resizedImage(image, "100vw")}
             alt={section.image?.alternativeText ?? ""}
-            className="w-full"
+            width={section.image?.width ?? undefined}
+            height={section.image?.height ?? undefined}
+            loading="lazy"
+            className="h-auto w-full"
           />
         </div>
       ) : null;
