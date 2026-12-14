@@ -1,7 +1,7 @@
-import type { SearchTypes } from '@medusajs/framework/types'
+import type { IInventoryService, ILockingModule, SearchTypes, UpdateInventoryLevelInput } from '@medusajs/framework/types'
 import { createStep, createWorkflow, StepResponse, WorkflowResponse, transform } from "@medusajs/framework/workflows-sdk"
-import { ContainerRegistrationKeys, MedusaError, ProductStatus } from "@medusajs/framework/utils"
-import { createProductsWorkflow, createInventoryLevelsWorkflow, updateInventoryLevelsWorkflow, updateProductVariantsWorkflow } from "@medusajs/medusa/core-flows"
+import { ContainerRegistrationKeys, MedusaError, Modules, ProductStatus } from "@medusajs/framework/utils"
+import { createProductsWorkflow, createInventoryLevelsWorkflow, updateProductVariantsWorkflow } from "@medusajs/medusa/core-flows"
 import { CARD_CATALOG_MODULE } from "../modules/card-catalog"
 import CardCatalogService from "../modules/card-catalog/service"
 import type { CreateMissingList, UpdateMissingList } from "../api/admin/missing-lists/validators"
@@ -69,11 +69,73 @@ const prepareUpdate = createStep("prepare-update", async (input: UpdateMissingLi
   })
   return new StepResponse({ updates, location })
 })
+type StockEdit = {
+  card: { id: string; active: boolean; quantity: number };
+  previous: Required<Pick<UpdateInventoryLevelInput, "id" | "stocked_quantity" | "inventory_item_id" | "location_id">>;
+  next: StockEdit["previous"];
+};
+
+// Use the same inventory item locks as fulfillment. Check stock after taking the lock.
+type StockInput = { updates: {
+  card: UpdateMissingList["cards"][number]; variant: { metadata: Record<string, unknown> };
+  item: { inventory_item_id: string }; level: { id: string };
+}[] };
+
+const updateMissingListStock = createStep<StockInput, StockEdit["card"][], StockEdit[]>("update-missing-list-stock", async (input, { container }) => {
+  const edits = input.updates.filter(({ card }) => card.quantity !== undefined || card.active !== undefined);
+  if (!edits.length) return new StepResponse<StockEdit["card"][], StockEdit[]>([], []);
+  const inventory = container.resolve<IInventoryService>(Modules.INVENTORY);
+  const locking = container.resolve<ILockingModule>(Modules.LOCKING);
+  const applied = await locking.execute([...new Set(edits.map(({ item }) => item.inventory_item_id))].sort(), async () => {
+    const levels = await inventory.listInventoryLevels({ id: edits.map(({ level }) => level.id) });
+    const byId = new Map<string, (typeof levels)[number]>(levels.map(level => [level.id, level]));
+    const applied: StockEdit[] = edits.map(({ card, variant, level }) => {
+      const current = byId.get(level.id);
+      if (!current) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Inventory level not found");
+      const stocked = Number(current.stocked_quantity);
+      const quantity = variant.metadata.active ? stocked : Number(variant.metadata.quantity);
+      if (card.expected_quantity !== quantity)
+        throw new MedusaError(MedusaError.Types.CONFLICT, "Card stock changed. Reload before editing stock.");
+      const nextQuantity = card.quantity ?? quantity;
+      const active = card.active ?? Boolean(variant.metadata.active);
+      const identity = { id: level.id, inventory_item_id: current.inventory_item_id, location_id: current.location_id };
+      return {
+        card: { id: card.id, active, quantity: nextQuantity },
+        previous: { ...identity, stocked_quantity: stocked },
+        next: { ...identity, stocked_quantity: active ? nextQuantity : 0 },
+      };
+    });
+    await inventory.updateInventoryLevels(applied.map(({ next }) => next));
+    return applied;
+  });
+  return new StepResponse(applied.map(({ card }) => card), applied);
+}, async (applied: StockEdit[] | undefined, { container }) => {
+  if (!applied?.length) return;
+  const inventory = container.resolve<IInventoryService>(Modules.INVENTORY);
+  await container.resolve<ILockingModule>(Modules.LOCKING).execute(
+    [...new Set(applied.map(({ previous }) => previous.inventory_item_id))].sort(),
+    async () => {
+      for (const { previous, next } of applied) {
+        const current = await inventory.retrieveInventoryLevel(previous.id);
+        // Preserve intervening fulfillment or restocks when rolling back this edit.
+        const delta = previous.stocked_quantity - next.stocked_quantity;
+        await inventory.updateInventoryLevels([{ ...previous, stocked_quantity: Number(current.stocked_quantity) + delta }]);
+      }
+    },
+  );
+});
+
 export const updateMissingListWorkflow = createWorkflow("update-missing-list", function (input: UpdateMissingList & { product_id: string }) {
-  const prepared = prepareUpdate(input)
-  const variants = transform({ prepared }, ({ prepared }) => ({ product_variants: prepared.updates.map(({ card, variant }) => ({ id: card.id, prices: [{ currency_code: "egp", amount: card.price }], metadata: { ...variant.metadata, active: card.active, quantity: card.quantity, price: card.price } })) }))
-  const levels = transform({ prepared }, ({ prepared }) => ({ updates: prepared.updates.map(({ card, item, level }) => ({ id: level.id, inventory_item_id: item.inventory_item_id, location_id: prepared.location, stocked_quantity: card.active ? card.quantity : 0 })) }))
-  updateProductVariantsWorkflow.runAsStep({ input: variants })
-  updateInventoryLevelsWorkflow.runAsStep({ input: levels })
-  return new WorkflowResponse({ success: true })
-})
+  const prepared = prepareUpdate(input);
+  const stock = updateMissingListStock(prepared);
+  const variants = transform({ prepared, stock }, ({ prepared, stock }) => {
+    const byId = new Map(stock.map(({ id, ...fields }) => [id, fields]));
+    return { product_variants: prepared.updates.map(({ card, variant }) => ({
+      id: card.id,
+      ...(card.price === undefined ? {} : { prices: [{ currency_code: "egp", amount: card.price }] }),
+      metadata: { ...variant.metadata, ...byId.get(card.id), ...(card.price === undefined ? {} : { price: card.price }) },
+    })) };
+  });
+  updateProductVariantsWorkflow.runAsStep({ input: variants });
+  return new WorkflowResponse({ success: true });
+});
