@@ -2,6 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import SwapDeal from '#models/swap_deal'
 import Message from '#models/message'
 import Conversation from '#models/conversation'
+import db from '@adonisjs/lucid/services/db'
 import vine from '@vinejs/vine'
 
 const proposeValidator = vine.compile(
@@ -65,27 +66,25 @@ export default class SwapDealsController {
    */
   async accept({ auth, params, response }: HttpContext) {
     const user = auth.user!
-    const deal = await SwapDeal.findOrFail(params.id)
+    return db.transaction(async (trx) => {
+      const deal = await SwapDeal.query({ client: trx }).where('id', params.id).forUpdate().firstOrFail()
+      const conversation = await Conversation.findOrFail(deal.conversationId, { client: trx })
+      if (conversation.user1Id !== user.id && conversation.user2Id !== user.id)
+        return response.forbidden()
+      if (deal.createdByUserId === user.id)
+        return response.badRequest('You cannot accept your own deal')
+      if (deal.status !== 'pending') return response.badRequest('Deal is no longer pending')
 
-    if (deal.createdByUserId === user.id) {
-      return response.badRequest('You cannot accept your own deal')
-    }
-
-    if (deal.status !== 'pending') {
-      return response.badRequest('Deal is no longer pending')
-    }
-
-    deal.status = 'accepted'
-    await deal.save()
-
-    await Message.create({
-      conversationId: deal.conversationId,
-      senderId: user.id,
-      content: 'Accepted the deal',
-      type: 'text',
+      deal.status = 'accepted'
+      await deal.save()
+      await Message.create({
+        conversationId: deal.conversationId,
+        senderId: user.id,
+        content: 'Accepted the deal',
+        type: 'text',
+      }, { client: trx })
+      return response.json({ data: deal })
     })
-
-    return response.json({ data: deal })
   }
 
   /**
