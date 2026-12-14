@@ -115,7 +115,7 @@ export function Checkout() {
         // Store carts don't return items.total by default; the line price before discounts matches the Subtotal row.
         total: money(item.unit_price * item.quantity, currency),
       }))}
-      subtotal={money(cart?.subtotal, currency)}
+      subtotal={money(cart?.item_subtotal, currency)}
       delivery={
         order !== null || cart?.shipping_methods?.length
           ? money(cart?.shipping_total, currency)

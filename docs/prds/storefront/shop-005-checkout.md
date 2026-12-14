@@ -48,6 +48,7 @@ A shopper submits delivery and payment details for a NextPull order.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
+- The order summary's Subtotal is the items-only amount (`item_subtotal`), so Subtotal, Delivery, Tax and Discount add up to Total; Medusa's `subtotal` also counts shipping.
 
 ## Acceptance and verification
 

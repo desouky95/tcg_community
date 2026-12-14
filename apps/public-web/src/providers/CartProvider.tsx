@@ -322,11 +322,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
             {!loading &&
             !error &&
             cart?.items?.length &&
-            cart.subtotal != null &&
+            cart.item_subtotal != null &&
             cart.currency_code ? (
               <p className="mb-5 flex justify-between font-display font-semibold">
                 <span>Subtotal</span>
-                <span>{money(cart.subtotal, cart.currency_code)}</span>
+                <span>{money(cart.item_subtotal, cart.currency_code)}</span>
               </p>
             ) : null}
             {!loading && !error && !!cart?.items?.length && (
