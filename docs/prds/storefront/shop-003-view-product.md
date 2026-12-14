@@ -39,7 +39,7 @@ A shopper can inspect a product before purchase.
 
 - Medusa product and variant changes synchronize to Strapi by Medusa ID with unique product handles and retryable failures. Prices and inventory remain in Medusa.
 
-- The product page shows the shared `Breadcrumbs` (`@tcg/ui-web`): Home › Shop › the ancestors of the product's deepest enabled category › that category › product title, every ancestor linked and the title last with `aria-current="page"`. Products without an enabled category show Home › Shop › title. Below `sm` the middle collapses to "…" and long names truncate. The page renders a schema.org `BreadcrumbList` JSON-LD with absolute URLs from `NEXT_PUBLIC_STOREFRONT_URL`. Product detail requests `+categories.id`; the trail reuses the cached filter options.
+- The product page shows the shared `Breadcrumbs` (`@tcg/ui-web`): Home › Shop › the ancestors of the product's deepest enabled category › that category › product title, every ancestor linked and the title last with `aria-current="page"`. Products without an enabled category show Home › Shop › title. Below `sm` the middle collapses to "…" and long names truncate. The page renders a schema.org `BreadcrumbList` JSON-LD with absolute URLs from `NEXT_PUBLIC_STOREFRONT_URL`. Product detail requests `*categories` (Medusa ignores `+categories.id`); the trail reuses the cached filter options.
 - The storefront caches the region lookup with the hours profile. Product detail price and stock remain request-time reads.
 
 ## Acceptance and verification
