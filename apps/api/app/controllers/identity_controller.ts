@@ -5,7 +5,7 @@ import User from '#models/user'
 import hash from '@adonisjs/core/services/hash'
 import PrivacyExport, { exportPath } from '#jobs/privacy_export'
 import CleanupPrivacyExport from '#jobs/privacy_export_cleanup'
-import { access, rm } from 'node:fs/promises'
+import { readFile, rm } from 'node:fs/promises'
 import { recomputeForUser } from '#services/collection_progress_service'
 import UserTransformer from '#transformers/user_transformer'
 import {
@@ -207,10 +207,12 @@ export default class IdentityController {
     if (!Number.isSafeInteger(id) || id <= 0) return response.notFound()
     const record = await db.from('privacy_exports').where({ id, user_id: user.id }).first()
     if (!record || record.status !== 'ready' || DateTime.fromJSDate(record.expires_at) <= DateTime.utc()) return response.notFound()
-    try { await access(exportPath(id)) } catch { return response.notFound() }
+    const payload = record.payload ?? await readFile(exportPath(id), 'utf8').catch(() => null)
+    if (payload === null) return response.notFound()
     response.header('Cache-Control', 'no-store')
     response.header('Content-Disposition', 'attachment; filename="nextpull-personal-data.json"')
-    return response.download(exportPath(id))
+    response.header('Content-Type', 'application/json; charset=utf-8')
+    return response.send(payload)
   }
 
   async deletePersonalData({ auth, request, response, session }: HttpContext) {
@@ -245,7 +247,7 @@ export default class IdentityController {
       await trx.from('users').where('id', user.id).forUpdate().first()
       const exports = await trx.from('privacy_exports').where('user_id', user.id).select('id')
       for (const record of exports) await rm(exportPath(Number(record.id)), { force: true })
-      await trx.from('privacy_exports').where('user_id', user.id).update({ status: 'cancelled', updated_at: DateTime.utc().toSQL() })
+      await trx.from('privacy_exports').where('user_id', user.id).update({ status: 'cancelled', payload: null, updated_at: DateTime.utc().toSQL() })
       user.fullName = 'Deleted collector'
       user.username = `deleted-${user.id}`
       user.email = null

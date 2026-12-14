@@ -81,8 +81,8 @@ export default class ScrappersController {
     }
   }
 
-  show({ params, response }: HttpContext) {
-    const job = scrapeJobRunner.find(params.jobId)
+  async show({ params, response }: HttpContext) {
+    const job = await scrapeJobRunner.find(params.jobId)
     if (!job) {
       return response.status(404).json({
         error: { code: 'scrape_job_not_found', message: 'Scrape job not found' },

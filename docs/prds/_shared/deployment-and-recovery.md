@@ -125,7 +125,7 @@ Inside an App Platform console use the corresponding `run-app` command from the 
 
 ### Storage and database limitations
 
-App Platform container filesystems are ephemeral. External PostgreSQL must be reachable from the component; do not use Compose service names or localhost for it. Bundle Redis runs without snapshots or AOF persistence: replacement/restart loses sessions, cache, queued events, and locks stored there. Keep one App Platform instance; independent container-local Redis instances cannot coordinate shared jobs or locks. Move Redis to durable external infrastructure before scaling or requiring retained queued jobs. Standalone app images and development Compose still require their own reachable Redis. Configure external upload storage before relying on uploaded files. Current API `DRIVE_DISK=fs` and default Strapi local uploads do not survive replacement. This change does not install storage providers or start an Adonis background queue worker.
+App Platform container filesystems are ephemeral. External PostgreSQL must be reachable from the component; do not use Compose service names or localhost for it. Bundle Redis runs without snapshots or AOF persistence: replacement/restart loses sessions, cache, queued events, and locks stored there. Keep one App Platform instance; independent container-local Redis instances cannot coordinate shared jobs or locks. Move Redis to durable external infrastructure before scaling or requiring retained queued jobs. Standalone app images and development Compose still require their own reachable Redis. Configure external upload storage before relying on uploaded files. Current API `DRIVE_DISK=fs` and default Strapi local uploads do not survive replacement. The bundle starts the Adonis default and scraper queue workers when `API_QUEUE_DRIVER=database`.
 
 The current Medusa PostgreSQL connection enables TLS with certificate verification disabled. Adonis database configuration has no TLS option; a managed PostgreSQL connection requiring TLS needs a separate application configuration change. Strapi already accepts database TLS/CA variables. Root environment migration does not resolve those existing database limitations.
 
@@ -175,3 +175,10 @@ The Redis addition was checked for shell/JavaScript/Python syntax and Compose va
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.
+
+
+## Audit rollout
+
+Apply Adonis migrations `1794100000000_add_privacy_export_payload` and `1794200000000_add_scrape_job_snapshot` before starting the updated bundle. Existing queue tables are reused. Medusa and Strapi need no new migration. Dev Compose runs both queue consumers alongside Adonis. For native development with the database driver, run `node ace.js queue:work --queue=default,scraper --concurrency=1` from `apps/api`.
+
+Database connections are unchanged. Deploy the storefront and Medusa together for the reviewed checkout route.
