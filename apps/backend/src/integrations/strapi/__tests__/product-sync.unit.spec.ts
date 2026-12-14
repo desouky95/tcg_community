@@ -37,7 +37,7 @@ test("upserts by Medusa ID, relates variants, and removes stale variants", async
   global.fetch = jest.fn(async (url, init) => {
     requests.push({ url: String(url), init });
     const u = new URL(String(url));
-    if (init?.method === "DELETE") return response({ data: null }) as any;
+    if (init?.method === "DELETE") return new Response(null, { status: 204 }) as any;
     if (init?.method === "PUT" || init?.method === "POST")
       return response({
         data: { documentId: "product-doc", medusaId: "prod_1" },

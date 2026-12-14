@@ -7,6 +7,8 @@ An authorized editor publishes storefront content.
 
 ## Requirements
 
+- CMS product sync accepts empty HTTP 204 responses and continues removing stale variants. Verify a deletion batch with at least two variants.
+
 - The shared storefront footer has a curated list of links to Shop, Blog and Collector Disk. Strapi continues to manage the full header menu.
 - A Support column beside the footer navigation shows the support phone (`tel:`) and email (`mailto:`) from Medusa store metadata `support_phone` and `support_email`, edited in the Customer support widget on Medusa Admin > Settings > Store, which validates both values. Saving an empty field removes that key. A missing value hides its row; when both are missing the column is hidden. Contact values render left-to-right in Arabic. The storefront caches them for hours.
 - The footer's bottom row ends with icon links to the Facebook, Instagram, TikTok, YouTube and X profiles stored in store metadata `social_facebook`, `social_instagram`, `social_tiktok`, `social_youtube` and `social_x`. Admins edit them in the same widget, which accepts only full `https://` links; the Store API drops any other value. Each icon is a 44px target labelled with the network name in English or Arabic and opens in a new tab. Unset networks are hidden, and the row is hidden when none are set. Icons come from `simple-icons`.
