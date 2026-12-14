@@ -12,7 +12,7 @@ jest.mock("@medusajs/medusa/core-flows", () => ({
         status: "completed",
         created_at: "2026-01-01T00:00:00.000Z",
         currency_code: "egp",
-        subtotal: 10,
+        item_subtotal: 10,
         tax_total: 0,
         discount_total: 0,
         shipping_total: 0,

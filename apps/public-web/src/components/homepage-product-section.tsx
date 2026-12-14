@@ -1,3 +1,4 @@
+import { CARD_SIZES, resizedImage } from "../lib/images";
 import { BrandLoader, Badge, ProductCarousel } from "@tcg/ui-web";
 import Link from "next/link";
 import { ProductCardActions } from "./product-card-actions";
@@ -104,7 +105,7 @@ export async function ProductSection({
                     <div className="aspect-square overflow-hidden rounded-[10px] bg-paper-200">
                       {product.thumbnail && (
                         <img
-                          src={product.thumbnail}
+                          {...resizedImage(product.thumbnail, CARD_SIZES)}
                           alt=""
                           loading="lazy"
                           className="h-full w-full object-contain transition-transform duration-300 motion-safe:group-hover:scale-105"

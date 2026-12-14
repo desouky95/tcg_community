@@ -22,12 +22,12 @@ const copy = {
   },
 };
 
-export function CookieNotice() {
-  const [locale, setLocale] = useState<"en" | "ar" | null>(null);
+/** Rendered only when the server saw no `cookie_notice` cookie. */
+export function CookieNotice({ initialLocale }: { initialLocale: "en" | "ar" }) {
+  const [locale, setLocale] = useState<"en" | "ar" | null>(initialLocale);
 
   useEffect(() => {
-    if (document.cookie.split("; ").some((c) => c.startsWith(`${COOKIE}=`))) return;
-    // The root layout's inline script sets <html lang> from the i18next cookie.
+    // Blog URLs set <html lang> from the path in the root layout's inline script; the server only sees the cookie.
     setLocale(document.documentElement.lang === "ar" ? "ar" : "en");
   }, []);
 

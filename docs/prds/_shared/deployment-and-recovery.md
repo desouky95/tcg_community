@@ -99,7 +99,7 @@ Internal server URLs use the same container's loopback network: `PUBLIC_WEB_API_
 2. Use `.do/app.yaml` as a reference for the existing app: domains, port 8080, environment keys, and health check. Do not replace the existing app wholesale. Match its image repository to the workflow. For a new app, customize region and instance size; the 4 GB size is a starting allocation, not a measured capacity guarantee.
 3. Add all runtime values from the root environment to the existing App Platform component before deploying. Retain its Docker Hub connection and registry credentials. Leave Run Command unset so the image command starts the entire bundle.
 4. Set five distinct bare hostnames: `STOREFRONT_DOMAIN`, `COLLECTOR_DOMAIN`, `API_DOMAIN`, `MEDUSA_DOMAIN`, and `CMS_DOMAIN`. Register all five domains on the app. Follow DigitalOcean's DNS records and certificate verification instructions. Every domain routes to the same component; Nginx uses the incoming Host header.
-5. Back up databases and run required migrations separately before accepting traffic. Strapi runs its internal migrations on startup.
+5. Back up databases before deploying schema changes. The `migrate` PRE_DEPLOY job in `.do/app.yaml` runs Medusa (`db:migrate --skip-scripts`) then Adonis (`migration:run --force`) from the bundle image inside DigitalOcean before each deploy goes live; a failure stops the deploy. It needs the app-level database variables and unsets the Redis URLs because the bundle Redis is not running in the job. Keep the job image in step with the service image (same repository and tag or digest). Strapi runs its internal migrations on startup.
 
 App Platform pulls the finished image; it does not rebuild it. The user reports that the existing deployment already pulls the image published by the old workflow; preserve that setup. The reference spec does not add the DOCR-only `deploy_on_push` setting to a Docker Hub source. The existing deployment trigger was not inspected or changed. Do not add a GitHub source to the same component. Use a SHA tag when pinning a release or rolling back. Schema compatibility still determines whether an image rollback is safe.
 
@@ -121,11 +121,11 @@ docker compose --env-file .env -f infra/compose.prod.yaml run --rm --workdir /ap
 docker compose --env-file .env -f infra/compose.prod.yaml run --rm --workdir /srv/api bundle /usr/local/bin/run-app API node ace migration:run --force
 ```
 
-Inside an App Platform console use the corresponding `run-app` command from the same working directory. Do not run migrations concurrently on multiple instances.
+Inside an App Platform console use the corresponding `run-app` command from the same working directory. Do not run migrations concurrently on multiple instances. Prefer the PRE_DEPLOY job or the console over `pnpm migrate:prod` from a workstation: Medusa opens many connections at once, and a lossy local network makes random modules fail with `Timeout acquiring a connection`.
 
 ### Storage and database limitations
 
-App Platform container filesystems are ephemeral. External PostgreSQL must be reachable from the component; do not use Compose service names or localhost for it. Bundle Redis runs without snapshots or AOF persistence: replacement/restart loses sessions, cache, queued events, and locks stored there. Keep one App Platform instance; independent container-local Redis instances cannot coordinate shared jobs or locks. Move Redis to durable external infrastructure before scaling or requiring retained queued jobs. Standalone app images and development Compose still require their own reachable Redis. Configure external upload storage before relying on uploaded files. Current API `DRIVE_DISK=fs` and default Strapi local uploads do not survive replacement. This change does not install storage providers or start an Adonis background queue worker.
+App Platform container filesystems are ephemeral. External PostgreSQL must be reachable from the component; do not use Compose service names or localhost for it. Bundle Redis runs without snapshots or AOF persistence: replacement/restart loses sessions, cache, queued events, and locks stored there. Keep one App Platform instance; independent container-local Redis instances cannot coordinate shared jobs or locks. Move Redis to durable external infrastructure before scaling or requiring retained queued jobs. Standalone app images and development Compose still require their own reachable Redis. Configure external upload storage before relying on uploaded files. Current API `DRIVE_DISK=fs` and default Strapi local uploads do not survive replacement. The bundle starts the Adonis default and scraper queue workers when `API_QUEUE_DRIVER=database`.
 
 The current Medusa PostgreSQL connection enables TLS with certificate verification disabled. Adonis database configuration has no TLS option; a managed PostgreSQL connection requiring TLS needs a separate application configuration change. Strapi already accepts database TLS/CA variables. Root environment migration does not resolve those existing database limitations.
 
@@ -175,3 +175,10 @@ The Redis addition was checked for shell/JavaScript/Python syntax and Compose va
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.
+
+
+## Audit rollout
+
+Apply Adonis migrations `1794100000000_add_privacy_export_payload` and `1794200000000_add_scrape_job_snapshot` before starting the updated bundle. Existing queue tables are reused. Medusa and Strapi need no new migration. Dev Compose runs both queue consumers alongside Adonis. For native development with the database driver, run `node ace.js queue:work --queue=default,scraper --concurrency=1` from `apps/api`.
+
+Database connections are unchanged. Deploy the storefront and Medusa together for the reviewed checkout route.

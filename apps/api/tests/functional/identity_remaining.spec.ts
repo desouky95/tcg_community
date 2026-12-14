@@ -4,8 +4,7 @@ import User from '#models/user'
 import db from '@adonisjs/lucid/services/db'
 import hash from '@adonisjs/core/services/hash'
 import { sessionFingerprint } from '#services/identity_service'
-import PrivacyExport, { exportPath } from '#jobs/privacy_export'
-import { readFile, rm } from 'node:fs/promises'
+import PrivacyExport from '#jobs/privacy_export'
 
 async function fixture() {
   return User.create({
@@ -255,7 +254,8 @@ test.group('Remaining identity flows', (group) => {
       const job = new PrivacyExport()
       job.$hydrate({ exportId: id, userId: user.id }, {} as never)
       await job.execute()
-      const content = JSON.parse(await readFile(exportPath(id), 'utf8'))
+      const stored = await db.from('privacy_exports').where('id', id).firstOrFail()
+      const content = JSON.parse(stored.payload)
       assert.equal(content.profile.username, user.username)
       assert.equal(content.messages[0].content, 'shared conversation')
       assert.notProperty(content.profile, 'password')
@@ -279,7 +279,7 @@ test.group('Remaining identity flows', (group) => {
           .withSession(session(user))
       ).assertStatus(404)
     } finally {
-      await rm(exportPath(id), { force: true })
+      await db.from('privacy_exports').where('id', id).delete()
     }
   })
 

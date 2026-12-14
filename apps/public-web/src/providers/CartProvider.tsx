@@ -1,5 +1,6 @@
 "use client";
 
+import { resizedImage } from "../lib/images";
 import { BrandLoader } from "@tcg/ui-web";
 import {
   createContext,
@@ -241,7 +242,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                   >
                     {item.thumbnail && (
                       <img
-                        src={item.thumbnail}
+                        {...resizedImage(item.thumbnail, "80px")}
                         alt=""
                         className="size-20 shrink-0 rounded-md bg-paper-200 object-contain"
                       />
@@ -321,11 +322,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
             {!loading &&
             !error &&
             cart?.items?.length &&
-            cart.subtotal != null &&
+            cart.item_subtotal != null &&
             cart.currency_code ? (
               <p className="mb-5 flex justify-between font-display font-semibold">
                 <span>Subtotal</span>
-                <span>{money(cart.subtotal, cart.currency_code)}</span>
+                <span>{money(cart.item_subtotal, cart.currency_code)}</span>
               </p>
             ) : null}
             {!loading && !error && !!cart?.items?.length && (

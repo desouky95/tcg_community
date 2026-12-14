@@ -177,6 +177,11 @@
   --shadow-pop: 0 8px 24px color-mix(in srgb, var(--foreground) 20%, transparent);
   --z-index-60: 60;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --animate-garland-twinkle: garland-twinkle 2.8s ease-in-out infinite;
+
+  @keyframes garland-twinkle {
+    50% { opacity: 0.55; }
+  }
 }
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -7,6 +7,8 @@ A traceable, expiring personal-data export is queued and delivered.
 
 ## Requirements
 
+- The production bundle runs the database queue worker. Store generated exports in PostgreSQL so download and expiry work after a restart. Expiry clears the export payload.
+
 - Collector Disk `/settings` shows the latest export status and the expiry date when the export is ready. Users can check a queued request, download a ready export, or request a new export after failure or expiry.
 
 - Personal-data export controls use shared storefront surface components.

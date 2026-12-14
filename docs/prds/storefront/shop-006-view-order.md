@@ -6,6 +6,8 @@ A customer can identify each of their orders with a customer-scoped number and r
 
 ## Requirements
 
+- Serialize first-time Adonis-to-Medusa customer linking in the mapping transaction. Verify overlapping account and checkout requests resolve to one customer link.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`, `BACKEND_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Order panels use the shared storefront surface components.
@@ -19,6 +21,7 @@ A customer can identify each of their orders with a customer-scoped number and r
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
+- The order's Subtotal is the items-only amount: the account order route returns Medusa's `item_subtotal` as `subtotal`, since Medusa's own `subtotal` also counts shipping, which is listed separately.
 
 ## Acceptance and verification
 

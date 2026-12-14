@@ -911,6 +911,47 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiSeasonalThemeSeasonalTheme extends Struct.SingleTypeSchema {
+  collectionName: 'seasonal_themes';
+  info: {
+    description: 'Publish to turn the storefront holiday theme on; unpublish to turn it off.';
+    displayName: 'Seasonal Theme';
+    pluralName: 'seasonal-themes';
+    singularName: 'seasonal-theme';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::seasonal-theme.seasonal-theme'
+    > &
+      Schema.Attribute.Private;
+    logo: Schema.Attribute.Media<'images'>;
+    logo_dark: Schema.Attribute.Media<'images'>;
+    message: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    message_ar: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    publishedAt: Schema.Attribute.DateTime;
+    snow: Schema.Attribute.Boolean &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<true>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiStorefrontNavigationStorefrontNavigation
   extends Struct.SingleTypeSchema {
   collectionName: 'storefront_navigations';
@@ -1586,6 +1627,7 @@ declare module '@strapi/strapi' {
       'api::product-option.product-option': ApiProductOptionProductOption;
       'api::product-variant.product-variant': ApiProductVariantProductVariant;
       'api::product.product': ApiProductProduct;
+      'api::seasonal-theme.seasonal-theme': ApiSeasonalThemeSeasonalTheme;
       'api::storefront-navigation.storefront-navigation': ApiStorefrontNavigationStorefrontNavigation;
       'plugin::comments.comment': PluginCommentsComment;
       'plugin::comments.comment-report': PluginCommentsCommentReport;

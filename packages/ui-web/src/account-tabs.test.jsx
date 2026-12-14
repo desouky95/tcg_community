@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TcgApiProvider } from "../../react-query/src/provider";
 import { AccountHub } from "../../../apps/public-web/app/(shared-layout)/account/account-hub";
 
-vi.mock("../../../apps/public-web/src/lib/api", () => ({ api: { getProfile: vi.fn(async () => ({ data: { data: { id: 1, fullName: "Test User", username: "tester", mobile: "+201000000000" } } })), logout: vi.fn() } }));
+vi.mock("../../../apps/public-web/src/lib/clients/adonis", () => ({ api: { getProfile: vi.fn(async () => ({ data: { data: { id: 1, fullName: "Test User", username: "tester", mobile: "+201000000000" } } })), logout: vi.fn() } }));
 vi.mock("../../../apps/public-web/app/(shared-layout)/account/commerce-sections", () => ({ OrdersSection: () => <p>Orders content</p>, AddressesSection: () => <p>Addresses content</p> }));
 vi.mock("../../../apps/public-web/app/(shared-layout)/account/account-settings", () => ({ PreferencesSection: () => <p>Preferences content</p>, PrivacySection: () => <p>Privacy content</p> }));
 

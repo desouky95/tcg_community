@@ -96,7 +96,18 @@ function CardsManager({ product }: { product: Product }) {
       sdk.client.fetch(`/admin/missing-lists/${product.id}`, {
         method: "POST",
         body: {
-          cards: changed.map((c) => ({ id: c.id, price: Number(c.price), quantity: Number(c.quantity), active: c.active })),
+          cards: changed.map((card) => {
+            const previous = byId.get(card.id)!;
+            const quantityChanged = Number(card.quantity) !== Number(previous.quantity);
+            const activeChanged = card.active !== previous.active;
+            return {
+              id: card.id,
+              ...(Number(card.price) !== Number(previous.price) && { price: Number(card.price) }),
+              ...(quantityChanged && { quantity: Number(card.quantity) }),
+              ...(activeChanged && { active: card.active }),
+              ...((quantityChanged || activeChanged) && { expected_quantity: Number(previous.quantity) }),
+            };
+          }),
         },
       }),
     onSuccess: async () => {

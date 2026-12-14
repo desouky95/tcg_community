@@ -20,6 +20,8 @@ An authorized Medusa operator identifies linked products in the original invento
 - Products without linked inventory show an explicit empty state. Inventory items without a product remain accessible through “All inventory items”; the grouped view does not claim to include them.
 - Use Medusa UI components and authenticated SDK queries. Handle loading, errors with retry, empty search results, narrow-screen overflow, and keyboard navigation.
 - Do not mutate inventory, product links, or stock quantities in this view.
+- Native inventory-item pickers (variant inventory kit, product-create inventory kit, manage variant inventory items, create reservation) show only the item title. A subscriber on `product.created`, `product.updated`, `product-variant.created` and `product-variant.updated` renames each item linked to exactly one variant to `Product › Variant · Categories` and marks it `metadata.auto_title`. Items shared by several variants (kit components) and hand-renamed items (title differs from the variant title and no `auto_title`) are left alone. Category renames alone do not re-title items until the product changes.
+- `src/scripts/backfill-inventory-titles.ts` applies the same rename to existing products once.
 
 ## Acceptance and verification
 
@@ -32,6 +34,7 @@ An authorized Medusa operator identifies linked products in the original invento
 - Search and paginate beyond ten products; verify groups stay complete and searching resets pagination.
 - Edit stock through native inventory details, return to the grouped view, and refresh to confirm updated quantities.
 - Verify loading, failed requests with retry, empty search results, unauthenticated access, horizontal scrolling, and keyboard access.
+- Create a variant (or product) and verify its inventory item appears as `Product › Variant · Category` in the inventory-kit and reservation pickers; rename the product and verify the item follows. A hand-renamed item and a shared kit item keep their titles. Run the backfill once on existing data.
 - Implementation verification: backend TypeScript compilation. Automated tests are not created or run unless explicitly requested.
 
 ## UI Page Used
@@ -46,6 +49,7 @@ An authorized Medusa operator identifies linked products in the original invento
 - Native Settings entity-column and view-configuration APIs — generated columns and saved table views.
 - `GET /admin/products` — authenticated product search and pagination, including variant inventory items and stock location levels.
 - Native product and inventory detail APIs remain responsible for viewing and editing entities.
+- Product and variant events → `updateInventoryItemsWorkflow` (title sync; no HTTP route).
 
 ## Related Files
 
@@ -55,6 +59,9 @@ An authorized Medusa operator identifies linked products in the original invento
 - apps/backend/src/admin/routes/inventory-by-product/page.tsx
 - apps/backend/src/admin/widgets/inventory-by-product.tsx
 - apps/backend/src/admin/lib/client.tsx
+- apps/backend/src/lib/inventory-titles.ts
+- apps/backend/src/subscribers/inventory-item-titles.ts
+- apps/backend/src/scripts/backfill-inventory-titles.ts
 
 ## After Implementation
 

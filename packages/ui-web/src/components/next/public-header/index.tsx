@@ -39,6 +39,8 @@ export type PublicHeaderProps = ComponentPropsWithoutRef<"header"> & {
   cartAction?: React.ReactNode;
   accountAction?: React.ReactNode;
   search?: React.ReactNode;
+  /** Replaces the animated brand logo, e.g. a seasonal variant. */
+  logo?: React.ReactNode;
   /** false: header scrolls away with the page (no hide-on-scroll). */
   sticky?: boolean;
 };
@@ -56,6 +58,7 @@ export function PublicHeader({
   cartAction,
   accountAction,
   search,
+  logo,
   sticky = true,
   ...props
 }: PublicHeaderProps) {
@@ -143,7 +146,7 @@ export function PublicHeader({
         aria-label={labels?.home ?? "Next Pull home"}
       >
         <div className="w-16 sm:w-20">
-          <AnimatedBrandLogo />
+          {logo ?? <AnimatedBrandLogo />}
         </div>
       </Link>
       {!navigation && (

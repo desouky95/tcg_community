@@ -7,6 +7,8 @@ The recipient accepts, rejects or counters a proposal.
 
 ## Requirements
 
+- Only the other conversation participant can accept a pending deal. Save the status and confirmation message in one transaction.
+
 - Only the recipient can respond to the current version; a counter is a new version requiring the other participant’s consent. Reject stale requests.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.

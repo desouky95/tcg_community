@@ -7,6 +7,7 @@
     "dev": "NODE_ENV=development node --import ./load-root-env.mjs ./node_modules/next/dist/bin/next dev",
     "build": "node --import ./load-root-env.mjs ./node_modules/next/dist/bin/next build",
     "start": "NODE_ENV=production node --import ./load-root-env.mjs ./node_modules/next/dist/bin/next start",
+    "test": "vitest run --exclude '**/homepage-product-queries.test.mjs' --exclude '**/swap-demo-state.test.mjs' && node --experimental-strip-types --test tests/homepage-product-queries.test.mjs 'app/(shared-layout)/swapping/swap-demo-state.test.mjs'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -36,13 +37,13 @@
     "react-hot-toast": "^2.6.1",
     "react-i18next": "^17.0.15",
     "react-markdown": "9.1.0",
-    "react-use": "catalog:",
     "remark-gfm": "4.0.1",
     "simple-icons": "^16.39.0",
     "strapi-typed-client": "^2.4.0",
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "vitest": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "^24.12.0",
     "@types/react": "^19.2.14",

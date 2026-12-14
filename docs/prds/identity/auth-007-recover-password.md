@@ -6,6 +6,8 @@ An active, unblocked user can request a password reset email and set a new passw
 
 ## Requirements
 
+- Mock the active password-reset request and confirm endpoints. The retired mobile OTP routes return HTTP 410.
+
 - Match the address case-insensitively and return the same 202 acknowledgement for every request. Deliver only to eligible accounts with an email address, including accounts with unverified email.
 - Share the signup-email send budget of 30 per minute and enforce a 60-second resend cooldown per account. Issuing a new link invalidates the previous link. Failed delivery invalidates its link.
 - Use a hashed, single-use, 30-minute token bound to the user and their current email. Put the proof in the storefront URL fragment and use HTTPS outside development. The storefront keeps the proof in memory and removes the fragment from the current history entry when the form loads.

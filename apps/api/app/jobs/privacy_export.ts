@@ -3,7 +3,6 @@ import type { JobOptions } from '@adonisjs/queue/types'
 import app from '@adonisjs/core/services/app'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
-import { mkdir, writeFile } from 'node:fs/promises'
 
 export function exportPath(id: number) {
   return app.makePath('private', 'privacy-exports', `${id}.json`)
@@ -65,28 +64,18 @@ export default class PrivacyExport extends Job<{ exportId: number; userId: numbe
             .whereIn('conversation_id', conversationIds)
             .select('id', 'conversation_id', 'sender_id', 'content', 'type', 'created_at')
         : []
-      const directory = app.makePath('private', 'privacy-exports')
-      await mkdir(directory, { recursive: true, mode: 0o700 })
-      await writeFile(
-        exportPath(exportId),
-        JSON.stringify(
-          {
-            generatedAt: DateTime.utc().toISO(),
-            profile: user,
-            collections,
-            cards,
-            conversations,
-            messages,
-          },
-          null,
-          2
-        ),
-        { mode: 0o600 }
-      )
+      const payload = JSON.stringify({
+        generatedAt: DateTime.utc().toISO(),
+        profile: user,
+        collections,
+        cards,
+        conversations,
+        messages,
+      })
       await trx
         .from('privacy_exports')
         .where({ id: exportId, user_id: userId })
-        .update({ status: 'ready', updated_at: DateTime.utc().toSQL() })
+        .update({ status: 'ready', payload, updated_at: DateTime.utc().toSQL() })
     })
   }
   async failed() {

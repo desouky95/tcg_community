@@ -10,13 +10,42 @@ import { I18nProvider } from "next-i18next/client";
 import i18nConfig from "../i18n.config";
 import Providers from "./providers";
 import { Metadata } from "next";
-import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { Manrope, Noto_Sans_Arabic, Sora } from "next/font/google";
+import { Suspense, type CSSProperties } from "react";
 import { PageAnimatePresence } from "@tcg/ui-web/next";
 import "./globals.css";
 import { sdk } from "#lib/clients/medusa";
 import { RegionProvider } from "../src/providers/RegionProvider";
 import { CookieNotice } from "../src/components/cookie-notice";
 initServerI18next(i18nConfig);
+
+// Self-hosted by next/font so no render-blocking Google Fonts stylesheet; Arabic loads only when used.
+const manrope = Manrope({ subsets: ["latin"] });
+const sora = Sora({ subsets: ["latin"] });
+const arabic = Noto_Sans_Arabic({ subsets: ["arabic"], preload: false });
+// Each face's metric fallback is local Arial, which has Arabic glyphs, so Noto Sans Arabic must come before any fallback.
+function fontStack(latin: typeof manrope) {
+  const [latinFace, latinFallback] = latin.style.fontFamily.split(", ");
+  const [arabicFace, arabicFallback] = arabic.style.fontFamily.split(", ");
+  return `${latinFace}, ${arabicFace}, ${latinFallback}, ${arabicFallback}, ui-sans-serif, system-ui, sans-serif`;
+}
+const fontVariables = {
+  "--font-brand": fontStack(manrope),
+  "--font-display": fontStack(sora),
+  "--font-mono": fontStack(manrope),
+} as CSSProperties;
+
+/** Server-rendered so the notice paints with the page instead of after hydration. */
+async function CookieNoticeGate() {
+  const jar = await cookies();
+  if (jar.has("cookie_notice")) return null;
+  return (
+    <CookieNotice
+      initialLocale={jar.get("i18next")?.value === "ar" ? "ar" : "en"}
+    />
+  );
+}
 
 export const metadata: Metadata = {
   title: "Next Pull | Collect, trade, belong",
@@ -66,7 +95,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" style={fontVariables} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -87,7 +116,9 @@ export default function RootLayout({
             <RegionsServerProvider>{children}</RegionsServerProvider>
           </I18nBoundary>
         </Suspense>
-        <CookieNotice />
+        <Suspense fallback={null}>
+          <CookieNoticeGate />
+        </Suspense>
       </body>
     </html>
   );

@@ -115,7 +115,7 @@ services:
     command: pnpm dev
     depends_on:
       - mailpit
-    environment:
+    environment: &api-environment
       NODE_ENV: development
       HOST: 0.0.0.0
       PORT: 3333
@@ -127,6 +127,22 @@ services:
       API_MEDUSA_INTERNAL_URL: http://backend:9000
     ports:
       - '3333:3333'
+
+  api-queue:
+    <<: *dev
+    working_dir: /workspace/apps/api
+    command: node ace.js queue:work
+    environment: *api-environment
+    depends_on:
+      - api
+
+  api-scraper:
+    <<: *dev
+    working_dir: /workspace/apps/api
+    command: node ace.js queue:work --queue=scraper --concurrency=1
+    environment: *api-environment
+    depends_on:
+      - api
 
   cms:
     <<: *dev

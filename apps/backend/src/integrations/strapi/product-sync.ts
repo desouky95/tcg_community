@@ -45,6 +45,7 @@ export function strapiClient(baseUrl: string, token: string) {
     });
     if (!response.ok)
       throw new Error(`Strapi sync request failed (HTTP ${response.status})`);
+    if (response.status === 204) return undefined as T;
     return response.json() as Promise<T>;
   }
   async function list(

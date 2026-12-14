@@ -1,6 +1,6 @@
 "use client";
 
-import { PackOpening2D } from "@tcg/ui-web";
+import { PackOpening2D, type ProductImageProps } from "@tcg/ui-web";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -12,6 +12,7 @@ export function MissingListProductCard({
   price,
   soldOut = false,
   imageLoading = "lazy",
+  imageProps,
 }: {
   href: string;
   title: string;
@@ -20,6 +21,7 @@ export function MissingListProductCard({
   price?: ReactNode;
   soldOut?: boolean;
   imageLoading?: "eager" | "lazy";
+  imageProps?: ProductImageProps;
 }) {
   const canOpen = !!image && stickers.length > 0;
 
@@ -48,12 +50,14 @@ export function MissingListProductCard({
             withShimmer={false}
             withGradient={false}
             className="inset-0"
+            packImageProps={{ loading: imageLoading, ...imageProps }}
           />
         ) : image ? (
           <img
             src={image}
             alt=""
             loading={imageLoading}
+            {...imageProps}
             className="h-full w-full object-contain p-4 sm:p-6 relative"
           />
         ) : (

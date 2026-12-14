@@ -21,8 +21,8 @@ import logger from '@adonisjs/core/services/logger'
 import db from '@adonisjs/lucid/services/db'
 import { createHash, randomUUID } from 'node:crypto'
 import stringHelpers from '@adonisjs/core/helpers/string'
-import { readdirSync } from 'node:fs'
-import { glob, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
+import RunScrapeJob from '#jobs/run_scrape_job'
+import { glob, readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export class UnknownScraperCollectionError extends Error {}
@@ -40,10 +40,6 @@ function wait(milliseconds: number): Promise<void> {
 }
 
 class ScrapeJobRunner {
-  readonly #jobs = new Map<string, ScrapeJobSnapshot>()
-  readonly #jobCollections = new Map<string, readonly ScraperCollectionConfig[]>()
-  readonly #pending: string[] = []
-  #draining = false
   #lastRequestAt = 0
 
   listCollections(): readonly ScraperCollectionConfig[] {
@@ -102,7 +98,7 @@ class ScrapeJobRunner {
     const history = snapshots.map((snapshot) => {
       const collections = jobs.get(snapshot.id) ?? []
       jobs.delete(snapshot.id)
-      const pending = snapshot.status === 'queued' || snapshot.status === 'running'
+      const pending = !snapshot.snapshot && (snapshot.status === 'queued' || snapshot.status === 'running')
       return {
         job: {
           name: snapshot.id,
@@ -133,15 +129,6 @@ class ScrapeJobRunner {
         (b.job.createdAt ?? '').localeCompare(a.job.createdAt ?? '') ||
         a.job.name.localeCompare(b.job.name)
     )
-  }
-
-  listJobs() {
-    const relativeDirectory = join(scrapersConfig.outputDirectory)
-    const directory = app.tmpPath(relativeDirectory)
-
-    const jobs = readdirSync(directory, { recursive: true, withFileTypes: true })
-
-    return jobs
   }
 
   async enqueue(
@@ -178,16 +165,26 @@ class ScrapeJobRunner {
       status: 'queued',
     } as const satisfies ScrapeJobSnapshot
 
-    this.#jobs.set(id, job)
-    this.#jobCollections.set(id, unique)
-    this.#pending.push(id)
-    queueMicrotask(() => void this.#drain())
-
+    await this.#setJobStatus(job)
+    try {
+      await RunScrapeJob.dispatch({ id, collections: unique })
+    } catch (error) {
+      const now = new Date().toISOString()
+      await this.#setJobStatus({ ...job, status: 'failed', startedAt: now, finishedAt: now, error: errorMessage(error) })
+      throw error
+    }
     return job
   }
 
-  find(id: string): ScrapeJobSnapshot | undefined {
-    return this.#jobs.get(id)
+  async find(id: string): Promise<ScrapeJobSnapshot | undefined> {
+    const record = await ScrapeJob.find(id)
+    if (!record) return
+    if (record.snapshot) return record.snapshot
+    const createdAt = record.createdAt.toJSDate().toISOString()
+    const finishedAt = record.updatedAt.toJSDate().toISOString()
+    const base = { id: scrapeJobId(record.id), collections: [], createdAt }
+    if (record.status === 'completed') return { ...base, status: 'completed', startedAt: createdAt, finishedAt, results: [] }
+    return { ...base, status: 'failed', startedAt: createdAt, finishedAt, error: 'Job details predate the durable scraper queue.' }
   }
 
   #resolveCollections(requested?: readonly string[]): readonly ScraperCollectionConfig[] {
@@ -207,37 +204,16 @@ class ScrapeJobRunner {
     return selected
   }
 
-  async #drain(): Promise<void> {
-    if (this.#draining) return
-    this.#draining = true
-    let runningId: string | undefined
+  async run(id: string, collections: readonly ScraperCollectionConfig[]): Promise<void> {
+    const job = await this.find(id)
+    if (!job || job.status === 'completed' || job.status === 'failed') return
+    const queued = job
     const heartbeat = setInterval(() => {
-      const ids = runningId ? [runningId, ...this.#pending] : this.#pending
-      if (!ids.length) return
-      void ScrapeJob.query()
-        .whereIn('id', ids)
-        .whereIn('status', ['queued', 'running'])
+      void ScrapeJob.query().where('id', id).where('status', 'running')
         .update({ updated_at: new Date() })
-        .catch((error: unknown) =>
-          logger.error({ err: error }, 'Could not refresh scrape job heartbeat')
-        )
+        .catch((error: unknown) => logger.error({ err: error }, 'Could not refresh scrape job heartbeat'))
     }, jobHeartbeatInterval)
     heartbeat.unref()
-
-    try {
-      while (this.#pending.length > 0) {
-        runningId = this.#pending.shift()!
-        await this.#run(runningId)
-      }
-    } finally {
-      clearInterval(heartbeat)
-      this.#draining = false
-    }
-  }
-
-  async #run(id: string): Promise<void> {
-    const queued = this.#jobs.get(id)
-    if (!queued || queued.status !== 'queued') return
 
     const startedAt = new Date().toISOString()
     const results: ScrapeJobResult[] = []
@@ -245,8 +221,13 @@ class ScrapeJobRunner {
     try {
       await this.#setJobStatus({ ...queued, status: 'running', startedAt })
       for (const key of queued.collections) {
-        const config = this.#jobCollections.get(id)?.find((item) => item.key === key)
+        const config = collections.find((item) => item.key === key)
         if (!config) throw new UnknownScraperCollectionError(`Missing scraper config: ${key}`)
+        const previous = await ScrapeArtifact.find(`${id}:${key}`)
+        if (previous) {
+          results.push(this.#artifactResult(id, key, previous.artifact))
+          continue
+        }
         await this.#respectRequestInterval(config.request.minIntervalMs)
 
         let artifact: ScrapeArtifactData = { requestedUrl: config.url, outcome: 'rejected' }
@@ -280,14 +261,15 @@ class ScrapeJobRunner {
         logger.error({ err: statusError, scrapeJobId: id }, 'Could not publish scrape job failure')
       })
       logger.error({ error: message, scrapeJobId: id }, 'Scrape job failed')
+    } finally {
+      clearInterval(heartbeat)
     }
-    this.#jobCollections.delete(id)
   }
 
   async #setJobStatus(job: ScrapeJobSnapshot) {
-    this.#jobs.set(job.id, job)
     await ScrapeJob.query().where('id', job.id).update({
       status: job.status,
+      snapshot: JSON.stringify(job),
       updated_at: new Date(),
     })
   }
@@ -445,18 +427,15 @@ class ScrapeJobRunner {
     key: CollectionKey,
     artifact: ScrapeArtifactData
   ): Promise<ScrapeJobResult> {
-    const relativeDirectory = join(scrapersConfig.outputDirectory, id)
-    const directory = app.tmpPath(relativeDirectory)
-    const filename = `${key}.json`
-    const path = join(directory, filename)
-    await mkdir(directory, { recursive: true })
-    await writeFile(`${path}.tmp`, JSON.stringify(artifact), 'utf8')
     await ScrapeArtifact.create({ id: `${id}:${key}`, artifact })
-    await rename(`${path}.tmp`, path)
+    return this.#artifactResult(id, key, artifact)
+  }
+
+  #artifactResult(id: string, key: CollectionKey, artifact: ScrapeArtifactData): ScrapeJobResult {
     return {
       collection: key,
       cardCount: artifact.checklistCardCount ?? 0,
-      artifact: join('tmp', relativeDirectory, filename),
+      artifact: join('tmp', scrapersConfig.outputDirectory, id, `${key}.json`),
       outcome: artifact.outcome,
       reason: artifact.reason,
     }

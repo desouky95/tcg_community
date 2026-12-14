@@ -21,3 +21,14 @@ jobs:
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: corepack pnpm exec fallow audit --base "$PR_BASE_SHA" --format json --quiet
+  commerce-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm --filter @tcg/medusa --filter @tcg/public-web run test

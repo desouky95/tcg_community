@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MissingListProductCard } from "./missing-list-product-card";
 import { ProductCardActions } from "./product-card-actions";
 import type { MissingListVisual } from "../lib/catalog/product-card-visuals.server";
+import { cardImage } from "../lib/images";
 
 type Props = ProductCardProps & {
   productType?: string;
@@ -23,6 +24,8 @@ export function ShopProductCard({
   Link: LinkComponent = Link,
   ...props
 }: Props) {
+  const art = cardImage(missingListVisuals?.thumbnail ?? props.image);
+  const imageProps = { ...art.imageProps, ...props.imageProps };
   const label = productType === "Coming Soon" || productType === "Pre-order" ? productType : undefined;
   return (
     <div className="group/card @container/card relative h-full">
@@ -30,14 +33,21 @@ export function ShopProductCard({
         <MissingListProductCard
           href={props.href}
           title={props.title}
-          image={missingListVisuals?.thumbnail ?? props.image}
+          image={art.image}
+          imageProps={imageProps}
           stickers={missingListVisuals?.stickers ?? []}
           price={props.price}
           soldOut={!label && props.soldOut}
           imageLoading={props.imageLoading}
         />
       ) : (
-        <ProductCard {...props} soldOut={!label && props.soldOut} Link={LinkComponent} />
+        <ProductCard
+          {...props}
+          image={art.image}
+          imageProps={imageProps}
+          soldOut={!label && props.soldOut}
+          Link={LinkComponent}
+        />
       )}
       {label && <Badge tone="warning" className="pointer-events-none absolute end-3 top-3 bg-paper-50">{label}</Badge>}
       {(wishlistVariantId || quickAdd) && (
@@ -46,7 +56,7 @@ export function ShopProductCard({
           wishlistVariantId={wishlistVariantId}
           quickAdd={isMissingList ? undefined : quickAdd}
           // Mirrors MissingListProductCard's canOpen.
-          packOpener={!!isMissingList && !!(missingListVisuals?.thumbnail ?? props.image) && !!missingListVisuals?.stickers.length}
+          packOpener={!!isMissingList && !!art.image && !!missingListVisuals?.stickers.length}
         />
       )}
     </div>

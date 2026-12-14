@@ -289,6 +289,118 @@ type _ApplyFields<TFull, TBase, TEntry> = TEntry extends true
     ? Pick<TBase, Extract<F | 'id' | 'documentId', keyof TBase>> & Omit<TFull, keyof TBase>
     : TFull
 
+export interface EditorialCallout {
+  id: number
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+  /** @minLength 1 */
+  bodyEn: string
+  /** @minLength 1 */
+  bodyAr: string
+}
+
+export interface EditorialCard {
+  id: number
+  /** @minLength 1 */
+  titleEn: string
+  /** @minLength 1 */
+  titleAr: string
+  /** @minLength 1 */
+  bodyEn: string
+  /** @minLength 1 */
+  bodyAr: string
+  subtitleEn: string | null
+  subtitleAr: string | null
+  highlightsEn: string | null
+  highlightsAr: string | null
+  addressEn: string | null
+  addressAr: string | null
+  mapQuery: string | null
+}
+
+export interface EditorialCards {
+  id: number
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+}
+
+export interface EditorialCta {
+  id: number
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+  /** @minLength 1 */
+  bodyEn: string
+  /** @minLength 1 */
+  bodyAr: string
+}
+
+export interface EditorialFaq {
+  id: number
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+}
+
+export interface EditorialFaqItem {
+  id: number
+  /** @minLength 1 */
+  questionEn: string
+  /** @minLength 1 */
+  questionAr: string
+  /** @minLength 1 */
+  answerEn: string
+  /** @minLength 1 */
+  answerAr: string
+}
+
+export interface EditorialGallery {
+  id: number
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+}
+
+export interface EditorialGalleryImage {
+  id: number
+  /** @minLength 1 */
+  altEn: string
+  /** @minLength 1 */
+  altAr: string
+  captionEn: string | null
+  captionAr: string | null
+}
+
+export interface EditorialLink {
+  id: number
+  /** @minLength 1 */
+  labelEn: string
+  /** @minLength 1 */
+  labelAr: string
+  href: string
+}
+
+export interface EditorialMarkdown {
+  id: number
+  headingEn: string | null
+  headingAr: string | null
+  bodyEn: string | null
+  bodyAr: string | null
+}
+
+export interface EditorialProducts {
+  id: number
+  headingEn: string | null
+  headingAr: string | null
+}
+
 export interface GeneralPageTransition {
   id: number
 }
@@ -333,15 +445,311 @@ export interface MissingListMissingList {
   id: number
 }
 
+export interface NavigationGroup {
+  id: number
+  labelEn: string
+  labelAr: string
+}
+
+export interface NavigationLink {
+  id: number
+  labelEn: string | null
+  labelAr: string | null
+  kind: 'path' | 'category' | 'collection' | 'page' | 'blog'
+  path: string | null
+  categoryId: string | null
+  collection: string | null
+  filters: unknown | null
+}
+
+export interface NavigationSection {
+  id: number
+  /** @pattern ^[a-z0-9-]+$ */
+  key: string
+  labelEn: string
+  labelAr: string
+  promoDescriptionEn: string | null
+  promoDescriptionAr: string | null
+}
+
 export interface SliderHeroSlider {
   id: number
 }
 
+export type EditorialCalloutDz = EditorialCallout & { __component: 'editorial.callout' }
+export type EditorialCardsDz = EditorialCards & { __component: 'editorial.cards' }
+export type EditorialCtaDz = EditorialCta & { __component: 'editorial.cta' }
+export type EditorialFaqDz = EditorialFaq & { __component: 'editorial.faq' }
+export type EditorialGalleryDz = EditorialGallery & { __component: 'editorial.gallery' }
+export type EditorialMarkdownDz = EditorialMarkdown & { __component: 'editorial.markdown' }
+export type EditorialProductsDz = EditorialProducts & { __component: 'editorial.products' }
 export type HomepageBannerStripDz = HomepageBannerStrip & { __component: 'homepage.banner-strip' }
 export type HomepageCollectionSectionDz = HomepageCollectionSection & {
   __component: 'homepage.collection-section'
 }
 export type SliderHeroSliderDz = SliderHeroSlider & { __component: 'slider.hero-slider' }
+
+/** Create input for EditorialCallout */
+export interface EditorialCalloutCreateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+  /** @minLength 1 */
+  bodyEn: string
+  /** @minLength 1 */
+  bodyAr: string
+}
+
+/** Update input for EditorialCallout */
+export interface EditorialCalloutUpdateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn?: string | undefined
+  /** @minLength 1 */
+  headingAr?: string | undefined
+  /** @minLength 1 */
+  bodyEn?: string | undefined
+  /** @minLength 1 */
+  bodyAr?: string | undefined
+}
+
+/** Create input for EditorialCard */
+export interface EditorialCardCreateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  titleEn: string
+  /** @minLength 1 */
+  titleAr: string
+  /** @minLength 1 */
+  bodyEn: string
+  /** @minLength 1 */
+  bodyAr: string
+  subtitleEn?: string | null | undefined
+  subtitleAr?: string | null | undefined
+  highlightsEn?: string | null | undefined
+  highlightsAr?: string | null | undefined
+  addressEn?: string | null | undefined
+  addressAr?: string | null | undefined
+  mapQuery?: string | null | undefined
+  image?: MediaInput | undefined
+  links?: EditorialLinkCreateInput[] | undefined
+}
+
+/** Update input for EditorialCard */
+export interface EditorialCardUpdateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  titleEn?: string | undefined
+  /** @minLength 1 */
+  titleAr?: string | undefined
+  /** @minLength 1 */
+  bodyEn?: string | undefined
+  /** @minLength 1 */
+  bodyAr?: string | undefined
+  subtitleEn?: string | null | undefined
+  subtitleAr?: string | null | undefined
+  highlightsEn?: string | null | undefined
+  highlightsAr?: string | null | undefined
+  addressEn?: string | null | undefined
+  addressAr?: string | null | undefined
+  mapQuery?: string | null | undefined
+  image?: MediaInput | undefined
+  links?: EditorialLinkUpdateInput[] | undefined
+}
+
+/** Create input for EditorialCards */
+export interface EditorialCardsCreateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+  items?: EditorialCardCreateInput[] | undefined
+}
+
+/** Update input for EditorialCards */
+export interface EditorialCardsUpdateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn?: string | undefined
+  /** @minLength 1 */
+  headingAr?: string | undefined
+  items?: EditorialCardUpdateInput[] | undefined
+}
+
+/** Create input for EditorialCta */
+export interface EditorialCtaCreateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+  /** @minLength 1 */
+  bodyEn: string
+  /** @minLength 1 */
+  bodyAr: string
+  link: EditorialLinkCreateInput
+}
+
+/** Update input for EditorialCta */
+export interface EditorialCtaUpdateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn?: string | undefined
+  /** @minLength 1 */
+  headingAr?: string | undefined
+  /** @minLength 1 */
+  bodyEn?: string | undefined
+  /** @minLength 1 */
+  bodyAr?: string | undefined
+  link?: EditorialLinkUpdateInput | undefined
+}
+
+/** Create input for EditorialFaq */
+export interface EditorialFaqCreateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+  items?: EditorialFaqItemCreateInput[] | undefined
+}
+
+/** Update input for EditorialFaq */
+export interface EditorialFaqUpdateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn?: string | undefined
+  /** @minLength 1 */
+  headingAr?: string | undefined
+  items?: EditorialFaqItemUpdateInput[] | undefined
+}
+
+/** Create input for EditorialFaqItem */
+export interface EditorialFaqItemCreateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  questionEn: string
+  /** @minLength 1 */
+  questionAr: string
+  /** @minLength 1 */
+  answerEn: string
+  /** @minLength 1 */
+  answerAr: string
+}
+
+/** Update input for EditorialFaqItem */
+export interface EditorialFaqItemUpdateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  questionEn?: string | undefined
+  /** @minLength 1 */
+  questionAr?: string | undefined
+  /** @minLength 1 */
+  answerEn?: string | undefined
+  /** @minLength 1 */
+  answerAr?: string | undefined
+}
+
+/** Create input for EditorialGallery */
+export interface EditorialGalleryCreateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn: string
+  /** @minLength 1 */
+  headingAr: string
+  items?: EditorialGalleryImageCreateInput[] | undefined
+}
+
+/** Update input for EditorialGallery */
+export interface EditorialGalleryUpdateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  headingEn?: string | undefined
+  /** @minLength 1 */
+  headingAr?: string | undefined
+  items?: EditorialGalleryImageUpdateInput[] | undefined
+}
+
+/** Create input for EditorialGalleryImage */
+export interface EditorialGalleryImageCreateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  altEn: string
+  /** @minLength 1 */
+  altAr: string
+  captionEn?: string | null | undefined
+  captionAr?: string | null | undefined
+  image?: MediaInput | undefined
+}
+
+/** Update input for EditorialGalleryImage */
+export interface EditorialGalleryImageUpdateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  altEn?: string | undefined
+  /** @minLength 1 */
+  altAr?: string | undefined
+  captionEn?: string | null | undefined
+  captionAr?: string | null | undefined
+  image?: MediaInput | undefined
+}
+
+/** Create input for EditorialLink */
+export interface EditorialLinkCreateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  labelEn: string
+  /** @minLength 1 */
+  labelAr: string
+  href: string
+}
+
+/** Update input for EditorialLink */
+export interface EditorialLinkUpdateInput {
+  id?: number | undefined
+  /** @minLength 1 */
+  labelEn?: string | undefined
+  /** @minLength 1 */
+  labelAr?: string | undefined
+  href?: string | undefined
+}
+
+/** Create input for EditorialMarkdown */
+export interface EditorialMarkdownCreateInput {
+  id?: number | undefined
+  headingEn?: string | null | undefined
+  headingAr?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+}
+
+/** Update input for EditorialMarkdown */
+export interface EditorialMarkdownUpdateInput {
+  id?: number | undefined
+  headingEn?: string | null | undefined
+  headingAr?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+}
+
+/** Create input for EditorialProducts */
+export interface EditorialProductsCreateInput {
+  id?: number | undefined
+  headingEn?: string | null | undefined
+  headingAr?: string | null | undefined
+  products?: RelationInput<'oneToMany'> | undefined
+}
+
+/** Update input for EditorialProducts */
+export interface EditorialProductsUpdateInput {
+  id?: number | undefined
+  headingEn?: string | null | undefined
+  headingAr?: string | null | undefined
+  products?: RelationInput<'oneToMany'> | undefined
+}
 
 /** Create input for GeneralPageTransition */
 export interface GeneralPageTransitionCreateInput {
@@ -455,6 +863,82 @@ export interface MissingListMissingListUpdateInput {
   product?: RelationInput<'oneToOne'> | undefined
 }
 
+/** Create input for NavigationGroup */
+export interface NavigationGroupCreateInput {
+  id?: number | undefined
+  labelEn: string
+  labelAr: string
+  links?: NavigationLinkCreateInput[] | undefined
+  viewAll?: NavigationLinkCreateInput | null | undefined
+}
+
+/** Update input for NavigationGroup */
+export interface NavigationGroupUpdateInput {
+  id?: number | undefined
+  labelEn?: string | undefined
+  labelAr?: string | undefined
+  links?: NavigationLinkUpdateInput[] | undefined
+  viewAll?: NavigationLinkUpdateInput | null | undefined
+}
+
+/** Create input for NavigationLink */
+export interface NavigationLinkCreateInput {
+  id?: number | undefined
+  labelEn?: string | null | undefined
+  labelAr?: string | null | undefined
+  kind: 'path' | 'category' | 'collection' | 'page' | 'blog'
+  path?: string | null | undefined
+  categoryId?: string | null | undefined
+  collection?: string | null | undefined
+  filters?: unknown | null | undefined
+  image?: MediaInput | undefined
+  page?: RelationInput<'manyToOne'> | undefined
+  blog?: RelationInput<'manyToOne'> | undefined
+}
+
+/** Update input for NavigationLink */
+export interface NavigationLinkUpdateInput {
+  id?: number | undefined
+  labelEn?: string | null | undefined
+  labelAr?: string | null | undefined
+  kind?: 'path' | 'category' | 'collection' | 'page' | 'blog' | undefined
+  path?: string | null | undefined
+  categoryId?: string | null | undefined
+  collection?: string | null | undefined
+  filters?: unknown | null | undefined
+  image?: MediaInput | undefined
+  page?: RelationInput<'manyToOne'> | undefined
+  blog?: RelationInput<'manyToOne'> | undefined
+}
+
+/** Create input for NavigationSection */
+export interface NavigationSectionCreateInput {
+  id?: number | undefined
+  /** @pattern ^[a-z0-9-]+$ */
+  key: string
+  labelEn: string
+  labelAr: string
+  promoDescriptionEn?: string | null | undefined
+  promoDescriptionAr?: string | null | undefined
+  destination?: NavigationLinkCreateInput | null | undefined
+  groups?: NavigationGroupCreateInput[] | undefined
+  promo?: NavigationLinkCreateInput | null | undefined
+}
+
+/** Update input for NavigationSection */
+export interface NavigationSectionUpdateInput {
+  id?: number | undefined
+  /** @pattern ^[a-z0-9-]+$ */
+  key?: string | undefined
+  labelEn?: string | undefined
+  labelAr?: string | undefined
+  promoDescriptionEn?: string | null | undefined
+  promoDescriptionAr?: string | null | undefined
+  destination?: NavigationLinkUpdateInput | null | undefined
+  groups?: NavigationGroupUpdateInput[] | undefined
+  promo?: NavigationLinkUpdateInput | null | undefined
+}
+
 /** Create input for SliderHeroSlider */
 export interface SliderHeroSliderCreateInput {
   id?: number | undefined
@@ -469,6 +953,40 @@ export interface SliderHeroSliderUpdateInput {
   interactive_banners?: RelationInput<'oneToMany'> | undefined
 }
 
+export type EditorialCalloutDzCreateInput = EditorialCalloutCreateInput & {
+  __component: 'editorial.callout'
+}
+export type EditorialCalloutDzUpdateInput = EditorialCalloutUpdateInput & {
+  __component: 'editorial.callout'
+}
+export type EditorialCardsDzCreateInput = EditorialCardsCreateInput & {
+  __component: 'editorial.cards'
+}
+export type EditorialCardsDzUpdateInput = EditorialCardsUpdateInput & {
+  __component: 'editorial.cards'
+}
+export type EditorialCtaDzCreateInput = EditorialCtaCreateInput & { __component: 'editorial.cta' }
+export type EditorialCtaDzUpdateInput = EditorialCtaUpdateInput & { __component: 'editorial.cta' }
+export type EditorialFaqDzCreateInput = EditorialFaqCreateInput & { __component: 'editorial.faq' }
+export type EditorialFaqDzUpdateInput = EditorialFaqUpdateInput & { __component: 'editorial.faq' }
+export type EditorialGalleryDzCreateInput = EditorialGalleryCreateInput & {
+  __component: 'editorial.gallery'
+}
+export type EditorialGalleryDzUpdateInput = EditorialGalleryUpdateInput & {
+  __component: 'editorial.gallery'
+}
+export type EditorialMarkdownDzCreateInput = EditorialMarkdownCreateInput & {
+  __component: 'editorial.markdown'
+}
+export type EditorialMarkdownDzUpdateInput = EditorialMarkdownUpdateInput & {
+  __component: 'editorial.markdown'
+}
+export type EditorialProductsDzCreateInput = EditorialProductsCreateInput & {
+  __component: 'editorial.products'
+}
+export type EditorialProductsDzUpdateInput = EditorialProductsUpdateInput & {
+  __component: 'editorial.products'
+}
 export type HomepageBannerStripDzCreateInput = HomepageBannerStripCreateInput & {
   __component: 'homepage.banner-strip'
 }
@@ -505,6 +1023,28 @@ export interface Banner {
   locale: string | null
 }
 
+export interface Blog {
+  readonly __typename?: 'Blog'
+  id: number
+  documentId: string
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+  titleEn: string
+  titleAr: string
+  slug: string
+  /** @maxLength 280 */
+  excerptEn: string | null
+  /** @maxLength 280 */
+  excerptAr: string | null
+  /** @default false */
+  showTableOfContents: boolean | null
+  markdownEn: string | null
+  markdownAr: string | null
+  contentEn: BlocksContent | null
+  contentAr: BlocksContent | null
+}
+
 export interface Homepage {
   readonly __typename?: 'Homepage'
   id: number
@@ -526,6 +1066,18 @@ export interface InteractiveBanner {
   type: 'open_pack' | 'card_3d' | null
 }
 
+export interface ListingBanner {
+  readonly __typename?: 'ListingBanner'
+  id: number
+  documentId: string
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+  kind: 'category' | 'collection'
+  categoryId: string | null
+  collection: string | null
+}
+
 export interface PageTransition {
   readonly __typename?: 'PageTransition'
   id: number
@@ -533,6 +1085,20 @@ export interface PageTransition {
   createdAt: string
   updatedAt: string
   publishedAt: string | null
+}
+
+export interface Page {
+  readonly __typename?: 'Page'
+  id: number
+  documentId: string
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+  titleEn: string
+  titleAr: string
+  slug: string
+  contentEn: BlocksContent | null
+  contentAr: BlocksContent | null
 }
 
 export interface ProductOptionValue {
@@ -582,12 +1148,37 @@ export interface Product {
   publishedAt: string | null
   title: string
   medusaId: string
+  /** @default "normal" */
+  type: 'normal' | 'missing_list' | null
   subtitle: string | null
   description: string | null
   handle: string
   imageUrls: unknown | null
   thumbnailUrl: string | null
-  type: 'normal' | 'missing_list'
+}
+
+export interface SeasonalTheme {
+  readonly __typename?: 'SeasonalTheme'
+  id: number
+  documentId: string
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+  /** @maxLength 120 */
+  message: string | null
+  /** @maxLength 120 */
+  message_ar: string | null
+  /** @default true */
+  snow: boolean
+}
+
+export interface StorefrontNavigation {
+  readonly __typename?: 'StorefrontNavigation'
+  id: number
+  documentId: string
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
 }
 
 export interface Permission {
@@ -657,6 +1248,64 @@ export interface BannerUpdateInput {
   mobile_image?: MediaInput | undefined
 }
 
+/** Create input for Blog */
+export interface BlogCreateInput {
+  titleEn: string
+  titleAr: string
+  slug: string
+  /** @maxLength 280 */
+  excerptEn?: string | null | undefined
+  /** @maxLength 280 */
+  excerptAr?: string | null | undefined
+  /** @default false */
+  showTableOfContents?: boolean | null | undefined
+  markdownEn?: string | null | undefined
+  markdownAr?: string | null | undefined
+  contentEn?: BlocksContent | null | undefined
+  contentAr?: BlocksContent | null | undefined
+  cover?: MediaInput | undefined
+  sections?:
+    | (
+        | EditorialMarkdownDzCreateInput
+        | EditorialProductsDzCreateInput
+        | EditorialCardsDzCreateInput
+        | EditorialCalloutDzCreateInput
+        | EditorialCtaDzCreateInput
+        | EditorialFaqDzCreateInput
+        | EditorialGalleryDzCreateInput
+      )[]
+    | undefined
+}
+
+/** Update input for Blog */
+export interface BlogUpdateInput {
+  titleEn?: string | undefined
+  titleAr?: string | undefined
+  slug?: string | undefined
+  /** @maxLength 280 */
+  excerptEn?: string | null | undefined
+  /** @maxLength 280 */
+  excerptAr?: string | null | undefined
+  /** @default false */
+  showTableOfContents?: boolean | null | undefined
+  markdownEn?: string | null | undefined
+  markdownAr?: string | null | undefined
+  contentEn?: BlocksContent | null | undefined
+  contentAr?: BlocksContent | null | undefined
+  cover?: MediaInput | undefined
+  sections?:
+    | (
+        | EditorialMarkdownDzUpdateInput
+        | EditorialProductsDzUpdateInput
+        | EditorialCardsDzUpdateInput
+        | EditorialCalloutDzUpdateInput
+        | EditorialCtaDzUpdateInput
+        | EditorialFaqDzUpdateInput
+        | EditorialGalleryDzUpdateInput
+      )[]
+    | undefined
+}
+
 /** Create input for Homepage */
 export interface HomepageCreateInput {
   missing_list?: MissingListMissingListCreateInput[] | undefined
@@ -695,6 +1344,22 @@ export interface InteractiveBannerUpdateInput {
   type?: 'open_pack' | 'card_3d' | null | undefined
 }
 
+/** Create input for ListingBanner */
+export interface ListingBannerCreateInput {
+  kind: 'category' | 'collection'
+  categoryId?: string | null | undefined
+  collection?: string | null | undefined
+  image?: MediaInput | undefined
+}
+
+/** Update input for ListingBanner */
+export interface ListingBannerUpdateInput {
+  kind?: 'category' | 'collection' | undefined
+  categoryId?: string | null | undefined
+  collection?: string | null | undefined
+  image?: MediaInput | undefined
+}
+
 /** Create input for PageTransition */
 export interface PageTransitionCreateInput {
   packs?: MultiMediaInput | undefined
@@ -703,6 +1368,26 @@ export interface PageTransitionCreateInput {
 /** Update input for PageTransition */
 export interface PageTransitionUpdateInput {
   packs?: MultiMediaInput | undefined
+}
+
+/** Create input for Page */
+export interface PageCreateInput {
+  titleEn: string
+  titleAr: string
+  slug: string
+  contentEn?: BlocksContent | null | undefined
+  contentAr?: BlocksContent | null | undefined
+  sections?: (EditorialMarkdownDzCreateInput | EditorialProductsDzCreateInput)[] | undefined
+}
+
+/** Update input for Page */
+export interface PageUpdateInput {
+  titleEn?: string | undefined
+  titleAr?: string | undefined
+  slug?: string | undefined
+  contentEn?: BlocksContent | null | undefined
+  contentAr?: BlocksContent | null | undefined
+  sections?: (EditorialMarkdownDzUpdateInput | EditorialProductsDzUpdateInput)[] | undefined
 }
 
 /** Create input for ProductOptionValue */
@@ -771,6 +1456,8 @@ export interface ProductVariantUpdateInput {
 export interface ProductCreateInput {
   title: string
   medusaId: string
+  /** @default "normal" */
+  type?: 'normal' | 'missing_list' | null | undefined
   subtitle?: string | null | undefined
   description?: string | null | undefined
   handle: string
@@ -778,7 +1465,6 @@ export interface ProductCreateInput {
   thumbnailUrl?: string | null | undefined
   images?: MultiMediaInput | undefined
   thumbnail?: MediaInput | undefined
-  type?: 'normal' | 'missing_list' | undefined
   variants?: RelationInput<'oneToMany'> | undefined
   options?: RelationInput<'manyToMany'> | undefined
 }
@@ -787,6 +1473,8 @@ export interface ProductCreateInput {
 export interface ProductUpdateInput {
   title?: string | undefined
   medusaId?: string | undefined
+  /** @default "normal" */
+  type?: 'normal' | 'missing_list' | null | undefined
   subtitle?: string | null | undefined
   description?: string | null | undefined
   handle?: string | undefined
@@ -794,9 +1482,44 @@ export interface ProductUpdateInput {
   thumbnailUrl?: string | null | undefined
   images?: MultiMediaInput | undefined
   thumbnail?: MediaInput | undefined
-  type?: 'normal' | 'missing_list' | undefined
   variants?: RelationInput<'oneToMany'> | undefined
   options?: RelationInput<'manyToMany'> | undefined
+}
+
+/** Create input for SeasonalTheme */
+export interface SeasonalThemeCreateInput {
+  /** @maxLength 120 */
+  message?: string | null | undefined
+  /** @maxLength 120 */
+  message_ar?: string | null | undefined
+  /** @default true */
+  snow?: boolean | undefined
+  logo?: MediaInput | undefined
+  logo_dark?: MediaInput | undefined
+}
+
+/** Update input for SeasonalTheme */
+export interface SeasonalThemeUpdateInput {
+  /** @maxLength 120 */
+  message?: string | null | undefined
+  /** @maxLength 120 */
+  message_ar?: string | null | undefined
+  /** @default true */
+  snow?: boolean | undefined
+  logo?: MediaInput | undefined
+  logo_dark?: MediaInput | undefined
+}
+
+/** Create input for StorefrontNavigation */
+export interface StorefrontNavigationCreateInput {
+  links?: NavigationLinkCreateInput[] | undefined
+  sections?: NavigationSectionCreateInput[] | undefined
+}
+
+/** Update input for StorefrontNavigation */
+export interface StorefrontNavigationUpdateInput {
+  links?: NavigationLinkUpdateInput[] | undefined
+  sections?: NavigationSectionUpdateInput[] | undefined
 }
 
 /** Create input for Permission */
@@ -870,12 +1593,19 @@ export const BannerDefaults = {
   active: false,
   country: 'eg',
 } as const satisfies Partial<BannerCreateInput>
+export const BlogDefaults = {
+  showTableOfContents: false,
+} as const satisfies Partial<BlogCreateInput>
 export const InteractiveBannerDefaults = {
   url: 'url',
 } as const satisfies Partial<InteractiveBannerCreateInput>
 export const ProductVariantDefaults = {
   managedByMedusa: false,
 } as const satisfies Partial<ProductVariantCreateInput>
+export const ProductDefaults = { type: 'normal' } as const satisfies Partial<ProductCreateInput>
+export const SeasonalThemeDefaults = {
+  snow: true,
+} as const satisfies Partial<SeasonalThemeCreateInput>
 export const UserDefaults = {
   confirmed: false,
   blocked: false,
@@ -886,6 +1616,27 @@ export const HomepageCollectionSectionDefaults = {
 export const HomepageLatestProductsDefaults = {
   limit: 8,
 } as const satisfies Partial<HomepageLatestProductsCreateInput>
+export const EditorialCalloutDzDefaults = {
+  __component: 'editorial.callout',
+} as const satisfies Partial<EditorialCalloutDzCreateInput>
+export const EditorialCardsDzDefaults = {
+  __component: 'editorial.cards',
+} as const satisfies Partial<EditorialCardsDzCreateInput>
+export const EditorialCtaDzDefaults = {
+  __component: 'editorial.cta',
+} as const satisfies Partial<EditorialCtaDzCreateInput>
+export const EditorialFaqDzDefaults = {
+  __component: 'editorial.faq',
+} as const satisfies Partial<EditorialFaqDzCreateInput>
+export const EditorialGalleryDzDefaults = {
+  __component: 'editorial.gallery',
+} as const satisfies Partial<EditorialGalleryDzCreateInput>
+export const EditorialMarkdownDzDefaults = {
+  __component: 'editorial.markdown',
+} as const satisfies Partial<EditorialMarkdownDzCreateInput>
+export const EditorialProductsDzDefaults = {
+  __component: 'editorial.products',
+} as const satisfies Partial<EditorialProductsDzCreateInput>
 export const HomepageBannerStripDzDefaults = {
   __component: 'homepage.banner-strip',
 } as const satisfies Partial<HomepageBannerStripDzCreateInput>
@@ -899,6 +1650,62 @@ export const SliderHeroSliderDzDefaults = {
 // ============================================
 // PopulateParam types for type-safe populate
 // ============================================
+export type EditorialCardPopulateParam = {
+  image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+  links?: true | { fields?: (keyof EditorialLink & string)[]; count?: never }
+}
+export type EditorialCardsPopulateParam = {
+  items?:
+    | true
+    | {
+        fields?: (keyof EditorialCard & string)[]
+        populate?: EditorialCardPopulateParam | (keyof EditorialCardPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type EditorialCtaPopulateParam = {
+  link?: true | { fields?: (keyof EditorialLink & string)[]; count?: never }
+}
+export type EditorialFaqPopulateParam = {
+  items?: true | { fields?: (keyof EditorialFaqItem & string)[]; count?: never }
+}
+export type EditorialGalleryPopulateParam = {
+  items?:
+    | true
+    | {
+        fields?: (keyof EditorialGalleryImage & string)[]
+        populate?:
+          | EditorialGalleryImagePopulateParam
+          | (keyof EditorialGalleryImagePopulateParam & string)[]
+          | '*'
+        count?: never
+      }
+}
+export type EditorialGalleryImagePopulateParam = {
+  image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+}
+export type EditorialProductsPopulateParam = {
+  products?:
+    | true
+    | {
+        count: true
+        filters?: ProductFilters
+        fields?: never
+        populate?: never
+        sort?: never
+        limit?: never
+        start?: never
+      }
+    | {
+        count?: false
+        fields?: _EntityField<Product>[]
+        populate?: ProductPopulateParam | (keyof ProductPopulateParam & string)[] | '*'
+        filters?: ProductFilters
+        sort?: _SortValue<Product> | _SortValue<Product>[]
+        limit?: number
+        start?: number
+      }
+}
 export type HomepageBannerStripPopulateParam = {
   image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
 }
@@ -950,6 +1757,93 @@ export type MissingListMissingListPopulateParam = {
       }
   pack_images?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
   stickers?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+}
+export type NavigationGroupPopulateParam = {
+  links?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+  viewAll?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type NavigationLinkPopulateParam = {
+  page?:
+    | true
+    | {
+        count: true
+        filters?: PageFilters
+        fields?: never
+        populate?: never
+        sort?: never
+        limit?: never
+        start?: never
+      }
+    | {
+        count?: false
+        fields?: _EntityField<Page>[]
+        populate?: PagePopulateParam | (keyof PagePopulateParam & string)[] | '*'
+        filters?: PageFilters
+        sort?: _SortValue<Page> | _SortValue<Page>[]
+        limit?: number
+        start?: number
+      }
+  blog?:
+    | true
+    | {
+        count: true
+        filters?: BlogFilters
+        fields?: never
+        populate?: never
+        sort?: never
+        limit?: never
+        start?: never
+      }
+    | {
+        count?: false
+        fields?: _EntityField<Blog>[]
+        populate?: BlogPopulateParam | (keyof BlogPopulateParam & string)[] | '*'
+        filters?: BlogFilters
+        sort?: _SortValue<Blog> | _SortValue<Blog>[]
+        limit?: number
+        start?: number
+      }
+  image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+}
+export type NavigationSectionPopulateParam = {
+  destination?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+  groups?:
+    | true
+    | {
+        fields?: (keyof NavigationGroup & string)[]
+        populate?:
+          NavigationGroupPopulateParam | (keyof NavigationGroupPopulateParam & string)[] | '*'
+        count?: never
+      }
+  promo?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
 }
 export type SliderHeroSliderPopulateParam = {
   banners?:
@@ -1016,6 +1910,64 @@ export type BannerPopulateParam = {
   web_image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
   mobile_image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
 }
+export type BlogPopulateParam = {
+  cover?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+  sections?:
+    | true
+    | {
+        on?: {
+          'editorial.markdown'?:
+            true | { fields?: (keyof EditorialMarkdown & string)[]; count?: never }
+          'editorial.products'?:
+            | true
+            | {
+                fields?: (keyof EditorialProducts & string)[]
+                populate?:
+                  | EditorialProductsPopulateParam
+                  | (keyof EditorialProductsPopulateParam & string)[]
+                  | '*'
+                count?: never
+              }
+          'editorial.cards'?:
+            | true
+            | {
+                fields?: (keyof EditorialCards & string)[]
+                populate?:
+                  EditorialCardsPopulateParam | (keyof EditorialCardsPopulateParam & string)[] | '*'
+                count?: never
+              }
+          'editorial.callout'?:
+            true | { fields?: (keyof EditorialCallout & string)[]; count?: never }
+          'editorial.cta'?:
+            | true
+            | {
+                fields?: (keyof EditorialCta & string)[]
+                populate?:
+                  EditorialCtaPopulateParam | (keyof EditorialCtaPopulateParam & string)[] | '*'
+                count?: never
+              }
+          'editorial.faq'?:
+            | true
+            | {
+                fields?: (keyof EditorialFaq & string)[]
+                populate?:
+                  EditorialFaqPopulateParam | (keyof EditorialFaqPopulateParam & string)[] | '*'
+                count?: never
+              }
+          'editorial.gallery'?:
+            | true
+            | {
+                fields?: (keyof EditorialGallery & string)[]
+                populate?:
+                  | EditorialGalleryPopulateParam
+                  | (keyof EditorialGalleryPopulateParam & string)[]
+                  | '*'
+                count?: never
+              }
+        }
+        count?: never
+      }
+}
 export type HomepagePopulateParam = {
   missing_list?:
     | true
@@ -1065,8 +2017,32 @@ export type HomepagePopulateParam = {
         count?: never
       }
 }
+export type ListingBannerPopulateParam = {
+  image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+}
 export type PageTransitionPopulateParam = {
   packs?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+}
+export type PagePopulateParam = {
+  sections?:
+    | true
+    | {
+        on?: {
+          'editorial.markdown'?:
+            true | { fields?: (keyof EditorialMarkdown & string)[]; count?: never }
+          'editorial.products'?:
+            | true
+            | {
+                fields?: (keyof EditorialProducts & string)[]
+                populate?:
+                  | EditorialProductsPopulateParam
+                  | (keyof EditorialProductsPopulateParam & string)[]
+                  | '*'
+                count?: never
+              }
+        }
+        count?: never
+      }
 }
 export type ProductOptionValuePopulateParam = {
   option?:
@@ -1244,6 +2220,28 @@ export type ProductPopulateParam = {
   images?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
   thumbnail?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
 }
+export type SeasonalThemePopulateParam = {
+  logo?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+  logo_dark?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+}
+export type StorefrontNavigationPopulateParam = {
+  links?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+  sections?:
+    | true
+    | {
+        fields?: (keyof NavigationSection & string)[]
+        populate?:
+          NavigationSectionPopulateParam | (keyof NavigationSectionPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
 export type PermissionPopulateParam = {
   role?:
     | true
@@ -1338,6 +2336,151 @@ export type UserPopulateParam = {
 // const items = await strapi.items.find({ populate: { category: true } }) as ItemWithCategory[]
 //
 // This ensures that relations are only included in the type when populate is used
+// Payload type for EditorialCard with populate support
+export type EditorialCardGetPayload<P extends { populate?: unknown } = {}> = EditorialCard &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          image?: MediaFile | null
+          links?: EditorialLink[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            image?: 'image' extends Pop[number] ? MediaFile | null : never
+            links?: 'links' extends Pop[number] ? EditorialLink[] : never
+          }
+        : {
+            image?: 'image' extends keyof Pop
+              ? _ApplyFields<MediaFile, MediaFile, Pop['image']> | null
+              : never
+            links?: 'links' extends keyof Pop
+              ? _ApplyFields<EditorialLink, EditorialLink, Pop['links']>[]
+              : never
+          }
+    : {})
+// Payload type for EditorialCards with populate support
+export type EditorialCardsGetPayload<P extends { populate?: unknown } = {}> = EditorialCards &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          items?: EditorialCard[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            items?: 'items' extends Pop[number] ? EditorialCard[] : never
+          }
+        : {
+            items?: 'items' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['items'] extends { populate: infer NestedPop }
+                    ? EditorialCardGetPayload<{ populate: NestedPop }>
+                    : EditorialCard,
+                  EditorialCard,
+                  Pop['items']
+                >[]
+              : never
+          }
+    : {})
+// Payload type for EditorialCta with populate support
+export type EditorialCtaGetPayload<P extends { populate?: unknown } = {}> = EditorialCta &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          link?: EditorialLink | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            link?: 'link' extends Pop[number] ? EditorialLink | null : never
+          }
+        : {
+            link?: 'link' extends keyof Pop
+              ? _ApplyFields<EditorialLink, EditorialLink, Pop['link']> | null
+              : never
+          }
+    : {})
+// Payload type for EditorialFaq with populate support
+export type EditorialFaqGetPayload<P extends { populate?: unknown } = {}> = EditorialFaq &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          items?: EditorialFaqItem[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            items?: 'items' extends Pop[number] ? EditorialFaqItem[] : never
+          }
+        : {
+            items?: 'items' extends keyof Pop
+              ? _ApplyFields<EditorialFaqItem, EditorialFaqItem, Pop['items']>[]
+              : never
+          }
+    : {})
+// Payload type for EditorialGallery with populate support
+export type EditorialGalleryGetPayload<P extends { populate?: unknown } = {}> = EditorialGallery &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          items?: EditorialGalleryImage[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            items?: 'items' extends Pop[number] ? EditorialGalleryImage[] : never
+          }
+        : {
+            items?: 'items' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['items'] extends { populate: infer NestedPop }
+                    ? EditorialGalleryImageGetPayload<{ populate: NestedPop }>
+                    : EditorialGalleryImage,
+                  EditorialGalleryImage,
+                  Pop['items']
+                >[]
+              : never
+          }
+    : {})
+// Payload type for EditorialGalleryImage with populate support
+export type EditorialGalleryImageGetPayload<P extends { populate?: unknown } = {}> =
+  EditorialGalleryImage &
+    (P extends { populate: infer Pop }
+      ? Pop extends '*' | true
+        ? {
+            image?: MediaFile | null
+          }
+        : Pop extends readonly (infer _)[]
+          ? {
+              image?: 'image' extends Pop[number] ? MediaFile | null : never
+            }
+          : {
+              image?: 'image' extends keyof Pop
+                ? _ApplyFields<MediaFile, MediaFile, Pop['image']> | null
+                : never
+            }
+      : {})
+// Payload type for EditorialProducts with populate support
+export type EditorialProductsGetPayload<P extends { populate?: unknown } = {}> = EditorialProducts &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          products?: Product[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            products?: 'products' extends Pop[number] ? Product[] : never
+          }
+        : {
+            products?: 'products' extends keyof Pop
+              ? Pop['products'] extends { count: true }
+                ? { count: number }
+                : _ApplyFields<
+                    Pop['products'] extends { populate: infer NestedPop }
+                      ? ProductGetPayload<{ populate: NestedPop }>
+                      : Product,
+                    Product,
+                    Pop['products']
+                  >[]
+              : never
+          }
+    : {})
 // Payload type for HomepageBannerStrip with populate support
 export type HomepageBannerStripGetPayload<P extends { populate?: unknown } = {}> =
   HomepageBannerStrip &
@@ -1436,6 +2579,128 @@ export type MissingListMissingListGetPayload<P extends { populate?: unknown } = 
                 : never
             }
       : {})
+// Payload type for NavigationGroup with populate support
+export type NavigationGroupGetPayload<P extends { populate?: unknown } = {}> = NavigationGroup &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          links?: NavigationLink[]
+          viewAll?: NavigationLink | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            links?: 'links' extends Pop[number] ? NavigationLink[] : never
+            viewAll?: 'viewAll' extends Pop[number] ? NavigationLink | null : never
+          }
+        : {
+            links?: 'links' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['links'] extends { populate: infer NestedPop }
+                    ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                    : NavigationLink,
+                  NavigationLink,
+                  Pop['links']
+                >[]
+              : never
+            viewAll?: 'viewAll' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['viewAll'] extends { populate: infer NestedPop }
+                    ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                    : NavigationLink,
+                  NavigationLink,
+                  Pop['viewAll']
+                > | null
+              : never
+          }
+    : {})
+// Payload type for NavigationLink with populate support
+export type NavigationLinkGetPayload<P extends { populate?: unknown } = {}> = NavigationLink &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          page?: Page | null
+          blog?: Blog | null
+          image?: MediaFile | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            page?: 'page' extends Pop[number] ? Page | null : never
+            blog?: 'blog' extends Pop[number] ? Blog | null : never
+            image?: 'image' extends Pop[number] ? MediaFile | null : never
+          }
+        : {
+            page?: 'page' extends keyof Pop
+              ? Pop['page'] extends { count: true }
+                ? { count: number }
+                : _ApplyFields<
+                    Pop['page'] extends { populate: infer NestedPop }
+                      ? PageGetPayload<{ populate: NestedPop }>
+                      : Page,
+                    Page,
+                    Pop['page']
+                  > | null
+              : never
+            blog?: 'blog' extends keyof Pop
+              ? Pop['blog'] extends { count: true }
+                ? { count: number }
+                : _ApplyFields<
+                    Pop['blog'] extends { populate: infer NestedPop }
+                      ? BlogGetPayload<{ populate: NestedPop }>
+                      : Blog,
+                    Blog,
+                    Pop['blog']
+                  > | null
+              : never
+            image?: 'image' extends keyof Pop
+              ? _ApplyFields<MediaFile, MediaFile, Pop['image']> | null
+              : never
+          }
+    : {})
+// Payload type for NavigationSection with populate support
+export type NavigationSectionGetPayload<P extends { populate?: unknown } = {}> = NavigationSection &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          destination?: NavigationLink | null
+          groups?: NavigationGroup[]
+          promo?: NavigationLink | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            destination?: 'destination' extends Pop[number] ? NavigationLink | null : never
+            groups?: 'groups' extends Pop[number] ? NavigationGroup[] : never
+            promo?: 'promo' extends Pop[number] ? NavigationLink | null : never
+          }
+        : {
+            destination?: 'destination' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['destination'] extends { populate: infer NestedPop }
+                    ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                    : NavigationLink,
+                  NavigationLink,
+                  Pop['destination']
+                > | null
+              : never
+            groups?: 'groups' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['groups'] extends { populate: infer NestedPop }
+                    ? NavigationGroupGetPayload<{ populate: NestedPop }>
+                    : NavigationGroup,
+                  NavigationGroup,
+                  Pop['groups']
+                >[]
+              : never
+            promo?: 'promo' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['promo'] extends { populate: infer NestedPop }
+                    ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                    : NavigationLink,
+                  NavigationLink,
+                  Pop['promo']
+                > | null
+              : never
+          }
+    : {})
 // Payload type for SliderHeroSlider with populate support
 export type SliderHeroSliderGetPayload<P extends { populate?: unknown } = {}> = SliderHeroSlider &
   (P extends { populate: infer Pop }
@@ -1505,6 +2770,94 @@ export type BannerGetPayload<P extends { populate?: unknown } = {}> = Banner &
               : never
           }
     : {})
+// Payload type for Blog with populate support
+export type BlogGetPayload<P extends { populate?: unknown } = {}> = Blog &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          cover?: MediaFile | null
+          sections?: (
+            | EditorialMarkdownDz
+            | EditorialProductsDz
+            | EditorialCardsDz
+            | EditorialCalloutDz
+            | EditorialCtaDz
+            | EditorialFaqDz
+            | EditorialGalleryDz
+          )[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            cover?: 'cover' extends Pop[number] ? MediaFile | null : never
+            sections?: 'sections' extends Pop[number]
+              ? (
+                  | EditorialMarkdownDz
+                  | EditorialProductsDz
+                  | EditorialCardsDz
+                  | EditorialCalloutDz
+                  | EditorialCtaDz
+                  | EditorialFaqDz
+                  | EditorialGalleryDz
+                )[]
+              : never
+          }
+        : {
+            cover?: 'cover' extends keyof Pop
+              ? _ApplyFields<MediaFile, MediaFile, Pop['cover']> | null
+              : never
+            sections?: 'sections' extends keyof Pop
+              ? (
+                  | EditorialMarkdownDz
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'editorial.products' extends keyof On
+                        ? On['editorial.products'] extends { populate: infer NestedPop }
+                          ? EditorialProductsGetPayload<{ populate: NestedPop }> & {
+                              __component: 'editorial.products'
+                            }
+                          : EditorialProductsDz
+                        : EditorialProductsDz
+                      : EditorialProductsDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'editorial.cards' extends keyof On
+                        ? On['editorial.cards'] extends { populate: infer NestedPop }
+                          ? EditorialCardsGetPayload<{ populate: NestedPop }> & {
+                              __component: 'editorial.cards'
+                            }
+                          : EditorialCardsDz
+                        : EditorialCardsDz
+                      : EditorialCardsDz)
+                  | EditorialCalloutDz
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'editorial.cta' extends keyof On
+                        ? On['editorial.cta'] extends { populate: infer NestedPop }
+                          ? EditorialCtaGetPayload<{ populate: NestedPop }> & {
+                              __component: 'editorial.cta'
+                            }
+                          : EditorialCtaDz
+                        : EditorialCtaDz
+                      : EditorialCtaDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'editorial.faq' extends keyof On
+                        ? On['editorial.faq'] extends { populate: infer NestedPop }
+                          ? EditorialFaqGetPayload<{ populate: NestedPop }> & {
+                              __component: 'editorial.faq'
+                            }
+                          : EditorialFaqDz
+                        : EditorialFaqDz
+                      : EditorialFaqDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'editorial.gallery' extends keyof On
+                        ? On['editorial.gallery'] extends { populate: infer NestedPop }
+                          ? EditorialGalleryGetPayload<{ populate: NestedPop }> & {
+                              __component: 'editorial.gallery'
+                            }
+                          : EditorialGalleryDz
+                        : EditorialGalleryDz
+                      : EditorialGalleryDz)
+                )[]
+              : never
+          }
+    : {})
 // Payload type for Homepage with populate support
 export type HomepageGetPayload<P extends { populate?: unknown } = {}> = Homepage &
   (P extends { populate: infer Pop }
@@ -1563,6 +2916,23 @@ export type HomepageGetPayload<P extends { populate?: unknown } = {}> = Homepage
               : never
           }
     : {})
+// Payload type for ListingBanner with populate support
+export type ListingBannerGetPayload<P extends { populate?: unknown } = {}> = ListingBanner &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          image?: MediaFile | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            image?: 'image' extends Pop[number] ? MediaFile | null : never
+          }
+        : {
+            image?: 'image' extends keyof Pop
+              ? _ApplyFields<MediaFile, MediaFile, Pop['image']> | null
+              : never
+          }
+    : {})
 // Payload type for PageTransition with populate support
 export type PageTransitionGetPayload<P extends { populate?: unknown } = {}> = PageTransition &
   (P extends { populate: infer Pop }
@@ -1577,6 +2947,36 @@ export type PageTransitionGetPayload<P extends { populate?: unknown } = {}> = Pa
         : {
             packs?: 'packs' extends keyof Pop
               ? _ApplyFields<MediaFile, MediaFile, Pop['packs']>[]
+              : never
+          }
+    : {})
+// Payload type for Page with populate support
+export type PageGetPayload<P extends { populate?: unknown } = {}> = Page &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          sections?: (EditorialMarkdownDz | EditorialProductsDz)[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            sections?: 'sections' extends Pop[number]
+              ? (EditorialMarkdownDz | EditorialProductsDz)[]
+              : never
+          }
+        : {
+            sections?: 'sections' extends keyof Pop
+              ? (
+                  | EditorialMarkdownDz
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'editorial.products' extends keyof On
+                        ? On['editorial.products'] extends { populate: infer NestedPop }
+                          ? EditorialProductsGetPayload<{ populate: NestedPop }> & {
+                              __component: 'editorial.products'
+                            }
+                          : EditorialProductsDz
+                        : EditorialProductsDz
+                      : EditorialProductsDz)
+                )[]
               : never
           }
     : {})
@@ -1753,6 +3153,63 @@ export type ProductGetPayload<P extends { populate?: unknown } = {}> = Product &
               : never
           }
     : {})
+// Payload type for SeasonalTheme with populate support
+export type SeasonalThemeGetPayload<P extends { populate?: unknown } = {}> = SeasonalTheme &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          logo?: MediaFile | null
+          logo_dark?: MediaFile | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            logo?: 'logo' extends Pop[number] ? MediaFile | null : never
+            logo_dark?: 'logo_dark' extends Pop[number] ? MediaFile | null : never
+          }
+        : {
+            logo?: 'logo' extends keyof Pop
+              ? _ApplyFields<MediaFile, MediaFile, Pop['logo']> | null
+              : never
+            logo_dark?: 'logo_dark' extends keyof Pop
+              ? _ApplyFields<MediaFile, MediaFile, Pop['logo_dark']> | null
+              : never
+          }
+    : {})
+// Payload type for StorefrontNavigation with populate support
+export type StorefrontNavigationGetPayload<P extends { populate?: unknown } = {}> =
+  StorefrontNavigation &
+    (P extends { populate: infer Pop }
+      ? Pop extends '*' | true
+        ? {
+            links?: NavigationLink[]
+            sections?: NavigationSection[]
+          }
+        : Pop extends readonly (infer _)[]
+          ? {
+              links?: 'links' extends Pop[number] ? NavigationLink[] : never
+              sections?: 'sections' extends Pop[number] ? NavigationSection[] : never
+            }
+          : {
+              links?: 'links' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['links'] extends { populate: infer NestedPop }
+                      ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                      : NavigationLink,
+                    NavigationLink,
+                    Pop['links']
+                  >[]
+                : never
+              sections?: 'sections' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['sections'] extends { populate: infer NestedPop }
+                      ? NavigationSectionGetPayload<{ populate: NestedPop }>
+                      : NavigationSection,
+                    NavigationSection,
+                    Pop['sections']
+                  >[]
+                : never
+            }
+      : {})
 // Payload type for Permission with populate support
 export type PermissionGetPayload<P extends { populate?: unknown } = {}> = Permission &
   (P extends { populate: infer Pop }
@@ -1993,6 +3450,104 @@ export interface TypedQueryParams<TEntity, TFilters = Record<string, any>, TPopu
   /** Select specific fields */
   fields?: (keyof TEntity)[]
 }
+/** Type-safe filters for the EditorialCallout component */
+export interface EditorialCalloutFilters extends LogicalOperators<EditorialCalloutFilters> {
+  id?: number | IdFilterOperators
+  headingEn?: string | StringFilterOperators
+  headingAr?: string | StringFilterOperators
+  bodyEn?: string | StringFilterOperators
+  bodyAr?: string | StringFilterOperators
+}
+/** Type-safe filters for the EditorialCard component */
+export interface EditorialCardFilters extends LogicalOperators<EditorialCardFilters> {
+  id?: number | IdFilterOperators
+  titleEn?: string | StringFilterOperators
+  titleAr?: string | StringFilterOperators
+  bodyEn?: string | StringFilterOperators
+  bodyAr?: string | StringFilterOperators
+  subtitleEn?: string | StringFilterOperators
+  subtitleAr?: string | StringFilterOperators
+  highlightsEn?: string | StringFilterOperators
+  highlightsAr?: string | StringFilterOperators
+  addressEn?: string | StringFilterOperators
+  addressAr?: string | StringFilterOperators
+  mapQuery?: string | StringFilterOperators
+  image?: { id?: number | IdFilterOperators; [key: string]: any }
+  links?: EditorialLinkFilters
+}
+/** Type-safe filters for the EditorialCards component */
+export interface EditorialCardsFilters extends LogicalOperators<EditorialCardsFilters> {
+  id?: number | IdFilterOperators
+  headingEn?: string | StringFilterOperators
+  headingAr?: string | StringFilterOperators
+  items?: EditorialCardFilters
+}
+/** Type-safe filters for the EditorialCta component */
+export interface EditorialCtaFilters extends LogicalOperators<EditorialCtaFilters> {
+  id?: number | IdFilterOperators
+  headingEn?: string | StringFilterOperators
+  headingAr?: string | StringFilterOperators
+  bodyEn?: string | StringFilterOperators
+  bodyAr?: string | StringFilterOperators
+  link?: EditorialLinkFilters
+}
+/** Type-safe filters for the EditorialFaq component */
+export interface EditorialFaqFilters extends LogicalOperators<EditorialFaqFilters> {
+  id?: number | IdFilterOperators
+  headingEn?: string | StringFilterOperators
+  headingAr?: string | StringFilterOperators
+  items?: EditorialFaqItemFilters
+}
+/** Type-safe filters for the EditorialFaqItem component */
+export interface EditorialFaqItemFilters extends LogicalOperators<EditorialFaqItemFilters> {
+  id?: number | IdFilterOperators
+  questionEn?: string | StringFilterOperators
+  questionAr?: string | StringFilterOperators
+  answerEn?: string | StringFilterOperators
+  answerAr?: string | StringFilterOperators
+}
+/** Type-safe filters for the EditorialGallery component */
+export interface EditorialGalleryFilters extends LogicalOperators<EditorialGalleryFilters> {
+  id?: number | IdFilterOperators
+  headingEn?: string | StringFilterOperators
+  headingAr?: string | StringFilterOperators
+  items?: EditorialGalleryImageFilters
+}
+/** Type-safe filters for the EditorialGalleryImage component */
+export interface EditorialGalleryImageFilters extends LogicalOperators<EditorialGalleryImageFilters> {
+  id?: number | IdFilterOperators
+  altEn?: string | StringFilterOperators
+  altAr?: string | StringFilterOperators
+  captionEn?: string | StringFilterOperators
+  captionAr?: string | StringFilterOperators
+  image?: { id?: number | IdFilterOperators; [key: string]: any }
+}
+/** Type-safe filters for the EditorialLink component */
+export interface EditorialLinkFilters extends LogicalOperators<EditorialLinkFilters> {
+  id?: number | IdFilterOperators
+  labelEn?: string | StringFilterOperators
+  labelAr?: string | StringFilterOperators
+  href?: string | StringFilterOperators
+}
+/** Type-safe filters for the EditorialMarkdown component */
+export interface EditorialMarkdownFilters extends LogicalOperators<EditorialMarkdownFilters> {
+  id?: number | IdFilterOperators
+  headingEn?: string | StringFilterOperators
+  headingAr?: string | StringFilterOperators
+  bodyEn?: string | StringFilterOperators
+  bodyAr?: string | StringFilterOperators
+}
+/** Type-safe filters for the EditorialProducts component */
+export interface EditorialProductsFilters extends LogicalOperators<EditorialProductsFilters> {
+  id?: number | IdFilterOperators
+  headingEn?: string | StringFilterOperators
+  headingAr?: string | StringFilterOperators
+  products?: {
+    id?: number | IdFilterOperators
+    documentId?: string | StringFilterOperators
+    [key: string]: any
+  }
+}
 /** Type-safe filters for the GeneralPageTransition component */
 export interface GeneralPageTransitionFilters extends LogicalOperators<GeneralPageTransitionFilters> {
   id?: number | IdFilterOperators
@@ -2045,6 +3600,48 @@ export interface MissingListMissingListFilters extends LogicalOperators<MissingL
   pack_images?: { id?: number | IdFilterOperators; [key: string]: any }
   stickers?: { id?: number | IdFilterOperators; [key: string]: any }
 }
+/** Type-safe filters for the NavigationGroup component */
+export interface NavigationGroupFilters extends LogicalOperators<NavigationGroupFilters> {
+  id?: number | IdFilterOperators
+  labelEn?: string | StringFilterOperators
+  labelAr?: string | StringFilterOperators
+  links?: NavigationLinkFilters
+  viewAll?: NavigationLinkFilters
+}
+/** Type-safe filters for the NavigationLink component */
+export interface NavigationLinkFilters extends LogicalOperators<NavigationLinkFilters> {
+  id?: number | IdFilterOperators
+  labelEn?: string | StringFilterOperators
+  labelAr?: string | StringFilterOperators
+  kind?: ('path' | 'category' | 'collection' | 'page' | 'blog') | StringFilterOperators
+  path?: string | StringFilterOperators
+  categoryId?: string | StringFilterOperators
+  collection?: string | StringFilterOperators
+  filters?: any
+  page?: {
+    id?: number | IdFilterOperators
+    documentId?: string | StringFilterOperators
+    [key: string]: any
+  }
+  blog?: {
+    id?: number | IdFilterOperators
+    documentId?: string | StringFilterOperators
+    [key: string]: any
+  }
+  image?: { id?: number | IdFilterOperators; [key: string]: any }
+}
+/** Type-safe filters for the NavigationSection component */
+export interface NavigationSectionFilters extends LogicalOperators<NavigationSectionFilters> {
+  id?: number | IdFilterOperators
+  key?: string | StringFilterOperators
+  labelEn?: string | StringFilterOperators
+  labelAr?: string | StringFilterOperators
+  promoDescriptionEn?: string | StringFilterOperators
+  promoDescriptionAr?: string | StringFilterOperators
+  destination?: NavigationLinkFilters
+  groups?: NavigationGroupFilters
+  promo?: NavigationLinkFilters
+}
 /** Type-safe filters for the SliderHeroSlider component */
 export interface SliderHeroSliderFilters extends LogicalOperators<SliderHeroSliderFilters> {
   id?: number | IdFilterOperators
@@ -2080,6 +3677,25 @@ export interface BannerFilters extends LogicalOperators<BannerFilters> {
   web_image?: { id?: number | IdFilterOperators; [key: string]: any }
   mobile_image?: { id?: number | IdFilterOperators; [key: string]: any }
 }
+/** Type-safe filters for Blog */
+export interface BlogFilters extends LogicalOperators<BlogFilters> {
+  id?: number | IdFilterOperators
+  documentId?: string | StringFilterOperators
+  createdAt?: string | DateFilterOperators
+  updatedAt?: string | DateFilterOperators
+  publishedAt?: string | DateFilterOperators
+  titleEn?: string | StringFilterOperators
+  titleAr?: string | StringFilterOperators
+  slug?: string | StringFilterOperators
+  excerptEn?: string | StringFilterOperators
+  excerptAr?: string | StringFilterOperators
+  showTableOfContents?: boolean | BooleanFilterOperators
+  markdownEn?: string | StringFilterOperators
+  markdownAr?: string | StringFilterOperators
+  contentEn?: any
+  contentAr?: any
+  cover?: { id?: number | IdFilterOperators; [key: string]: any }
+}
 /** Type-safe filters for Homepage */
 export interface HomepageFilters extends LogicalOperators<HomepageFilters> {
   id?: number | IdFilterOperators
@@ -2099,6 +3715,18 @@ export interface InteractiveBannerFilters extends LogicalOperators<InteractiveBa
   url?: string | StringFilterOperators
   type?: ('open_pack' | 'card_3d') | StringFilterOperators
 }
+/** Type-safe filters for ListingBanner */
+export interface ListingBannerFilters extends LogicalOperators<ListingBannerFilters> {
+  id?: number | IdFilterOperators
+  documentId?: string | StringFilterOperators
+  createdAt?: string | DateFilterOperators
+  updatedAt?: string | DateFilterOperators
+  publishedAt?: string | DateFilterOperators
+  kind?: ('category' | 'collection') | StringFilterOperators
+  categoryId?: string | StringFilterOperators
+  collection?: string | StringFilterOperators
+  image?: { id?: number | IdFilterOperators; [key: string]: any }
+}
 /** Type-safe filters for PageTransition */
 export interface PageTransitionFilters extends LogicalOperators<PageTransitionFilters> {
   id?: number | IdFilterOperators
@@ -2107,6 +3735,19 @@ export interface PageTransitionFilters extends LogicalOperators<PageTransitionFi
   updatedAt?: string | DateFilterOperators
   publishedAt?: string | DateFilterOperators
   packs?: { id?: number | IdFilterOperators; [key: string]: any }
+}
+/** Type-safe filters for Page */
+export interface PageFilters extends LogicalOperators<PageFilters> {
+  id?: number | IdFilterOperators
+  documentId?: string | StringFilterOperators
+  createdAt?: string | DateFilterOperators
+  updatedAt?: string | DateFilterOperators
+  publishedAt?: string | DateFilterOperators
+  titleEn?: string | StringFilterOperators
+  titleAr?: string | StringFilterOperators
+  slug?: string | StringFilterOperators
+  contentEn?: any
+  contentAr?: any
 }
 /** Type-safe filters for ProductOptionValue */
 export interface ProductOptionValueFilters extends LogicalOperators<ProductOptionValueFilters> {
@@ -2183,12 +3824,12 @@ export interface ProductFilters extends LogicalOperators<ProductFilters> {
   publishedAt?: string | DateFilterOperators
   title?: string | StringFilterOperators
   medusaId?: string | StringFilterOperators
+  type?: ('normal' | 'missing_list') | StringFilterOperators
   subtitle?: string | StringFilterOperators
   description?: string | StringFilterOperators
   handle?: string | StringFilterOperators
   imageUrls?: any
   thumbnailUrl?: string | StringFilterOperators
-  type?: ('normal' | 'missing_list') | StringFilterOperators
   variants?: {
     id?: number | IdFilterOperators
     documentId?: string | StringFilterOperators
@@ -2201,6 +3842,29 @@ export interface ProductFilters extends LogicalOperators<ProductFilters> {
   }
   images?: { id?: number | IdFilterOperators; [key: string]: any }
   thumbnail?: { id?: number | IdFilterOperators; [key: string]: any }
+}
+/** Type-safe filters for SeasonalTheme */
+export interface SeasonalThemeFilters extends LogicalOperators<SeasonalThemeFilters> {
+  id?: number | IdFilterOperators
+  documentId?: string | StringFilterOperators
+  createdAt?: string | DateFilterOperators
+  updatedAt?: string | DateFilterOperators
+  publishedAt?: string | DateFilterOperators
+  message?: string | StringFilterOperators
+  message_ar?: string | StringFilterOperators
+  snow?: boolean | BooleanFilterOperators
+  logo?: { id?: number | IdFilterOperators; [key: string]: any }
+  logo_dark?: { id?: number | IdFilterOperators; [key: string]: any }
+}
+/** Type-safe filters for StorefrontNavigation */
+export interface StorefrontNavigationFilters extends LogicalOperators<StorefrontNavigationFilters> {
+  id?: number | IdFilterOperators
+  documentId?: string | StringFilterOperators
+  createdAt?: string | DateFilterOperators
+  updatedAt?: string | DateFilterOperators
+  publishedAt?: string | DateFilterOperators
+  links?: NavigationLinkFilters
+  sections?: NavigationSectionFilters
 }
 /** Type-safe filters for Permission */
 export interface PermissionFilters extends LogicalOperators<PermissionFilters> {

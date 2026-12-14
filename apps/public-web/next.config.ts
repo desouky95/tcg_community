@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
     incomingRequests: true,
   },
   cacheComponents: true,
+  // Medusa and Strapi uploads live in DigitalOcean Spaces; next/image serves them resized as AVIF/WebP.
+  // shortcut: any Spaces bucket is allowed, narrow to our bucket hosts if the optimizer gets abused.
+  images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2_678_400,
+    remotePatterns: [{ protocol: "https", hostname: "**.digitaloceanspaces.com" }],
+  },
   // Include Googlebot so canonical and hreflang arrive in the head for blog URLs.
   htmlLimitedBots: new RegExp(`Googlebot|${HTML_LIMITED_BOT_UA_RE.source}`, HTML_LIMITED_BOT_UA_RE.flags),
 };

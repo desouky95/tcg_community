@@ -7,6 +7,8 @@ A collector reviews a match before proposing a deal.
 
 ## Requirements
 
+- Apply the same collector and collection visibility rules as match search. Return HTTP 404 for hidden or unavailable matches.
+
 - Show mutually relevant offered and wanted cards, quantities and permitted profile information; recheck availability when proposing.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.

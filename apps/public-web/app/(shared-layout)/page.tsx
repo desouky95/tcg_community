@@ -1,23 +1,25 @@
 import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
-import { HeroSlider } from "@tcg/ui-web";
+import { HeroSlider, Snowfall } from "@tcg/ui-web";
 import {
   ProductSection,
   ProductSectionFallback,
 } from "../../src/components/homepage-product-section";
 import {
   getHomepage,
+  getSeasonalTheme,
   mapHeroSlides,
   mediaURL,
 } from "../../src/lib/cms/homepage.server";
+import { resizedImage } from "../../src/lib/images";
 
 type Sections = Extract<
   Awaited<ReturnType<typeof getHomepage>>,
   { kind: "ready" }
 >["sections"];
 
-function renderSection(section: Sections[number]) {
+function renderSection(section: Sections[number], snow: boolean) {
   switch (section.__component) {
     case "homepage.collection-section":
       return (
@@ -34,15 +36,26 @@ function renderSection(section: Sections[number]) {
         </Suspense>
       );
     case "slider.hero-slider":
-      return <HeroSlider slides={mapHeroSlides(section.banners ?? [])} />;
+      return snow ? (
+        // Seasonal snow stays on the dark hero; shop, account and checkout get the garland only.
+        <div className="relative">
+          <HeroSlider slides={mapHeroSlides(section.banners ?? [])} />
+          <Snowfall className="pointer-events-none absolute inset-0 z-10 size-full" />
+        </div>
+      ) : (
+        <HeroSlider slides={mapHeroSlides(section.banners ?? [])} />
+      );
     case "homepage.banner-strip": {
       const image = mediaURL(section.image);
       return image ? (
         <div>
           <img
-            src={image}
+            {...resizedImage(image, "100vw")}
             alt={section.image?.alternativeText ?? ""}
-            className="w-full"
+            width={section.image?.width ?? undefined}
+            height={section.image?.height ?? undefined}
+            loading="lazy"
+            className="h-auto w-full"
           />
         </div>
       ) : null;
@@ -54,7 +67,7 @@ function renderSection(section: Sections[number]) {
 
 export default async function HomePage() {
   await io();
-  const homepage = await getHomepage();
+  const [homepage, seasonal] = await Promise.all([getHomepage(), getSeasonalTheme()]);
   if (homepage.kind !== "ready")
     return (
       <section className="mx-auto max-w-360 px-gutter py-section">
@@ -81,7 +94,7 @@ export default async function HomePage() {
     <>
       {homepage.sections.map((section) => (
         <div key={`${section.__component}-${section.id}`}>
-          {renderSection(section)}
+          {renderSection(section, Boolean(seasonal?.snow))}
         </div>
       ))}
     </>

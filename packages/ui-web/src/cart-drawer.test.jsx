@@ -13,7 +13,7 @@ const actions = vi.hoisted(() => ({
   updateCartItem: vi.fn(),
   removeCartItem: vi.fn(),
 }));
-vi.mock("../../../apps/public-web/src/lib/cart-actions", () => actions);
+vi.mock("../../../apps/public-web/src/lib/commerce/cart-actions", () => actions);
 const cart = {
   id: "cart_1",
   region_id: "reg_1",

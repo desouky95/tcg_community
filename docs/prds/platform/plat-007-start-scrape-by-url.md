@@ -6,6 +6,8 @@ Admin can queue a scrape for LastSticker collection URLs without editing saved J
 
 ## Requirements
 
+- Store scraper inputs in the database queue and query persisted status. The production bundle runs one scraper consumer. Verify a job resumes across a worker restart and retains completed collection artifacts.
+
 - Linked collections are refreshed by the normalized LastSticker URL. A refresh updates cards and the base-card total while preserving administrator metadata. Partial scrapes retain omitted cards. A different resolved path requires explicit relink approval.
 - Unlinked sources wait in scrape history for an administrator to link an existing checklist or create a draft. Approval applies the stored preview within 24 hours, checks the target revision, and commits the URL, card changes, and retry receipt together.
 - Store new scrape artifacts in shared PostgreSQL so every API replica can list and approve the same previews. Keep local artifact reads for previews created before shared storage was added.

@@ -450,8 +450,12 @@ export function useCheckout() {
           cart.total,
           cart.currency_code,
           checkoutReview(cart),
+          getValues("providerId"),
         );
-        if (result.kind === "order") setOrder(result.displayId ?? "confirmed");
+        if (result.kind === "order") {
+          setValue("providerId", result.providerId ?? "");
+          setOrder(result.displayId ?? "confirmed");
+        }
         else if (result.kind === "changed") {
           setCart(result.cart);
           setShipping([]);

@@ -301,6 +301,7 @@ export async function placeOrder(
   expectedTotal: number,
   expectedCurrency: string,
   expectedReview: string,
+  providerId: string,
 ) {
   const id = await cartId();
   if (!id || !Number.isFinite(expectedTotal) || !expectedCurrency)
@@ -340,22 +341,25 @@ export async function placeOrder(
     const checkoutKey = process.env.PUBLIC_WEB_MEDUSA_CHECKOUT_KEY;
     if (!checkoutKey || !customer?.id)
       return { kind: "error" as const, message: "Checkout is temporarily unavailable." };
-    const result = await sdk.store.cart.complete(id, undefined, {
-      authorization: `Bearer ${checkoutKey}`,
-      "x-next-pull-checkout-customer": customer.id,
-    });
-    if (result.type === "cart")
-      return {
-        kind: "error" as const,
-        message:
-          "Your order could not be placed. Check your cart and try again.",
-      };
+    const result = await sdk.client.fetch<{ display_id: number; provider_id: string | null }>(
+      `/store/carts/${encodeURIComponent(id)}/reviewed-completion`, {
+        method: "POST",
+        body: { review: expectedReview, provider_id: providerId },
+        headers: {
+          authorization: `Bearer ${checkoutKey}`,
+          "x-next-pull-checkout-customer": customer.id,
+        },
+      },
+    );
     (await cookies()).delete(COOKIE);
-    return { kind: "order" as const, displayId: result.order.display_id };
+    return { kind: "order" as const, displayId: result.display_id, providerId: result.provider_id };
   } catch (error) {
     const unavailable = paymentUnavailable(error);
     if (unavailable) return unavailable;
-    console.log({error})
+    if ((error as { status?: number }).status === 409) {
+      const refreshed = await checkoutCart();
+      if (refreshed.kind === "ready") return { kind: "changed" as const, cart: refreshed.cart };
+    }
     return {
       kind: "uncertain" as const,
       message:

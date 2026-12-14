@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { resizedImage } from "../../../../src/lib/images";
 
 /** Navy banner when an image exists; plain title and description otherwise. */
 export function ListingHeader({
@@ -51,8 +52,9 @@ export function ListingHeader({
         />
         <img
           ref={ref}
-          src={image}
+          {...resizedImage(image, "40vw")}
           alt=""
+          fetchPriority="high"
           onError={() => setFailed(true)}
           className="absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] object-contain"
         />

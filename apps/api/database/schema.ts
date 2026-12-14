@@ -339,7 +339,7 @@ export class PendingExternalIdentitySchema extends BaseModel {
 }
 
 export class PrivacyExportSchema extends BaseModel {
-  static $columns = ['createdAt', 'downloadToken', 'expiresAt', 'id', 'status', 'updatedAt', 'userId'] as const
+  static $columns = ['createdAt', 'downloadToken', 'expiresAt', 'id', 'payload', 'status', 'updatedAt', 'userId'] as const
   $columns = PrivacyExportSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -349,6 +349,8 @@ export class PrivacyExportSchema extends BaseModel {
   declare expiresAt: DateTime
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare payload: string | null
   @column()
   declare status: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
@@ -438,6 +440,30 @@ export class ReviewSchema extends BaseModel {
   declare type: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+}
+
+export class ScrapeArtifactSchema extends BaseModel {
+  static $columns = ['artifact', 'id'] as const
+  $columns = ScrapeArtifactSchema.$columns
+  @column()
+  declare artifact: any
+  @column({ isPrimary: true })
+  declare id: string
+}
+
+export class ScrapeJobSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'snapshot', 'status', 'updatedAt'] as const
+  $columns = ScrapeJobSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare snapshot: any | null
+  @column()
+  declare status: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
 }
 
 export class SocialAuthAttemptSchema extends BaseModel {

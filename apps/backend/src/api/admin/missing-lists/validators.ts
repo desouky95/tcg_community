@@ -16,7 +16,7 @@ export const CreateMissingListSchema = z.object({
 })
 export type CreateMissingList = z.infer<typeof CreateMissingListSchema>
 export const UpdateMissingListSchema = z.object({
-  cards: z.array(z.object({ id: z.string().min(1), price: card.shape.price, quantity: card.shape.quantity, active: z.boolean() })).min(1).max(5000),
+  cards: z.array(z.object({ id: z.string().min(1), price: card.shape.price.optional(), quantity: card.shape.quantity.optional(), active: z.boolean().optional(), expected_quantity: card.shape.quantity.optional() })).min(1).max(5000),
 })
 export type UpdateMissingList = z.infer<typeof UpdateMissingListSchema>
 export const ListMissingListsSchema = z.object({
