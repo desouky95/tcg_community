@@ -14,7 +14,6 @@ import {
 import { PostAdminCardSaleSchema } from "./admin/collection-sale/validators";
 import { PushDeviceSchema } from "./admin/push-devices/validators";
 
-import { PostCardSaleItemsSchema } from "./store/carts/[id]/card-sale-items/validators";
 import {
   CreateMissingListSchema,
   UpdateMissingListSchema,
@@ -204,13 +203,6 @@ export default defineMiddlewares({
 
         validateAndTransformBody(PostAdminCardSaleSchema),
       ],
-    },
-    {
-      matcher: "/store/carts/:id/card-sale-items",
-
-      method: "POST",
-
-      middlewares: [validateAndTransformBody(PostCardSaleItemsSchema)],
     },
   ],
 });

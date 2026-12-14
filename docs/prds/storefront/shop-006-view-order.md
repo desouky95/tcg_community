@@ -6,6 +6,8 @@ A customer can identify each of their orders with a customer-scoped number and r
 
 ## Requirements
 
+- Serialize first-time Adonis-to-Medusa customer linking in the mapping transaction. Verify overlapping account and checkout requests resolve to one customer link.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`, `BACKEND_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Order panels use the shared storefront surface components.

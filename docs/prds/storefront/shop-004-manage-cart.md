@@ -6,6 +6,8 @@ A shopper can add an available product variant and manage quantities or remove i
 
 ## Requirements
 
+- Legacy card-sale additions return HTTP 410. Checkout rejects existing legacy card-sale lines. Use stock-tracked Missing List variants for individual cards.
+
 - Reject `Coming Soon` products in Medusa cart-creation, add-item, and line-item-update workflow validation hooks, including direct Store API requests and batch missing-list additions. Keep item removal available. Pre-order products follow normal Medusa cart and inventory rules.
 
 - Medusa owns cart pricing and availability; validate the product, variant, region and quantity before adding and show a recoverable error when availability changes.

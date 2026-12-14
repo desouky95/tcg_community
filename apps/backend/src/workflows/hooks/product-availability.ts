@@ -1,3 +1,4 @@
+import { checkoutReview } from "@tcg/api-contracts/checkout-review";
 import type { MedusaContainer } from "@medusajs/framework/types";
 import { ContainerRegistrationKeys, MedusaError, PaymentSessionStatus } from "@medusajs/framework/utils";
 import {
@@ -49,7 +50,10 @@ transferCartCustomerWorkflow.hooks.validate(async ({ input, cart }) => {
   }
 });
 
-completeCartWorkflow.hooks.validate(async ({ cart }, { container }) => {
+completeCartWorkflow.hooks.validate(async ({ cart, input }, { container }) => {
+  if (cart.items?.some((item: { metadata?: Record<string, unknown> | null }) => item.metadata?.type === "card_sale_item")) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Remove legacy card-sale items and select cards from a Missing List.");
+  }
   const customer = cart.customer;
   if (!customer?.has_account && (
     !customer?.id || !cart.email ||
@@ -73,5 +77,10 @@ completeCartWorkflow.hooks.validate(async ({ cart }, { container }) => {
   const providerIds = (cart.payment_collection?.payment_sessions ?? [])
     .filter(({ status }: { status: string }) => processable.has(status))
     .map(({ provider_id }: { provider_id: string }) => provider_id);
+  const reviewed = (input as { reviewed?: { customer: string; provider_id: string; review: string } }).reviewed;
+  if (reviewed && (customer?.id !== reviewed.customer || !cart.shipping_address?.phone?.trim() ||
+    providerIds.length !== 1 || providerIds[0] !== reviewed.provider_id || checkoutReview(cart) !== reviewed.review)) {
+    throw new MedusaError(MedusaError.Types.CONFLICT, "Your cart changed. Review checkout again.");
+  }
   assertCartPaymentProviders(payment_providers, providerIds);
 });
