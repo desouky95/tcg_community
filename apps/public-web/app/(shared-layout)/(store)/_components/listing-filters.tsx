@@ -6,10 +6,13 @@ import { useRouter } from "next/navigation";
 import {
   createContext,
   use,
+  useEffect,
   useOptimistic,
+  useRef,
   useState,
   useTransition,
 } from "react";
+import Link from "next/link";
 import {
   filterQuery,
   type CollectionFilters,
@@ -130,7 +133,7 @@ export function FilterPanel({
     <form
       method="get"
       aria-label="Filters"
-      className="sticky top-8 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain pe-2 [scrollbar-width:thin]"
+      className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain pe-2 [scrollbar-width:thin]"
       onKeyDown={keepSearchFromSubmitting}
       onSubmit={(event) => {
         event.preventDefault();
@@ -139,7 +142,7 @@ export function FilterPanel({
     >
       {filters.q && <input type="hidden" name="q" value={filters.q} />}
       <input type="hidden" name="sort" value={filters.sort} />
-      <div className="flex min-h-11 items-center justify-between pb-2">
+      <div className="sticky top-0 z-10 flex min-h-11 items-center justify-between bg-background pb-2">
         <h2 className="font-display text-lg font-semibold">Filters</h2>
         {count > 0 && (
           <Button
@@ -187,5 +190,53 @@ export function FilterPanel({
         }
       />
     </form>
+  );
+}
+
+/**
+ * Appends the next page under the grid; without JavaScript it is a plain link to it.
+ * Only the button shows loading, so the cards already on screen stay readable.
+ * Focus moves to the first new product so keyboard users continue where they were.
+ */
+export function LoadMore({ href, shown, total }: { href?: string; shown: number; total: number }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const from = useRef<number | null>(null);
+  useEffect(() => {
+    if (from.current === null || shown <= from.current) return;
+    document
+      .querySelectorAll<HTMLElement>("#listing-products > *")
+      [from.current]?.querySelector<HTMLElement>("a")
+      ?.focus();
+    from.current = null;
+  }, [shown]);
+  return (
+    <div className="mt-14 flex flex-col items-center gap-4 text-center">
+      <p aria-live="polite" className="text-sm text-wax-muted tabular-nums">
+        {shown < total ? `Showing ${shown} of ${total} products` : `You've seen all ${total} products`}
+      </p>
+      <div aria-hidden="true" className="h-0.5 w-48 overflow-hidden rounded-full bg-wax-line">
+        <div
+          className="h-full rounded-full bg-primary-500 motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-out"
+          style={{ width: `${Math.min(100, (shown / total) * 100)}%` }}
+        />
+      </div>
+      {href && (
+        <Button asChild variant="outline" loading={pending} className="mt-2 min-w-48">
+          <Link
+            href={href}
+            scroll={false}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+              event.preventDefault();
+              from.current = shown;
+              startTransition(() => router.push(href, { scroll: false }));
+            }}
+          >
+            {pending ? "Loading products…" : "Load more products"}
+          </Link>
+        </Button>
+      )}
+    </div>
   );
 }

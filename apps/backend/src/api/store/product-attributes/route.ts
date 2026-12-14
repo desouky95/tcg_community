@@ -2,8 +2,8 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 
 /**
- * Attribute labels and order for storefront filters. Values and counts come from `/store/search` facets.
- * `?values=true` adds every lookup value, for the CMS navigation filter picker.
+ * Attribute labels and order for storefront filters. Counts come from `/store/search` facets.
+ * `?values=true` adds every lookup value, for storefront filters (count 0 when unmatched) and the CMS navigation filter picker.
  */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);

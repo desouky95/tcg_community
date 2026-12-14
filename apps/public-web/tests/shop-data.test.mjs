@@ -45,14 +45,14 @@ describe("shop data", () => {
 
 describe("paginated shop results", () => {
   beforeEach(() => { vi.resetAllMocks(); vi.stubEnv("NEXT_PUBLIC_DEFAULT_REGION", "eg"); });
-  it("requests only the selected page for native ordering", async () => {
+  it("requests every product through the selected page for native ordering", async () => {
     const { listProductResults } = await import("../src/lib/catalog/shop-data.server");
     mocks.regions.mockResolvedValue({ regions: [{ id: "reg_eg", countries: [{ iso_2: "eg" }] }], count: 1 });
     mocks.products.mockResolvedValue({ products: [{ id: "one", variants: [] }], count: 50 });
     const result = await listProductResults({ sort: "title", min: "", max: "", availability: "", page: 2 }, { category_id: ["cat"] });
     expect(result.count).toBe(50);
     expect(mocks.products).toHaveBeenCalledTimes(1);
-    expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["cat"], order: "title", offset: 24, limit: 24 }));
+    expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["cat"], order: "title", offset: 0, limit: 48 }));
   });
   it("announces missing region and does not silently filter away products", async () => {
     const { listProductResults } = await import("../src/lib/catalog/shop-data.server");
@@ -97,7 +97,7 @@ describe("category scope", () => {
     expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["root", "child", "grandchild"] }));
     expect(result.count).toBe(25);
     expect(result.page).toBe(2);
-    expect(result.products.map(item => item.id)).toEqual(["p26"]);
+    expect(result.products.map(item => item.id)).toEqual(items.slice(2).map(item => item.id));
   });
   it("returns an empty result for an empty category", async () => {
     const { listProductResults } = await import("../src/lib/catalog/shop-data.server");
