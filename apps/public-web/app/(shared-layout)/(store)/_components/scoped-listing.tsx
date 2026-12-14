@@ -1,9 +1,10 @@
+import { Breadcrumbs } from "@tcg/ui-web";
 import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { parseCollectionFilters } from "../../../../src/lib/catalog/collection-queries";
 import { getListingBanner } from "../../../../src/lib/catalog/listing-banner.server";
-import { listFilterOptions } from "../../../../src/lib/catalog/shop-data.server";
+import { categoryTrail, listFilterOptions } from "../../../../src/lib/catalog/shop-data.server";
 import { ListingHeader } from "./listing-header";
 import { indexScope, ListingProducts } from "./listing-products";
 
@@ -44,13 +45,19 @@ export async function ScopedListing({
 
   return (
     <section className="mx-auto max-w-360 px-gutter pb-24 pt-6 text-primary-500 sm:pt-10">
-      <nav aria-label="Breadcrumb" className="mb-3 text-sm text-primary-400">
-        <Link href="/shop" className="focus-ring inline-block py-2 hover:underline">
-          Shop
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span aria-current="page">{current.name}</span>
-      </nav>
+      <Breadcrumbs
+        className="mb-3"
+        Link={Link}
+        origin={process.env.NEXT_PUBLIC_STOREFRONT_URL}
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Shop", href: "/shop" },
+          ...(kind === "category"
+            ? categoryTrail(options.categories, current.id).slice(0, -1)
+            : []),
+          { label: current.name },
+        ]}
+      />
       <ListingHeader
         key={image}
         title={current.name}

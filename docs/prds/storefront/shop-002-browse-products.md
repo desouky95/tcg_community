@@ -57,6 +57,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - All listings show the active sort and removable URL-backed filters, validate price ranges, and grow with Load more: `?page=N` shows every product through page N (24 per page), so links, refresh and Back restore the whole grid. The button is a real link to the next page (works without JavaScript and for crawlers), appends without scrolling or dimming the grid, shows "Showing X of Y products" with a progress bar, announces the new count, moves focus to the first new product, and is replaced by "You've seen all N products" on the last page. Filter and sort changes return to page 1.
 - Missing region pricing is explained with a retry.
 - Default ordering and pagination use the Store API; price and availability filtering and price ordering evaluate the complete matching set to preserve accurate counts.
+- `/shop`, category and collection pages show the shared `Breadcrumbs` (`@tcg/ui-web`) above the header: Home › Shop › each enabled ancestor category › the current category (collections: Home › Shop › collection). Ancestors are links; the current page is last, unlinked, with `aria-current="page"`. Below `sm` the middle collapses to "…" (still read by screen readers), keeping Home, the parent and the current page on one line with long names truncated. Each page also renders a schema.org `BreadcrumbList` JSON-LD with absolute URLs from `NEXT_PUBLIC_STOREFRONT_URL`.
 - Unknown or disabled categories and collections return 404; empty listings, no matching results and service failures have distinct states.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
@@ -70,6 +71,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Type a known product term in the shared header. Verify at most five results, direct product links, and View all results opening the encoded query on Shop. Check Enter and magnifier submission, Escape and outside dismissal, desktop and phone layout, Arabic RTL, reduced motion, and loading, empty, and error states. Verify the query persists through filters and pagination on Shop and can be cleared.
 
 - Manually publish a section with a path destination and no groups, confirm it stays in section order and navigates on desktop and mobile, and confirm mobile navigation closes. Check category and collection destinations, invalid destinations, mixed dropdown/link sections, keyboard focus, and existing English/Arabic labels. Check short and long shared-layout pages at desktop and mobile widths for footer placement.
+- On `/shop`, a top-level category, a nested category (e.g. `/categories/missing-lists-football-stickers`) and a collection, verify the breadcrumb trail, each ancestor link, `aria-current="page"` on the last item, the collapsed "…" trail at phone width, RTL chevrons, and that the `BreadcrumbList` JSON-LD passes the Rich Results Test. Verified by typecheck only; local API hosts did not resolve.
 - Open an unknown and a disabled category and collection handle and verify 404. Check an empty and a populated category, and a Medusa outage.
 - Upload a collection image in Medusa Admin, verify the `/collections/[handle]` HTML has `og:image` with that absolute URL and the Facebook Sharing Debugger shows it after a re-scrape. Remove it and verify the Listing Banner image is used, or no image when there is no banner.
 - On `/shop`, select two categories and one collection, verify results, chips, Load more (count, progress, focus on the first new product, last-page message), Back to a loaded `?page=3` restoring all cards, Forward and chip removal.
@@ -169,6 +171,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - apps/public-web/app/(shared-layout)/(store)/_components/listing-products.tsx
 - apps/public-web/app/(shared-layout)/(store)/_components/listing-header.tsx
 - apps/public-web/app/(shared-layout)/(store)/_components/scoped-listing.tsx
+- packages/ui-web/src/components/patterns/breadcrumbs/index.tsx
 - apps/public-web/src/lib/catalog/listing-banner.server.ts
 - apps/cms/src/api/listing-banner/
 - packages/ui-web/src/components/patterns/product-card/index.tsx

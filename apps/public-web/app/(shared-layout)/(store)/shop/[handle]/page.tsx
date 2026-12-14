@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge } from "@tcg/ui-web";
+import { Badge, Breadcrumbs } from "@tcg/ui-web";
 import { notFound } from "next/navigation";
 import { CommerceCustomerLink } from "../commerce-customer-link";
 import { ProductGallery } from "./_components/product-gallery";
@@ -7,6 +7,7 @@ import { PurchasePanel } from "./_components/purchase-panel";
 import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
 import { getProductDetail as fetchProductDetail } from "#lib/catalog/product-detail.server";
+import { categoryTrail, listFilterOptions } from "#lib/catalog/shop-data.server";
 import type { Metadata } from "next";
 import { cache } from "react";
 
@@ -63,6 +64,11 @@ export default async function ProductPage({
     );
   const { product, regionId } = result;
   const badges = await getPromotionBadges();
+  // The deepest enabled category gives the most specific trail; without categories it is Home › Shop.
+  const categories = await listFilterOptions().then((options) => options.categories).catch(() => []);
+  const deepest = categories
+    .filter((option) => product.categories?.some((category) => category.id === option.id))
+    .sort((a, b) => b.depth - a.depth)[0];
   const isMissingList = product.metadata?.type === "missing_list" && product.type?.value !== "Coming Soon";
   const description = product.description?.trim();
   const images = [
@@ -76,13 +82,17 @@ export default async function ProductPage({
   return (
     <section className="mx-auto max-w-360 px-gutter pb-24 pt-10 text-primary-500 sm:pt-14">
       <CommerceCustomerLink />
-      <nav aria-label="Breadcrumb" className="mb-7 text-sm">
-        <Link href="/shop" className="focus-ring underline underline-offset-4">
-          Shop
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span>{product.title}</span>
-      </nav>
+      <Breadcrumbs
+        className="mb-5"
+        Link={Link}
+        origin={process.env.NEXT_PUBLIC_STOREFRONT_URL}
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Shop", href: "/shop" },
+          ...(deepest ? categoryTrail(categories, deepest.id) : []),
+          { label: product.title },
+        ]}
+      />
       <h1 className="sr-only">{product.title}</h1>
       {isMissingList && product.type?.value === "Pre-order" && (
         <Badge tone="warning" className="mb-4">Pre-order — ships when available</Badge>
