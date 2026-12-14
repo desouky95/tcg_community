@@ -8,7 +8,7 @@ import { AddressesSection } from "../../../apps/public-web/app/(shared-layout)/a
 
 Element.prototype.scrollIntoView = vi.fn();
 const mocks = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), delete: vi.fn(), post: vi.fn() }));
-vi.mock("../../../apps/public-web/src/lib/api", () => ({ api: { http: mocks } }));
+vi.mock("../../../apps/public-web/src/lib/clients/adonis", () => ({ api: { http: mocks } }));
 const prefs = { locale: "en", theme: "system", privacy: { showProfile: true, showCollection: false }, communication: { email: false, whatsapp: true } };
 const address = { id: "addr_1", first_name: "Test", last_name: "User", address_1: "Main St", city: "Cairo", country_code: "eg" };
 function mount(child) { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{child}</QueryClientProvider>); }

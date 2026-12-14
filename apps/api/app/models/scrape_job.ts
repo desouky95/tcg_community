@@ -9,6 +9,9 @@ export default class ScrapeJob extends BaseModel {
   @column()
   declare status: ScrapeJobSnapshot['status']
 
+  @column()
+  declare snapshot: ScrapeJobSnapshot | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

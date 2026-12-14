@@ -50,9 +50,9 @@ export class SwapService {
     }
     return { myNeeds, myOffers }
   }
-  async getPossibleUsers(checklistIdsToSearch: number[]) {
+  async getPossibleUsers(checklistIdsToSearch: number[], targetId?: number) {
     const current = this.ctx.auth.user
-    const candidates = await User.query()
+    const query = User.query()
       .where('status', 'active')
       .where('blocked', false)
       .where('is_verified', true)
@@ -63,7 +63,8 @@ export class SwapService {
           .where('visibility', 'public')
           .preload('checklist')
       })
-    return candidates.filter((user) => {
+    if (targetId !== undefined) query.where('id', targetId)
+    return (await query).filter((user) => {
       const privacy = JSON.parse(user.privacyPreferences ?? '{}') as {
         showProfile?: boolean
         showCollection?: boolean

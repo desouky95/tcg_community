@@ -7,6 +7,9 @@ import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 export interface HeroSlideItem {
   web_image: string;
   mobile_image?: string;
+  /** Resized copies of each image for `srcSet`, shown at full viewport width. */
+  web_srcset?: string;
+  mobile_srcset?: string;
   title: string;
   subtitle: string;
   url: string;
@@ -83,14 +86,18 @@ export function HeroSlider({ slides, interval = 6000 }: HeroSliderProps) {
                 {slide.mobile_image && (
                   <source
                     media="(max-width: 640px)"
-                    srcSet={slide.mobile_image}
+                    srcSet={slide.mobile_srcset ?? slide.mobile_image}
+                    sizes="100vw"
                   />
                 )}
                 <img
                   src={slide.web_image}
+                  srcSet={slide.web_srcset}
+                  sizes="100vw"
                   className="h-full w-full object-cover object-[center_38%]"
                   alt=""
                   loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : undefined}
                 />
               </picture>
               <div className="absolute inset-0 bg-[linear-gradient(90deg,#101b2d_0%,rgba(16,27,45,0.94)_30%,rgba(16,27,45,0.28)_100%)] max-[640px]:bg-[linear-gradient(0deg,#101b2d_5%,rgba(16,27,45,0.92)_40%,rgba(16,27,45,0.15)_100%)]" />

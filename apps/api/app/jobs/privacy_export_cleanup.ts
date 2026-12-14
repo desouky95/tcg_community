@@ -14,6 +14,6 @@ export default class CleanupPrivacyExport extends Job<{ exportId: number }> {
     await db
       .from('privacy_exports')
       .where('id', this.payload.exportId)
-      .update({ status: 'expired', updated_at: DateTime.utc().toSQL() })
+      .update({ status: 'expired', payload: null, updated_at: DateTime.utc().toSQL() })
   }
 }

@@ -52,6 +52,11 @@ export async function readCart() {
   if (!id) return { kind: "empty" as const };
   try {
     const { cart } = await sdk.store.cart.retrieve(id);
+    // The order went through but the cookie survived (e.g. a reload mid-checkout): start over with an empty cart.
+    if (cart.completed_at) {
+      jar.delete(CART_COOKIE);
+      return { kind: "empty" as const };
+    }
     return await withVariantCounts(cart);
   } catch (error) {
     return isNotFound(error)
@@ -124,12 +129,8 @@ export async function addCartItem(
         if (!isNotFound(error)) throw error;
       }
     }
-    if (cart?.completed_at)
-      return {
-        kind: "error" as const,
-        message:
-          "This cart is already completed. Please contact support to start a new cart.",
-      };
+    // A cart that already became an order cannot change; start a new one, which replaces the cookie.
+    if (cart?.completed_at) cart = undefined;
     if (cart && cart.region_id !== regionId)
       return {
         kind: "error" as const,
@@ -225,13 +226,8 @@ export async function addCartItems(
         if (!isNotFound(error)) throw error;
       }
     }
-    if (cart?.completed_at) {
-      return {
-        kind: "batch" as const,
-        addedVariantIds,
-        failures: available.map((item) => ({ variantId: item.variantId, message: "This cart is already completed. Please contact support to start a new cart." })),
-      };
-    }
+    // A cart that already became an order cannot change; start a new one, which replaces the cookie.
+    if (cart?.completed_at) cart = undefined;
     if (cart && cart.region_id !== regionId) {
       return {
         kind: "batch" as const,

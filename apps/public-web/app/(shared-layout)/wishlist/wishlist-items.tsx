@@ -1,4 +1,5 @@
 "use client";
+import { cardImage } from "../../../src/lib/images";
 import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Heart, Trash2 } from "lucide-react";
@@ -169,7 +170,7 @@ function Item({ id, grid, variant, product, name, href, label, soldOut, price, p
           style={{ borderRadius: 12 }}
           className={`shrink-0 overflow-hidden ${grid ? "aspect-square w-full" : "size-20 sm:size-28"}`}
         >
-          <ProductCardArt fluid image={product?.thumbnail} className="size-full rounded-none" />
+          <ProductCardArt fluid {...cardImage(product?.thumbnail)} className="size-full rounded-none" />
         </motion.div>
         <motion.div
           layout="position"

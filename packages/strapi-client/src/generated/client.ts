@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Auto-generated Strapi API client
 // Do not edit manually
-export const SCHEMA_HASH = '6bf0827da32d1d974c9239aa7cca6451d049d92850b78f2c9d9ff62bf8a6e166'
+export const SCHEMA_HASH = '286964e66c8c5d25bd03b6459dd7da99e38ecced360b7c7f9436e1dd8e3d3871'
 export const GENERATOR_VERSION = '2.4.0'
 export const AUTH_MODE: 'legacy' | 'refresh' = 'refresh'
 export const VALIDATION = 'none'
@@ -11,6 +11,11 @@ import type {
   BannerPopulateParam,
   BannerCreateInput,
   BannerUpdateInput,
+  Blog,
+  BlogGetPayload,
+  BlogPopulateParam,
+  BlogCreateInput,
+  BlogUpdateInput,
   Homepage,
   HomepageGetPayload,
   HomepagePopulateParam,
@@ -18,10 +23,20 @@ import type {
   InteractiveBanner,
   InteractiveBannerCreateInput,
   InteractiveBannerUpdateInput,
+  ListingBanner,
+  ListingBannerGetPayload,
+  ListingBannerPopulateParam,
+  ListingBannerCreateInput,
+  ListingBannerUpdateInput,
   PageTransition,
   PageTransitionGetPayload,
   PageTransitionPopulateParam,
   PageTransitionUpdateInput,
+  Page,
+  PageGetPayload,
+  PagePopulateParam,
+  PageCreateInput,
+  PageUpdateInput,
   ProductOptionValue,
   ProductOptionValueGetPayload,
   ProductOptionValuePopulateParam,
@@ -42,6 +57,14 @@ import type {
   ProductPopulateParam,
   ProductCreateInput,
   ProductUpdateInput,
+  SeasonalTheme,
+  SeasonalThemeGetPayload,
+  SeasonalThemePopulateParam,
+  SeasonalThemeUpdateInput,
+  StorefrontNavigation,
+  StorefrontNavigationGetPayload,
+  StorefrontNavigationPopulateParam,
+  StorefrontNavigationUpdateInput,
   Permission,
   PermissionGetPayload,
   PermissionPopulateParam,
@@ -62,13 +85,18 @@ import type {
 } from './types'
 import type {
   BannerFilters,
+  BlogFilters,
   HomepageFilters,
   InteractiveBannerFilters,
+  ListingBannerFilters,
   PageTransitionFilters,
+  PageFilters,
   ProductOptionValueFilters,
   ProductOptionFilters,
   ProductVariantFilters,
   ProductFilters,
+  SeasonalThemeFilters,
+  StorefrontNavigationFilters,
   PermissionFilters,
   RoleFilters,
   UserFilters,
@@ -992,25 +1020,35 @@ type Equal<X, Y> =
 type GetPopulated<TBase, TPopulate> =
   Equal<TBase, Banner> extends true
     ? BannerGetPayload<{ populate: TPopulate }>
-    : Equal<TBase, Homepage> extends true
-      ? HomepageGetPayload<{ populate: TPopulate }>
-      : Equal<TBase, PageTransition> extends true
-        ? PageTransitionGetPayload<{ populate: TPopulate }>
-        : Equal<TBase, ProductOptionValue> extends true
-          ? ProductOptionValueGetPayload<{ populate: TPopulate }>
-          : Equal<TBase, ProductOption> extends true
-            ? ProductOptionGetPayload<{ populate: TPopulate }>
-            : Equal<TBase, ProductVariant> extends true
-              ? ProductVariantGetPayload<{ populate: TPopulate }>
-              : Equal<TBase, Product> extends true
-                ? ProductGetPayload<{ populate: TPopulate }>
-                : Equal<TBase, Permission> extends true
-                  ? PermissionGetPayload<{ populate: TPopulate }>
-                  : Equal<TBase, Role> extends true
-                    ? RoleGetPayload<{ populate: TPopulate }>
-                    : Equal<TBase, User> extends true
-                      ? UserGetPayload<{ populate: TPopulate }>
-                      : TBase
+    : Equal<TBase, Blog> extends true
+      ? BlogGetPayload<{ populate: TPopulate }>
+      : Equal<TBase, Homepage> extends true
+        ? HomepageGetPayload<{ populate: TPopulate }>
+        : Equal<TBase, ListingBanner> extends true
+          ? ListingBannerGetPayload<{ populate: TPopulate }>
+          : Equal<TBase, PageTransition> extends true
+            ? PageTransitionGetPayload<{ populate: TPopulate }>
+            : Equal<TBase, Page> extends true
+              ? PageGetPayload<{ populate: TPopulate }>
+              : Equal<TBase, ProductOptionValue> extends true
+                ? ProductOptionValueGetPayload<{ populate: TPopulate }>
+                : Equal<TBase, ProductOption> extends true
+                  ? ProductOptionGetPayload<{ populate: TPopulate }>
+                  : Equal<TBase, ProductVariant> extends true
+                    ? ProductVariantGetPayload<{ populate: TPopulate }>
+                    : Equal<TBase, Product> extends true
+                      ? ProductGetPayload<{ populate: TPopulate }>
+                      : Equal<TBase, SeasonalTheme> extends true
+                        ? SeasonalThemeGetPayload<{ populate: TPopulate }>
+                        : Equal<TBase, StorefrontNavigation> extends true
+                          ? StorefrontNavigationGetPayload<{ populate: TPopulate }>
+                          : Equal<TBase, Permission> extends true
+                            ? PermissionGetPayload<{ populate: TPopulate }>
+                            : Equal<TBase, Role> extends true
+                              ? RoleGetPayload<{ populate: TPopulate }>
+                              : Equal<TBase, User> extends true
+                                ? UserGetPayload<{ populate: TPopulate }>
+                                : TBase
 /** Utility type for narrowing return type based on fields parameter */
 type SelectFields<TFull, TBase, TFields extends string> = [TFields] extends [never]
   ? TFull
@@ -1927,6 +1965,416 @@ class PluginRoutesAPI extends BaseAPI {
   }
 }
 
+/** Content-API routes of the `comments` plugin. */
+export class CommentsPluginAPI extends PluginRoutesAPI {
+  /**
+   * GET /comments/:relation
+   * Handler: plugin::comments.client.findAllInHierarchy
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async findAllInHierarchy<T = unknown>(
+    relation: string,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}${this.buildQueryString(params)}`
+    return this.request<T>(url, {}, nextOptions)
+  }
+
+  /**
+   * POST /comments/:relation
+   * Handler: plugin::comments.client.post
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async post<T = unknown>(
+    relation: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'POST',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * DELETE /comments/:relation/comment/:commentId
+   * Handler: plugin::comments.client.removeComment
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async removeComment<T = unknown>(
+    relation: string,
+    commentId: string,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/comment/${encodeURIComponent(commentId)}${this.buildQueryString(params)}`
+    return this.request<T>(url, { method: 'DELETE' }, nextOptions)
+  }
+
+  /**
+   * PUT /comments/:relation/comment/:commentId
+   * Handler: plugin::comments.client.put
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async put<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/comment/${encodeURIComponent(commentId)}${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * POST /comments/:relation/comment/:commentId/report-abuse
+   * Handler: plugin::comments.client.reportAbuse
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async reportAbuse<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/comment/${encodeURIComponent(commentId)}/report-abuse${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'POST',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * GET /comments/:relation/flat
+   * Handler: plugin::comments.client.findAllFlat
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async findAllFlat<T = unknown>(
+    relation: string,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/flat${this.buildQueryString(params)}`
+    return this.request<T>(url, {}, nextOptions)
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/all/:commentId/reports/resolve-all
+   * Handler: plugin::comments.client.resolveAllAbuseReportsForComment
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async resolveAllAbuseReportsForComment<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/all/${encodeURIComponent(commentId)}/reports/resolve-all${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/all/:commentId/reports/resolve-thread
+   * Handler: plugin::comments.client.resolveAllAbuseReportsForThread
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async resolveAllAbuseReportsForThread<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/all/${encodeURIComponent(commentId)}/reports/resolve-thread${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/multiple/reports/resolve-multiple
+   * Handler: plugin::comments.client.resolveMultipleAbuseReports
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async resolveMultipleAbuseReports<T = unknown>(
+    relation: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/multiple/reports/resolve-multiple${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/single/:commentId/approve
+   * Handler: plugin::comments.client.approveComment
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async approveComment<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/single/${encodeURIComponent(commentId)}/approve${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/single/:commentId/block
+   * Handler: plugin::comments.client.blockComment
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async blockComment<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/single/${encodeURIComponent(commentId)}/block${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/single/:commentId/reject
+   * Handler: plugin::comments.client.rejectComment
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async rejectComment<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/single/${encodeURIComponent(commentId)}/reject${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/single/:commentId/report/:reportId/resolve
+   * Handler: plugin::comments.client.resolveAbuseReport
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async resolveAbuseReport<T = unknown>(
+    relation: string,
+    commentId: string,
+    reportId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/single/${encodeURIComponent(commentId)}/report/${encodeURIComponent(reportId)}/resolve${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/single/:commentId/report/resolve
+   * Handler: plugin::comments.client.resolveCommentMultipleAbuseReports
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async resolveCommentMultipleAbuseReports<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/single/${encodeURIComponent(commentId)}/report/resolve${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/single/:commentId/unblock
+   * Handler: plugin::comments.client.unblockComment
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async unblockComment<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/single/${encodeURIComponent(commentId)}/unblock${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/thread/:commentId/block
+   * Handler: plugin::comments.client.blockCommentThread
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async blockCommentThread<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/thread/${encodeURIComponent(commentId)}/block${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * PUT /comments/:relation/moderate/thread/:commentId/unblock
+   * Handler: plugin::comments.client.unblockCommentThread
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async unblockCommentThread<T = unknown>(
+    relation: string,
+    commentId: string,
+    data?: unknown,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/${encodeURIComponent(relation)}/moderate/thread/${encodeURIComponent(commentId)}/unblock${this.buildQueryString(params)}`
+    return this.request<T>(
+      url,
+      {
+        method: 'PUT',
+        body:
+          data instanceof FormData ? data : data === undefined ? undefined : JSON.stringify(data),
+      },
+      nextOptions
+    )
+  }
+
+  /**
+   * GET /comments/author/:authorId
+   * Handler: plugin::comments.client.findAllPerAuthor
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async clientFindAllPerAuthor<T = unknown>(
+    authorId: string,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/author/${encodeURIComponent(authorId)}${this.buildQueryString(params)}`
+    return this.request<T>(url, {}, nextOptions)
+  }
+
+  /**
+   * GET /comments/author/:authorId/:type
+   * Handler: plugin::comments.client.findAllPerAuthor
+   * Response type is not declared by the plugin — pass it as the type argument.
+   */
+  async clientFindAllPerAuthor2<T = unknown>(
+    authorId: string,
+    type: string,
+    params?: Record<string, unknown>,
+    nextOptions?: NextOptions
+  ): Promise<T> {
+    const url = `${this.config.baseURL}/api/comments/author/${encodeURIComponent(authorId)}/${encodeURIComponent(type)}${this.buildQueryString(params)}`
+    return this.request<T>(url, {}, nextOptions)
+  }
+}
+
 /** Content-API routes of the `content-type-builder` plugin. */
 export class ContentTypeBuilderPluginAPI extends PluginRoutesAPI {
   /**
@@ -2448,6 +2896,15 @@ export class StrapiClient {
     true,
     true
   >
+  blogs: CollectionAPI<
+    Blog,
+    BlogCreateInput,
+    BlogUpdateInput,
+    BlogFilters,
+    BlogPopulateParam,
+    false,
+    true
+  >
   homepage: SingleTypeAPI<
     Homepage,
     HomepageUpdateInput,
@@ -2465,11 +2922,29 @@ export class StrapiClient {
     false,
     true
   >
+  listingBanners: CollectionAPI<
+    ListingBanner,
+    ListingBannerCreateInput,
+    ListingBannerUpdateInput,
+    ListingBannerFilters,
+    ListingBannerPopulateParam,
+    false,
+    true
+  >
   pageTransition: SingleTypeAPI<
     PageTransition,
     PageTransitionUpdateInput,
     PageTransitionFilters,
     PageTransitionPopulateParam,
+    false,
+    true
+  >
+  pages: CollectionAPI<
+    Page,
+    PageCreateInput,
+    PageUpdateInput,
+    PageFilters,
+    PagePopulateParam,
     false,
     true
   >
@@ -2509,6 +2984,22 @@ export class StrapiClient {
     false,
     false
   >
+  seasonalTheme: SingleTypeAPI<
+    SeasonalTheme,
+    SeasonalThemeUpdateInput,
+    SeasonalThemeFilters,
+    SeasonalThemePopulateParam,
+    false,
+    true
+  >
+  storefrontNavigation: SingleTypeAPI<
+    StorefrontNavigation,
+    StorefrontNavigationUpdateInput,
+    StorefrontNavigationFilters,
+    StorefrontNavigationPopulateParam,
+    false,
+    true
+  >
   permissions: CollectionAPI<
     Permission,
     PermissionCreateInput,
@@ -2531,6 +3022,7 @@ export class StrapiClient {
   usersPermissionsPermissions: UsersPermissionsPermissionsAPI
 
   // Content-API routes of other installed plugins
+  comments: CommentsPluginAPI
   contentTypeBuilder: ContentTypeBuilderPluginAPI
   croppableMedia: CroppableMediaPluginAPI
   email: EmailPluginAPI
@@ -2546,18 +3038,24 @@ export class StrapiClient {
     this.i18n = new I18nAPI(this.config)
 
     this.banners = new CollectionAPI('banners', this.config)
+    this.blogs = new CollectionAPI('blogs', this.config)
     this.homepage = new SingleTypeAPI('homepage', this.config)
     this.interactiveBanners = new CollectionAPI('interactive-banners', this.config)
+    this.listingBanners = new CollectionAPI('listing-banners', this.config)
     this.pageTransition = new SingleTypeAPI('page-transition', this.config)
+    this.pages = new CollectionAPI('pages', this.config)
     this.productOptionValues = new CollectionAPI('product-option-values', this.config)
     this.productOptions = new CollectionAPI('product-options', this.config)
     this.productVariants = new CollectionAPI('product-variants', this.config)
     this.products = new CollectionAPI('products', this.config)
+    this.seasonalTheme = new SingleTypeAPI('seasonal-theme', this.config)
+    this.storefrontNavigation = new SingleTypeAPI('storefront-navigation', this.config)
     this.permissions = new CollectionAPI('users-permissions/permissions', this.config)
     this.roles = new RoleAPI('users-permissions/roles', this.config)
     this.users = new UsersPermissionsUserAPI('users', this.config)
     this.usersPermissionsPermissions = new UsersPermissionsPermissionsAPI(this.config)
 
+    this.comments = new CommentsPluginAPI(this.config)
     this.contentTypeBuilder = new ContentTypeBuilderPluginAPI(this.config)
     this.croppableMedia = new CroppableMediaPluginAPI(this.config)
     this.email = new EmailPluginAPI(this.config)

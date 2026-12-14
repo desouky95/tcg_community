@@ -6,13 +6,15 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 ## Requirements
 
+- Reuse a short-lived, region-and-scope-specific catalogue result set across filtered pages. Product and cart inventory checks remain live.
+
 - Shop, category, and collection pages redirect signed-in shoppers with unverified email to /verify-email and preserve the requested page and filters.
 
 - Display Medusa product types `Coming Soon` and `Pre-order` on shop, collection, and homepage cards. Keep Coming Soon products browsable; purchase eligibility is enforced by Medusa rather than CMS content.
 
-- `/shop`, `/categories/[handle]` and `/collections/[handle]` share one listing layout: header, Filter & Sort, removable chips, product grid and pagination. There are no discovery rows or compact view.
+- `/shop`, `/categories/[handle]` and `/collections/[handle]` share one listing layout: header, Filter & Sort, removable chips, product grid and Load more. There are no discovery rows or compact view.
 - A category page lists products of the category and all its descendants, without duplicates, and offers a collection filter. A collection page offers a category filter. `/shop` offers both.
-- Filter groups: Category, Collection, one group per product attribute with values in the current results (ordered by attribute rank, values by product count), Price and Availability. Category, collection and attribute values are multi-select; subcategories are indented and a parent includes its children. Groups collapse, and a group with more than eight values shows the rest behind Show more and adds a search box above its values. Search narrows the list in place, ignoring case and accents, shows a no-match message, never submits on Enter, and keeps selections hidden by the search applied.
+- Filter groups: Category, Collection, one group per product attribute with lookup values (ordered by attribute rank; values in the current results by product count, then every other lookup value with count 0), Price and Availability. Category, collection and attribute values are multi-select; subcategories are indented and a parent includes its children. Groups collapse, and a group with more than eight values shows the rest behind Show more and adds a search box above its values. Search narrows the list in place, ignoring case and accents, shows a no-match message, never submits on Enter, and keeps selections hidden by the search applied.
 - Listing filters, sort, chips, paging and empty states use `@tcg/ui-web`: Accordion groups (all open by default; collapsed groups stay mounted so their selections submit), Checkbox values with CountPill counts, RadioGroup availability, Select sort, Field and Input price, SearchBox group search, Button, IconButton and TextLink actions, and EmptyStatePanel. "All products" availability submits as `all`, which the URL parser drops.
 - Desktop (`lg` and up) shows a sticky filters sidebar beside a three-column grid, with Sort by in the results toolbar. Each checkbox or radio change applies at once and keeps focus; price applies on its button. Controls reflect the choice immediately while the previous results stay visible, dimmed, until the new ones load. Below `lg`, one Filter & Sort drawer holds Sort and every group; choices apply on Apply. Long drawer lists scroll while Apply and Clear all stay pinned.
 - Attribute values show product counts for the current search, page scope and other selections; a selected attribute is counted without its own selection so sibling values stay visible. All counts load in one `/store/search` batch. If attribute facets cannot load, those groups are hidden and products still list.
@@ -40,6 +42,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Keep direct links to Home, Shop, and Collector Disk available while the published navigation document is missing or invalid. A `/shop` link is a plain link on desktop and mobile. Strapi continues to own existing storefront editorial content and missing-list artwork.
 - Next.js resolves a collection by handle and reads its products, region-calculated prices and available inventory from Medusa; unpublished products are not shown.
 - Product list and homepage queries request `+variants.metadata` for Medusa Variant Images.
+- Uploaded images in DigitalOcean Spaces (Medusa product images, Strapi hero, banner, listing-banner and pack images) are served through `next/image` (`resizedImage` in `src/lib/images.ts`) as resized AVIF or WebP copies with `srcSet`; other hosts keep the original URL. Product and missing-list cards request the size of a card (half the screen on phones, a quarter from `lg`). The first listing card, the first hero slide and the listing banner load with high priority; the rest of the grid, carousels, the homepage banner strip and missing-list pack covers load lazily. The banner strip reserves its height from the Strapi image size.
 - Collection pages use a shared product card with prominent artwork, playful brand-color geometry, price and available stock status.
 - Product cards on listings, homepage sections and editorial rails show the lowest variant price; when variant prices differ the label reads `From <price>` (`productCardPrice` in `apps/public-web/src/lib/catalog/homepage-product-queries.ts`).
 - Sale display: when a Medusa sale price list lowers the shown price (`original_amount` above `calculated_amount`), the old price is struck through before the new one. When a live automatic promotion targets one of the product's variants by `items.variant_id` (CAT-018), a label such as `20% off · Members only` sits above the price. Code promotions are never advertised, so private codes stay private. Labels come from `GET /store/promotion-badges`, cached for minutes, and are empty when it fails. Cards render it through `productCardPriceView`.
@@ -51,7 +54,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - On narrow cards the heart steps above an open stepper so the two never overlap.
 - While a missing-list pack is open, its card hides the "Missing list" badge and the wishlist heart so the revealed stickers stay visible; both return when the pack closes. Product-card packs draw no crimped-edge bars. On narrow cards the pack button reads "Open"/"Close" (accessible name stays "Open pack"/"Close pack") so the heart keeps its bottom-start position on every card.
 - Homepage collection cards keep their own paper card style; missing-list cards on homepage sections use the shared missing-list card with sold-out status, wrapped in the same paper surface as the normal cards beside them. Each homepage collection section shows its products in one `ProductCarousel` row (`@tcg/ui-web`, Embla): 2 cards visible on phones, 4 from lg, equal-height cards; when the section limit holds more products than fit, it drags and shows previous/next buttons, otherwise no buttons; the controls sit inset to the card padding over the artwork. Homepage and rail queries request `+variants.inventory_quantity` so add-to-cart knows the stock cap.
-- All listings show the active sort and removable URL-backed filters, validate price ranges, and paginate results.
+- All listings show the active sort and removable URL-backed filters, validate price ranges, and grow with Load more: `?page=N` shows every product through page N (24 per page), so links, refresh and Back restore the whole grid. The button is a real link to the next page (works without JavaScript and for crawlers), appends without scrolling or dimming the grid, shows "Showing X of Y products" with a progress bar, announces the new count, moves focus to the first new product, and is replaced by "You've seen all N products" on the last page. Filter and sort changes return to page 1.
 - Missing region pricing is explained with a retry.
 - Default ordering and pagination use the Store API; price and availability filtering and price ordering evaluate the complete matching set to preserve accurate counts.
 - Unknown or disabled categories and collections return 404; empty listings, no matching results and service failures have distinct states.
@@ -69,11 +72,12 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Manually publish a section with a path destination and no groups, confirm it stays in section order and navigates on desktop and mobile, and confirm mobile navigation closes. Check category and collection destinations, invalid destinations, mixed dropdown/link sections, keyboard focus, and existing English/Arabic labels. Check short and long shared-layout pages at desktop and mobile widths for footer placement.
 - Open an unknown and a disabled category and collection handle and verify 404. Check an empty and a populated category, and a Medusa outage.
 - Upload a collection image in Medusa Admin, verify the `/collections/[handle]` HTML has `og:image` with that absolute URL and the Facebook Sharing Debugger shows it after a re-scrape. Remove it and verify the Listing Banner image is used, or no image when there is no banner.
-- On `/shop`, select two categories and one collection, verify results, chips, pagination, Back, Forward and chip removal.
+- On `/shop`, select two categories and one collection, verify results, chips, Load more (count, progress, focus on the first new product, last-page message), Back to a loaded `?page=3` restoring all cards, Forward and chip removal.
 - Open `/shop` with a product whose variants have different prices; verify its card reads `From` plus the lowest price, and a single-price product shows the price alone.
 - Add a sale price list and a live automatic promotion on one variant; after the listing cache refreshes, verify the card shows the label and the struck-through old price. Verified locally in the browser on `/shop`.
 - At desktop width on `/shop`, a category page and a collection page, select two values of one attribute and one of another; verify results widen within an attribute and narrow across attributes, counts update, focus stays on the checkbox, Sort by and Apply price work, and chips remove single values. Repeat in the phone drawer with Apply. In a group with more than eight values, search with different casing and accents, check the no-match message, tick a match, clear the search and verify the tick remains. Verify Clear all on a category page stays on that page.
 - Publish, unpublish and omit a Listing Banner and verify the banner and plain header on desktop and mobile, including a broken image.
+- In DevTools Network on `/shop`, the homepage and a product page, verify product, hero and banner images load from `/_next/image` as AVIF or WebP at about their shown width, only the first screen's images load before scrolling (missing-list pack covers included), and the first listing image, hero and listing banner have high priority.
 - Check all published sections in both languages on desktop and mobile. Verify group-wide links, promo links, keyboard tab order, Escape focus restoration, navigation dismissal, touch interaction, and RTL drawer placement.
 - Hover between desktop sections with different content heights, then move into the panel. Verify that it stays open, resizes to the active section, and reveals the new content. Repeat with reduced motion and verify immediate transitions.
 - Verify representative category and collection destinations against published Medusa records. Change a Medusa handle and verify the link updates after cache revalidation. Reorder draft items, confirm the published order persists, then publish and verify the storefront updates.
@@ -109,7 +113,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Medusa Store API: `POST /store/search` on the `product` index supplies the suggestions and Shop matches. `GET /store/products` hydrates matching IDs for Shop cards and native filters.
 - Medusa Admin API: `GET /admin/product-attributes` lists attributes and their values; `GET` and `POST /admin/products/:id/attributes` read and replace a product's attribute values; `GET /admin/product-attributes/:id` returns one attribute and its values; `POST /admin/product-attributes/values` adds lookup values (manual or CSV); `POST` and `DELETE /admin/product-attribute-values/:id` rename and delete one.
 - Medusa Store API: `POST /store/search` on the `product` index filters and facets on `category`, `collection`, `product_type` and `attributes`. Listings send a `queries` batch for attribute counts and filter attribute selections with `$overlaps`.
-- Medusa Store API: `GET /store/product-attributes` returns attribute handles, labels and rank for filter groups; `?values=true` adds each attribute's lookup values for the CMS navigation filter picker.
+- Medusa Store API: `GET /store/product-attributes` returns attribute handles, labels and rank for filter groups; `?values=true` adds each attribute's lookup values for the storefront filter groups and the CMS navigation filter picker.
 - `GET /store/promotion-badges` — variant ID → `{ label, registeredOnly, endsAt }` for live automatic promotions targeting chosen variants.
 - Strapi Content API: `GET /api/products` provides pack thumbnails and sticker images for the Medusa product IDs.
 - `POST /api/commerce/customer` checks the Adonis session and links the signed-in shopper's account in the background using the browser's CSRF header.
@@ -199,6 +203,11 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - apps/backend/src/search/helpers/resolve-product-ids.ts
 - apps/backend/medusa-config.ts
 - apps/public-web/app/(shared-layout)/checklists/page.tsx
+- apps/public-web/src/lib/images.ts
+- apps/public-web/next.config.ts
+- packages/ui-web/src/components/patterns/hero-slider/index.tsx
+- apps/public-web/src/lib/cms/homepage.server.ts
+- apps/public-web/app/(shared-layout)/page.tsx
 
 ## After Implementation
 

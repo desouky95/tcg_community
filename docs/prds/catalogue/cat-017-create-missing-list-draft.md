@@ -6,6 +6,8 @@ Administrators create draft products from an external card collection or CSV, th
 
 ## Requirements
 
+- Price-only edits omit stock. Stock and availability edits compare the previously displayed quantity while holding the inventory item lock. Verify a price save after fulfillment preserves the latest quantity.
+
 - The create form accepts up to 5,000 validated cards and creates a draft product. External collection selection uses the authenticated card-catalog collection endpoints under `/admin/card-catalog/collections`; the retired Card Collections product-creation page and endpoint are not used.
 - The create endpoint accepts request bodies up to 2 MB; larger bodies remain rejected.
 - The product manager exports a CSV containing each variant ID, card identity, section, type, price, quantity, and availability.

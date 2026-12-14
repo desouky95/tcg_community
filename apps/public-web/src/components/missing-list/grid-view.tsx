@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BrandLoader, Button, Checkbox, ToggleGroup } from "@tcg/ui-web";
 import { Check, Search, X } from "lucide-react";
+import { Select } from "@tcg/ui-web/components/radix/select";
 import { SalePrice } from "../sale-price";
 import {
   cardsUrl,
@@ -70,6 +71,8 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [refresh, setRefresh] = useState(0);
+  const pageId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
   const selectedCards = Object.values(selection.selected).map(({ card }) => card);
 
   useEffect(() => {
@@ -100,6 +103,12 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
     if (filter === "selected") setFilter("all");
   }
 
+  // The pager sits under the grid, so a new page starts at the top of the section.
+  function goToPage(next: number) {
+    setPage(next);
+    sectionRef.current?.scrollIntoView({ block: "start" });
+  }
+
   function clearSearch() {
     setSearchInput("");
     setSearch("");
@@ -115,7 +124,7 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
     : null;
 
   return (
-    <section aria-labelledby="missing-cards-heading" className="min-w-0">
+    <section ref={sectionRef} aria-labelledby="missing-cards-heading" className="min-w-0 scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="missing-cards-heading" className="font-display text-xl font-semibold">Cards in this set</h2>
@@ -191,9 +200,23 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
 
       {!showingSelected && result && pageCount > 1 && (
         <nav aria-label="Card pages" className="mt-6 flex items-center justify-between gap-4">
-          <Button variant="outline" disabled={loading || page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
-          <span aria-live="polite" className="text-sm tabular-nums">Page {page} of {pageCount}</span>
-          <Button variant="outline" disabled={loading || page >= pageCount} onClick={() => setPage((value) => value + 1)}>Next</Button>
+          <Button variant="outline" disabled={loading || page <= 1} onClick={() => goToPage(page - 1)}>Previous</Button>
+          <div className="flex items-center gap-2">
+            <label htmlFor={pageId} className="sr-only">Go to page</label>
+            <Select.Root value={String(page)} onValueChange={(value) => goToPage(Number(value))} disabled={loading}>
+              <Select.Trigger id={pageId} className="font-body tabular-nums">
+                <Select.Value>Page {page} of {pageCount}</Select.Value>
+              </Select.Trigger>
+              <Select.Content side="top">
+                {Array.from({ length: pageCount }, (_, index) => (
+                  <Select.Item key={index} value={String(index + 1)} className="tabular-nums">
+                    Page {index + 1} · cards {index * result.limit + 1}–{Math.min((index + 1) * result.limit, result.total)}
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </Select.Root>
+          </div>
+          <Button variant="outline" disabled={loading || page >= pageCount} onClick={() => goToPage(page + 1)}>Next</Button>
         </nav>
       )}
     </section>

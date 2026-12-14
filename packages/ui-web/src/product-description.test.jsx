@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ description: "" }));
 vi.mock("next/link", () => ({ default: ({ children, ...props }) => <a {...props}>{children}</a> }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
-vi.mock("../../../apps/public-web/src/lib/product-detail.server", () => ({
+vi.mock("../../../apps/public-web/src/lib/catalog/product-detail.server", () => ({
   getProductDetail: async () => ({ kind: "ready", product: { id: "p1", title: "Box", description: state.description, images: [], variants: [] } }),
 }));
 vi.mock("../../../apps/public-web/app/(shared-layout)/(store)/shop/commerce-customer-link", () => ({ CommerceCustomerLink: () => null }));

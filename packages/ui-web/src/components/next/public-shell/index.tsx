@@ -18,6 +18,7 @@ export type PublicShellProps = ComponentPropsWithoutRef<"div"> &
     | "cartAction"
     | "accountAction"
     | "search"
+    | "logo"
   > & {
     mainClassName?: string;
     legalLinks?: React.ReactNode;
@@ -45,6 +46,7 @@ export function PublicShell({
   cartAction,
   accountAction,
   search,
+  logo,
   ...props
 }: PublicShellProps) {
   return (
@@ -70,6 +72,7 @@ export function PublicShell({
         cartAction={cartAction}
         accountAction={accountAction}
         search={search}
+        logo={logo}
       />
       <main className={cn("flex-1", mainClassName)}>{children}</main>
       <PublicFooter

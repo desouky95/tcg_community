@@ -1,5 +1,6 @@
 "use client";
 
+import { resizedImage } from "../../../../../../src/lib/images";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -114,8 +115,10 @@ export function ProductGallery({
                 >
                   {!failed.includes(src) ? (
                     <img
-                      src={src}
+                      {...resizedImage(src, "(min-width: 1024px) 50vw, 100vw")}
                       alt={title}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      fetchPriority={index === 0 ? "high" : undefined}
                       onError={() =>
                         setFailed((current) =>
                           current.includes(src) ? current : [...current, src],
@@ -157,7 +160,7 @@ export function ProductGallery({
             >
               {!failed.includes(src) && (
                 <img
-                  src={src}
+                  {...resizedImage(src, "80px")}
                   alt=""
                   loading="lazy"
                   className="h-full w-full object-contain"

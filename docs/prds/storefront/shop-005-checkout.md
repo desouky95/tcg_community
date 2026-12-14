@@ -6,6 +6,9 @@ A shopper submits delivery and payment details for a NextPull order.
 
 ## Requirements
 
+- The storefront calls `POST /store/carts/:id/reviewed-completion`. Medusa compares the reviewed cart, customer, and payment provider while holding the completion lock. Verify the shopper must review again after another tab switches the provider at the same total.
+- Before completing, `reviewed-completion` re-prices the cart's items (`refreshCartItemsWorkflow` with `force_refresh`), then compares the re-priced cart with the reviewed snapshot and answers HTTP 409 when they differ, before completion (a new total also drops the payment session). A price changed in Admin after the items were added therefore returns the shopper to review the new price, with no order placed. If re-pricing fails (for example the cart is already completed by a repeated click), completion still runs and returns the existing order or the conflict.
+
 - Require a delivery phone number for guest and signed-in checkout. An older saved address without a phone must be completed before checkout can continue. Medusa rejects delivery orders without a phone at cart completion.
 - After Medusa places a signed-in Next Pull order, save its delivery address if the customer does not already have a matching address. Guest orders do not add saved addresses.
 
@@ -45,6 +48,7 @@ A shopper submits delivery and payment details for a NextPull order.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
+- The order summary's Subtotal is the items-only amount (`item_subtotal`), so Subtotal, Delivery, Tax and Discount add up to Total; Medusa's `subtotal` also counts shipping.
 
 ## Acceptance and verification
 
@@ -86,7 +90,7 @@ A shopper submits delivery and payment details for a NextPull order.
 - `GET /admin/payment-settings` lists regional settings and enabled providers. `POST /admin/payment-settings` saves the fallback and InstaPay instructions.
 - `POST /admin/payment-settings/blocklist` adds or removes a provider block on a product.
 - `POST /store/carts/:id/promo-code` (`{ code }`) and `DELETE /store/carts/:id/promo-code` — storefront credential only; case-insensitive single-code apply/remove with rate limit. Returns 400 invalid, 422 not applicable, 429 rate-limited.
-- `POST /store/carts/:id/complete` — requires the storefront checkout credential and the reviewed cart customer, then validates guest verification, current product availability, and the payment provider before placing an order.
+- `POST /store/carts/:id/reviewed-completion` completes storefront orders after checking the reviewed snapshot. The existing Medusa `POST /store/carts/:id/complete` endpoint remains restricted to the storefront server credential.
 
 - Medusa Store API: cart retrieval and update, shipping options and calculation, and shipping method selection.
 - GET /store/payment-instructions?region_id=… — returns valid InstaPay URL and WhatsApp number for Egypt / EGP only.
@@ -155,6 +159,8 @@ A shopper submits delivery and payment details for a NextPull order.
 - apps/public-web/src/lib/commerce/cart-customer.server.ts
 - apps/backend/src/lib/guest-checkout-proof.ts
 - apps/backend/src/api/checkout-authorization.ts
+- apps/backend/src/api/store/carts/[id]/reviewed-completion/route.ts
+- packages/api-contracts/src/checkout-review.cjs
 - apps/backend/src/api/promo-code-guard.ts
 - apps/backend/src/api/store/carts/[id]/promo-code/route.ts
 - apps/backend/src/api/store/carts/[id]/promo-code/validators.ts

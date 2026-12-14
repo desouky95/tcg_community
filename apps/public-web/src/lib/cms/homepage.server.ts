@@ -4,6 +4,7 @@ import type { HeroSlideItem } from "@tcg/ui-web";
 
 import { StrapiError } from "@tcg/strapi-client";
 import { strapiClient, strapiPublicOrigin } from "../clients/strapi.server";
+import { resizedImage } from "../images";
 
 async function fetchHomepage() {
   "use cache";
@@ -98,12 +99,15 @@ export function mapHeroSlides(banners: Banner[] = []): HeroSlideItem[] {
         return [];
       }
     }
+    const webImage = resizedImage(web, "100vw");
+    const mobileImage = mobile ? resizedImage(mobile, "100vw") : undefined;
     return {
       title: banner.Title,
       subtitle: banner.subtitle,
       url: banner.url,
-      web_image: web,
-      ...(mobile && { mobile_image: mobile }),
+      web_image: webImage.src,
+      web_srcset: webImage.srcSet,
+      ...(mobileImage && { mobile_image: mobileImage.src, mobile_srcset: mobileImage.srcSet }),
     };
   }) as HeroSlideItem[];
 }
@@ -111,6 +115,25 @@ export function mapHeroSlides(banners: Banner[] = []): HeroSlideItem[] {
 export async function getPageTransition(): Promise<PageTransitionState> {
   try {
     return await fetchPageTransition();
+  } catch {
+    return null;
+  }
+}
+
+async function fetchSeasonalTheme() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("strapi:storefront-content");
+  return strapiClient.seasonalTheme.find(
+    { status: "published", populate: { logo: true, logo_dark: true } },
+    { cache: "no-store" },
+  );
+}
+
+// Unpublished (404) or Strapi down both mean the theme is off.
+export async function getSeasonalTheme() {
+  try {
+    return await fetchSeasonalTheme();
   } catch {
     return null;
   }

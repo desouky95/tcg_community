@@ -299,59 +299,20 @@ export default class CatalogueController {
     })
   }
 
-  async validateImport({ request, response, auth }: HttpContext) {
-    const rows = request.input('rows', [])
-    const errors: Array<{ row: number; field: string; message: string }> = []
-    if (!Array.isArray(rows) || rows.length === 0)
-      errors.push({ row: 0, field: 'rows', message: 'At least one row is required' })
-    for (const [index, row] of rows.entries()) {
-      if (!row.name) errors.push({ row: index + 1, field: 'name', message: 'Name is required' })
-      if (!row.type) errors.push({ row: index + 1, field: 'type', message: 'Type is required' })
-    }
-    const checksum = String(request.input('checksum', randomUUID()))
-    const summary = {
-      rows: Array.isArray(rows) ? rows.length : 0,
-      errors,
-      valid: errors.length === 0,
-    }
-    const [importRecord] = await db
-      .table('catalogue_imports')
-      .insert({
-        actor_id: auth.user?.id,
-        checksum,
-        status: errors.length ? 'invalid' : 'validated',
-        summary: JSON.stringify(summary),
-        created_at: new Date(),
-        updated_at: new Date(),
-      })
-      .returning('*')
-    return response
-      .status(errors.length ? 422 : 202)
-      .json(this.envelope(request, { id: importRecord.id, status: importRecord.status, summary }))
+  async validateImport(ctx: HttpContext) {
+    return this.importUnavailable(ctx)
   }
 
-  async commitImport({ request, params, response }: HttpContext) {
-    const record = await db.from('catalogue_imports').where('id', params.id).first()
-    if (!record) return this.error(response, 'not_found', 'Catalogue import not found', 404)
-    if (record.status !== 'validated')
-      return this.error(response, 'conflict', 'Only validated imports can be committed', 409)
-    await db
-      .from('catalogue_imports')
-      .where('id', params.id)
-      .update({ status: 'committed', updated_at: new Date() })
-    return response.status(202).json(this.envelope(request, { ...record, status: 'committed' }))
+  async commitImport(ctx: HttpContext) {
+    return this.importUnavailable(ctx)
   }
 
-  async rollbackImport({ request, params, response }: HttpContext) {
-    const record = await db.from('catalogue_imports').where('id', params.id).first()
-    if (!record) return this.error(response, 'not_found', 'Catalogue import not found', 404)
-    if (record.status !== 'committed')
-      return this.error(response, 'conflict', 'Only committed imports can be rolled back', 409)
-    await db
-      .from('catalogue_imports')
-      .where('id', params.id)
-      .update({ status: 'rolled_back', updated_at: new Date() })
-    return response.status(202).json(this.envelope(request, { ...record, status: 'rolled_back' }))
+  async rollbackImport(ctx: HttpContext) {
+    return this.importUnavailable(ctx)
+  }
+
+  private importUnavailable({ response }: HttpContext) {
+    return this.error(response, 'import_unavailable', 'Catalogue imports are unavailable', 503)
   }
 
   private checkVersion(request: HttpContext['request'], current: number) {

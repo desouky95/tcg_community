@@ -14,6 +14,8 @@ interface PackOpening2DProps {
   withGradient?: boolean;
   openButtonLabel?: string;
   variant?: "default" | "product-card";
+  /** Extra pack image attributes, e.g. `loading`, `srcSet` and `sizes`. */
+  packImageProps?: Pick<React.ComponentPropsWithoutRef<"img">, "loading" | "srcSet" | "sizes" | "fetchPriority">;
 }
 
 export const PackOpening2D: React.FC<PackOpening2DProps> = ({
@@ -27,8 +29,18 @@ export const PackOpening2D: React.FC<PackOpening2DProps> = ({
   onReset,
   openButtonLabel,
   variant = "default",
+  packImageProps,
 }) => {
   const [isOpened, setIsOpened] = useState(false);
+  // An <img>, not a CSS background, so the pack cover can lazy-load and use a resized source.
+  const pack = (
+    <img
+      src={packImage}
+      alt=""
+      {...packImageProps}
+      className={`absolute inset-0 size-full object-center ${variant === "product-card" ? "object-contain" : "object-cover"}`}
+    />
+  );
   const reduceMotion = useReducedMotion();
 
   const getRandom = () => {
@@ -232,14 +244,11 @@ export const PackOpening2D: React.FC<PackOpening2DProps> = ({
             }
             className="absolute inset-0 z-30"
             style={{
-              backgroundImage: `url(${packImage})`,
-              backgroundSize: variant === "product-card" ? "contain" : "cover",
-              backgroundPosition: "center",
-              backgroundRepeat: "no-repeat",
               clipPath:
                 "polygon(0% 0%, 100% 0%, 100% 15%, 95% 18%, 90% 15%, 85% 19%, 80% 16%, 75% 20%, 70% 17%, 65% 21%, 60% 18%, 55% 22%, 50% 19%, 45% 23%, 40% 20%, 35% 24%, 30% 21%, 25% 25%, 20% 22%, 15% 26%, 10% 23%, 5% 27%, 0% 24%)",
             }}
           >
+            {pack}
             {holoImage && (
               <div
                 className="absolute h-full w-full bg-amber-200"
@@ -268,14 +277,11 @@ export const PackOpening2D: React.FC<PackOpening2DProps> = ({
                 : { y: 0, scale: 1, opacity: 1 }
             }
             style={{
-              backgroundImage: `url(${packImage})`,
-              backgroundSize: variant === "product-card" ? "contain" : "cover",
-              backgroundPosition: "center",
-              backgroundRepeat: "no-repeat",
               clipPath:
                 "polygon(0% 24%, 5% 27%, 10% 23%, 15% 26%, 20% 22%, 25% 25%, 30% 21%, 35% 24%, 40% 20%, 45% 23%, 50% 19%, 55% 22%, 60% 18%, 65% 21%, 70% 17%, 75% 20%, 80% 16%, 85% 19%, 90% 15%, 95% 18%, 100% 15%, 100% 100%, 0% 100%)",
             }}
           >
+            {pack}
             {holoImage && (
               <div
                 className="absolute h-full w-full bg-amber-200"

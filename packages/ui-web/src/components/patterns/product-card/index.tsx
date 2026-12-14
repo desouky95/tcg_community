@@ -10,8 +10,12 @@ export type ProductCardProps = Omit<ComponentPropsWithoutRef<"a">, "title"> & {
   price?: ReactNode;
   soldOut?: boolean;
   imageLoading?: "eager" | "lazy";
+  /** Extra image attributes, e.g. a resized `srcSet` with `sizes`, or `fetchPriority` for the first card. */
+  imageProps?: ProductImageProps;
   Link?: LinkComponent;
 };
+
+export type ProductImageProps = Pick<ComponentPropsWithoutRef<"img">, "srcSet" | "sizes" | "fetchPriority">;
 
 /** A presentation-only product link. Pricing and inventory belong to the caller. */
 export function ProductCard({
@@ -21,6 +25,7 @@ export function ProductCard({
   price,
   soldOut = false,
   imageLoading = "lazy",
+  imageProps,
   Link,
   className,
   ...props
@@ -36,7 +41,7 @@ export function ProductCard({
         className,
       )}
     >
-      <ProductCardArt image={image} imageLoading={imageLoading} soldOut={soldOut} />
+      <ProductCardArt image={image} imageLoading={imageLoading} imageProps={imageProps} soldOut={soldOut} />
       <div className="flex flex-1 flex-col px-1 pb-2 pt-4">
         <h2 className="font-display text-sm font-semibold leading-snug [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-4 group-focus-visible:underline sm:text-base">
           {title}
@@ -55,12 +60,14 @@ export function ProductCard({
 export function ProductCardArt({
   image,
   imageLoading = "lazy",
+  imageProps,
   soldOut = false,
   fluid = false,
   className,
 }: {
   image?: string | null;
   imageLoading?: "eager" | "lazy";
+  imageProps?: ProductImageProps;
   soldOut?: boolean;
   fluid?: boolean;
   className?: string;
@@ -87,6 +94,7 @@ export function ProductCardArt({
             src={image}
             alt=""
             loading={imageLoading}
+            {...imageProps}
             className={cn(
               "relative h-full w-full object-contain p-5 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105 sm:p-7",
               fluid && "p-[9%] sm:p-[9%]",

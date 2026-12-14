@@ -11,7 +11,7 @@ const ALL = '__all';
 type RuleType = 'target-rules' | 'buy-rules';
 type Rule = HttpTypes.AdminPromotionRule;
 type Card = { id: string; title: string; metadata?: Record<string, any> | null };
-type ListCard = Card & { listId: string; listTitle: string };
+type ListCard = Card & { listId: string; listTitle: string; category: string };
 type MissingList = { id: string; title: string; status: string };
 
 const variantRule = (rules?: Rule[] | null) => rules?.find((rule) => rule.attribute === ATTRIBUTE);
@@ -21,8 +21,8 @@ async function loadCards(ids: string[]) {
   const cards: ListCard[] = [];
   // Chunked so a big rule does not overflow the query string.
   for (let i = 0; i < ids.length; i += 100) {
-    const { variants } = await sdk.admin.productVariant.list({ id: ids.slice(i, i + 100), limit: 100, fields: 'id,title,metadata,product.id,product.title' });
-    cards.push(...variants.map((v) => ({ id: v.id, title: v.title ?? '', metadata: v.metadata, listId: v.product?.id ?? '', listTitle: v.product?.title ?? 'Unknown product' })));
+    const { variants } = await sdk.admin.productVariant.list({ id: ids.slice(i, i + 100), limit: 100, fields: 'id,title,metadata,product.id,product.title,product.categories.name' });
+    cards.push(...variants.map((v) => ({ id: v.id, title: v.title ?? '', metadata: v.metadata, listId: v.product?.id ?? '', listTitle: v.product?.title ?? 'Unknown product', category: v.product?.categories?.map((c) => c.name).join(', ') ?? '' })));
   }
   return cards;
 }
@@ -40,8 +40,8 @@ const PromotionMissingListWidget = ({ data }: DetailWidgetProps<HttpTypes.AdminP
 
   return <Container className="divide-y p-0">
     <div className="px-6 py-4">
-      <Text size="small" leading="compact" weight="plus">Missing-list cards</Text>
-      <Text size="small" leading="compact" className="mt-1 text-ui-fg-subtle">Limit this promotion to chosen cards from missing lists. These rules are not shown in the built-in rule sections.</Text>
+      <Text size="small" leading="compact" weight="plus">Card targeting</Text>
+      <Text size="small" leading="compact" className="mt-1 text-ui-fg-subtle">Limit this promotion to chosen cards (variants) from missing lists or any product. These rules are not shown in the built-in rule sections.</Text>
     </div>
     {method?.target_type !== 'items'
       ? <Text size="small" className="px-6 py-4 text-ui-fg-subtle">Card targeting applies only to promotions that discount items. This promotion targets {method?.target_type === 'shipping_methods' ? 'shipping' : 'the order'}.</Text>
@@ -101,7 +101,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 function SelectedCards({ query, total }: { query: UseQueryResult<ListCard[]>; total: number }) {
   const groups = useMemo(() => {
     const byList = new Map<string, ListCard[]>();
-    query.data?.forEach((card) => byList.set(card.listTitle, [...(byList.get(card.listTitle) ?? []), card]));
+    query.data?.forEach((card) => { const key = card.category ? `${card.listTitle} · ${card.category}` : card.listTitle; byList.set(key, [...(byList.get(key) ?? []), card]); });
     return [...byList];
   }, [query.data]);
   if (query.isLoading) return <Text size="small" className="mt-2" role="status">Loading cards…</Text>;
@@ -120,6 +120,7 @@ function SelectedCards({ query, total }: { query: UseQueryResult<ListCard[]>; to
 
 function CardPicker({ label, initial, pending, onClose, onSave }: { label: string; initial: string[]; pending: boolean; onClose: () => void; onSave: (ids: string[]) => void }) {
   const [selected, setSelected] = useState(() => new Set(initial));
+  const [source, setSource] = useState<'lists' | 'products'>('lists');
   const [listSearch, setListSearch] = useState('');
   const [listId, setListId] = useState('');
 
@@ -130,7 +131,7 @@ function CardPicker({ label, initial, pending, onClose, onSave }: { label: strin
   const list = useQuery({
     queryKey: ['promotion-missing-list-detail', listId],
     queryFn: () => sdk.client.fetch<{ product: { variants: Card[] } }>(`/admin/missing-lists/${listId}`),
-    enabled: !!listId,
+    enabled: !!listId && source === 'lists',
   });
 
   const toggle = (ids: string[], on: boolean) => setSelected((prev) => {
@@ -146,7 +147,15 @@ function CardPicker({ label, initial, pending, onClose, onSave }: { label: strin
       </FocusModal.Header>
       <FocusModal.Body className="overflow-y-auto">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 py-8">
-          <Text size="small" className="text-ui-fg-subtle">Pick cards from one or more missing lists. {selected.size} selected in total.</Text>
+          <Text size="small" className="text-ui-fg-subtle">Pick cards from missing lists or any product. {selected.size} selected in total.</Text>
+          <Select size="small" value={source} onValueChange={(value) => setSource(value as typeof source)}>
+            <Select.Trigger aria-label="Pick cards from"><Select.Value /></Select.Trigger>
+            <Select.Content>
+              <Select.Item value="lists">From missing lists</Select.Item>
+              <Select.Item value="products">From any product</Select.Item>
+            </Select.Content>
+          </Select>
+          {source === 'products' ? <ProductSource selected={selected} toggle={toggle} /> : <>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Input size="small" type="search" placeholder="Search missing lists" aria-label="Search missing lists" value={listSearch} onChange={(e) => setListSearch(e.target.value)} />
             <Select size="small" value={listId} onValueChange={setListId}>
@@ -158,6 +167,7 @@ function CardPicker({ label, initial, pending, onClose, onSave }: { label: strin
           {list.isLoading && <Text size="small" role="status">Loading cards…</Text>}
           {list.isError && <Text size="small" role="alert">Cards could not be loaded. {list.error.message}</Text>}
           {list.data && <ListCards key={listId} variants={list.data.product.variants} selected={selected} toggle={toggle} />}
+          </>}
         </div>
       </FocusModal.Body>
       <FocusModal.Footer>
@@ -168,6 +178,51 @@ function CardPicker({ label, initial, pending, onClose, onSave }: { label: strin
       </FocusModal.Footer>
     </FocusModal.Content>
   </FocusModal>;
+}
+
+function ProductSource({ selected, toggle }: { selected: Set<string>; toggle: (ids: string[], on: boolean) => void }) {
+  const [categoryId, setCategoryId] = useState(ALL);
+  const [search, setSearch] = useState('');
+  const [productId, setProductId] = useState('');
+  const categories = useQuery({
+    queryKey: ['promotion-card-categories'],
+    queryFn: () => sdk.admin.productCategory.list({ limit: 500, fields: 'id,name' }),
+  });
+  const products = useQuery({
+    queryKey: ['promotion-card-products', categoryId, search],
+    queryFn: () => sdk.admin.product.list({ q: search || undefined, category_id: categoryId === ALL ? undefined : [categoryId], limit: 100, fields: 'id,title,categories.name' }),
+  });
+  const product = useQuery({
+    queryKey: ['promotion-card-product', productId],
+    queryFn: () => sdk.admin.product.retrieve(productId, { fields: 'id,variants.id,variants.title,variants.metadata' }),
+    enabled: !!productId,
+  });
+
+  return <>
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <Select size="small" value={categoryId} onValueChange={(value) => { setCategoryId(value); setProductId(''); }}>
+        <Select.Trigger aria-label="Category"><Select.Value placeholder={categories.isLoading ? 'Loading categories…' : 'All categories'} /></Select.Trigger>
+        <Select.Content>
+          <Select.Item value={ALL}>All categories</Select.Item>
+          {categories.data?.product_categories.map((c) => <Select.Item key={c.id} value={c.id}>{c.name}</Select.Item>)}
+        </Select.Content>
+      </Select>
+      <Input size="small" type="search" placeholder="Search products" aria-label="Search products" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <Select size="small" value={productId} onValueChange={setProductId}>
+        <Select.Trigger aria-label="Product"><Select.Value placeholder={products.isLoading ? 'Loading products…' : 'Choose a product'} /></Select.Trigger>
+        <Select.Content>{products.data?.products.map((p) => {
+          const names = p.categories?.map((c) => c.name).join(', ');
+          return <Select.Item key={p.id} value={p.id}>{p.title}{names ? ` · ${names}` : ''}</Select.Item>;
+        })}</Select.Content>
+      </Select>
+    </div>
+    {categories.isError && <Text size="small" role="alert">Categories could not be loaded. {categories.error.message}</Text>}
+    {products.isError && <Text size="small" role="alert">Products could not be loaded. {products.error.message}</Text>}
+    {products.data && !products.data.products.length && <Text size="small" className="text-ui-fg-subtle">No products match.</Text>}
+    {product.isLoading && <Text size="small" role="status">Loading cards…</Text>}
+    {product.isError && <Text size="small" role="alert">Cards could not be loaded. {product.error.message}</Text>}
+    {product.data && <ListCards key={productId} variants={(product.data.product.variants ?? []).map((v) => ({ id: v.id, title: v.title ?? '', metadata: v.metadata }))} selected={selected} toggle={toggle} />}
+  </>;
 }
 
 const FILTERS = [{ key: 'card_section', label: 'Section', all: 'All sections' }, { key: 'card_type', label: 'Type', all: 'All types' }] as const;

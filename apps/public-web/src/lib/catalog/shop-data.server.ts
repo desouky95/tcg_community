@@ -156,6 +156,24 @@ async function listIndexedProducts(
   };
 }
 
+async function loadFilterCandidates(
+  base: Parameters<typeof listIndexedProducts>[1], index: IndexFilters | undefined, sort: string,
+) {
+  "use cache";
+  cacheLife({ stale: 0, revalidate: 5, expire: 30 });
+  const all: HttpTypes.StoreProduct[] = [];
+  for (let offset = 0; ;) {
+    const result = index
+      ? await listIndexedProducts(index, base, sort, 100, offset)
+      : await sdk.store.product.list({ ...base, limit: 100, offset });
+    all.push(...result.products);
+    const scanned = "scanned" in result ? result.scanned : result.products.length;
+    offset += scanned;
+    if (!scanned || offset >= result.count) break;
+  }
+  return all;
+}
+
 /** Price, inventory and native scope filters need the full set of matching products. */
 export async function listProductResults(
   filters: import("./collection-queries").CollectionFilters,
@@ -181,7 +199,7 @@ export async function listProductResults(
       }
     : filters;
   const { q } = effective;
-  const and = attributeFilter(effective.attr);
+  const and = attributeFilter(effective.attr ?? []);
   const index: IndexFilters | undefined =
     q || and.length ? { ...(q ? { q } : {}), ...(and.length ? { $and: and } : {}) } : undefined;
   // Index hits are narrowed again by the Store API scope, so a page of hits can shrink.
@@ -200,16 +218,7 @@ export async function listProductResults(
     fields,
   };
   if (requiresAll) {
-    const all: HttpTypes.StoreProduct[] = [];
-    for (let offset = 0; ;) {
-      const result = index
-        ? await listIndexedProducts(index, base, effective.sort, 100, offset)
-        : await sdk.store.product.list({ ...base, limit: 100, offset });
-      all.push(...result.products);
-      const scanned = "scanned" in result ? result.scanned : result.products.length;
-      offset += scanned;
-      if (!scanned || offset >= result.count) break;
-    }
+    const all = await loadFilterCandidates(base, index, effective.sort);
     const unique = [
       ...new Map(all.map((product) => [product.id, product])).values(),
     ];
@@ -222,7 +231,7 @@ export async function listProductResults(
       Math.max(1, Math.ceil(matched.length / PAGE_SIZE)),
     );
     return {
-      products: matched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+      products: matched.slice(0, page * PAGE_SIZE),
       count: matched.length,
       page,
       pricingUnavailable,
@@ -250,17 +259,18 @@ export async function listProductResults(
         "-title": "-title",
       } as Record<string, string>
     )[effective.sort] ?? "-created_at";
+  // Load more: page N lists every product up to page N, so links, refresh and Back restore the whole grid.
   const loadPage = (page: number) => {
-    const offset = (page - 1) * PAGE_SIZE;
-    if (index) return listIndexedProducts(index, base, effective.sort, PAGE_SIZE, offset);
+    const limit = page * PAGE_SIZE;
+    if (index) return listIndexedProducts(index, base, effective.sort, limit, 0);
     if (page === 1 && effective.sort === "newest" && !invalidRange) {
       return listDefaultBrowseProducts(base);
     }
     return sdk.store.product.list({
         ...base,
         order,
-        limit: PAGE_SIZE,
-        offset,
+        limit,
+        offset: 0,
       });
   };
   let page = effective.page;
@@ -301,8 +311,8 @@ async function listAttributeDefinitions() {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
   const { product_attributes } = await sdk.client.fetch<{
-    product_attributes: { handle: string; label: string }[];
-  }>("/store/product-attributes");
+    product_attributes: { handle: string; label: string; values?: { value: string }[] }[];
+  }>("/store/product-attributes", { query: { values: "true" } });
   return product_attributes;
 }
 
@@ -344,8 +354,14 @@ export async function listAttributeFacets(
       counts.set(handle, [...(counts.get(handle) ?? []), { value: value.slice(handle.length + 1), count }]);
     }
   });
-  return definitions.flatMap(({ handle, label }) => {
-    const values = counts.get(handle);
-    return values?.length ? [{ handle, label, values }] : [];
+  // Every lookup value shows, unmatched ones with 0 after the counted ones.
+  return definitions.flatMap(({ handle, label, values: all = [] }) => {
+    const counted = counts.get(handle) ?? [];
+    const seen = new Set(counted.map(({ value }) => value));
+    const values = [
+      ...counted,
+      ...all.filter(({ value }) => !seen.has(value)).map(({ value }) => ({ value, count: 0 })),
+    ];
+    return values.length ? [{ handle, label, values }] : [];
   });
 }

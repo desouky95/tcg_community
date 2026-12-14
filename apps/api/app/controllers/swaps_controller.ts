@@ -2,7 +2,6 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { swapSearchValidator } from '#validators/swap'
 import { inject } from '@adonisjs/core'
 import { SwapResult, SwapService } from '#services/swap_service'
-import User from '#models/user'
 
 @inject()
 export default class SwapsController {
@@ -40,16 +39,14 @@ export default class SwapsController {
   }
 
   async match({ request, response }: HttpContext) {
-    const targetUserId = request.param('userId')
-    const targetUser = await User.findByOrFail('id', targetUserId!)
-    await targetUser.load('checklists', (q) => q.preload('checklist'))
+    const targetId = Number(request.param('userId'))
+    if (!Number.isSafeInteger(targetId) || targetId < 1) return response.notFound()
     const swapInfo = await this.swapService.getUserSwapMeta()
-    const matches = await this.swapService.getSwapMatchPerUser(
-      targetUser,
-      swapInfo!.myNeeds,
-      swapInfo!.myOffers
-    )
-
+    if (!swapInfo) return response.notFound()
+    const [target] = await this.swapService.getPossibleUsers(Object.keys(swapInfo.myNeeds).map(Number), targetId)
+    if (!target) return response.notFound()
+    const matches = await this.swapService.getSwapMatchPerUser(target, swapInfo.myNeeds, swapInfo.myOffers)
+    if (!matches) return response.notFound()
     return response.ok(matches)
   }
 }

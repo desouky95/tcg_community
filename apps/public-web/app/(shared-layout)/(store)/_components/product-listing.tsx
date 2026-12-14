@@ -20,7 +20,7 @@ import type {
 } from "../../../../src/lib/catalog/shop-data.server";
 import { FilterDrawer } from "./filter-drawer";
 import type { Facets } from "./filter-fields";
-import { FilterPanel, ListingFilters, SortSelect } from "./listing-filters";
+import { FilterPanel, ListingFilters, LoadMore, SortSelect } from "./listing-filters";
 
 type Results = Awaited<ReturnType<typeof listProductResults>>;
 const sortLabels: Record<string, string> = {
@@ -184,7 +184,7 @@ export async function ProductListing({
         </div>
       )}
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10 xl:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
+      <aside className="hidden lg:sticky lg:top-8 lg:block">
         <FilterPanel
           key={`${filters.min}|${filters.max}`}
           facets={facets}
@@ -195,7 +195,7 @@ export async function ProductListing({
       </aside>
       <div className="transition-opacity duration-200 group-data-pending/listing:opacity-50 motion-reduce:transition-none">
       {products.length ? (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-6 lg:grid-cols-3">
+        <div id="listing-products" className="grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-6 lg:grid-cols-3">
           {products.map((product, index) => {
             return (
               <ShopProductCard
@@ -209,6 +209,7 @@ export async function ProductListing({
                 missingListVisuals={visuals[product.id]}
                 soldOut={stockStatus(product) === "out-of-stock"}
                 imageLoading={index < 4 ? "eager" : "lazy"}
+                imageProps={index === 0 ? { fetchPriority: "high" } : undefined}
                 price={productCardPriceView(product, badges)}
                 wishlistVariantId={product.variants?.[0]?.id}
                 quickAdd={quickAddVariant(product)}
@@ -244,24 +245,11 @@ export async function ProductListing({
         />
       )}
       {pages > 1 && (
-        <nav
-          aria-label="Product pages"
-          className="mt-14 flex items-center justify-center gap-6 text-sm font-semibold"
-        >
-          {page > 1 && (
-            <TextLink asChild>
-              <Link href={url({ page: page - 1 })}>Previous</Link>
-            </TextLink>
-          )}
-          <span>
-            Page {page} of {pages}
-          </span>
-          {page < pages && (
-            <TextLink asChild>
-              <Link href={url({ page: page + 1 })}>Next</Link>
-            </TextLink>
-          )}
-        </nav>
+        <LoadMore
+          href={page < pages ? url({ page: page + 1 }) : undefined}
+          shown={products.length}
+          total={count}
+        />
       )}
       </div>
       </div>

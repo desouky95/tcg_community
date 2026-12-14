@@ -14,7 +14,7 @@ export class CommerceCustomerService {
       // Serialize first-time links across API instances, including the remote creation.
 
       return await db.transaction(async (trx) => {
-        await User.query().where('id', user.id).forUpdate().firstOrFail()
+        await User.query({ client: trx }).where('id', user.id).forUpdate().firstOrFail()
         const existing = await trx.from('commerce_customer_links').where('user_id', user.id).first()
         if (existing?.medusa_customer_id && !cartId)
           return {

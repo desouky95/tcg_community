@@ -38,3 +38,5 @@ export * from "./checkout";
 export * from "./signup-username-field";
 export * from "./whatsapp-button";
 export * from "./tracker-tile";
+export * from "./seasonal-banner";
+export * from "./seasonal-banner/snowfall";
