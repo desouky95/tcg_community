@@ -35,22 +35,6 @@ services:
       - key: CMS_DOMAIN
         value: cms.next-pull.com
         scope: RUN_TIME
-jobs:
-  # Runs Medusa then Adonis migrations inside DigitalOcean before each deploy goes live; a failure stops the deploy.
-  # Keep image in step with the bundle service: same registry, repository and tag/digest.
-  - name: migrate
-    kind: PRE_DEPLOY
-    image:
-      registry_type: DOCKER_HUB
-      registry: "5715"
-      repository: nextpull
-      tag: latest
-    instance_count: 1
-    instance_size_slug: apps-s-1vcpu-2gb
-    run_command: >-
-      bash -c 'unset BACKEND_REDIS_URL BACKEND_EVENTS_REDIS_URL
-      && cd /app/.medusa/server && run-app BACKEND /app/node_modules/.bin/medusa db:migrate --skip-scripts
-      && cd /srv/api && run-app API node ace.js migration:run --force'
 domains:
   - domain: next-pull.com
     type: PRIMARY

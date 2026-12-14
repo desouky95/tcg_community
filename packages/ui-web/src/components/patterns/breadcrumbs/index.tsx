@@ -44,20 +44,21 @@ export function Breadcrumbs({ items, origin, Link = NativeLink, className }: Bre
               className={cn(
                 "flex min-w-0 items-center",
                 index < last && "shrink-0",
-                collapsed(index) && "max-sm:sr-only",
+                // Hidden crumbs reappear while focused, so keyboard focus is never invisible.
+                collapsed(index) && "max-sm:sr-only max-sm:focus-within:not-sr-only",
               )}
             >
               {index === last || !item.href ? (
                 <span
                   aria-current={index === last ? "page" : undefined}
-                  className={cn("truncate py-2", index === last && "font-semibold text-primary-500")}
+                  className={cn("truncate py-3", index === last && "font-semibold text-primary-500")}
                 >
                   {item.label}
                 </span>
               ) : (
                 <Link
                   href={item.href}
-                  className="focus-ring inline-block max-w-[10rem] truncate py-2 hover:text-primary-500 hover:underline underline-offset-4 sm:max-w-none"
+                  className="focus-ring inline-block max-w-[10rem] truncate py-3 hover:text-primary-500 hover:underline underline-offset-4 sm:max-w-none"
                 >
                   {item.label}
                 </Link>

@@ -7,6 +7,7 @@ ENV CI=true
 RUN corepack enable
 # Cache downloads independently of application source, as in infra/Dockerfile.backend.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY patches ./patches
 RUN pnpm fetch
 
 FROM base AS source

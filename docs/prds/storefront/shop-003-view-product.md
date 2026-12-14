@@ -42,6 +42,8 @@ A shopper can inspect a product before purchase.
 - The product page shows the shared `Breadcrumbs` (`@tcg/ui-web`): Home › Shop › the ancestors of the product's deepest enabled category › that category › product title, every ancestor linked and the title last with `aria-current="page"`. Opened from a collection page (`?collection=<handle>`, when the product belongs to it) the trail is Home › Shop › collection › title; opened from a category page (`?category=<handle>`) it uses the product's deepest category inside that category. Unknown or unrelated values fall back to the deepest category. Products without an enabled category show Home › Shop › title. Below `sm` the middle collapses to "…" and long names truncate. The page renders a schema.org `BreadcrumbList` JSON-LD with absolute URLs from `NEXT_PUBLIC_STOREFRONT_URL`. Product detail requests `*categories` (Medusa ignores `+categories.id`); the trail reuses the cached filter options.
 - The storefront caches the region lookup with the hours profile. Product detail price and stock remain request-time reads.
 
+- The missing-list grid, entered-number matches, and album tiles use compact blue labels for advertised promotions. Buy X Get Y shows Buy, Gift, or Buy / Gift; other promotions show their short label (e.g. `10% off`). Code promotions add "With code" to the terms. The grid prints the offer terms next to the label, and the compact number views carry them in the accessible label.
+
 ## Acceptance and verification
 
 - Manually verify Coming Soon with positive stock cannot be purchased, Pre-order with stock or enabled backorders can be purchased, and ordinary products retain existing behavior. Verify missing-list products with either type.
@@ -59,6 +61,7 @@ A shopper can inspect a product before purchase.
 - Verify pasting on sets with different numbering styles (prefixed, plain numbers, hyphenated codes, variants such as `MEX12x`) and on a set with no catalog sections.
 - Verify the view toggle keeps the selection, pasted numbers with ranges, quantities, sold-out and unknown numbers, album tile picking, the mobile bottom bar, and the In stock / Selected filters.
 - With a sale price list and an automatic promotion on one variant, verify the product page and a missing-list card show the label, end date and struck-through price. Verified locally in the browser.
+- Check purchase-only, gift-only, either-role, and unrelated cards in the grid, entered-number matches, and album tiles. Verify ordinary advertised discounts show offer labels.
 - Verify missing-list classification, search by card number/name, pagination and the page picker with selections retained, optional catalog images, unavailable cards, estimated totals, batch cart addition, stale stock, partial failure, and retry behavior at mobile and desktop sizes.
 
 ## UI Page Used
@@ -74,7 +77,7 @@ A shopper can inspect a product before purchase.
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
 - `POST /admin/products/:id/avif` — authenticated AVIF upload and product media update.
 - `GET /store/products`, `GET /store/regions`, `POST /store/carts` and `POST /store/carts/:id/line-items` — product details, regional pricing and add to cart.
-- `GET /store/missing-lists/:product_id/cards` — validated, searchable missing-list variants with optional catalog imagery. `in_stock=1` keeps purchasable cards only; `album=1` returns every card without images for the numbers view. Each card carries its catalog `section` and `type` (null when the catalog has none or reports "-"); the response carries `kind` (`sticker` | `card`, from the catalog checklist type, `sticker` when unavailable). Each card also carries `originalPrice` (pre-sale price, or null) and `promotion` (live automatic promotion badge, or null).
+- `GET /store/missing-lists/:product_id/cards` — validated, searchable missing-list variants with optional catalog imagery. `in_stock=1` keeps purchasable cards only; `album=1` returns every card without images for the numbers view. Each card carries its catalog `section` and `type` (null when the catalog has none or reports "-"); the response carries `kind` (`sticker` | `card`, from the catalog checklist type, `sticker` when unavailable). Each card also carries `originalPrice` (pre-sale price, or null) and `promotion` (advertised promotion badge with optional `role`, or null).
 - `GET /store/promotion-badges` — promotion labels for the purchase panel.
 - `POST /api/commerce/customer` checks the Adonis session and links the signed-in shopper's account in the background using the browser's CSRF header.
 

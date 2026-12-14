@@ -66,7 +66,7 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
     // Same calculated price the cart charges, so sale price lists show here too.
     context: { calculated_price: QueryContext({ currency_code: "egp" }) },
   });
-  const badges = await activePromotionBadges(req.scope).catch(() => new Map());
+  const badges = await activePromotionBadges(req.scope, true).catch(() => new Map());
   const collectionId = String(product.metadata.catalog_collection_id ?? "");
   let catalog: CardCatalogService | undefined;
   let checklistOrder = new Map<string, number>();
