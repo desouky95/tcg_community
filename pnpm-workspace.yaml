@@ -2,6 +2,8 @@ packages:
   - apps/*
   - packages/*
   - "!apps/backend/.medusa/**"
+# `pnpm deploy` of apps without @medusajs/promotion (api, cms) would otherwise fail on the unused patch.
+allowUnusedPatches: true
 patchedDependencies:
   "@medusajs/promotion@2.22.1": patches/@medusajs__promotion@2.22.1.patch
 allowBuilds:
