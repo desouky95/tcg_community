@@ -18,6 +18,7 @@ A shopper can add an available product variant and manage quantities or remove i
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
+- When the cart cookie points to a cart that already became an order (for example after a reload while the order was being placed), the cart reads as empty and the cookie is cleared; adding an item starts a new cart instead of showing an error.
 
 ## Acceptance and verification
 
