@@ -11,7 +11,7 @@ export type MissingCard = {
   price: number | null;
   /** Price before a sale price list, when one applies. */
   originalPrice?: number | null;
-  /** Live automatic promotion on this card. */
+  /** Advertised promotion on this card. */
   promotion?: PromotionBadge | null;
   currencyCode: string;
   availableQuantity: number;

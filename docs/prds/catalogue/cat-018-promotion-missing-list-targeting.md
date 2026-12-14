@@ -16,10 +16,14 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 - Order and shipping promotions show that card targeting does not apply.
 - Built-in Medusa promotion rule sections do not show `items.variant_id` rules, and do not delete them when other rules are edited.
 
+- For item Buy X Get Y promotions, add `allow_partial_gifts` with value `true` under **Metadata** to allow fewer gift units. Each group still requires the purchase minimum. A unit cannot count as both a purchase and a gift. The maximum quantity still caps all gifts in the cart.
+- Add `show_on_storefront` with value `true` under **Metadata** to advertise an active code promotion and highlight the selected cards. The storefront displays the terms with "With code" and keeps the code private. Compact album badges show the role (Buy/Gift) or the short promotion label. Configure both keys on `MISSING125` after deploying the feature.
+
 ## Acceptance and verification
 
 - A percentage or fixed promotion limited to some cards of a list discounts only those cards in a cart.
 - Buy X Get Y with chosen buy cards and target cards applies only when the cart meets the buy rule.
+- For buy 10, get up to 5 with a maximum of at least 10, verify that 9 + 5 and 10 + 0 have no discount, 10 + 3 discounts 3, 10 + 7 discounts 5, and 20 + 8 discounts 8. Verify that variants in both rules cannot serve both roles with the same unit.
 - Cards chosen from two lists are all discounted.
 - Variants chosen from a non-missing-list product, found through the category filter, are discounted and listed under that product with its category.
 - After reloading the page, the widget shows the saved cards. Editing built-in rules keeps the card rule.
@@ -32,6 +36,8 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 ## Backend API Route Used
 
 - `GET /admin/promotions/:id` (Medusa core)
+- `POST /admin/promotions/:id` (Medusa core, Metadata editing)
+- `POST /store/carts/:id/promo-code` applies the code using Medusa’s promotion engine.
 - `POST /admin/promotions/:id/target-rules/batch`, `POST /admin/promotions/:id/buy-rules/batch` (Medusa core)
 - `GET /admin/product-variants` (Medusa core, by ID)
 - `GET /admin/product-categories`, `GET /admin/products`, `GET /admin/products/:id` (Medusa core, any-product picker)
@@ -44,6 +50,9 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 - `apps/backend/src/api/admin/missing-lists/route.ts`
 - `apps/backend/src/api/admin/missing-lists/[id]/route.ts`
 - `docs/tasks/005-promotion-missing-list-targeting.md`
+
+- `patches/@medusajs__promotion@2.22.1.patch`
+- `apps/backend/src/lib/promotion-badges.ts`
 
 ## After Implementation
 

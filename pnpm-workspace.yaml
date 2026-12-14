@@ -2,6 +2,8 @@ packages:
   - apps/*
   - packages/*
   - "!apps/backend/.medusa/**"
+patchedDependencies:
+  "@medusajs/promotion@2.22.1": patches/@medusajs__promotion@2.22.1.patch
 allowBuilds:
   "@swc/core": true
   better-sqlite3: false

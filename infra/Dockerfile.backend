@@ -10,6 +10,7 @@ RUN corepack enable
 # Cache dependency downloads independently of application source.
 FROM base AS fetch
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY patches ./patches
 RUN pnpm fetch
 
 # Build the backend and its workspace dependencies.

@@ -15,7 +15,7 @@ import {
   type Selection,
 } from "./shared";
 import { exampleInput, parsePastedNumbers, type PastedEntry } from "./parse-numbers";
-import { badgeText } from "../sale-price";
+import { badgeText, PromotionLabel } from "../sale-price";
 
 type Resolved = PastedEntry<MissingCard> & { status: "ok" | "sold" | "missing" };
 
@@ -116,7 +116,7 @@ function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; s
                     aria-pressed={!!choice}
                     disabled={!available}
                     title={`${card.number} · ${card.name}${card.price !== null ? ` · ${formatMoney(card.price, card.currencyCode)}` : ""}${card.originalPrice ? ` (was ${formatMoney(card.originalPrice, card.currencyCode)})` : ""}${card.promotion ? ` · ${badgeText(card.promotion, true)}` : ""} · ${status}`}
-                    aria-label={`${card.number} ${card.name}, ${status}`}
+                    aria-label={`${card.number} ${card.name}, ${status}${card.promotion ? `, ${badgeText(card.promotion, true)}` : ""}`}
                     onClick={() => selection.toggle(card, !choice)}
                     className={`focus-ring relative grid aspect-square min-h-11 place-items-center rounded-md border font-display text-sm font-semibold tabular-nums transition-colors ${
                       choice
@@ -126,7 +126,10 @@ function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; s
                           : "cursor-not-allowed border-transparent bg-paper-200 text-primary-300 line-through"
                     }`}
                   >
-                    <span className={label.length > 4 ? "break-words px-0.5 text-center text-[0.6875rem] leading-tight" : ""}>{label}</span>
+                    <span className="flex min-w-0 flex-col items-center gap-0.5 leading-tight">
+                      <span className={label.length > 4 ? "break-words px-0.5 text-center text-[0.6875rem]" : ""}>{label}</span>
+                      {card.promotion && <PromotionLabel badge={card.promotion} compact withEnd />}
+                    </span>
                     {choice && choice.quantity > 1 && (
                       <span className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-[0.6875rem] text-primary-500">×{choice.quantity}</span>
                     )}
@@ -227,6 +230,7 @@ export function MissingListNumbers({ productId, selection }: { productId: string
                   {entry.status === "ok" && <span aria-hidden="true" className="size-1.5 rounded-full bg-signature-lime-500" />}
                   {entry.label}
                   {entry.quantity > 1 && ` ×${entry.quantity}`}
+                  {entry.card?.promotion && <PromotionLabel badge={entry.card.promotion} compact withEnd />}
                   {entry.status === "sold" && <span className="sr-only"> sold out</span>}
                   {entry.status === "missing" && <span className="no-underline"> · not in this set</span>}
                 </li>

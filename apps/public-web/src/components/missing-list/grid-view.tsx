@@ -21,8 +21,8 @@ type Filter = "all" | "in_stock" | "selected";
 const PAGE_SIZE = 24;
 
 function CardPrice({ card }: { card: MissingCard }) {
-  if (card.price === null) return "Price unavailable";
-  return <SalePrice price={formatMoney(card.price, card.currencyCode)} was={card.originalPrice ? formatMoney(card.originalPrice, card.currencyCode) : null} badge={card.promotion} withEnd />;
+  const price = card.price === null ? "Price unavailable" : formatMoney(card.price, card.currencyCode);
+  return <SalePrice price={price} was={card.originalPrice ? formatMoney(card.originalPrice, card.currencyCode) : null} badge={card.promotion} withEnd />;
 }
 
 function CardTile({ card, selection }: { card: MissingCard; selection: Selection }) {

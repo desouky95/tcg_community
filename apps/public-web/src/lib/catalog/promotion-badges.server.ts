@@ -10,7 +10,7 @@ async function fetchPromotionBadges() {
   return badges;
 }
 
-/** Variant ID → live automatic promotion. Empty when the backend is unreachable, so prices still show. */
+/** Variant ID → live advertised promotion. Empty when the backend is unreachable, so prices still show. */
 export async function getPromotionBadges(): Promise<Record<string, PromotionBadge>> {
   try {
     return await fetchPromotionBadges();
