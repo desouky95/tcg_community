@@ -11,13 +11,17 @@ const user = {
   version: 3,
 };
 
+let signedIn = false;
+
+const otpDisabled = () => errorResponse(410, "otp_disabled", "Mobile verification is temporarily disabled. Use password sign-in.");
+
 export const authHandlers = [
   http.get("*/api/v1/auth/me", () =>
-    HttpResponse.json({
+    signedIn ? HttpResponse.json({
       data: user,
       ...meta("msw-me-request"),
       version: user.version,
-    }),
+    }) : errorResponse(401, "session_expired", "Your session is no longer active"),
   ),
   http.get("*/api/v1/auth/username-availability", ({ request }) => {
     const username = new URL(request.url).searchParams.get("username") ?? "";
@@ -50,58 +54,23 @@ export const authHandlers = [
       );
     if (body.password === "wrong-password")
       return errorResponse(401, "invalid_credentials", "Invalid credentials");
+    signedIn = true;
     return HttpResponse.json({
-      data: { user, token: "mock-access-token" },
+      data: { user },
       ...meta("msw-login-request"),
     });
   }),
-  http.post("*/api/v1/auth/request-otp", async ({ request }) => {
-    const body = (await request.json()) as { mobile?: string };
-    if (!body.mobile)
-      return errorResponse(
-        422,
-        "validation_error",
-        "Request validation failed",
-      );
-    return HttpResponse.json({
-      data: { challenge: "issued", expiresInSeconds: 600 },
-      ...meta("msw-otp-request"),
-    });
-  }),
-  http.post("*/api/v1/auth/verify-otp", async ({ request }) => {
-    const body = (await request.json()) as { otp?: string };
-    if (body.otp !== "123456")
-      return errorResponse(
-        401,
-        "invalid_otp",
-        "Invalid or expired verification code",
-      );
-    return HttpResponse.json({
-      data: { user: { ...user, isVerified: true }, token: "mock-access-token" },
-      ...meta("msw-verify-request"),
-    });
-  }),
-  http.post("*/api/v1/auth/otp-login", () =>
-    HttpResponse.json({
-      data: { user, token: "mock-access-token" },
-      ...meta("msw-otp-login-request"),
-    }),
+  ...["request-otp", "verify-otp", "otp-login", "password-recovery"].map((route) =>
+    http.post(`*/api/v1/auth/${route}`, otpDisabled),
   ),
-  http.post("*/api/v1/auth/password-recovery", async ({ request }) => {
-    const body = (await request.json()) as { otp?: string; password?: string };
-    const data =
-      body.otp && body.password
-        ? { passwordReset: true }
-        : { challenge: "issued", expiresInSeconds: 600 };
-    return HttpResponse.json(
-      { data, ...meta("msw-password-recovery-request") },
-      { status: body.otp && body.password ? 200 : 202 },
-    );
-  }),
-  http.post("*/api/v1/auth/logout", () =>
-    HttpResponse.json({
-      data: { loggedOut: true },
-      ...meta("msw-logout-request"),
-    }),
+  http.post("*/api/v1/auth/password-reset/request", () =>
+    HttpResponse.json({ data: { accepted: true } }, { status: 202 }),
   ),
+  http.post("*/api/v1/auth/password-reset/confirm", () =>
+    HttpResponse.json({ data: { passwordReset: true } }),
+  ),
+  http.post("*/api/v1/auth/logout", () => {
+    signedIn = false;
+    return HttpResponse.json({ data: { loggedOut: true }, ...meta("msw-logout-request") });
+  }),
 ];

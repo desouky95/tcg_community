@@ -7,6 +7,8 @@ The current token is revoked and the browser session is cleared.
 
 ## Requirements
 
+- The auth mock clears its session on logout. Verify the next current-user request returns HTTP 401.
+
 - The storefront account hub presents this feature in its corresponding linkable account tab, using sidebar navigation on desktop and scrollable tabs on mobile.
 
 - The storefront account security section signs out the current session, clears all server-side session data and cached account data, and returns to sign-in. The shared storefront header determines authentication from the Adonis session validity response, forwarding the session ID cookie and its matching session-data cookie. An expired session is treated as signed out; other failures allow a retry.
