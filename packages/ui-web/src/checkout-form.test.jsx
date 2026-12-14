@@ -16,8 +16,8 @@ const mock = vi.hoisted(() => ({
 vi.mock("next/link", () => ({
   default: ({ children, ...props }) => <a {...props}>{children}</a>,
 }));
-vi.mock("../../../apps/public-web/src/lib/checkout-actions", () => mock);
-vi.mock("../../../apps/public-web/src/lib/api", () => ({
+vi.mock("../../../apps/public-web/src/lib/commerce/checkout-actions", () => mock);
+vi.mock("../../../apps/public-web/src/lib/clients/adonis", () => ({
   api: { getProfile: mock.profile, http: { get: mock.addresses } },
 }));
 import { Checkout } from "../../../apps/public-web/app/(shared-layout)/checkout/checkout";
