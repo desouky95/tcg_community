@@ -99,7 +99,7 @@ Internal server URLs use the same container's loopback network: `PUBLIC_WEB_API_
 2. Use `.do/app.yaml` as a reference for the existing app: domains, port 8080, environment keys, and health check. Do not replace the existing app wholesale. Match its image repository to the workflow. For a new app, customize region and instance size; the 4 GB size is a starting allocation, not a measured capacity guarantee.
 3. Add all runtime values from the root environment to the existing App Platform component before deploying. Retain its Docker Hub connection and registry credentials. Leave Run Command unset so the image command starts the entire bundle.
 4. Set five distinct bare hostnames: `STOREFRONT_DOMAIN`, `COLLECTOR_DOMAIN`, `API_DOMAIN`, `MEDUSA_DOMAIN`, and `CMS_DOMAIN`. Register all five domains on the app. Follow DigitalOcean's DNS records and certificate verification instructions. Every domain routes to the same component; Nginx uses the incoming Host header.
-5. Back up databases and run required migrations separately before accepting traffic. Strapi runs its internal migrations on startup.
+5. Back up databases before deploying schema changes. The `migrate` PRE_DEPLOY job in `.do/app.yaml` runs Medusa (`db:migrate --skip-scripts`) then Adonis (`migration:run --force`) from the bundle image inside DigitalOcean before each deploy goes live; a failure stops the deploy. It needs the app-level database variables and unsets the Redis URLs because the bundle Redis is not running in the job. Keep the job image in step with the service image (same repository and tag or digest). Strapi runs its internal migrations on startup.
 
 App Platform pulls the finished image; it does not rebuild it. The user reports that the existing deployment already pulls the image published by the old workflow; preserve that setup. The reference spec does not add the DOCR-only `deploy_on_push` setting to a Docker Hub source. The existing deployment trigger was not inspected or changed. Do not add a GitHub source to the same component. Use a SHA tag when pinning a release or rolling back. Schema compatibility still determines whether an image rollback is safe.
 
@@ -121,7 +121,7 @@ docker compose --env-file .env -f infra/compose.prod.yaml run --rm --workdir /ap
 docker compose --env-file .env -f infra/compose.prod.yaml run --rm --workdir /srv/api bundle /usr/local/bin/run-app API node ace migration:run --force
 ```
 
-Inside an App Platform console use the corresponding `run-app` command from the same working directory. Do not run migrations concurrently on multiple instances.
+Inside an App Platform console use the corresponding `run-app` command from the same working directory. Do not run migrations concurrently on multiple instances. Prefer the PRE_DEPLOY job or the console over `pnpm migrate:prod` from a workstation: Medusa opens many connections at once, and a lossy local network makes random modules fail with `Timeout acquiring a connection`.
 
 ### Storage and database limitations
 
