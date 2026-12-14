@@ -7,6 +7,8 @@ An eligible import restores the prior catalogue version through an auditable com
 
 ## Requirements
 
+- The staged import API returns HTTP 503 until transactional catalogue import is available.
+
 - Referenced application configuration reads root `.env` names directly: `API_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
@@ -25,7 +27,7 @@ Existing evidence pointer: Planned background import workflow. This pointer is n
 - N/A — no dedicated UI page
 
 ## Backend API Route Used
-- N/A — no HTTP route
+- `POST /api/v1/admin/catalogue-imports/:id/rollback` returns HTTP 503.
 
 ## Related Files
 - apps/api/start/routes/v1/checklists.routes.ts
