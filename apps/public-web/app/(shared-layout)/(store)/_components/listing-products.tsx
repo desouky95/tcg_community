@@ -30,12 +30,15 @@ export async function ListingProducts({
   facets,
   scope = {},
   scopeIndex = [],
+  from,
 }: {
   filters: CollectionFilters;
   facets: Omit<Facets, "attributes">;
   scope?: { category_id?: string[]; collection_id?: string[] };
   /** The page scope as search index filters, for attribute counts. */
   scopeIndex?: IndexFilters[];
+  /** Passed to product links; see ProductListing. */
+  from?: string;
 }) {
   const categories = (facets.categories ?? []).filter(({ handle }) =>
     filters.category.includes(handle),
@@ -82,6 +85,7 @@ export async function ListingProducts({
       result={result}
       filters={applied}
       facets={{ ...facets, attributes: await attributesPromise }}
+      from={from}
     />
   );
 }

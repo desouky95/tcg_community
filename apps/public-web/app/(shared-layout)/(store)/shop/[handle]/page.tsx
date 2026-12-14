@@ -34,15 +34,29 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   };
 }
 
+type Product = Extract<Awaited<ReturnType<typeof getProductDetail>>, { kind: "ready" }>["product"];
+
+/** Crumbs between Shop and the product: the listing it was opened from (?collection= or ?category=), else its deepest category. */
+async function listingTrail(product: Product, fromCategory?: string, fromCollection?: string) {
+  const { categories, collections } = await listFilterOptions().catch(() => ({ categories: [], collections: [] }));
+  const collection = collections.find((option) => option.handle === fromCollection && option.id === product.collection_id);
+  if (collection) return [{ label: collection.name, href: `/collections/${collection.handle}` }];
+  const within = categories.find((option) => option.handle === fromCategory)?.ids ?? [];
+  const owned = categories.filter((option) => product.categories?.some((category) => category.id === option.id));
+  const preferred = owned.filter((option) => within.includes(option.id));
+  const deepest = (preferred.length ? preferred : owned).sort((a, b) => b.depth - a.depth)[0];
+  return deepest ? categoryTrail(categories, deepest.id) : [];
+}
+
 export default async function ProductPage({
   params,
   searchParams,
 }: {
   params: Promise<{ handle: string }>;
-  searchParams: Promise<{ cart?: string }>;
+  searchParams: Promise<{ cart?: string; category?: string; collection?: string }>;
 }) {
   const { handle } = await params;
-  const { cart } = await searchParams;
+  const { cart, category: fromCategory, collection: fromCollection } = await searchParams;
   const result = await getProductDetail(handle);
   if (result.kind === "not-found") notFound();
   if (result.kind === "unavailable")
@@ -64,11 +78,6 @@ export default async function ProductPage({
     );
   const { product, regionId } = result;
   const badges = await getPromotionBadges();
-  // The deepest enabled category gives the most specific trail; without categories it is Home › Shop.
-  const categories = await listFilterOptions().then((options) => options.categories).catch(() => []);
-  const deepest = categories
-    .filter((option) => product.categories?.some((category) => category.id === option.id))
-    .sort((a, b) => b.depth - a.depth)[0];
   const isMissingList = product.metadata?.type === "missing_list" && product.type?.value !== "Coming Soon";
   const description = product.description?.trim();
   const images = [
@@ -89,7 +98,7 @@ export default async function ProductPage({
         items={[
           { label: "Home", href: "/" },
           { label: "Shop", href: "/shop" },
-          ...(deepest ? categoryTrail(categories, deepest.id) : []),
+          ...(await listingTrail(product, fromCategory, fromCollection)),
           { label: product.title },
         ]}
       />

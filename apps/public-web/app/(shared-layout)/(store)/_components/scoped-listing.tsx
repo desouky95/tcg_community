@@ -76,6 +76,7 @@ export async function ScopedListing({
             ? { category_id: current.ids }
             : { collection_id: current.ids }
         }
+        from={new URLSearchParams({ [kind]: handle }).toString()}
         scopeIndex={indexScope(
           kind,
           kind === "category" ? options.categories : options.collections,

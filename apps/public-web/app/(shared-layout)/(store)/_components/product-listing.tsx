@@ -94,10 +94,13 @@ export async function ProductListing({
   result,
   filters,
   facets,
+  from,
 }: {
   result: Results;
   filters: CollectionFilters;
   facets: Facets;
+  /** Listing the shopper came from, e.g. `category=<handle>`, so the product breadcrumb can show it. */
+  from?: string;
 }) {
   const {
     products,
@@ -201,7 +204,7 @@ export async function ProductListing({
               <ShopProductCard
                 key={product.id}
                 Link={Link}
-                href={`/shop/${product.id}`}
+                href={`/shop/${product.id}${from ? `?${from}` : ""}`}
                 title={product.title}
                 productType={product.type?.value}
                 image={product.thumbnail}
