@@ -298,9 +298,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
                         </button>
                       </div>
                     </div>
-                    {item.total != null && cart.currency_code && (
-                      <span className="text-sm font-semibold">
-                        {money(item.total, cart.currency_code)}
+                    {item.unit_price != null && cart.currency_code && (
+                      <span className="text-sm font-semibold tabular-nums">
+                        {/* Store carts don't return items.total; matches the Subtotal row like checkout does. */}
+                        {money(item.unit_price * item.quantity, cart.currency_code)}
                       </span>
                     )}
                   </li>

@@ -13,6 +13,8 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 - The picker can switch to **From any product**: filter by product category, search products (each option shows its categories), and pick that product's variants with the same search, filters and "Select all shown". Selections persist across both sources.
 - The widget lists the selected cards grouped by product (missing list) with its categories, and counts selected cards that no longer exist. Those cards are dropped on the next save.
 - An active promotion with no target rules shows a warning, because it discounts every item.
+- A Buy X Get Y with no buy rules shows a warning, because Medusa never applies it. One with max quantity below its "get" quantity (Medusa defaults max quantity to 1) shows a warning too. A button copies the discounted cards into cards to buy and raises max quantity to the "get" quantity, whichever is needed.
+- Storefront promotion badges skip Buy X Get Y promotions with no buy rules.
 - Order and shipping promotions show that card targeting does not apply.
 - Built-in Medusa promotion rule sections do not show `items.variant_id` rules, and do not delete them when other rules are edited.
 
@@ -33,6 +35,8 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 
 - `GET /admin/promotions/:id` (Medusa core)
 - `POST /admin/promotions/:id/target-rules/batch`, `POST /admin/promotions/:id/buy-rules/batch` (Medusa core)
+- `POST /admin/promotions/:id` (Medusa core, max quantity fix)
+- `GET /store/promotion-badges`, `GET /store/missing-lists/:product_id/cards` (badges)
 - `GET /admin/product-variants` (Medusa core, by ID)
 - `GET /admin/product-categories`, `GET /admin/products`, `GET /admin/products/:id` (Medusa core, any-product picker)
 - `GET /admin/missing-lists`, `GET /admin/missing-lists/:id`
@@ -41,6 +45,7 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 
 - `apps/backend/src/admin/widgets/promotion-missing-list.tsx`
 - `apps/backend/src/admin/lib/client.tsx`
+- `apps/backend/src/lib/promotion-badges.ts`
 - `apps/backend/src/api/admin/missing-lists/route.ts`
 - `apps/backend/src/api/admin/missing-lists/[id]/route.ts`
 - `docs/tasks/005-promotion-missing-list-targeting.md`

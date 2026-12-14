@@ -43,6 +43,7 @@ export async function activePromotionBadges(scope: MedusaContainer) {
       "campaign.starts_at", "campaign.ends_at", "campaign.budget.type", "campaign.budget.limit", "campaign.budget.used",
       "application_method.type", "application_method.value", "application_method.currency_code", "application_method.target_type",
       "application_method.buy_rules_min_quantity", "application_method.apply_to_quantity",
+      "application_method.buy_rules.id",
       "application_method.target_rules.attribute", "application_method.target_rules.values.value",
     ],
     filters: { status: "active", is_automatic: true },
@@ -53,6 +54,8 @@ export async function activePromotionBadges(scope: MedusaContainer) {
   for (const promotion of data as any[]) {
     const { campaign, application_method: method } = promotion;
     if (method?.target_type !== "items" || !isLive(promotion, now)) continue;
+    // Medusa never applies Buy X Get Y without buy rules, so don't advertise it.
+    if (promotion.type === "buyget" && !method.buy_rules?.length) continue;
     const badge: PromotionBadge = {
       label: label(method, promotion.type),
       registeredOnly: values(promotion.rules, "customer.has_account").includes("true"),
