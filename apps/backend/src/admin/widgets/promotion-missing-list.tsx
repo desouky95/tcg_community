@@ -47,6 +47,7 @@ const PromotionMissingListWidget = ({ data }: DetailWidgetProps<HttpTypes.AdminP
       ? <Text size="small" className="px-6 py-4 text-ui-fg-subtle">Card targeting applies only to promotions that discount items. This promotion targets {method?.target_type === 'shipping_methods' ? 'shipping' : 'the order'}.</Text>
       : <>
         {current.status === 'active' && !method.target_rules?.length && <Text size="small" role="alert" className="px-6 py-4 text-ui-fg-error">This active promotion has no target rules, so it discounts every item. Choose cards below or set it to draft first.</Text>}
+        {current.type === 'buyget' && <BuyGetCheck promotionId={data.id} method={method} />}
         <RuleSection promotionId={data.id} ruleType="target-rules" label="Discounted cards" empty="No card limit. Other target rules still apply." rule={variantRule(method.target_rules)} />
         {current.type === 'buyget' && <RuleSection promotionId={data.id} ruleType="buy-rules" label="Cards to buy" empty="No card limit on what the customer must buy." rule={variantRule(method.buy_rules)} />}
       </>}
@@ -86,6 +87,38 @@ function RuleSection({ promotionId, ruleType, label, empty, rule }: { promotionI
     {!ids.length && <Text size="small" leading="compact" className="mt-2 text-ui-fg-subtle">{empty}</Text>}
     <SelectedCards query={cards} total={ids.length} />
     {open && <CardPicker label={label} initial={cards.data?.map((card) => card.id) ?? ids} pending={save.isPending} onClose={() => setOpen(false)} onSave={(selected) => save.mutate(selected)} />}
+  </div>;
+}
+
+type Method = NonNullable<HttpTypes.AdminPromotion['application_method']>;
+
+/** Medusa skips Buy X Get Y with no buy rules and caps free units at max_quantity (default 1). */
+function BuyGetCheck({ promotionId, method }: { promotionId: string; method: Method }) {
+  const queryClient = useQueryClient();
+  const target = variantRule(method.target_rules);
+  const noBuyRules = !method.buy_rules?.length;
+  const getQty = Number(method.apply_to_quantity ?? 0);
+  const lowMax = getQty > 0 && Number(method.max_quantity ?? 1) < getQty;
+  const fix = useMutation({
+    mutationFn: async () => {
+      if (noBuyRules && target) await saveRule(promotionId, 'buy-rules', undefined, ruleIds(target));
+      if (lowMax) await sdk.admin.promotion.update(promotionId, { application_method: { max_quantity: getQty } });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['promotion-missing-list', promotionId] });
+      queryClient.invalidateQueries({ queryKey: ['promotions'] });
+      toast.success('Buy X Get Y setup fixed');
+    },
+    onError: (error) => toast.error('Buy X Get Y setup could not be fixed', { description: error.message }),
+  });
+  if (!noBuyRules && !lowMax) return null;
+
+  return <div className="flex flex-col gap-2 px-6 py-4">
+    {noBuyRules && <Text size="small" role="alert" className="text-ui-fg-error">This Buy X Get Y has no cards to buy, so it never applies at checkout. Shoppers still see its badge.</Text>}
+    {lowMax && <Text size="small" role="alert" className="text-ui-fg-error">Max quantity is {method.max_quantity ?? 1}, so at most that many of the {getQty} free cards are discounted.</Text>}
+    {(lowMax || target) && <Button size="small" variant="secondary" className="self-start" isLoading={fix.isPending} onClick={() => fix.mutate()}>
+      {[noBuyRules && target && 'Use discounted cards as cards to buy', lowMax && `Set max quantity to ${getQty}`].filter(Boolean).join(' and ')}
+    </Button>}
   </div>;
 }
 

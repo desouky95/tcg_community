@@ -19,6 +19,7 @@ A shopper can add an available product variant and manage quantities or remove i
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
 - When the cart cookie points to a cart that already became an order (for example after a reload while the order was being placed), the cart reads as empty and the cookie is cleared; adding an item starts a new cart instead of showing an error.
+- Each cart drawer line shows its price as `unit_price × quantity`, because store carts don't return `items.total`.
 - The cart drawer's Subtotal is the items-only amount (`item_subtotal`); Medusa's `subtotal` also counts shipping once a delivery method is chosen.
 
 ## Acceptance and verification

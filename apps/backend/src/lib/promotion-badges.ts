@@ -69,6 +69,8 @@ export async function activePromotionBadges(scope: MedusaContainer, showCardRole
       const { campaign, application_method: method, metadata } = promotion;
       if (!promotion.is_automatic && !enabled(metadata?.show_on_storefront)) continue;
       if (method?.target_type !== "items" || !isLive(promotion, now)) continue;
+      // Medusa never applies Buy X Get Y without buy rules, so don't advertise it.
+      if (promotion.type === "buyget" && !method.buy_rules?.length) continue;
 
       const badge: PromotionBadge = {
         label: label(method, promotion.type, enabled(metadata?.allow_partial_gifts)),
