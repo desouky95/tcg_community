@@ -49,12 +49,13 @@ export async function POST(req: MedusaRequest<{ review?: string; provider_id?: s
   const { review, provider_id } = req.body ?? {};
   if (typeof customer !== "string" || typeof review !== "string" || typeof provider_id !== "string" || !provider_id)
     return res.status(400).json({ message: "Review checkout again." });
+  const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER);
   // Line items keep the price they were added at; re-price now so a changed price fails the review check.
   try {
     await refreshCartItemsWorkflow(req.scope).run({ input: { cart_id: req.params.id, force_refresh: true } });
   } catch (error) {
     // A completed or locked cart (e.g. a repeated click): completion below returns its order or reports the conflict.
-    req.scope.resolve(ContainerRegistrationKeys.LOGGER).warn(`Re-pricing cart ${req.params.id} before completion failed: ${(error as Error).message}`);
+    logger.warn(`Re-pricing cart ${req.params.id} before completion failed: ${(error as Error).message}`);
   }
   // A new price also drops the payment session, which completion would report as an error; answer "changed" first.
   // Same totals relations as Medusa's completeCartFields, so both snapshots match.
@@ -65,15 +66,26 @@ export async function POST(req: MedusaRequest<{ review?: string; provider_id?: s
       "items.*", "items.tax_lines.*", "items.adjustments.*", "shipping_methods.*", "shipping_methods.tax_lines.*", "shipping_methods.adjustments.*"],
     filters: { id: req.params.id },
   });
-  if (repriced && !repriced.completed_at && checkoutReview(repriced) !== review)
+  if (repriced && !repriced.completed_at && checkoutReview(repriced) !== review) {
+    logger.warn(`Order not placed for cart ${req.params.id}: the cart changed after the shopper reviewed it`);
     return res.status(409).json({ message: "Your cart changed. Review checkout again." });
+  }
   const { result, transaction } = await req.scope.resolve(Modules.WORKFLOW_ENGINE).run(completeCartWorkflowId, {
     input: { id: req.params.id, reviewed: { customer, provider_id, review } },
   }).catch(async (error: unknown) => {
+    // Log the original reason here: Medusa's error handler omits the cart and hides conflict and unknown messages from the response.
+    const { type, name, message } = error as Error & { type?: string };
+    logger.error(`Order not placed for cart ${req.params.id} (customer ${customer}, payment ${provider_id}): [${type ?? name}] ${message}`, error as Error);
     throw await namedStockError(req, error);
   });
-  if (!transaction.hasFinished()) return res.status(409).json({ message: "Cart completion in progress." });
+  if (!transaction.hasFinished()) {
+    logger.warn(`Completion of cart ${req.params.id} is still in progress`);
+    return res.status(409).json({ message: "Cart completion in progress." });
+  }
   const order = await findOrder(req, result.id);
-  if (!order || order.customer_id !== customer) return res.sendStatus(409);
+  if (!order || order.customer_id !== customer) {
+    logger.error(`Cart ${req.params.id} completed as order ${result.id}, but the order ${order ? `belongs to customer ${order.customer_id}, not ${customer}` : "could not be read"}`);
+    return res.sendStatus(409);
+  }
   return res.json({ display_id: order.display_id, provider_id: order.provider_id });
 }
