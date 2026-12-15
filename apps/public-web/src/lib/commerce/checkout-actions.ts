@@ -26,6 +26,43 @@ function paymentUnavailable(error: unknown) {
     : null;
 }
 
+type PlacedOrder = { display_id: number; provider_id: string | null };
+
+const NOT_PLACED = "Your order was not placed. Check your cart and try again, or contact support.";
+
+/** Shopper text for a completion Medusa rejected, so no order exists. */
+function rejectionMessage(status: number, message: string) {
+  if (status === 401) return "Checkout is temporarily unavailable. Your order was not placed.";
+  // Written for shoppers by our own Medusa code.
+  if (/is no longer available in the quantity|is coming soon and cannot|^Remove legacy card-sale/.test(message)) return message;
+  if (/shipping profiles|^No shipping method/.test(message))
+    return "Your order was not placed: the items in your cart can’t be delivered together with this delivery method. Order them separately or contact support.";
+  if (/stock location|inventory/.test(message))
+    return "Your order was not placed: an item in your cart is unavailable. Update your cart and try again.";
+  if (/^Promotion usage exceeds/.test(message))
+    return "Your order was not placed: a promotion in your cart has reached its limit. Remove the promo code and try again.";
+  if (/^Verify your checkout email/.test(message))
+    return "Your order was not placed: we couldn’t verify your contact details. Contact support to place it.";
+  return NOT_PLACED;
+}
+
+/** The order placed from this cart, null when there is none, or undefined when Medusa can’t tell us. */
+async function findPlacedOrder(id: string, headers: Record<string, string>) {
+  try {
+    const { order } = await sdk.client.fetch<{ order: PlacedOrder | null }>(
+      `/store/carts/${encodeURIComponent(id)}/reviewed-completion`, { headers, cache: "no-store" },
+    );
+    return order;
+  } catch {
+    return undefined;
+  }
+}
+
+async function orderPlaced(order: PlacedOrder) {
+  (await cookies()).delete(COOKIE);
+  return { kind: "order" as const, displayId: order.display_id, providerId: order.provider_id };
+}
+
 async function cartId() {
   return (await cookies()).get(COOKIE)?.value;
 }
@@ -297,6 +334,41 @@ export async function selectPayment(providerId: string) {
   }
 }
 
+/** Tells a rejected order from one that exists or may still be completing. No headers: completion was never requested. */
+async function failedCompletion(error: unknown, id: string, headers?: Record<string, string>) {
+  const unavailable = paymentUnavailable(error);
+  if (unavailable) return unavailable;
+  const status = (error as { status?: number }).status ?? 0;
+  const message = error instanceof Error ? error.message : "";
+  console.error("Checkout completion failed", { cartId: id, requested: !!headers, status, message });
+  if (!headers)
+    return {
+      kind: "error" as const,
+      message: "Checkout is temporarily unavailable. Your order was not placed. Please try again.",
+    };
+  if (status === 409) {
+    const refreshed = await checkoutCart();
+    if (refreshed.kind === "ready") return { kind: "changed" as const, cart: refreshed.cart };
+  } else if (status >= 400 && status < 500 && status !== 408) {
+    // This kind sends the shopper back to Delivery, so the payment session is prepared again.
+    if (/^Payment/.test(message))
+      return {
+        kind: "payment-unavailable" as const,
+        message: "Your order was not placed. Confirm delivery and choose your payment method again.",
+      };
+    return { kind: "error" as const, message: rejectionMessage(status, message) };
+  }
+  const order = await findPlacedOrder(id, headers);
+  if (order) return orderPlaced(order);
+  // Medusa answers 500 only after undoing the attempt. A lost or gateway response may still be completing.
+  if (order === null && status === 500) return { kind: "error" as const, message: NOT_PLACED };
+  return {
+    kind: "uncertain" as const,
+    message:
+      "We couldn’t confirm whether your order was placed. Check your orders or contact support before trying again.",
+  };
+}
+
 export async function placeOrder(
   expectedTotal: number,
   expectedCurrency: string,
@@ -309,6 +381,8 @@ export async function placeOrder(
       kind: "error" as const,
       message: "Your cart is unavailable. Return to the shop and try again.",
     };
+  // Set once completion is requested; before that, a failure can’t have placed an order.
+  let completionHeaders: Record<string, string> | undefined;
   try {
     const { customer, ...cart } = await retrieveCartWithCustomer(id);
     if (!cart.shipping_address?.phone?.trim())
@@ -341,29 +415,19 @@ export async function placeOrder(
     const checkoutKey = process.env.PUBLIC_WEB_MEDUSA_CHECKOUT_KEY;
     if (!checkoutKey || !customer?.id)
       return { kind: "error" as const, message: "Checkout is temporarily unavailable." };
-    const result = await sdk.client.fetch<{ display_id: number; provider_id: string | null }>(
+    completionHeaders = {
+      authorization: `Bearer ${checkoutKey}`,
+      "x-next-pull-checkout-customer": customer.id,
+    };
+    const result = await sdk.client.fetch<PlacedOrder>(
       `/store/carts/${encodeURIComponent(id)}/reviewed-completion`, {
         method: "POST",
         body: { review: expectedReview, provider_id: providerId },
-        headers: {
-          authorization: `Bearer ${checkoutKey}`,
-          "x-next-pull-checkout-customer": customer.id,
-        },
+        headers: completionHeaders,
       },
     );
-    (await cookies()).delete(COOKIE);
-    return { kind: "order" as const, displayId: result.display_id, providerId: result.provider_id };
+    return await orderPlaced(result);
   } catch (error) {
-    const unavailable = paymentUnavailable(error);
-    if (unavailable) return unavailable;
-    if ((error as { status?: number }).status === 409) {
-      const refreshed = await checkoutCart();
-      if (refreshed.kind === "ready") return { kind: "changed" as const, cart: refreshed.cart };
-    }
-    return {
-      kind: "uncertain" as const,
-      message:
-        "We couldn’t confirm whether your order was placed. Check your orders or contact support before trying again.",
-    };
+    return failedCompletion(error, id, completionHeaders);
   }
 }

@@ -31,28 +31,20 @@ async function fetchCollectionCards(id: string): Promise<DraftCard[]> {
   return all.map((c) => ({ id: c.id, number: c.number, name: c.name, section: c.section ?? "", type: c.rarity ?? "", key: c.id, price: "", quantity: "0", active: false, include: true }));
 }
 
-function blockersFor(form: { title: string; location: string; cards: DraftCard[]; invalid: number; external: boolean }) {
-  const { title, location, cards, invalid, external } = form;
+function blockersFor(form: { title: string; location: string; shippingProfile: string; cards: DraftCard[]; invalid: number; external: boolean }) {
+  const { title, location, shippingProfile, cards, invalid, external } = form;
   return [
     !title.trim() && "enter a product title",
     !location && "choose a stock location",
+    !shippingProfile && "choose a shipping profile",
     !cards.length && (external ? "choose a collection" : "upload a CSV file"),
     cards.length > 0 && !cards.some((c) => c.include !== false) && "include at least one card",
     invalid > 0 && `fix ${invalid} card${invalid === 1 ? "" : "s"} that need attention`,
   ].filter(Boolean) as string[];
 }
 
-export function CreateForm({ source }: { source: Source }) {
-  const external = source === "external";
-  const navigate = useNavigate();
-  const client = useQueryClient();
-  const [title, setTitle] = useState("");
-  const [location, setLocation] = useState("");
-  const [defaultPrice, setDefaultPrice] = useState("");
-  const [cards, setCards] = useState<DraftCard[]>([]);
+function useCollectionCards(setCards: (cards: DraftCard[]) => void) {
   const [collection, setCollection] = useState<Collection | null>(null);
-  const allow = useUnsavedGuard(cards.length > 0 || !!title.trim());
-
   const loadCards = useMutation({
     mutationFn: fetchCollectionCards,
     onSuccess: setCards,
@@ -61,9 +53,23 @@ export function CreateForm({ source }: { source: Source }) {
       toast.error(e.message);
     },
   });
+  return { collection, setCollection, loadCards };
+}
+
+export function CreateForm({ source }: { source: Source }) {
+  const external = source === "external";
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const [title, setTitle] = useState("");
+  const [location, setLocation] = useState("");
+  const [shippingProfile, setShippingProfile] = useState("");
+  const [defaultPrice, setDefaultPrice] = useState("");
+  const [cards, setCards] = useState<DraftCard[]>([]);
+  const { collection, setCollection, loadCards } = useCollectionCards(setCards);
+  const allow = useUnsavedGuard(cards.length > 0 || !!title.trim());
 
   const errors = cardErrors(cards, defaultPrice, external);
-  const blockers = blockersFor({ title, location, cards, invalid: errors.filter(Boolean).length, external });
+  const blockers = blockersFor({ title, location, shippingProfile, cards, invalid: errors.filter(Boolean).length, external });
 
   const create = useMutation({
     mutationFn: () =>
@@ -72,6 +78,7 @@ export function CreateForm({ source }: { source: Source }) {
         body: {
           title: title.trim(),
           location_id: location,
+          shipping_profile_id: shippingProfile,
           ...(collection ? { collection_id: collection.id } : {}),
           cards: cards.filter((c) => c.include !== false).map((c) => ({
             ...(c.id ? { id: c.id } : {}),
@@ -116,6 +123,8 @@ export function CreateForm({ source }: { source: Source }) {
         onTitle={setTitle}
         location={location}
         onLocation={setLocation}
+        shippingProfile={shippingProfile}
+        onShippingProfile={setShippingProfile}
         defaultPrice={defaultPrice}
         onDefaultPrice={setDefaultPrice}
       />
@@ -287,10 +296,12 @@ function DetailsSection(props: {
   onTitle: (value: string) => void;
   location: string;
   onLocation: (value: string) => void;
+  shippingProfile: string;
+  onShippingProfile: (value: string) => void;
   defaultPrice: string;
   onDefaultPrice: (value: string) => void;
 }) {
-  const { external, title, onTitle, location, onLocation, defaultPrice, onDefaultPrice } = props;
+  const { external, title, onTitle, location, onLocation, shippingProfile, onShippingProfile, defaultPrice, onDefaultPrice } = props;
   return (
     <section aria-labelledby="details-heading" className="grid gap-3 px-6 py-4">
       <Heading level="h2" id="details-heading">
@@ -304,6 +315,7 @@ function DetailsSection(props: {
           <Input id="title" size="small" value={title} onChange={(e) => onTitle(e.target.value)} />
         </div>
         <LocationField value={location} onChange={onLocation} />
+        <ShippingProfileField value={shippingProfile} onChange={onShippingProfile} />
         {external && (
           <div className="grid gap-1.5">
             <Label htmlFor="default-price" size="small" weight="plus">
@@ -358,6 +370,41 @@ function LocationField({ value, onChange }: { value: string; onChange: (value: s
           </Select.Content>
         </Select>
       )}
+    </div>
+  );
+}
+
+function ShippingProfileField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const profiles = useQuery({
+    queryKey: ["missing-list-shipping-profiles"],
+    queryFn: () => sdk.admin.shippingProfile.list({ limit: 100 }),
+  });
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor="shipping-profile" size="small" weight="plus">
+        Shipping profile
+      </Label>
+      {profiles.error ? (
+        <Text size="small" role="alert" className="text-ui-fg-error">
+          {profiles.error.message}
+        </Text>
+      ) : (
+        <Select size="small" value={value} onValueChange={onChange} disabled={profiles.isLoading}>
+          <Select.Trigger id="shipping-profile" aria-describedby="shipping-profile-hint">
+            <Select.Value placeholder={profiles.isLoading ? "Loading profiles…" : "Choose a shipping profile"} />
+          </Select.Trigger>
+          <Select.Content>
+            {profiles.data?.shipping_profiles.map((profile) => (
+              <Select.Item key={profile.id} value={profile.id}>
+                {profile.name}
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select>
+      )}
+      <Text id="shipping-profile-hint" size="xsmall" className="text-ui-fg-muted">
+        Use the profile of your delivery options, or orders with these cards will fail.
+      </Text>
     </div>
   );
 }

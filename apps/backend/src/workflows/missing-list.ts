@@ -12,6 +12,8 @@ const prepare = createStep("prepare", async (input: CreateMissingList, { contain
   const query = container.resolve<SearchTypes.SearchIngestionContext['container']['query']>(ContainerRegistrationKeys.QUERY)
   const { data: locations } = await query.graph({ entity: "stock_location", fields: ["id"], filters: { id: input.location_id } })
   if (!locations.length) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Stock location not found")
+  const { data: profiles } = await query.graph({ entity: "shipping_profile", fields: ["id"], filters: { id: input.shipping_profile_id } })
+  if (!profiles.length) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Shipping profile not found")
   let cards: (CreateMissingList['cards'][number] & { section?: string | null; type?: string | null })[] = input.cards.map(c => input.collection_id ? c : { ...c, id: undefined })
   let collectionName: string | undefined
   if (input.collection_id) {
@@ -38,7 +40,7 @@ const inventoryInput = createStep("inventory-input", async (input: { productId: 
 export const createMissingListWorkflow = createWorkflow("create-missing-list", function (input: CreateMissingList) {
   const prepared = prepare(input)
   const productInput = transform({ prepared }, ({ prepared }) => ({ products: [{
-    title: prepared.title, status: ProductStatus.DRAFT,
+    title: prepared.title, status: ProductStatus.DRAFT, shipping_profile_id: prepared.shipping_profile_id,
     metadata: { type: "missing_list", location_id: prepared.location_id, catalog_collection_id: prepared.collection_id ?? null, catalog_collection_name: prepared.collectionName ?? null },
     options: [{ title: "Card", values: prepared.cards.map((c, i) => c.id ?? String(i + 1)) }],
     variants: prepared.cards.map((c, i) => ({ title: `${c.number} — ${c.name}`, variant_rank: i, options: { Card: c.id ?? String(i + 1) }, prices: [{ currency_code: "egp", amount: c.price }], manage_inventory: true, allow_backorder: false, metadata: { card_number: c.number, card_name: c.name, catalog_card_id: c.id ?? null, card_section: c.section ?? null, card_type: c.type ?? null, active: c.active, quantity: c.quantity, price: c.price } })),

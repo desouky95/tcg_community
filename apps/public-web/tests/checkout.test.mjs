@@ -10,6 +10,8 @@ const state = vi.hoisted(() => ({
   providers: [],
   completionError: undefined,
   completed: undefined,
+  placedOrder: null,
+  lookupError: undefined,
   completeCalls: 0,
   retrieveError: undefined,
   userId: null,
@@ -31,8 +33,12 @@ vi.mock("next/headers", () => ({
 vi.mock("../src/lib/clients/medusa", () => ({
   sdk: {
     client: {
-      fetch: async (path) => {
+      fetch: async (path, init) => {
         if (path.endsWith("/payment-providers")) return { payment_providers: state.providers, instapay: null };
+        if (init?.method !== "POST") {
+          if (state.lookupError) throw state.lookupError;
+          return { order: state.placedOrder };
+        }
         state.completeCalls++;
         if (state.failRefresh) state.retrieveError = new Error("unavailable");
         if (state.completionError) throw state.completionError;
@@ -93,6 +99,8 @@ beforeEach(() => {
   state.providers = [];
   state.completed = { display_id: 42, provider_id: "pp_system_default" };
   state.completionError = undefined;
+  state.placedOrder = null;
+  state.lookupError = undefined;
   state.completeCalls = 0;
   state.retrieveError = undefined;
   state.userId = null;
@@ -175,46 +183,81 @@ describe("checkout actions", () => {
 });
 
 // Reproduces the review-step "couldn't confirm" message when no order exists (guest, cash on delivery).
-describe("place order shows uncertain although no order was placed", () => {
+describe("place order after a failed completion", () => {
   const place = () => placeOrder(100, "egp", checkoutReview(state.cart), "pp_system_default");
   const medusaError = (status, message) => Object.assign(new Error(message), { status });
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
 
   it.each([
-    [400, "Verify your checkout email before placing an order."],
-    [400, "Remove legacy card-sale items and select cards from a Missing List."],
-    [400, "Card is coming soon and cannot be purchased yet. Remove it from your cart to continue."],
-    [400, "Some variant does not have the required inventory"],
-    [401, "Unauthorized"],
-    [422, "Payment authorization failed"],
-    [500, "An unknown error occurred."],
-  ])("Medusa rejects completion with %i: %s", async (status, message) => {
+    [400, "Verify your checkout email before placing an order.", /contact details/],
+    [400, "Remove legacy card-sale items and select cards from a Missing List.", /legacy card-sale/],
+    [400, "Card is coming soon and cannot be purchased yet. Remove it from your cart to continue.", /coming soon/],
+    [400, "Messi is no longer available in the quantity you chose. Update your cart and try again.", /Messi/],
+    [400, "The cart items require shipping profiles that are not satisfied by the current shipping methods", /delivered together/],
+    [400, "Sales channel sc_1 is not associated with any stock location for variant v_1.", /unavailable/],
+    [400, "Promotion usage exceeds the limit.", /promo code/],
+    [401, "Unauthorized", /temporarily unavailable/],
+    [500, "An unknown error occurred.", /not placed/],
+  ])("reports a rejection with %i: %s", async (status, message, expected) => {
     state.completionError = medusaError(status, message);
-    expect(await place()).toMatchObject({ kind: "uncertain" });
+    expect(await place()).toMatchObject({ kind: "error", message: expect.stringMatching(expected) });
     expect(state.completeCalls).toBe(1);
     expect(state.deleted).toEqual([]);
   });
 
-  it("Medusa is unreachable", async () => {
-    state.completionError = new TypeError("fetch failed");
+  it.each([
+    [400, "Payment sessions are required to complete cart"],
+    [422, "Payment authorization failed"],
+  ])("sends the shopper back to prepare payment after %i: %s", async (status, message) => {
+    state.completionError = medusaError(status, message);
+    expect(await place()).toMatchObject({ kind: "payment-unavailable" });
+  });
+
+  it.each([
+    ["a 500", medusaError(500, "An unknown error occurred.")],
+    ["a lost response", new TypeError("fetch failed")],
+  ])("confirms an order that was placed despite %s", async (_name, error) => {
+    state.completionError = error;
+    state.placedOrder = { display_id: 42, provider_id: "pp_system_default" };
+    expect(await place()).toEqual({ kind: "order", displayId: 42, providerId: "pp_system_default" });
+    expect(state.completeCalls).toBe(1);
+    expect(state.deleted).toEqual(["next_pull_cart"]);
+  });
+
+  it.each([
+    ["a lost response", new TypeError("fetch failed")],
+    ["a gateway timeout", medusaError(504, "Gateway Timeout")],
+  ])("stays uncertain after %s while no order is visible", async (_name, error) => {
+    state.completionError = error;
+    expect(await place()).toMatchObject({ kind: "uncertain" });
+    expect(state.deleted).toEqual([]);
+  });
+
+  it("stays uncertain when the order lookup fails", async () => {
+    state.completionError = medusaError(500, "An unknown error occurred.");
+    state.lookupError = new Error("unavailable");
     expect(await place()).toMatchObject({ kind: "uncertain" });
   });
 
-  it("409 whose refreshed cart cannot be read", async () => {
+  it("stays uncertain after a 409 whose refreshed cart cannot be read", async () => {
     state.completionError = medusaError(409, "Cart completion in progress.");
     state.failRefresh = true;
     expect(await place()).toMatchObject({ kind: "uncertain" });
   });
 
-  it("cart cannot be read before completion", async () => {
+  it("reports an error when the cart cannot be read before completion", async () => {
     state.retrieveError = new Error("fetch failed");
-    expect(await place()).toMatchObject({ kind: "uncertain" });
+    expect(await place()).toMatchObject({ kind: "error" });
     expect(state.completeCalls).toBe(0);
   });
 
-  it("signed-in session lookup fails before completion", async () => {
+  it("reports an error when the session lookup fails before completion", async () => {
     state.cart.customer = { id: "cus_1", has_account: true, metadata: { next_pull_user_id: "7" } };
     state.userError = new Error("Invalid storefront session response");
-    expect(await place()).toMatchObject({ kind: "uncertain" });
+    expect(await place()).toMatchObject({ kind: "error" });
     expect(state.completeCalls).toBe(0);
   });
 });

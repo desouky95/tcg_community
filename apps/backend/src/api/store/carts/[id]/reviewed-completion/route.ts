@@ -1,8 +1,47 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
-import { Modules, ContainerRegistrationKeys } from "@medusajs/framework/utils";
+import { Modules, ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
 import { completeCartWorkflowId, refreshCartItemsWorkflow } from "@medusajs/medusa/core-flows";
 import { checkoutReview } from "@tcg/api-contracts/checkout-review";
 import { isStorefrontServer } from "../../../../checkout-authorization";
+
+async function findOrder(req: MedusaRequest, id: string) {
+  const { data: [order] } = await req.scope.resolve(ContainerRegistrationKeys.QUERY).graph({
+    entity: "order", fields: ["display_id", "customer_id", "payment_collections.payments.provider_id"], filters: { id },
+  });
+  return order && {
+    customer_id: order.customer_id,
+    display_id: order.display_id,
+    provider_id: order.payment_collections?.[0]?.payments?.[0]?.provider_id ?? null,
+  };
+}
+
+/** Medusa names only the inventory item; tell the shopper which cart line to change. */
+async function namedStockError(req: MedusaRequest, error: unknown) {
+  const inventoryItemId = /^(?:Not enough stock available for item|Item) (iitem_\w+)/.exec((error as Error)?.message ?? "")?.[1];
+  if (!inventoryItemId) return error;
+  const { data: [cart] } = await req.scope.resolve(ContainerRegistrationKeys.QUERY).graph({
+    entity: "cart",
+    fields: ["items.product_title", "items.variant_title", "items.variant.inventory_items.inventory_item_id"],
+    filters: { id: req.params.id },
+  });
+  const item = cart?.items?.find((line) =>
+    line?.variant?.inventory_items?.some((entry) => entry?.inventory_item_id === inventoryItemId));
+  const name = [item?.product_title, item?.variant_title].filter(Boolean).join(" – ") || "An item in your cart";
+  return new MedusaError(MedusaError.Types.NOT_ALLOWED, `${name} is no longer available in the quantity you chose. Update your cart and try again.`);
+}
+
+/** Read-only: lets the storefront check whether a completion with a lost or failed response placed the order. */
+export async function GET(req: MedusaRequest, res: MedusaResponse) {
+  if (!isStorefrontServer(req)) return res.sendStatus(401);
+  const { data: [link] } = await req.scope.resolve(ContainerRegistrationKeys.QUERY).graph({
+    entity: "order_cart", fields: ["order_id"], filters: { cart_id: req.params.id },
+  });
+  const order = link && await findOrder(req, link.order_id);
+  if (!order) return res.json({ order: null });
+  const { customer_id, ...summary } = order;
+  if (customer_id !== req.headers["x-next-pull-checkout-customer"]) return res.sendStatus(409);
+  return res.json({ order: summary });
+}
 
 export async function POST(req: MedusaRequest<{ review?: string; provider_id?: string }>, res: MedusaResponse) {
   if (!isStorefrontServer(req)) return res.sendStatus(401);
@@ -30,14 +69,11 @@ export async function POST(req: MedusaRequest<{ review?: string; provider_id?: s
     return res.status(409).json({ message: "Your cart changed. Review checkout again." });
   const { result, transaction } = await req.scope.resolve(Modules.WORKFLOW_ENGINE).run(completeCartWorkflowId, {
     input: { id: req.params.id, reviewed: { customer, provider_id, review } },
+  }).catch(async (error: unknown) => {
+    throw await namedStockError(req, error);
   });
   if (!transaction.hasFinished()) return res.status(409).json({ message: "Cart completion in progress." });
-  const { data: [order] } = await query.graph({
-    entity: "order", fields: ["display_id", "customer_id", "payment_collections.payments.provider_id"], filters: { id: result.id },
-  });
+  const order = await findOrder(req, result.id);
   if (!order || order.customer_id !== customer) return res.sendStatus(409);
-  return res.json({
-    display_id: order.display_id,
-    provider_id: order.payment_collections?.[0]?.payments?.[0]?.provider_id ?? null,
-  });
+  return res.json({ display_id: order.display_id, provider_id: order.provider_id });
 }

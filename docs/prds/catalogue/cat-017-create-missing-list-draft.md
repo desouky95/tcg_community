@@ -9,6 +9,7 @@ Administrators create draft products from an external card collection or CSV, th
 - Price-only edits omit stock. Stock and availability edits compare the previously displayed quantity while holding the inventory item lock. Verify a price save after fulfillment preserves the latest quantity.
 
 - The create form accepts up to 5,000 validated cards and creates a draft product. External collection selection uses the authenticated card-catalog collection endpoints under `/admin/card-catalog/collections`; the retired Card Collections product-creation page and endpoint are not used.
+- The create form and `POST /admin/missing-lists` require a shipping profile (`shipping_profile_id`), which is linked to the product. Medusa rejects orders containing products whose profile does not match the chosen delivery option. Lists created before this need their profile set on the Medusa product page.
 - The create endpoint accepts request bodies up to 2 MB; larger bodies remain rejected.
 - The product manager exports a CSV containing each variant ID, card identity, section, type, price, quantity, and availability.
 - CSV headers are matched case-insensitively and in any order. The create CSV requires `number,name,price,quantity`; the update CSV requires `variant_id,card_number,card_name,price,quantity,active`. Both accept optional `section` and `type` columns, which may be empty and are never imported.
@@ -34,6 +35,7 @@ Administrators create draft products from an external card collection or CSV, th
 ## Acceptance and verification
 
 - A large valid collection request within the configured limit reaches validation and creates a draft.
+- Creating a list without a shipping profile is blocked in the form and rejected by the API; a created list shows the chosen profile on its Medusa product page and can be ordered with a delivery option of that profile.
 - Requests over 2 MB are rejected by the JSON body parser.
 - Existing authentication and card validation remain in place.
 - Exported CSV can be re-imported without edits; duplicate, unknown, missing, or malformed variant rows are rejected.

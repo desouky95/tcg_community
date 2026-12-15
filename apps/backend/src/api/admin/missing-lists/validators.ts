@@ -11,6 +11,7 @@ const card = z.object({
 export const CreateMissingListSchema = z.object({
   title: z.string().trim().min(1).max(255),
   location_id: z.string().min(1),
+  shipping_profile_id: z.string().min(1),
   collection_id: z.string().regex(/^[1-9]\d*$/).optional(),
   cards: z.array(card).min(1).max(5000),
 })
