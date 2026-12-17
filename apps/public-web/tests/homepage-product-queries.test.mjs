@@ -14,12 +14,12 @@ test('latest filters collection, orders newest first, clamps limit, and resolves
   const { sdk, calls } = fixture();
   const result = await createHomepageProductQueries(sdk, 'EG').latest('pcol_1', 100);
   assert.equal(result.kind, 'ready');
-  assert.deepEqual(calls[1][1], { collection_id: ['pcol_1'], order: '-created_at', limit: 48, region_id: 'reg_1', fields: '*variants.calculated_price' });
+  assert.deepEqual(calls[1][1], { collection_id: ['pcol_1'], order: '-created_at', limit: 48, region_id: 'reg_1', fields: '*variants.calculated_price,+variants.metadata,+variants.inventory_quantity,+metadata,*type' });
 });
 test('region failures omit price context, product failures produce unavailable', async () => {
   const a = fixture({ failRegions: true });
   assert.equal((await createHomepageProductQueries(a.sdk, 'eg').latest('x', 0)).kind, 'ready');
-  assert.deepEqual(a.calls[1][1], { collection_id: ['x'], order: '-created_at', limit: 8 });
+  assert.deepEqual(a.calls[1][1], { collection_id: ['x'], order: '-created_at', limit: 8, fields: '+variants.metadata,+variants.inventory_quantity,+metadata,*type' });
   const b = fixture({ failProducts: true });
   assert.equal((await createHomepageProductQueries(b.sdk, 'reg_1').latest('x', 1)).kind, 'unavailable');
 });
