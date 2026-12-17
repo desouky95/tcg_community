@@ -9,8 +9,11 @@ test('empty or out-of-order actions cannot start a swap', () => {
   for (const type of ['continue', 'swap', 'finish', 'back']) {
     assert.equal(swapReducer(initialSwapState, { type }), initialSwapState);
   }
-  assert.equal(swapReducer(initialSwapState, toggle('requested', 'shadow')), initialSwapState);
+  assert.equal(swapReducer(initialSwapState, toggle('requested', 'unknown')), initialSwapState);
   assert.equal(swapReducer(initialSwapState, toggle('offered', 'unknown')), initialSwapState);
+});
+test('collector cards can be picked during the offer step', () => {
+  assert.deepEqual(swapReducer(initialSwapState, toggle('requested', 'shadow')).requested, ['shadow']);
 });
 test('multiple cards can be selected and deselected without duplicates', () => {
   const first = chooseOffer();
@@ -43,6 +46,7 @@ test('animation locks selections, finishes once, and reset discards all picks', 
   state = swapReducer(state, { type: 'swap' });
   assert.equal(swapReducer(state, toggle('requested', 'shadow')), state);
   assert.equal(swapReducer(state, { type: 'back' }), state);
+  assert.equal(swapReducer(state, toggle('requested', 'yamal')), state);
   const complete = swapReducer(state, { type: 'finish' });
   assert.equal(complete.phase, 'complete');
   assert.equal(swapReducer(complete, { type: 'finish' }), complete);

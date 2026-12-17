@@ -62,12 +62,17 @@ export const initialSwapState: SwapState = {
   requested: [],
 };
 
+// The collector's deck stays pickable during the offer step; nothing changes once the swap starts.
+function canToggle(phase: SwapState["phase"], side: "offered" | "requested", id: string) {
+  const isOffer = side === "offered";
+  const open = isOffer ? phase === "offer" : phase === "offer" || phase === "receive";
+  return open && (isOffer ? yourDeck : collectorDeck).some((card) => card.id === id);
+}
+
 export function swapReducer(state: SwapState, action: SwapAction): SwapState {
   switch (action.type) {
     case "toggle": {
-      const isOffer = action.side === "offered";
-      // if (state.phase !== (isOffer ? "offer" : "receive")) return state;
-      // if (!(isOffer ? yourDeck : collectorDeck).some((card) => card.id === action.id)) return state;
+      if (!canToggle(state.phase, action.side, action.id)) return state;
       const selected = state[action.side];
       return {
         ...state,
