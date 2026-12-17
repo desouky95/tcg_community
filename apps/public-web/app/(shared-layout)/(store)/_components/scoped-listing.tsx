@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Breadcrumbs } from "@tcg/ui-web";
 import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import Link from "next/link";
@@ -7,6 +8,27 @@ import { getListingBanner } from "../../../../src/lib/catalog/listing-banner.ser
 import { categoryTrail, listFilterOptions } from "../../../../src/lib/catalog/shop-data.server";
 import { ListingHeader } from "./listing-header";
 import { indexScope, ListingProducts } from "./listing-products";
+
+// Open Graph tags give shared links a title, summary and image on Facebook, X and WhatsApp.
+export async function listingMetadata(kind: "category" | "collection", handle: string): Promise<Metadata> {
+  const options = await listFilterOptions().catch(() => undefined);
+  const listing = (kind === "category" ? options?.categories : options?.collections)?.find((item) => item.handle === handle);
+  if (!listing) return {};
+  const title = listing.name;
+  const { description } = listing;
+  const origin = process.env.NEXT_PUBLIC_STOREFRONT_URL;
+  const url = origin ? new URL(`/${kind === "category" ? "categories" : "collections"}/${handle}`, origin).toString() : undefined;
+  // Medusa collection image first, then the CMS listing banner.
+  const image = listing.image ?? (await getListingBanner(kind, listing.id));
+  const images = image ? [{ url: origin ? new URL(image, origin).toString() : image, alt: title }] : [];
+  return {
+    title: `${title} | Next Pull`,
+    description,
+    alternates: url ? { canonical: url } : undefined,
+    openGraph: { type: "website", siteName: "Next Pull", title, description, url, images },
+    twitter: { card: images.length ? "summary_large_image" : "summary", title, description, images: images.map((item) => item.url) },
+  };
+}
 
 /** Category and collection pages: the shop listing locked to one of them. */
 export async function ScopedListing({

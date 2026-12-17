@@ -7,6 +7,7 @@ import { PurchasePanel } from "./_components/purchase-panel";
 import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
 import { getProductDetail as fetchProductDetail } from "#lib/catalog/product-detail.server";
+import { productJsonLd } from "#lib/catalog/product-json-ld";
 import { categoryTrail, listFilterOptions } from "#lib/catalog/shop-data.server";
 import type { Metadata } from "next";
 import { cache } from "react";
@@ -88,8 +89,17 @@ export default async function ProductPage({
       ].filter((image): image is string => !!image),
     ),
   ];
+  const origin = process.env.NEXT_PUBLIC_STOREFRONT_URL;
+  const jsonLd = origin && productJsonLd(product, images, origin);
   return (
     <section className="mx-auto max-w-360 px-gutter pb-24 pt-10 text-primary-500 sm:pt-14">
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          // Escape "<" so product text cannot close the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+      )}
       <CommerceCustomerLink />
       <Breadcrumbs
         className="mb-5"

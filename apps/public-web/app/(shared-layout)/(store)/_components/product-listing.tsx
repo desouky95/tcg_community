@@ -204,7 +204,7 @@ export async function ProductListing({
               <ShopProductCard
                 key={product.id}
                 Link={Link}
-                href={`/shop/${product.id}${from ? `?${from}` : ""}`}
+                href={`/shop/${product.handle}${from ? `?${from}` : ""}`}
                 title={product.title}
                 productType={product.type?.value}
                 image={product.thumbnail}
