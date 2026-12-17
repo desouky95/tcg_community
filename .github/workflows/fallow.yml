@@ -33,4 +33,4 @@ jobs:
       # Package scripts call bare `pnpm`, so it must be on PATH.
       - run: corepack enable
       - run: corepack pnpm install --frozen-lockfile
-      - run: corepack pnpm --filter @tcg/medusa --filter @tcg/public-web run test
+      - run: corepack pnpm --no-bail --filter @tcg/medusa --filter @tcg/public-web run test
