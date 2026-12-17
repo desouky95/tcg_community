@@ -11,6 +11,7 @@ import styles from "./collector-disk.module.css";
 export const metadata = {
   title: "Collector Disk | Next Pull",
   description: "Discover the collector tools coming soon to Next Pull.",
+  alternates: { canonical: "/collector-disk" },
 };
 
 const chapters = [

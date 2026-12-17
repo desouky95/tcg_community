@@ -10,6 +10,8 @@ A guest creates an unverified account and a signup verification challenge, then 
 
 ## Requirements
 
+- Storefront sign-in, signup and recovery pages are `noindex, follow` through the `(auth)` layout.
+
 - Signed-in shoppers with an unverified email are redirected to email verification when opening the store. They can request a new link and use Continue to store to retry the original page after verifying.
 
 - Password signup sends a branded verification link to the submitted email in the selected storefront language. The link expires after 30 minutes and requires confirmation on the storefront. Resending replaces any earlier link. Guest checkout uses no email code. A guest who ticks Create an account in checkout Contact gets an unverified account created after the order is placed with a temporary username and sign the shopper in (SHOP-005); it sends this same verification link. Its mobile comes from the delivery phone and is left empty when that phone is invalid or already used; `users.mobile` is nullable for this case, while password signup still requires a unique mobile.
@@ -82,6 +84,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 - `POST /api/v1/auth/email-verification/resend` accepts replacement requests without exposing account existence.
 
 ## Related Files
+- apps/public-web/app/(auth)/layout.tsx
 - packages/ui-web/src/components/patterns/auth-input/index.tsx
 
 - `apps/public-web/proxy.ts` applies the storefront verification redirect.

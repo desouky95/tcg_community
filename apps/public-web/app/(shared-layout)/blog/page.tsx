@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getPublishedBlogPosts } from "#lib/cms/editorial.server";
 import { FeaturedPost, PostRow } from "./_components/blog-post-entries";
+
+export const metadata: Metadata = {
+  title: "Blog | Next Pull",
+  description: "Collector guides, new releases and buying advice for trading cards and stickers in Egypt.",
+  alternates: { canonical: "/blog" },
+};
 
 export default async function BlogIndex() {
   // cookies() first makes the page dynamic, so Strapi is read at request time with the runtime token, not at build.

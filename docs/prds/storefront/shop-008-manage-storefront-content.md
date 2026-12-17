@@ -41,6 +41,9 @@ An authorized editor publishes storefront content.
 - Blog posts end with a localized "Share this post" row: Facebook, X and WhatsApp share links (new tab), a copy-link button that announces success or failure, and the device share sheet where the browser supports it. Controls are 44px and labelled in English or Arabic. The shared link is the post's canonical URL, using `NEXT_PUBLIC_STOREFRONT_URL` when set and the browser's origin otherwise.
 - Blog posts publish Open Graph and X card metadata: title, excerpt as description, cover image, publication time, locale and, when `NEXT_PUBLIC_STOREFRONT_URL` is set, the canonical URL. Metadata follows the URL language. Each article URL has a self-canonical and reciprocal English and Arabic hreflang, and both URLs appear in the sitemap when the storefront origin is configured. The article language link and share controls use localized URLs. Both URLs share one Strapi comment thread.
 - The sitemap also lists the home page, `/shop`, `/blog`, every published product, and the enabled categories and collections that contain a product. If Medusa is unavailable, only the catalogue entries are left out.
+- The sitemap also lists `/collector-disk`. `/robots.txt` allows crawling, points to the sitemap and blocks `/api/` and product URLs with a query string (listing context for breadcrumbs only).
+- The `/blog` index has its own title, description and canonical. Blog posts include schema.org `BlogPosting` JSON-LD: headline, excerpt, cover, publication date, language, canonical URL, and Next Pull as author and publisher.
+- The root layout sets `metadataBase` from `NEXT_PUBLIC_STOREFRONT_URL`, so relative canonical and Open Graph URLs resolve to the storefront origin.
 - Signed-in storefront users (existing Adonis session) can comment on blog posts. Comments use `strapi-plugin-comments`, require moderator approval in the Strapi Comments panel, and pass the plugin's English profanity filter. Only approved, unblocked comments display, oldest first, capped at 100 per post. Visitors who are not signed in see sign-in and sign-up links returning to the comments. Blocked accounts cannot post. A user can post once every 30 seconds per storefront instance. Comments are 2–1,000 characters. Strapi stores only the Adonis user id and public username, never the email. The plugin requires `author.email`, so the storefront sends a non-routable placeholder `user-{id}@comments.invalid`.
 - The shared storefront layout wraps the blog index, blog posts, and editorial pages. The `/blog` index lists all published posts from newest to oldest in the visitor's language. The newest post is featured with its cover, title, excerpt and date. Older posts appear as rows with an optional cover thumbnail, title, two-line excerpt and date. Excerpts fall back to the other language. If Strapi returns 404 for `/api/blogs` (CMS deployed without the Blog type), the index shows the empty state instead of failing the build. The index reads cookies before Strapi, so it renders at request time with the runtime Strapi token; the Docker build has no token and Strapi returns 403 there.
 - The storefront renders only published page and blog content. Navigation references to missing or unpublished entries are omitted.
@@ -63,6 +66,7 @@ An authorized editor publishes storefront content.
 
 ## Acceptance and verification
 
+- Verify `/robots.txt` returns plain text with the sitemap URL, and a blog post passes Google's Rich Results Test as an Article.
 - Verify `/sitemap.xml` lists every published product, and only categories and collections that contain one.
 - Loading states for the root layout, shared layout and homepage product section use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Set the phone and email in the Store settings Customer support widget, try invalid values, and verify the footer Support column in English and Arabic, then clear each and confirm its row, and finally the column, disappears. Add social links, confirm a non-https value is rejected, and verify the icons at the end of the footer in English and Arabic on desktop and mobile, including keyboard focus and new-tab opening.
@@ -133,6 +137,7 @@ An authorized editor publishes storefront content.
 - Medusa Store API: `GET /store/products`, `GET /store/product-categories` and `GET /store/collections` — catalogue entries in the sitemap.
 
 ## Related Files
+- apps/public-web/app/robots.ts
 - packages/ui-web/src/components/primitives/brand-logo/index.tsx
 
 - packages/ui-web/src/components/patterns/public-footer/index.tsx

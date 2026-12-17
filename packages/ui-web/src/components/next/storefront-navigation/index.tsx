@@ -235,7 +235,7 @@ export function DesktopStorefrontNavigation({
             }}
             onKeyDown={(event) => {
               if (event.key !== "Tab") return;
-              const links = panel.current?.querySelectorAll<HTMLAnchorElement>("a[href]");
+              const links = content.current?.querySelectorAll<HTMLAnchorElement>("a[href]");
               const backIntoPanel = event.shiftKey && event.currentTarget.previousElementSibling === trigger.current;
               const link = backIntoPanel ? links?.[links.length - 1] : open && !event.shiftKey ? links?.[0] : undefined;
               if (!link) return;
@@ -263,7 +263,7 @@ export function DesktopStorefrontNavigation({
         aria-labelledby={section ? `${id}-${section.id}` : undefined}
         onKeyDown={(event) => {
           if (event.key !== "Tab") return;
-          const links = event.currentTarget.querySelectorAll<HTMLAnchorElement>("a[href]");
+          const links = content.current?.querySelectorAll<HTMLAnchorElement>("a[href]") ?? [];
           if (event.shiftKey && event.target === links[0]) {
             event.preventDefault();
             trigger.current?.focus();
@@ -279,10 +279,12 @@ export function DesktopStorefrontNavigation({
           section ? "shadow-pop" : "pointer-events-none",
         )}
       >
-        {section && (
+        {/* Closed panels stay in the HTML, hidden, so their category links can be crawled. */}
+        {sections.filter(({ href }) => !href).map((section) => (
           <div
             key={section.id}
-            ref={content}
+            ref={section.id === active ? content : undefined}
+            hidden={section.id !== active}
             className="max-h-[min(70dvh,40rem)] overflow-y-auto border-b border-wax-line px-8 py-6 opacity-100 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:opacity-0"
           >
             <div className="mx-auto max-w-360">
@@ -302,7 +304,7 @@ export function DesktopStorefrontNavigation({
               {section.promo && <Promotion promo={section.promo} explore={labels.explore} onNavigate={close} />}
             </div>
           </div>
-        )}
+        ))}
       </div>
       <div className="ms-auto flex items-center gap-3 pe-2.5">{children}</div>
     </nav>

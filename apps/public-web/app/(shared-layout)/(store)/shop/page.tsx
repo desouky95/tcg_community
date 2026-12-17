@@ -10,6 +10,7 @@ import { CommerceCustomerLink } from "./commerce-customer-link";
 export const metadata = {
   title: "Shop | Next Pull",
   description: "Explore collections, categories and products at Next Pull.",
+  alternates: { canonical: "/shop" },
 };
 
 export const instant = false;

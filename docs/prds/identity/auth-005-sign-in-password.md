@@ -10,6 +10,8 @@ Valid credentials create an authenticated session.
 
 ## Requirements
 
+- Storefront sign-in, signup and recovery pages are `noindex, follow` through the `(auth)` layout.
+
 - Login resolves the identifier case-insensitively: emails are stored lowercase, usernames match regardless of case, and Egyptian mobiles match on their 10 national digits whatever format was stored (`010…`, `2010…`, `+2010…`). When older data holds the same mobile on several accounts, the password selects the account.
 - Login failures use distinct `error.code` values and messages: `account_not_found` (401, worded for email, mobile or username), `password_not_set` (401, passwordless social account; directs to the provider or "Forgot password?"), `wrong_password` (401) and `account_unavailable` (403). Distinct messages reveal whether an identifier is registered, as signup validation already does.
 - Every login outcome is logged with a reason, identifier type and user id when known; identifiers, passwords and other submitted values are never logged.
@@ -65,6 +67,7 @@ Existing evidence pointer: apps/public-web/src/components/LoginForm.tsx; apps/ap
 - POST /api/v1/auth/login
 
 ## Related Files
+- apps/public-web/app/(auth)/layout.tsx
 - packages/ui-web/src/components/patterns/auth-input/index.tsx
 
 - `apps/public-web/src/lib/auth/google-identity.ts` shares Google initialization and refreshes the nonce and button on failure.

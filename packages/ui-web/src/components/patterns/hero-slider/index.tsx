@@ -102,9 +102,9 @@ export function HeroSlider({ slides, interval = 6000 }: HeroSliderProps) {
               </picture>
               <div className="absolute inset-0 bg-[linear-gradient(90deg,#101b2d_0%,rgba(16,27,45,0.94)_30%,rgba(16,27,45,0.28)_100%)] max-[640px]:bg-[linear-gradient(0deg,#101b2d_5%,rgba(16,27,45,0.92)_40%,rgba(16,27,45,0.15)_100%)]" />
               <div className="relative z-1 mx-auto w-full max-w-[1450px] px-[clamp(24px,6vw,96px)] pt-20 pb-[130px] max-[640px]:px-6 max-[640px]:pt-[200px] max-[640px]:pb-[120px]">
-                <h1 className="m-0 max-w-[12ch] text-balance font-display text-[clamp(2.75rem,5.5vw,5.5rem)] leading-[1.04] tracking-[-0.035em] max-[640px]:text-[clamp(2.5rem,11vw,3.5rem)]">
+                <h2 className="m-0 max-w-[12ch] text-balance font-display text-[clamp(2.75rem,5.5vw,5.5rem)] leading-[1.04] tracking-[-0.035em] max-[640px]:text-[clamp(2.5rem,11vw,3.5rem)]">
                   {slide.title}
-                </h1>
+                </h2>
                 <p className="mt-[22px] mb-0 max-w-[42ch] text-[clamp(1rem,1.3vw,1.2rem)] leading-[1.6] text-[#e7ebf2]">
                   {slide.subtitle}
                 </p>

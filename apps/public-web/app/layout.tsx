@@ -48,6 +48,8 @@ async function CookieNoticeGate() {
 }
 
 export const metadata: Metadata = {
+  // Resolves relative canonical and Open Graph URLs; unset outside production.
+  metadataBase: process.env.NEXT_PUBLIC_STOREFRONT_URL ? new URL(process.env.NEXT_PUBLIC_STOREFRONT_URL) : undefined,
   title: "Next Pull | Collect, trade, belong",
   description:
     "An Egypt-first home for collectors, checklists, and thoughtful trades.",

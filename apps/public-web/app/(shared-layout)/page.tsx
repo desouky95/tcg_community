@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
@@ -18,6 +19,14 @@ type Sections = Extract<
   Awaited<ReturnType<typeof getHomepage>>,
   { kind: "ready" }
 >["sections"];
+
+export const metadata: Metadata = {
+  title: "Football Trading Cards & Stickers in Egypt | Next Pull",
+  description:
+    "Shop Topps and Panini football trading cards, sticker albums, packs and missing lists in Egypt, priced in EGP.",
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "Next Pull", url: "/" },
+};
 
 function renderSection(section: Sections[number], snow: boolean) {
   switch (section.__component) {
@@ -92,6 +101,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <h1 className="sr-only">Football trading cards and stickers in Egypt</h1>
       {homepage.sections.map((section) => (
         <div key={`${section.__component}-${section.id}`}>
           {renderSection(section, Boolean(seasonal?.snow))}

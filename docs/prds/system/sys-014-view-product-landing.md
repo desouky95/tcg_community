@@ -7,6 +7,8 @@ A guest understands the product and can reach storefront, Collector Disk, sign-i
 
 ## Requirements
 
+- The home page title is "Football Trading Cards & Stickers in Egypt | Next Pull" with a matching description, a canonical `/` and Open Graph URL. It has one H1, visually hidden; hero slide titles are H2.
+
 - The storefront home page redirects signed-in shoppers with unverified email to /verify-email.
 
 - Referenced application configuration reads root `.env` names directly: `CMS_*`, `PUBLIC_WEB_* / NEXT_PUBLIC_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
@@ -38,6 +40,7 @@ A guest understands the product and can reach storefront, Collector Disk, sign-i
 
 ## Acceptance and verification
 
+- Verify the home page HTML has exactly one H1, the new title and description, and a canonical URL.
 - Verify the desktop Shop menu keeps parent and child categories grouped as columns reflow, and keeps the Shop all link available.
 - Open the localhost homepage and verify that the hero, banner strip and page transition can load local Strapi uploads.
 - Production build verification: `pnpm --filter @tcg/public-web build` completes with the local API and CMS unavailable. Application tests and browser checks were not run.
