@@ -133,7 +133,8 @@ export function FilterPanel({
     <form
       method="get"
       aria-label="Filters"
-      className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain pe-2 [scrollbar-width:thin]"
+      // `relative`: Radix's hidden inputs and sr-only legends are absolute; unanchored they stretch the page past the footer.
+      className="relative max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain pe-2 [scrollbar-width:thin]"
       onKeyDown={keepSearchFromSubmitting}
       onSubmit={(event) => {
         event.preventDefault();
