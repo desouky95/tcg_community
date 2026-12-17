@@ -17,6 +17,8 @@ A shopper can inspect a product before purchase.
 
 - Show product images, description, selected variant, region-calculated price and availability from Medusa. Product IDs and handles both resolve; unknown products return 404.
 - Product pages emit Open Graph and Twitter metadata (title, description, canonical URL, product thumbnail and gallery images as absolute URLs) so links shared on Facebook, X and WhatsApp show a product preview.
+- `/shop/<product ID>` redirects with HTTP 308 to `/shop/<handle>` and keeps query parameters. Product links use the handle; search suggestions and the wishlist still use IDs and follow the redirect. An unknown ID, or an unreachable Medusa, falls through to the product page.
+- When `NEXT_PUBLIC_STOREFRONT_URL` is set, product pages include schema.org `Product` JSON-LD with the displayed price and stock: `Offer` for one priced variant, `AggregateOffer` for several. Pre-order products use `PreOrder`. Coming Soon and unpriced products have no `Product` JSON-LD.
 - Request `+variants.metadata` with product details so Medusa Variant Images can read per-variant image metadata.
 - Present product images in a swipeable gallery with a selectable, horizontally scrollable thumbnail strip. Size the gallery to keep the image and thumbnails together in the initial viewport when space permits.
 - The first gallery image loads with high priority and the rest lazily; gallery and thumbnail images are resized copies served through `next/image`.
@@ -52,6 +54,7 @@ A shopper can inspect a product before purchase.
 - Verify the main flow, validation and failure handling, including retries and concurrent changes where applicable.
 - Verify integration with the owning service and its persisted state.
 - Verify the product page HTML includes `og:image` with an absolute product image URL, and the Facebook Sharing Debugger shows the image after a re-scrape.
+- Open `/shop/<product ID>?category=<handle>` and verify a 308 to the handle URL with the query kept. Validate in-stock, sold-out, Pre-order and missing-list pages in the Rich Results Test against the displayed price, and confirm Coming Soon has no `Product` JSON-LD.
 - Verify gallery selection, swipe and keyboard interaction, unavailable images, and zero, one, or many images across mobile, desktop, and short landscape viewports.
 - Verify the product and purchase information remains readable and usable with long titles and descriptions, multiple variants, and unavailable products at desktop and mobile sizes.
 - Verify populated, multiline, empty, and whitespace-only product descriptions.
@@ -84,6 +87,9 @@ A shopper can inspect a product before purchase.
 ## Related Files
 
 - `apps/public-web/proxy.ts` applies the storefront verification redirect.
+- apps/public-web/proxy.ts also redirects product ID URLs to the handle.
+- apps/public-web/src/lib/catalog/product-handle.server.ts
+- apps/public-web/src/lib/catalog/product-json-ld.ts
 - apps/public-web/app/(shared-layout)/(store)/shop/commerce-customer-link.tsx
 - apps/backend/src/workflows/hooks/product-availability.ts
 - apps/backend/src/api/store/missing-lists/[product_id]/cards/route.ts

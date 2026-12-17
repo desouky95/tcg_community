@@ -5,6 +5,7 @@ import type { APIResponse, User } from "@tcg/api-contracts";
 import { authQuery } from "./src/lib/auth/auth-destination";
 import { createServerApiClient } from "./src/lib/clients/adonis.server";
 import { hasPublishedBlogPost } from "./src/lib/cms/editorial.server";
+import { productHandle } from "./src/lib/catalog/product-handle.server";
 
 const storePath = /^\/(?:$|(?:shop|categories|collections|checkout)(?:\/|$))/;
 
@@ -59,6 +60,16 @@ export async function proxy(request: NextRequest) {
       }
       request.cookies.set("i18next", locale);
       return NextResponse.next({ request: { headers: request.headers } });
+    }
+
+    // Product ID URLs move to the canonical handle here, before Next.js can commit a streamed 200 response.
+    const productId = request.nextUrl.pathname.match(/^\/shop\/(prod_[^/]+)$/)?.[1];
+    const handle = productId && (await productHandle(productId));
+    if (handle) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/shop/${handle}`;
+      // Not stored, because an edited handle would leave browsers on a dead URL.
+      return NextResponse.redirect(url, { status: 308, headers: { "Cache-Control": "no-store" } });
     }
   }
 

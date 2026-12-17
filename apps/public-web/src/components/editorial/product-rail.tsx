@@ -43,7 +43,7 @@ export async function ProductRail({ heading, medusaIds, locale }: Props) {
               <li key={product.id} className="w-[min(15rem,62vw)] shrink-0 snap-start">
                 <ShopProductCard
                   Link={Link}
-                  href={`/shop/${product.id}`}
+                  href={`/shop/${product.handle}`}
                   title={product.title}
                   productType={product.type?.value}
                   image={product.thumbnail}

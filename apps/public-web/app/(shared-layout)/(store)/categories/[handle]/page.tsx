@@ -1,6 +1,12 @@
-import { ScopedListing } from "../../_components/scoped-listing";
+import { listingMetadata, ScopedListing } from "../../_components/scoped-listing";
 
 export const instant = false;
+
+type Props = { params: Promise<{ handle: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  return listingMetadata("category", (await params).handle);
+}
 
 export default async function CategoryPage({
   params,

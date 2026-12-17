@@ -85,7 +85,7 @@ export async function ProductSection({
                   >
                   <ShopProductCard
                     Link={Link}
-                    href={`/shop/${product.id}`}
+                    href={`/shop/${product.handle}`}
                     title={product.title}
                     image={product.thumbnail}
                     price={productCardPriceView(product, badges)}
@@ -99,7 +99,7 @@ export async function ProductSection({
                 ) : (
                   <div key={product.id} className="group/card @container/card relative h-full">
                   <Link
-                    href={`/shop/${product.id}`}
+                    href={`/shop/${product.handle}`}
                     className={`group focus-ring block h-full overflow-hidden rounded-xl ${dark ? "bg-paper-50" : "bg-paper-200 "} p-2 pb-5 text-primary-500 hover:bg-signature-lime-300`}
                   >
                     <div className="aspect-square overflow-hidden rounded-[10px] bg-paper-200">
