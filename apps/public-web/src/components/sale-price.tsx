@@ -36,8 +36,9 @@ export function PromotionLabel({ badge, compact, withEnd }: { badge: PromotionBa
 export function SalePrice({ price, was, badge, withEnd }: { price: string; was?: string | null; badge?: PromotionBadge | null; withEnd?: boolean }) {
   return <>
     {badge && <PromotionLabel badge={badge} withEnd={withEnd} />}
-    {was && <s className="me-2 text-[0.85em] font-normal text-primary-400"><span className="sr-only">Was </span>{was}</s>}
+    {/* Inline-block amounts: narrow cards wrap between the prices, not inside one. */}
+    {was && <s className="me-2 inline-block text-[0.85em] font-normal text-primary-400"><span className="sr-only">Was </span>{was}</s>}
     {was && <span className="sr-only">now </span>}
-    {price}
+    <span className="inline-block">{price}</span>
   </>;
 }
