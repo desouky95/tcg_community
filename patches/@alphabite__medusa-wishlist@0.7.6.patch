@@ -1,0 +1,28 @@
+diff --git a/.medusa/server/src/admin/index.js b/.medusa/server/src/admin/index.js
+index 10e08e7a316ae7dbdd44e58bb0e0c59f689fea51..3877762778d7fc09bc83ce17719e6282565f8c5b 100644
+--- a/.medusa/server/src/admin/index.js
++++ b/.medusa/server/src/admin/index.js
+@@ -13,7 +13,8 @@ const sdk = new Medusa__default.default({
+   baseUrl: __BACKEND_URL__ || "http://localhost:9000",
+   debug: process.env.NODE_ENV === "development",
+   auth: {
+-    type: "session"
++    type: typeof __AUTH_TYPE__ !== "undefined" ? __AUTH_TYPE__ : "session",
++    jwtTokenStorageKey: typeof __JWT_TOKEN_STORAGE_KEY__ !== "undefined" ? __JWT_TOKEN_STORAGE_KEY__ : void 0
+   }
+ });
+ const ProductWidget = ({ data: product }) => {
+diff --git a/.medusa/server/src/admin/index.mjs b/.medusa/server/src/admin/index.mjs
+index 8fc7cc5bbcb1cc81512491d3956c5911240cfcd8..6ddee85316c2ec5b3a12d4c2a10955283130e593 100644
+--- a/.medusa/server/src/admin/index.mjs
++++ b/.medusa/server/src/admin/index.mjs
+@@ -10,7 +10,8 @@ const sdk = new Medusa({
+   baseUrl: __BACKEND_URL__ || "http://localhost:9000",
+   debug: process.env.NODE_ENV === "development",
+   auth: {
+-    type: "session"
++    type: typeof __AUTH_TYPE__ !== "undefined" ? __AUTH_TYPE__ : "session",
++    jwtTokenStorageKey: typeof __JWT_TOKEN_STORAGE_KEY__ !== "undefined" ? __JWT_TOKEN_STORAGE_KEY__ : void 0
+   }
+ });
+ const ProductWidget = ({ data: product }) => {
