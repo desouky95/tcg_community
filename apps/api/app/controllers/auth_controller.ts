@@ -187,12 +187,25 @@ export default class AuthController {
     }
   }
 
-  async resendSignupEmail({ request, response }: HttpContext) {
+  async resendSignupEmail({ request, response, auth }: HttpContext) {
     const { email } = await request.validateUsing(requestSignupEmailValidator)
     const user = await User.query().where('email', email.toLowerCase()).select('id').first()
-    if (user) await requestSignupEmail(user.id).catch((error) => {
-      if (!(error instanceof OtpCooldownError)) throw error
-    })
+    const cooldown = user
+      ? await requestSignupEmail(user.id).then(
+          () => null,
+          (error) => {
+            if (!(error instanceof OtpCooldownError)) throw error
+            return error
+          }
+        )
+      : null
+    // Only the signed-in owner learns about the cooldown; anonymous callers always get 202.
+    if (cooldown && auth.user?.id === user!.id) {
+      response.header('Retry-After', String(cooldown.retryAfterSeconds))
+      return response
+        .status(429)
+        .json(errorBody('otp_cooldown', `Please wait ${cooldown.retryAfterSeconds} seconds before requesting another link`))
+    }
     return response.status(202).json({ data: { accepted: true } })
   }
 

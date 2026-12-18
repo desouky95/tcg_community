@@ -56,8 +56,8 @@ export async function requestSignupEmail(userId: number) {
       expiresInMinutes,
     })
     return true
-  } catch {
-    logger.warn('Signup verification email could not be sent')
+  } catch (err) {
+    logger.warn({ err, userId }, 'Signup verification email could not be sent')
     // Keep the reservation in the send budget while invalidating its proof.
     await invalidateOtpChallenge(pending.challengeId)
     return false
