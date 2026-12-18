@@ -321,57 +321,92 @@ async function listAttributeDefinitions() {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
   const { product_attributes } = await sdk.client.fetch<{
-    product_attributes: { handle: string; label: string; values?: { value: string }[] }[];
-  }>("/store/product-attributes", { query: { values: "true" } });
+    product_attributes: { handle: string; label: string }[];
+  }>("/store/product-attributes");
   return product_attributes;
 }
 
+type ListingFacets = {
+  attributes: AttributeFacet[];
+  /** Category names and collection titles that have products in the result set. */
+  category: Set<string>;
+  collection: Set<string>;
+};
+
 /**
- * Attribute values with product counts for the current search and scope. Each
- * attribute with a selection is counted without its own selection, so sibling
+ * Facets for the whole result set of the current search and scope, not just the
+ * loaded page. Each group is counted without its own selection, so sibling
  * values stay visible; all queries go in one `/store/search` round-trip.
+ * Values with no products are hidden, except selected ones so they can be cleared.
  * shortcut: the index stores category names and collection titles, so scope matches by name; index IDs if names collide.
  */
-export async function listAttributeFacets(
+export async function listListingFacets(
   filters: import("./collection-queries").CollectionFilters,
   scope: IndexFilters[],
-): Promise<AttributeFacet[]> {
+  picked: { category: IndexFilters[]; collection: IndexFilters[] },
+): Promise<ListingFacets> {
   const definitions = await listAttributeDefinitions();
-  if (!definitions.length) return [];
   const selected = [...new Set(filters.attr.map((item) => item.slice(0, item.indexOf(":"))))];
-  const query = (skip?: string) => {
-    const and = [...scope, ...attributeFilter(filters.attr, skip)];
+  type Skip = { attr?: string; group?: "category" | "collection" };
+  const omits: Skip[] = [
+    {},
+    ...selected.map((attr) => ({ attr })),
+    ...(picked.category.length ? [{ group: "category" as const }] : []),
+    ...(picked.collection.length ? [{ group: "collection" as const }] : []),
+  ];
+  const query = ({ attr, group }: Skip) => {
+    const and = [
+      ...scope,
+      ...(group === "category" ? [] : picked.category),
+      ...(group === "collection" ? [] : picked.collection),
+      ...attributeFilter(filters.attr, attr),
+    ];
     return {
       entity: "product",
       fields: ["id"],
       filters: { ...(filters.q ? { q: filters.q } : {}), ...(and.length ? { $and: and } : {}) },
       pagination: { take: 1 },
-      search_options: { facets: [{ field: "attributes", limit: 1000, sort: "count" as const }] },
+      search_options: {
+        facets: (["attributes", "category", "collection"] as const).map((field) => ({
+          field,
+          limit: 1000,
+          sort: "count" as const,
+        })),
+      },
     };
   };
   const { results } = await sdk.client.fetch<HttpTypes.StoreSearchResponse<{ id: string }>>(
     "/store/search",
-    { method: "POST", body: { queries: [query(), ...selected.map(query)] } },
+    { method: "POST", body: { queries: omits.map(query) } },
   );
+  const valuesOf = (position: number, field: string) => {
+    const facet = results[position]?.facets?.[field];
+    return facet?.type === "value" ? facet.values.filter(({ count }) => count > 0) : [];
+  };
+  const names = (group: "category" | "collection") => {
+    const own = omits.findIndex((omit) => omit.group === group);
+    return new Set(valuesOf(Math.max(own, 0), group).map(({ value }) => value));
+  };
   const counts = new Map<string, { value: string; count: number }[]>();
-  results.forEach((result, position) => {
-    const own = selected[position - 1];
-    const facet = result.facets?.attributes;
-    for (const { value, count } of facet?.type === "value" ? facet.values : []) {
+  omits.forEach(({ attr: own, group }, position) => {
+    if (group) return;
+    for (const { value, count } of valuesOf(position, "attributes")) {
       const handle = value.slice(0, value.indexOf(":"));
       // Unselected attributes read the fully filtered query; selected ones read their own.
       if (own ? handle !== own : selected.includes(handle)) continue;
       counts.set(handle, [...(counts.get(handle) ?? []), { value: value.slice(handle.length + 1), count }]);
     }
   });
-  // Every lookup value shows, unmatched ones with 0 after the counted ones.
-  return definitions.flatMap(({ handle, label, values: all = [] }) => {
+  const attributes = definitions.flatMap(({ handle, label }) => {
     const counted = counts.get(handle) ?? [];
     const seen = new Set(counted.map(({ value }) => value));
-    const values = [
-      ...counted,
-      ...all.filter(({ value }) => !seen.has(value)).map(({ value }) => ({ value, count: 0 })),
-    ];
+    const kept = filters.attr
+      .filter((item) => item.startsWith(`${handle}:`))
+      .map((item) => item.slice(handle.length + 1))
+      .filter((value) => !seen.has(value))
+      .map((value) => ({ value, count: 0 }));
+    const values = [...counted, ...kept];
     return values.length ? [{ handle, label, values }] : [];
   });
+  return { attributes, category: names("category"), collection: names("collection") };
 }
