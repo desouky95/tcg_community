@@ -1,4 +1,7 @@
 {
-  "managed": {},
-  "updated_at": "2026-11-29T20:00:09.850013+02:00"
+  "managed": {
+    "nextjs-seo": "symlink",
+    "seo-audit": "symlink"
+  },
+  "updated_at": "2026-12-17T23:07:35.827609+02:00"
 }

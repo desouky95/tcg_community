@@ -1,0 +1,242 @@
+diff --git a/dist/chunk-WICCF7LK.mjs b/dist/chunk-WICCF7LK.mjs
+index 434202a7b5334a452f6837b849e44cb995291642..20cc0724bc5243ce268074cd7f1d4fa44cac87f3 100644
+--- a/dist/chunk-WICCF7LK.mjs
++++ b/dist/chunk-WICCF7LK.mjs
+@@ -12,6 +12,7 @@ import {
+ import {
+   ArrowUturnLeft,
+   EllipseMiniSolid,
++  PlusMini,
+   TriangleRightMini,
+   TrianglesMini,
+   XMarkMini
+@@ -32,7 +33,7 @@ import { Trans, useTranslation } from "react-i18next";
+ import { jsx, jsxs } from "react/jsx-runtime";
+ var TABLUAR_NUM_WIDTH = 8;
+ var TAG_BASE_WIDTH = 28;
+-var CategoryCombobox = forwardRef(({ value, onChange, className, ...props }, ref) => {
++var CategoryCombobox = forwardRef(({ value, onChange, onCreateOption, className, ...props }, ref) => {
+   const innerRef = useRef(null);
+   useImperativeHandle(
+     ref,
+@@ -43,6 +44,10 @@ var CategoryCombobox = forwardRef(({ value, onChange, className, ...props }, ref
+   const { i18n, t } = useTranslation();
+   const [level, setLevel] = useState([]);
+   const { searchValue, onSearchValueChange, query } = useDebouncedSearch();
++  // tcg: searching resets the level, so remember the level being browsed as the new category's parent.
++  const browsed = useRef(level);
++  if (!searchValue) browsed.current = level;
++  const createName = searchValue.trim();
+   const { product_categories, isPending, isError, error } = useProductCategories(
+     {
+       q: query,
+@@ -53,6 +58,8 @@ var CategoryCombobox = forwardRef(({ value, onChange, className, ...props }, ref
+       enabled: open
+     }
+   );
++  // Offer create only once results match the typed name (search is debounced).
++  const canCreate = !!onCreateOption && !!createName && query === searchValue && !isPending && !(product_categories || []).some((cat) => cat.name.trim().toLowerCase() === createName.toLowerCase());
+   const [showLoading, setShowLoading] = useState(false);
+   useEffect(() => {
+     let timeoutId;
+@@ -384,7 +391,29 @@ var CategoryCombobox = forwardRef(({ value, onChange, className, ...props }, ref
+                 },
+                 components: [/* @__PURE__ */ jsx("span", { className: "font-medium" }, "query")]
+               }
+-            ) : t("general.noResultsTitle") }) })
++            ) : t("general.noResultsTitle") }) }),
++            canCreate && /* @__PURE__ */ jsxs(
++              "button",
++              {
++                type: "button",
++                className: clx(
++                  "grid w-full appearance-none grid-cols-[20px_1fr] items-center gap-2 rounded-md px-2 py-1.5 text-start outline-none",
++                  "hover:bg-ui-bg-field-hover focus-visible:bg-ui-bg-field-hover"
++                ),
++                onClick: (e) => {
++                  e.preventDefault();
++                  e.stopPropagation();
++                  const parent = browsed.current.length ? browsed.current[browsed.current.length - 1] : void 0;
++                  onCreateOption(createName, parent?.id);
++                  onSearchValueChange("");
++                  innerRef.current?.focus();
++                },
++                children: [
++                  /* @__PURE__ */ jsx(PlusMini, { className: "text-ui-fg-subtle" }),
++                  /* @__PURE__ */ jsx(Text, { as: "span", size: "small", leading: "compact", className: "w-full truncate", children: `${t("actions.create")} "${createName}"${getParentLabel(browsed.current) ? ` in ${getParentLabel(browsed.current)}` : ""}` })
++                ]
++              }
++            )
+           ] })
+         ]
+       }
+diff --git a/dist/product-create-3XQUET7Y.mjs b/dist/product-create-3XQUET7Y.mjs
+index 9a895ce8cc25c1d06376ea16622a1c292aa2a99b..4f5fd687c2dc1459d6da669a329407daf524ea2d 100644
+--- a/dist/product-create-3XQUET7Y.mjs
++++ b/dist/product-create-3XQUET7Y.mjs
+@@ -155,6 +155,14 @@ import "./chunk-SEMVMECK.mjs";
+ import {
+   sdk
+ } from "./chunk-NFEK63OE.mjs";
++import {
++  queryClient
++} from "./chunk-SEMVMECK.mjs";
++import {
++  categoriesQueryKeys
++} from "./chunk-2VYWSRWQ.mjs";
++import { toast as tcgToast } from "@medusajs/ui";
++import { useWatch as useTcgWatch } from "react-hook-form";
+ import "./chunk-QZ7TP4HQ.mjs";
+ 
+ // src/routes/products/product-create/product-create.tsx
+@@ -1335,13 +1343,31 @@ var ProductCreateOrganizationSection = ({
+   form
+ }) => {
+   const { t } = useTranslation6();
++  // tcg: create types, collections, tags and categories from the organize step, then select them.
++  const [tcgTypeId, tcgCollectionId, tcgTagIds] = useTcgWatch({
++    control: form.control,
++    name: ["type_id", "collection_id", "tags"]
++  });
++  const tcgCreate = async (name, typed, request, queryKey) => {
++    const without = (current) => Array.isArray(current) ? current.filter((v) => v !== typed) : "";
++    try {
++      const id = await request();
++      await queryClient.invalidateQueries({ queryKey });
++      const current = form.getValues(name);
++      form.setValue(name, Array.isArray(current) ? [...without(current), id] : id, { shouldDirty: true });
++    } catch (error) {
++      form.setValue(name, without(form.getValues(name)), { shouldDirty: true });
++      tcgToast.error(error instanceof Error ? error.message : String(error));
++    }
++  };
+   const collections = useComboboxData({
+     queryKey: collectionsQueryKeys.lists(),
+     queryFn: (params) => sdk.admin.productCollection.list(params),
+     getOptions: (data) => data.collections.map((collection) => ({
+       label: collection.title,
+       value: collection.id
+-    }))
++    })),
++    selectedValue: tcgCollectionId || void 0
+   });
+   const types = useComboboxData({
+     queryKey: productTypesQueryKeys.lists(),
+@@ -1349,7 +1375,8 @@ var ProductCreateOrganizationSection = ({
+     getOptions: (data) => data.product_types.map((type) => ({
+       label: type.value,
+       value: type.id
+-    }))
++    })),
++    selectedValue: tcgTypeId || void 0
+   });
+   const tags = useComboboxData({
+     queryKey: productTagsQueryKeys.lists(),
+@@ -1357,7 +1384,8 @@ var ProductCreateOrganizationSection = ({
+     getOptions: (data) => data.product_tags.map((tag) => ({
+       label: tag.value,
+       value: tag.id
+-    }))
++    })),
++    defaultValue: tcgTagIds?.length ? tcgTagIds : void 0
+   });
+   const shippingProfiles = useComboboxData({
+     queryKey: shippingProfileQueryKeys.lists(),
+@@ -1406,6 +1434,12 @@ var ProductCreateOrganizationSection = ({
+                   searchValue: types.searchValue,
+                   onSearchValueChange: types.onSearchValueChange,
+                   fetchNextPage: types.fetchNextPage,
++                  onCreateOption: (value) => tcgCreate(
++                    "type_id",
++                    value,
++                    () => sdk.admin.productType.create({ value }).then((r) => r.product_type.id),
++                    productTypesQueryKeys.lists()
++                  ),
+                   allowClear: true
+                 }
+               ) }),
+@@ -1432,6 +1466,12 @@ var ProductCreateOrganizationSection = ({
+                   searchValue: collections.searchValue,
+                   onSearchValueChange: collections.onSearchValueChange,
+                   fetchNextPage: collections.fetchNextPage,
++                  onCreateOption: (title) => tcgCreate(
++                    "collection_id",
++                    title,
++                    () => sdk.admin.productCollection.create({ title }).then((r) => r.collection.id),
++                    collectionsQueryKeys.lists()
++                  ),
+                   allowClear: true
+                 }
+               ) }),
+@@ -1450,7 +1490,15 @@ var ProductCreateOrganizationSection = ({
+           render: ({ field }) => {
+             return /* @__PURE__ */ jsxs6(Form.Item, { children: [
+               /* @__PURE__ */ jsx7(Form.Label, { optional: true, children: t("products.fields.categories.label") }),
+-              /* @__PURE__ */ jsx7(Form.Control, { children: /* @__PURE__ */ jsx7(CategoryCombobox, { ...field }) }),
++              /* @__PURE__ */ jsx7(Form.Control, { children: /* @__PURE__ */ jsx7(CategoryCombobox, {
++                ...field,
++                onCreateOption: (name, parent) => tcgCreate(
++                  "categories",
++                  name,
++                  () => sdk.admin.productCategory.create({ name, parent_category_id: parent ?? null, is_active: true, is_internal: false }).then((r) => r.product_category.id),
++                  categoriesQueryKeys.lists()
++                )
++              }) }),
+               /* @__PURE__ */ jsx7(Form.ErrorMessage, {})
+             ] });
+           }
+@@ -1471,7 +1519,17 @@ var ProductCreateOrganizationSection = ({
+                   options: tags.options,
+                   searchValue: tags.searchValue,
+                   onSearchValueChange: tags.onSearchValueChange,
+-                  fetchNextPage: tags.fetchNextPage
++                  fetchNextPage: tags.fetchNextPage,
++                  // The combobox passes the whole selection; the typed tag is last.
++                  onCreateOption: (values) => {
++                    const value = values[values.length - 1];
++                    return tcgCreate(
++                      "tags",
++                      value,
++                      () => sdk.admin.productTag.create({ value }).then((r) => r.product_tag.id),
++                      productTagsQueryKeys.lists()
++                    );
++                  }
+                 }
+               ) }),
+               /* @__PURE__ */ jsx7(Form.ErrorMessage, {})
+@@ -1666,6 +1724,8 @@ var ProductCreateOrganizeForm = ({ form }) => {
+   return /* @__PURE__ */ jsxs8(StackedFocusModal, { id: SC_STACKED_MODAL_ID, children: [
+     /* @__PURE__ */ jsx9("div", { className: "flex flex-col items-center p-16", children: /* @__PURE__ */ jsxs8("div", { className: "flex w-full max-w-[720px] flex-col gap-y-8", children: [
+       /* @__PURE__ */ jsx9(ProductCreateOrganizationSection, { form }),
++      // tcg: attributes and opening stock, registered by apps/backend/src/admin/lib/product-create-extras.tsx.
++      globalThis.__tcgProductCreateExtras ? /* @__PURE__ */ jsx9(globalThis.__tcgProductCreateExtras, { form }) : null,
+       /* @__PURE__ */ jsx9(FormExtensionZone, { fields, form })
+     ] }) }),
+     /* @__PURE__ */ jsx9(ProductCreateSalesChannelStackedModal, { form })
+@@ -1894,13 +1954,20 @@ var ProductCreateForm = ({
+         toast.error(error.message);
+       }
+     }
++    // tcg: send extension values (attributes, stock); the form schema strips them from `values`.
++    const tcgAdditionalData = Object.fromEntries(
++      Object.entries(form.getValues("additional_data") ?? {}).filter(([, v]) => v !== void 0)
++    );
+     await mutateAsync(
+-      normalizeProductFormValues({
+-        ...payload,
+-        media: uploadedMedia,
+-        status: isDraftSubmission ? "draft" : "published",
+-        regionsCurrencyMap
+-      }),
++      {
++        ...normalizeProductFormValues({
++          ...payload,
++          media: uploadedMedia,
++          status: isDraftSubmission ? "draft" : "published",
++          regionsCurrencyMap
++        }),
++        ...Object.keys(tcgAdditionalData).length ? { additional_data: tcgAdditionalData } : {}
++      },
+       {
+         onSuccess: (data) => {
+           toast.success(

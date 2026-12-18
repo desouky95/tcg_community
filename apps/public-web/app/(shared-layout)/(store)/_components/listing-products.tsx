@@ -4,7 +4,7 @@ import {
   type CollectionFilters,
 } from "../../../../src/lib/catalog/collection-queries";
 import {
-  listAttributeFacets,
+  listListingFacets,
   listProductResults,
   type FilterOption,
   type IndexFilters,
@@ -35,7 +35,7 @@ export async function ListingProducts({
   filters: CollectionFilters;
   facets: Omit<Facets, "attributes">;
   scope?: { category_id?: string[]; collection_id?: string[] };
-  /** The page scope as search index filters, for attribute counts. */
+  /** The page scope as search index filters, for facet counts. */
   scopeIndex?: IndexFilters[];
   /** Passed to product links; see ProductListing. */
   from?: string;
@@ -53,15 +53,14 @@ export async function ListingProducts({
     category: categories.map(({ handle }) => handle),
     collection: collections.map(({ handle }) => handle),
   };
-  const facetScope = [
-    ...scopeIndex,
-    ...indexScope("category", facets.categories ?? [], categoryIds),
-    ...indexScope("collection", facets.collections ?? [], collectionIds),
-  ];
+  const picked = {
+    category: indexScope("category", facets.categories ?? [], categoryIds),
+    collection: indexScope("collection", facets.collections ?? [], collectionIds),
+  };
 
-  // Attribute groups are hidden when facets fail; products still list.
-  const attributesPromise = listAttributeFacets(applied, facetScope).catch(
-    () => [],
+  // On failure attribute groups are hidden and category/collection options stay unfiltered; products still list.
+  const facetsPromise = listListingFacets(applied, scopeIndex, picked).catch(
+    () => undefined,
   );
   let result;
   try {
@@ -80,11 +79,29 @@ export async function ListingProducts({
       </div>
     );
   }
+  const counted = await facetsPromise;
+  // Keep an option when it, a sub-category, or the current selection has products here.
+  const present = (
+    options: FilterOption[] | undefined,
+    names: Set<string> | undefined,
+    chosen: string[],
+  ) => {
+    if (!options || !names) return options;
+    const name = new Map(options.map((option) => [option.id, option.name]));
+    return options.filter(
+      ({ handle, ids }) =>
+        chosen.includes(handle) || ids.some((id) => names.has(name.get(id) ?? "")),
+    );
+  };
   return (
     <ProductListing
       result={result}
       filters={applied}
-      facets={{ ...facets, attributes: await attributesPromise }}
+      facets={{
+        categories: present(facets.categories, counted?.category, applied.category),
+        collections: present(facets.collections, counted?.collection, applied.collection),
+        attributes: counted?.attributes ?? [],
+      }}
       from={from}
     />
   );

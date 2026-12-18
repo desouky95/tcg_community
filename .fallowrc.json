@@ -15,6 +15,7 @@
     "apps/backend/src/modules/*/migrations/*.ts",
     "apps/backend/src/subscribers/*.ts",
     "apps/backend/src/jobs/*.ts",
+    "apps/backend/src/workflows/hooks/*.ts",
     "apps/backend/src/search/*.ts",
     "apps/backend/src/scripts/*.ts",
     // Strapi loads content-type APIs by folder convention.

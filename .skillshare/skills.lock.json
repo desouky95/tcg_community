@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "nextjs-seo": {
+      "source": "github.com/laguagu/claude-code-nextjs-skills/skills/nextjs-seo",
+      "commit": "216b42512f811c1a7d52ac94168497f4af60a89f",
+      "tree_hash": "34e9392e5fc7551c780aa637c21dff4781114060"
+    },
+    "seo-audit": {
+      "source": "github.com/coreyhaines31/marketingskills/skills/seo-audit",
+      "commit": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "tree_hash": "7af5a160cf7c836ba86235f25398343b48834e63"
+    }
+  }
+}

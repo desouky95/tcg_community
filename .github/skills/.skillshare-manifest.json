@@ -41,10 +41,12 @@
     "motion": "symlink",
     "msw": "symlink",
     "nextjs-app-router-patterns": "symlink",
+    "nextjs-seo": "symlink",
     "postgres": "symlink",
     "safe-refactor": "symlink",
     "security-audit": "symlink",
     "security-best-practices": "symlink",
+    "seo-audit": "symlink",
     "setup-pre-commit": "symlink",
     "storefront-best-practices": "symlink",
     "surgical-patch": "symlink",
@@ -58,5 +60,5 @@
     "verify-and-stop": "symlink",
     "writing-for-agents": "symlink"
   },
-  "updated_at": "2026-11-29T20:00:09.849374+02:00"
+  "updated_at": "2026-12-17T23:07:35.828117+02:00"
 }

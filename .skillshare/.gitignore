@@ -2,4 +2,8 @@
 logs/
 trash/
 backups/
+skills/seo-audit/
+skills/.metadata.json
+agents/.metadata.json
+skills/nextjs-seo/
 # END SKILLSHARE MANAGED

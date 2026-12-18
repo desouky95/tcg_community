@@ -3,6 +3,7 @@ import type { ExecArgs } from "@medusajs/framework/types";
 import {
   createCollectionsWorkflow,
   createInventoryLevelsWorkflow,
+  createPriceListsWorkflow,
   createProductCategoriesWorkflow,
   createProductsWorkflow,
   createPromotionsWorkflow,
@@ -123,5 +124,55 @@ export default async function seedQaStorefront({ container }: ExecArgs) {
     await createPromotionsWorkflow(container).run({ input: { promotionsData: [{ ...promotion, status: "active" } as any] } });
   }
 
-  logger.info(`QA data ready: /shop/${product.id}, /categories/qa-leaf, /collections/qa-collection`);
+  // Sale cards: a "sale" price list lowers each base price, so cards show the old price struck through.
+  // Amounts span short to long so narrow mobile cards wrap (SHOP-002).
+  const saleItems = [
+    { handle: "qa-sale-pack", title: "QA Sale Pack", amount: 150, sale: 120 },
+    { handle: "qa-sale-box", title: "QA Sale Booster Box", amount: 1500, sale: 1250 },
+    { handle: "qa-sale-case", title: "QA Sale Sealed Case — Long Title To Check Card Wrapping", amount: 12500, sale: 9999 },
+  ];
+  const saleVariants: { variant_id: string; amount: number }[] = [];
+  for (const item of saleItems) {
+    let saleProduct = await find("product", { handle: item.handle });
+    if (!saleProduct) {
+      const { result } = await createProductsWorkflow(container).run({
+        input: {
+          products: [{
+            title: item.title,
+            handle: item.handle,
+            status: "published",
+            collection_id: collection.id,
+            category_ids: [categoryIds[2]],
+            sales_channels: channels.map(({ id }) => ({ id })),
+            options: [{ title: "Default", values: ["Default"] }],
+            variants: [{
+              title: "Default",
+              sku: item.handle.toUpperCase(),
+              options: { Default: "Default" },
+              manage_inventory: false,
+              prices: [{ amount: item.amount, currency_code: "egp" }],
+            }],
+          }],
+        },
+      });
+      saleProduct = result[0];
+    }
+    const { data: [variant] } = await query.graph({ entity: "product_variant", fields: ["id"], filters: { product_id: saleProduct.id } });
+    saleVariants.push({ variant_id: variant.id, amount: item.sale });
+  }
+  if (!(await find("price_list", { title: "QA Sale" }))) {
+    await createPriceListsWorkflow(container).run({
+      input: {
+        price_lists_data: [{
+          title: "QA Sale",
+          description: "Dev-only sale for checking struck-through card prices",
+          type: "sale",
+          status: "active",
+          prices: saleVariants.map((price) => ({ ...price, currency_code: "egp" })),
+        }],
+      },
+    });
+  }
+
+  logger.info(`QA data ready: /shop/${product.id}, /categories/qa-leaf, /collections/qa-collection, sale cards: ${saleItems.map((item) => item.title).join(", ")}`);
 }
