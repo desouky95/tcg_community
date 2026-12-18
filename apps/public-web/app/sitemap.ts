@@ -46,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return [];
     }),
   ]);
-  const store = ["/", "/shop", "/blog", ...catalogue].map((path) => ({ url: new URL(path, editorialOrigin).toString() }));
+  const store = ["/", "/shop", "/blog", "/collector-disk", ...catalogue].map((path) => ({ url: new URL(path, editorialOrigin).toString() }));
   return [...store, ...entries.flat(), ...posts.flatMap(({ slug }) => {
     const en = new URL(blogPath(slug, "en"), editorialOrigin).toString();
     const ar = new URL(blogPath(slug, "ar"), editorialOrigin).toString();

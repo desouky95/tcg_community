@@ -39,6 +39,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Open `/shop?q=…` from View all results or form submission. Use the same product index for matches, default to relevance, and hydrate matching products from the Store API for current price, availability, and card data. Keep the query through filters and paging. Show a removable search term and recovery when there are no matches or search is unavailable.
 - Open desktop navigation panels on mouse hover and keep click and keyboard activation. Resize one panel over 320 ms and fade in the selected section over 200 ms when switching. Respect reduced-motion preferences and give hovered subitems an inset outline.
 - Underline desktop navigation triggers on hover and while their panels are open.
+- Every desktop navigation panel is in the served HTML, with closed panels `hidden`, so search engines can follow category and collection links without opening a menu. Only the open panel is visible, measured and reachable by Tab.
+- `/shop` declares itself canonical, so filter, sort and page variants point to it.
 - Resolve curated category and collection IDs to their current public Medusa Store API handles in one batch per type. Omit unavailable records and empty groups. Editors control which collections and categories appear.
 - Keep direct links to Home, Shop, and Collector Disk available while the published navigation document is missing or invalid. A `/shop` link is a plain link on desktop and mobile. Strapi continues to own existing storefront editorial content and missing-list artwork.
 - Next.js resolves a collection by handle and reads its products, region-calculated prices and available inventory from Medusa; unpublished products are not shown.
@@ -68,6 +70,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 ## Acceptance and verification
 
+- In the served HTML of `/shop`, verify every menu category link is present before any menu opens. On desktop, open each section and verify only its links show, Tab from the trigger focuses its first link, and Shift+Tab returns to the trigger.
 - Verify a category page has its own title, description and a canonical URL without filter parameters.
 - Loading states for the shop page and its route loading state use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Type a known product term in the shared header. Verify at most five results, direct product links, and View all results opening the encoded query on Shop. Check Enter and magnifier submission, Escape and outside dismissal, desktop and phone layout, Arabic RTL, reduced motion, and loading, empty, and error states. Verify the query persists through filters and pagination on Shop and can be cleared.

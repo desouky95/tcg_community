@@ -47,5 +47,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPost({ params }: Props) {
   const { slug, locale } = await params;
   if (locale !== "en" && locale !== "ar") notFound();
-  return <EditorialPage kind="blog" slug={slug} locale={locale} />;
+  const entry = await getEditorialEntry("blog", slug);
+  const origin = blogOrigin();
+  const arabic = locale === "ar";
+  const url = origin && new URL(blogPath(slug, locale), origin).toString();
+  const jsonLd = entry && url && {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: arabic ? entry.titleAr : entry.titleEn,
+    description: (arabic ? entry.excerptAr : entry.excerptEn) ?? undefined,
+    image: entry.cover ? [getStrapiURL(entry.cover.url)] : undefined,
+    datePublished: entry.publishedAt ?? undefined,
+    inLanguage: locale,
+    url,
+    mainEntityOfPage: url,
+    author: { "@type": "Organization", name: "Next Pull", url: origin },
+    publisher: { "@type": "Organization", name: "Next Pull", url: origin },
+  };
+  return (
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          // Escape "<" so CMS text cannot close the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+      )}
+      <EditorialPage kind="blog" slug={slug} locale={locale} />
+    </>
+  );
 }

@@ -7,6 +7,8 @@ A visitor can discover the upcoming Collector Disk features and continue to the 
 
 ## Requirements
 
+- `/collector-disk` declares itself canonical and is listed in the sitemap.
+
 - Present swapping, collection tracking, and marketplace listing as coming soon, without a launch date.
 - Provide a clear path to the Next Pull store. Link to this page from the desktop navigation row and mobile navigation drawer in both languages.
 - Present each feature in one pinned scroll-driven illustration using Motion: a missing card joins a collection and updates it; a collector searches for and swaps cards; and a buyer purchases a listing followed by an illustrative wallet payment. A recognizable featured card carries the story. These previews do not create or change collector data.
