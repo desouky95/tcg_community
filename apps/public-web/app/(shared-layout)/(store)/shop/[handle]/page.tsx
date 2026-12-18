@@ -4,16 +4,22 @@ import { notFound } from "next/navigation";
 import { CommerceCustomerLink } from "../commerce-customer-link";
 import { ProductGallery } from "./_components/product-gallery";
 import { PurchasePanel } from "./_components/purchase-panel";
+import { PreviewBanner } from "./_components/preview-banner";
 import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
 import { getProductDetail as fetchProductDetail } from "#lib/catalog/product-detail.server";
+import { getPreviewProductDetail } from "#lib/catalog/product-preview.server";
 import { productJsonLd } from "#lib/catalog/product-json-ld";
 import { categoryTrail, listFilterOptions } from "#lib/catalog/shop-data.server";
 import type { Metadata } from "next";
 import { cache } from "react";
 
 // Shared by generateMetadata and the page so the product loads once per request.
-const getProductDetail = cache(fetchProductDetail);
+// Products the store API hides (drafts) fall back to an admin draft-mode preview.
+const getProductDetail = cache(async (identifier: string) => {
+  const result = await fetchProductDetail(identifier);
+  return result.kind === "not-found" ? ((await getPreviewProductDetail(identifier)) ?? result) : result;
+});
 
 // Open Graph tags give shared links a title, summary and product image on Facebook, X and WhatsApp.
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
@@ -27,7 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   const images = [...new Set([product.thumbnail, ...(product.images ?? []).map((image) => image.url)].filter((image): image is string => !!image))]
     .map((image) => ({ url: origin ? new URL(image, origin).toString() : image, alt: title }));
   return {
-    title: `${title} | Next Pull`,
+    title: `${"preview" in result ? "[Preview] " : ""}${title} | Next Pull`,
+    ...("preview" in result && { robots: { index: false, follow: false } }),
     description,
     alternates: url ? { canonical: url } : undefined,
     openGraph: { type: "website", siteName: "Next Pull", title, description, url, images },
@@ -78,6 +85,7 @@ export default async function ProductPage({
       </section>
     );
   const { product, regionId } = result;
+  const preview = "preview" in result;
   const badges = await getPromotionBadges();
   const isMissingList = product.metadata?.type === "missing_list" && product.type?.value !== "Coming Soon";
   const description = product.description?.trim();
@@ -101,6 +109,7 @@ export default async function ProductPage({
         />
       )}
       <CommerceCustomerLink />
+      {preview && <PreviewBanner status={product.status} />}
       <Breadcrumbs
         className="mb-5"
         Link={Link}
@@ -122,6 +131,7 @@ export default async function ProductPage({
           title={product.title}
           cover={images[0]}
           description={description}
+          preview={preview}
         />
       ) : (
         <div className="flex flex-col items-start gap-8 md:gap-10 lg:flex-row lg:gap-14 xl:gap-20">
@@ -135,6 +145,7 @@ export default async function ProductPage({
               productType={product.type?.value}
               variants={product.variants ?? []}
               regionId={regionId}
+              preview={preview}
               badges={Object.fromEntries((product.variants ?? []).flatMap((v) => badges[v.id] ? [[v.id, badges[v.id]]] : []))}
             />
             {cart === "added" && (
