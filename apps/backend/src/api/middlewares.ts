@@ -24,6 +24,7 @@ import {
   UpdatePaymentBlocklistSchema,
 } from "./admin/payment-settings/validators";
 import { PostProductAttributesSchema } from "./admin/products/[id]/attributes/validators";
+import { ProductCreateExtras } from "./admin/products/validators";
 import {
   PostProductAttributeValueSchema,
   PostProductAttributeValuesSchema,
@@ -128,6 +129,11 @@ export default defineMiddlewares({
       method: "DELETE",
       policies: [{ resource: "product", operation: "update" }],
       middlewares: [authenticate("user", ["session", "bearer", "api-key"])],
+    },
+    {
+      matcher: "/admin/products",
+      method: "POST",
+      additionalDataValidator: ProductCreateExtras,
     },
     {
       matcher: "/admin/products/:id/attributes",

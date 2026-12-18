@@ -5,6 +5,7 @@ packages:
 # `pnpm deploy` of apps without @medusajs/promotion (api, cms) would otherwise fail on the unused patch.
 allowUnusedPatches: true
 patchedDependencies:
+  '@medusajs/dashboard@2.22.1': patches/@medusajs__dashboard@2.22.1.patch
   "@medusajs/promotion@2.22.1": patches/@medusajs__promotion@2.22.1.patch
 allowBuilds:
   "@swc/core": true
