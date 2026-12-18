@@ -4,7 +4,12 @@ import { DateTime } from 'luxon'
 import User from '#models/user'
 
 export class CommerceCustomerService {
-  async resolveForUser(user: User, cartId?: string) {
+  /** Push a changed email or name to an already linked Medusa customer; never creates one. */
+  syncProfile(user: User) {
+    return this.resolveForUser(user, undefined, true)
+  }
+
+  async resolveForUser(user: User, cartId?: string, refresh = false) {
     const baseUrl = env.get('API_MEDUSA_INTERNAL_URL')
     const serviceKey = env.get('API_MEDUSA_SERVICE_KEY')
     const publisableKey = env.get('API_MEDUSA_PUBLISHABLE_KEY')
@@ -16,7 +21,9 @@ export class CommerceCustomerService {
       return await db.transaction(async (trx) => {
         await User.query({ client: trx }).where('id', user.id).forUpdate().firstOrFail()
         const existing = await trx.from('commerce_customer_links').where('user_id', user.id).first()
-        if (existing?.medusa_customer_id && !cartId)
+        if (refresh && !existing?.medusa_customer_id)
+          return { linked: false, customerId: null, available: true }
+        if (existing?.medusa_customer_id && !cartId && !refresh)
           return {
             linked: true,
             customerId: existing.medusa_customer_id as string,

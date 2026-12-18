@@ -2,6 +2,7 @@ import User, { normalizeMobile } from '#models/user'
 import UserTransformer, { profileCollections } from '#transformers/user_transformer'
 import type { HttpContext } from '@adonisjs/core/http'
 import { updateProfileValidator } from '#validators/user'
+import { CommerceCustomerService } from '#services/commerce_customer_service'
 
 export default class ProfileController {
   async update({ auth, request, response, serialize }: HttpContext) {
@@ -13,7 +14,10 @@ export default class ProfileController {
     // Verification is suspended (AUTH-012): a new number clears verification without an OTP challenge.
     if (data.mobile && normalizeMobile(data.mobile) !== normalizeMobile(user.mobile ?? '')) user.isVerified = false
     user.merge(data)
+    const commerceChanged = 'email' in user.$dirty || 'fullName' in user.$dirty
     await user.save()
+    // Medusa copies these only when linking; resolveForUser never throws, so the save cannot be undone by it.
+    if (commerceChanged) void new CommerceCustomerService().syncProfile(user)
     const updated = (await serialize(UserTransformer.transform(user))).data
 
     return response.json({

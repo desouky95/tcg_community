@@ -12,7 +12,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 
 - Storefront sign-in, signup and recovery pages are `noindex, follow` through the `(auth)` layout.
 
-- Signed-in shoppers with an unverified email are redirected to email verification when opening the store. They can request a new link and use Continue to store to retry the original page after verifying.
+- Signed-in shoppers with an unverified email are redirected to email verification when opening the store. They can request a new link and use Continue to store to retry the original page after verifying. The page prefills the account email in an editable field: submitting a different address saves it through `PUT /api/v1/account/profile` (which clears verification), then sends the link there; a taken address shows an error. The page only claims a link is waiting after a send in this visit (`status=sent`), since an earlier link may have expired. `POST /api/v1/auth/email-verification/resend` returns 429 with `Retry-After` during the 60-second cooldown only when the caller is signed in as that account; anonymous callers always get 202.
 
 - Password signup sends a branded verification link to the submitted email in the selected storefront language. The link expires after 30 minutes and requires confirmation on the storefront. Resending replaces any earlier link. Guest checkout uses no email code. A guest who ticks Create an account in checkout Contact gets an unverified account created after the order is placed with a temporary username and sign the shopper in (SHOP-005); it sends this same verification link. Its mobile comes from the delivery phone and is left empty when that phone is invalid or already used; `users.mobile` is nullable for this case, while password signup still requires a unique mobile.
 - Successful confirmation records email ownership separately from mobile verification. Password sign-in remains available before email verification. Users can request a replacement link if delivery fails or the link expires.
@@ -52,6 +52,8 @@ A guest creates an unverified account and a signup verification challenge, then 
 
 - Verify signup delivery in English and Arabic, explicit confirmation, expiration, replay rejection, replacement links, and an address change while a link is pending. A delivery failure preserves the new account and shows the resend option.
 - Check that successful signup shows the inbox message and that signed-in users can resend from the account flow without typing an email address.
+- Sign in as an unverified user an hour after signup and open the store: `/verify-email` asks to request a new link (no "check your inbox") with the account email prefilled. Change it to a new address and send: the profile email updates and the link arrives at the new address. Within 60 seconds of a send, a second send shows the wait message; an address used by another account shows the taken message.
+- Force a mail send failure: the API warning log carries the error and user id.
 
 - Manual verification for the temporary policy: signup returns 201 without a mobile OTP challenge and directs the storefront to email verification. Valid passwords work for unverified active accounts. Wrong passwords and blocked accounts remain denied. Disabled mobile OTP routes return 410 without writes. Mobile edits do not issue a challenge or redirect to verification. Existing mobile OTP tests describe the suspended behavior and need revision when testing is authorized.
 
@@ -81,7 +83,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 - `GET /api/v1/auth/username-availability?username=…` returns the current availability of a valid username.
 - POST /api/v1/auth/signup
 - `POST /api/v1/auth/email-verification/confirm` verifies the submitted proof and records email ownership.
-- `POST /api/v1/auth/email-verification/resend` accepts replacement requests without exposing account existence.
+- `POST /api/v1/auth/email-verification/resend` accepts replacement requests without exposing account existence; only the signed-in owner sees the 429 cooldown.
 
 ## Related Files
 - apps/public-web/app/(auth)/layout.tsx
@@ -89,7 +91,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 
 - `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - `packages/emails/src/account.tsx` supplies the localized verification template.
-- `apps/public-web/app/(auth)/verify-email/page.tsx` and `verify-email-form.tsx` handle confirmation and resend.
+- `apps/public-web/app/(auth)/verify-email/page.tsx` and `verify-email-form.tsx` handle confirmation, resend and correcting a mistyped account email.
 - `apps/api/app/services/signup_email_service.ts` issues and consumes verification links. `verification_mail_service.ts` renders and sends the email through Adonis Mail.
 - `apps/api/database/migrations/1793200000000_add_user_email_verification.ts` adds the email verification timestamp.
 - `apps/api/database/migrations/1793300000000_make_user_mobile_optional.ts` makes `users.mobile` nullable for guest-order accounts.

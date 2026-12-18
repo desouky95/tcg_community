@@ -11,6 +11,7 @@ Validated profile fields are persisted.
 ## Requirements
 
 - Changing the email address clears its verification status. The account remains accessible and the user can verify the new address from Profile.
+- Changing the email or full name also updates the linked Medusa customer through the private `customer-link` bridge, after the profile is saved and without delaying the response. Users never linked to Medusa are skipped; a failed sync is logged and the next checkout link retries it. Medusa Admin cannot edit a registered customer's email by design, so this profile is the place to change it.
 
 - Account selection fields use the shared accessible Select component.
 
@@ -28,6 +29,7 @@ Validated profile fields are persisted.
 - Manual verification for the temporary policy: signup returns 201 without an OTP challenge; the storefront goes to login; valid passwords work for unverified active accounts; wrong passwords and blocked accounts remain denied. Disabled OTP routes return 410 without writes. Mobile edits do not issue a challenge or redirect to verification. Existing OTP tests describe the suspended behavior and need revision when testing is authorized.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
+- Change the email of a user who has checked out before: in Medusa Admin the customer shows the new email shortly after, and old orders keep the email they were placed with.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 
 Existing evidence pointer: apps/web/src/pages/ProfileEdit.tsx. This pointer is not a fresh implementation audit.
@@ -43,6 +45,9 @@ Existing evidence pointer: apps/web/src/pages/ProfileEdit.tsx. This pointer is n
 
 ## Related Files
 - apps/api/start/routes/v1/auth.routes.ts
+- apps/api/app/controllers/profile_controller.ts
+- apps/api/app/services/commerce_customer_service.ts
+- apps/backend/src/api/store/community/customer-link/route.ts
 - apps/api/app/controllers/auth_controller.ts
 - apps/api/app/controllers/identity_controller.ts
 - packages/api-contracts/src/types.ts

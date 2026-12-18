@@ -83,16 +83,15 @@ export default async function VerifyEmailPage({
     ? labels.confirm
     : params.status === "unavailable"
       ? labels.unavailable
-      : user?.email
+      : params.status === "sent"
         ? labels.sent
+        // Never claim a link is waiting: any earlier one may have expired (30 min).
         : labels.resend;
   const notice = confirm
     ? undefined
     : user?.emailVerified
       ? labels.verified
-      : params.status === "sent"
-        ? labels.sent
-        : user && !user.email
+      : user && !user.email
           ? labels.missing
           : undefined;
   const backToAccount = fromAccount || Boolean(user);
