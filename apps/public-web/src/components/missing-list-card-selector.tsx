@@ -16,11 +16,13 @@ export function MissingListCardSelector({
   title,
   cover,
   description,
+  preview = false,
 }: {
   productId: string;
   title: string;
   cover?: string;
   description?: string;
+  preview?: boolean;
 }) {
   const { addMany, pending } = useCart();
   const [view, setView] = useState<View>("grid");
@@ -60,6 +62,7 @@ export function MissingListCardSelector({
     setFailures((current) => current.filter((failure) => failure.variantId !== card.variantId));
   }
 
+  const onAdd = preview ? undefined : () => void addSelection();
   async function addSelection() {
     const outcome = await addMany(
       productId,
@@ -133,10 +136,10 @@ export function MissingListCardSelector({
           pending={pending}
           onQuantity={selection.setQuantity}
           onRemove={remove}
-          onAdd={() => void addSelection()}
+          onAdd={onAdd}
         />
       </div>
-      <SelectionDock items={selectedCards} pending={pending} onAdd={() => void addSelection()} />
+      <SelectionDock items={selectedCards} pending={pending} onAdd={onAdd} />
     </div>
   );
 }

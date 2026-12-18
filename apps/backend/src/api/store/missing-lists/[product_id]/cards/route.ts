@@ -1,6 +1,7 @@
 import type { MedusaResponse, MedusaStoreRequest } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys, MedusaError, QueryContext } from "@medusajs/framework/utils";
 import { activePromotionBadges } from "../../../../../lib/promotion-badges";
+import { verifyProductPreviewToken } from "../../../../../lib/product-preview-token";
 import { CARD_CATALOG_MODULE } from "../../../../../modules/card-catalog";
 import CardCatalogService from "../../../../../modules/card-catalog/service";
 
@@ -49,7 +50,11 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   const visibleInChannel = !enforceChannelLink || product?.sales_channels?.some((channel) =>
     req.publishable_key_context.sales_channel_ids.includes(channel.id),
   );
-  if (product?.status !== "published" || !visibleInChannel || product.metadata?.type !== "missing_list") {
+  // An admin storefront preview token for this product unlocks drafts and other channels.
+  const { jwtSecret } = req.scope.resolve(ContainerRegistrationKeys.CONFIG_MODULE).projectConfig.http;
+  const previewed = typeof jwtSecret === "string" && !!jwtSecret && !!product &&
+    verifyProductPreviewToken(jwtSecret, req.query.preview_token) === product.id;
+  if ((!previewed && (product?.status !== "published" || !visibleInChannel)) || product?.metadata?.type !== "missing_list") {
     throw new MedusaError(MedusaError.Types.NOT_FOUND, "Missing-list product not found");
   }
 

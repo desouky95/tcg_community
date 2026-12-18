@@ -12,7 +12,7 @@ function availability(variant: HttpTypes.StoreProductVariant | undefined) {
   if (typeof variant.inventory_quantity !== "number") return "unknown";
   return variant.inventory_quantity > 0 ? "available" : "unavailable";
 }
-export function PurchasePanel({ productId, productType, variants, regionId, badges = {} }: { productId: string; productType?: string; variants: HttpTypes.StoreProductVariant[]; regionId?: string; badges?: Record<string, PromotionBadge> }) {
+export function PurchasePanel({ productId, productType, variants, regionId, badges = {}, preview = false }: { productId: string; productType?: string; variants: HttpTypes.StoreProductVariant[]; regionId?: string; badges?: Record<string, PromotionBadge>; preview?: boolean }) {
   const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
   const [quantityInput, setQuantityInput] = useState("1");
   const quantityId = useId();
@@ -29,7 +29,7 @@ export function PurchasePanel({ productId, productType, variants, regionId, badg
   const validQuantity = Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= max;
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || !priceAvailable || status !== "available" || !validQuantity) return;
+    if (preview || !selected || !priceAvailable || status !== "available" || !validQuantity) return;
     setError("");
     const message = await add(productId, selected.id, quantity);
     if (message) setError(message);
@@ -49,10 +49,10 @@ export function PurchasePanel({ productId, productType, variants, regionId, badg
           <input id={quantityId} name="quantity" type="number" min={1} max={Math.max(1, max)} step={1} disabled={comingSoon} value={quantityInput} onChange={event => setQuantityInput(event.target.value)} className="focus-ring w-12 min-w-0 border-0 bg-transparent p-0 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
           <button type="button" aria-label="Increase quantity" disabled={pending || status !== "available" || (Number.isFinite(quantity) && quantity >= max)} onClick={() => setQuantityInput(String(validQuantity ? quantity + 1 : 1))} className="focus-ring grid w-11 place-items-center rounded-e-md disabled:cursor-not-allowed disabled:opacity-40"><Plus size={16} aria-hidden="true" /></button>
         </div>
-        <button type="submit" name="add_to_cart" disabled={pending || !priceAvailable || status !== "available" || !validQuantity} className="focus-ring min-h-14 min-w-36 flex-1 rounded-md bg-accent-500 px-5 font-display font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{pending ? "Adding…" : comingSoon ? "Coming Soon" : status === "unavailable" ? "Unavailable" : preorder ? "Pre-order" : "Add to cart"}</button>
+        <button type="submit" name="add_to_cart" disabled={preview || pending || !priceAvailable || status !== "available" || !validQuantity} className="focus-ring min-h-14 min-w-36 flex-1 rounded-md bg-accent-500 px-5 font-display font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{pending ? "Adding…" : comingSoon ? "Coming Soon" : status === "unavailable" ? "Unavailable" : preorder ? "Pre-order" : "Add to cart"}</button>
       </div>
     </div>
     {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
-    <SaveToWishlistButton variantId={selectedId} />
+    {!preview && <SaveToWishlistButton variantId={selectedId} />}
   </form>;
 }

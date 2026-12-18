@@ -34,6 +34,7 @@ A shopper can inspect a product before purchase.
 - The selection tray lists each picked sticker with a quantity stepper and remove action, the estimated total and a visible add-to-cart action. Below desktop width a fixed bottom bar keeps the count, total and add action in reach.
 - Allow multiple available cards to be selected with per-card quantities, show an estimated selection total, and add selected variants as separate cart line items. Revalidate price and stock during cart addition; report partial failures with each card's reason and retain failed selections. List-load errors and add-to-cart errors are reported separately so one never hides the other.
 - Place the quantity input and its decrement and increment controls beside the add-to-cart action when space permits, respecting quantity and inventory limits.
+- Draft preview: the Medusa Admin product details "Preview on storefront" button opens `/api/preview?token=…` in a new tab. The token is an HMAC (`BACKEND_JWT_SECRET`) of the product ID and a 15-minute expiry, minted by `POST /admin/products/:id/preview-link` against `BACKEND_STOREFRONT_URL`. The storefront validates it with the backend, enables Next.js draft mode, stores the token in an httpOnly `product_preview` cookie and redirects to `/shop/<handle>`. When the store API does not return the product, the page loads it through `GET /store/product-preview`, which re-checks the token on every render. Preview pages show a Preview banner with an Exit preview link (`/api/preview` without a token clears draft mode), are `noindex` (so their JSON-LD is ignored), and disable add to cart and wishlist. Draft missing-list products show their card grid and numbers view: the storefront cards proxy forwards the `product_preview` cookie as `preview_token` (dropping any token from the browser's query), and the backend cards route accepts a valid token for that product regardless of status or sales channel. The selection tray's add-to-cart stays disabled in preview.
 - Authorized administrators can append an AVIF image (up to 10 MB) through the product details widget while retaining existing media.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
@@ -53,6 +54,7 @@ A shopper can inspect a product before purchase.
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
 - Verify the main flow, validation and failure handling, including retries and concurrent changes where applicable.
 - Verify integration with the owning service and its persisted state.
+- From a draft product in Medusa Admin, verify Preview on storefront opens the product with the Preview banner, `noindex` and add to cart disabled; an expired or edited token returns 404 from `/api/preview` and the page 404s once the token expires; Exit preview returns to `/shop` and the draft 404s again; published products are unaffected. On a draft missing-list product, verify the card grid, filters and numbers view load in preview, add to cart is disabled, and `/store/missing-lists/:id/cards` still 404s for the draft without a valid token.
 - Verify the product page HTML includes `og:image` with an absolute product image URL, and the Facebook Sharing Debugger shows the image after a re-scrape.
 - Open `/shop/<product ID>?category=<handle>` and verify a 308 to the handle URL with the query kept. Validate in-stock, sold-out, Pre-order and missing-list pages in the Rich Results Test against the displayed price, and confirm Coming Soon has no `Product` JSON-LD.
 - Verify gallery selection, swipe and keyboard interaction, unavailable images, and zero, one, or many images across mobile, desktop, and short landscape viewports.
@@ -69,6 +71,8 @@ A shopper can inspect a product before purchase.
 
 ## UI Page Used
 - Medusa Admin product details — AVIF upload widget.
+- Medusa Admin product details — storefront preview widget.
+- `apps/public-web/app/api/preview/route.ts` — starts and exits draft-mode previews.
 - `apps/public-web/app/(shared-layout)/(store)/shop/[handle]/page.tsx`
 - `apps/public-web/src/components/missing-list-card-selector.tsx`
 - `apps/public-web/src/components/missing-list/` — grid view, numbers and album view, paste parser (`parse-numbers.ts`), selection tray, shared helpers.
@@ -78,9 +82,11 @@ A shopper can inspect a product before purchase.
 - `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
 
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
+- `POST /admin/products/:id/preview-link` — signed 15-minute storefront preview URL for any product status.
+- `GET /store/product-preview?token=&region_id=` — product of any status for a valid preview token, with regional price and total inventory.
 - `POST /admin/products/:id/avif` — authenticated AVIF upload and product media update.
 - `GET /store/products`, `GET /store/regions`, `POST /store/carts` and `POST /store/carts/:id/line-items` — product details, regional pricing and add to cart.
-- `GET /store/missing-lists/:product_id/cards` — validated, searchable missing-list variants with optional catalog imagery. `in_stock=1` keeps purchasable cards only; `album=1` returns every card without images for the numbers view. Each card carries its catalog `section` and `type` (null when the catalog has none or reports "-"); the response carries `kind` (`sticker` | `card`, from the catalog checklist type, `sticker` when unavailable). Each card also carries `originalPrice` (pre-sale price, or null) and `promotion` (advertised promotion badge with optional `role`, or null).
+- `GET /store/missing-lists/:product_id/cards` — accepts `preview_token` (admin preview token for that product) to serve draft or other-channel missing lists. Validated, searchable missing-list variants with optional catalog imagery. `in_stock=1` keeps purchasable cards only; `album=1` returns every card without images for the numbers view. Each card carries its catalog `section` and `type` (null when the catalog has none or reports "-"); the response carries `kind` (`sticker` | `card`, from the catalog checklist type, `sticker` when unavailable). Each card also carries `originalPrice` (pre-sale price, or null) and `promotion` (advertised promotion badge with optional `role`, or null).
 - `GET /store/promotion-badges` — promotion labels for the purchase panel.
 - `POST /api/commerce/customer` checks the Adonis session and links the signed-in shopper's account in the background using the browser's CSRF header.
 
@@ -112,6 +118,12 @@ A shopper can inspect a product before purchase.
 - apps/public-web/app/(shared-layout)/(store)/shop/[handle]/_components/product-gallery.tsx
 - apps/public-web/app/(shared-layout)/(store)/shop/[handle]/_components/purchase-panel.tsx
 - apps/backend/src/admin/widgets/product-avif.tsx
+- apps/backend/src/admin/widgets/product-preview.tsx
+- apps/backend/src/lib/product-preview-token.ts
+- apps/backend/src/api/admin/products/[id]/preview-link/route.ts
+- apps/backend/src/api/store/product-preview/route.ts
+- apps/public-web/src/lib/catalog/product-preview.server.ts
+- apps/public-web/src/components/missing-list/selection-tray.tsx
 - apps/backend/src/api/admin/products/[id]/avif/route.ts
 - apps/backend/src/workflows/upload-product-avif.ts
 - apps/backend/src/modules/card-catalog/service.ts

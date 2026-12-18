@@ -166,7 +166,6 @@ export default async function seedQaStorefront({ container }: ExecArgs) {
         price_lists_data: [{
           title: "QA Sale",
           description: "Dev-only sale for checking struck-through card prices",
-          type: "sale",
           status: "active",
           prices: saleVariants.map((price) => ({ ...price, currency_code: "egp" })),
         }],

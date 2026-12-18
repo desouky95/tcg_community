@@ -13,7 +13,8 @@ type TrayProps = {
   pending: boolean;
   onQuantity: (card: MissingCard, quantity: number) => void;
   onRemove: (card: MissingCard) => void;
-  onAdd: () => void;
+  /** Omitted to disable adding (draft previews). */
+  onAdd?: () => void;
 };
 
 export function selectionTotals(items: SelectedCard[]) {
@@ -24,9 +25,9 @@ export function selectionTotals(items: SelectedCard[]) {
   };
 }
 
-function AddButton({ stickers, pending, onAdd, short = false, className = "" }: { stickers: number; pending: boolean; onAdd: () => void; short?: boolean; className?: string }) {
+function AddButton({ stickers, pending, onAdd, short = false, className = "" }: { stickers: number; pending: boolean; onAdd?: () => void; short?: boolean; className?: string }) {
   return (
-    <Button className={className} loading={pending} disabled={!stickers || pending} onClick={onAdd}>
+    <Button className={className} loading={pending} disabled={!onAdd || !stickers || pending} onClick={onAdd}>
       <ShoppingBag aria-hidden="true" className="size-4" />
       {pending ? "Adding…" : stickers && !short ? `Add ${plural(stickers, "sticker")} to cart` : "Add to cart"}
     </Button>
