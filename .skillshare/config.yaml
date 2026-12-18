@@ -12,6 +12,12 @@ targets:
     skills:
       enabled: false
 
+skills:
+  - name: seo-audit
+    source: github.com/coreyhaines31/marketingskills/skills/seo-audit
+  - name: nextjs-seo
+    source: github.com/laguagu/claude-code-nextjs-skills/skills/nextjs-seo
+
 ignore:
   - .DS_Store
   - .git/
