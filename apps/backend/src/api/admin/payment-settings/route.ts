@@ -8,6 +8,7 @@ import {
   readPaymentSettings,
   type PaymentRegion,
 } from "../../../lib/offline-payment-settings";
+import { shippingPaymentProviders } from "../../../lib/cart-payment-providers";
 import type { UpdatePaymentSettings } from "./validators";
 
 function adminPaymentSettings(region: PaymentRegion) {
@@ -18,6 +19,9 @@ function adminPaymentSettings(region: PaymentRegion) {
     egypt_egp: isEgyptEgpRegion(region),
     provider_ids: providers,
     fallback_payment_provider: typeof fallback === "string" && providers.includes(fallback) ? fallback : "",
+    // Drop providers disabled since, so a re-save stays valid.
+    shipping_payment_providers: Object.fromEntries(Object.entries(shippingPaymentProviders(region.metadata))
+      .map(([optionId, ids]) => [optionId, ids.filter((id) => providers.includes(id))])),
   };
 }
 
@@ -31,7 +35,7 @@ export async function POST(
   req: AuthenticatedMedusaRequest<UpdatePaymentSettings>,
   res: MedusaResponse,
 ) {
-  const { region_id, instapay_url, whatsapp_number, fallback_payment_provider } = req.validatedBody;
+  const { region_id, instapay_url, whatsapp_number, fallback_payment_provider, shipping_payment_providers } = req.validatedBody;
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
   const { data: [region] } = await query.graph({
     entity: "region",
@@ -42,11 +46,16 @@ export async function POST(
   if (fallback_payment_provider && !adminPaymentSettings(region).provider_ids.includes(fallback_payment_provider)) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "Choose a fallback provider enabled in this region.");
   }
+  if (shipping_payment_providers && Object.values(shipping_payment_providers).flat()
+    .some((id) => !adminPaymentSettings(region).provider_ids.includes(id))) {
+    throw new MedusaError(MedusaError.Types.INVALID_DATA, "Delivery rules can only use providers enabled in this region.");
+  }
 
   const metadata = {
     ...region.metadata,
     ...(isEgyptEgpRegion(region) && { instapay_url, instapay_whatsapp_number: whatsapp_number }),
     ...(fallback_payment_provider !== undefined && { fallback_payment_provider: fallback_payment_provider || null }),
+    ...(shipping_payment_providers && { shipping_payment_providers: shippingPaymentProviders({ shipping_payment_providers }) }),
   };
   await updateRegionsWorkflow(req.scope).run({
     input: { selector: { id: region.id }, update: { metadata } },

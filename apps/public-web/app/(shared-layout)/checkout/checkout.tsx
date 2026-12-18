@@ -49,6 +49,7 @@ export function Checkout() {
     providers,
     providerId,
     instapay,
+    shippingRule,
     instapayTotalChange,
     setInstapayHandoff,
     error,
@@ -288,6 +289,8 @@ export function Checkout() {
     <>
       <CheckoutChoices
         legend="Choose an available payment method."
+        notice={shippingRule && paymentOptions.length > 0 &&
+          `${shippingRule} accepts ${paymentOptions.map(({ label }) => label).join(" or ")} only.`}
         options={paymentOptions}
         error={errors.providerId?.message}
         empty="No payment method is available for these items"
