@@ -22,6 +22,10 @@ export const UpdatePaymentSettingsSchema = z
     instapay_url: httpsUrl,
     whatsapp_number: whatsappNumber,
     fallback_payment_provider: z.string().trim().max(255).optional(),
+    // Shipping option id → the only payment providers allowed with it; empty list = no rule.
+    shipping_payment_providers: z
+      .record(z.string().trim().min(1).max(255), z.array(z.string().trim().min(1).max(255)).max(20))
+      .optional(),
   })
   .superRefine(({ instapay_url, whatsapp_number }, context) => {
     if (Boolean(instapay_url) !== Boolean(whatsapp_number)) {

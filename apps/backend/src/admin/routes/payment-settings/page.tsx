@@ -11,6 +11,8 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { sdk } from "../../lib/client";
+import { DeliveryPaymentRules } from "./delivery-payment-rules";
+import { providerLabel } from "./provider-label";
 import { ProductBlocklist } from "./product-blocklist";
 
 const NO_FALLBACK = "none";
@@ -23,7 +25,15 @@ type RegionSettings = {
   egypt_egp: boolean;
   provider_ids: string[];
   fallback_payment_provider: string;
+  shipping_payment_providers: Record<string, string[]>;
 };
+
+// Same shape regardless of tick order or emptied rules, so untouched drafts don't read as unsaved.
+const comparable = (settings: RegionSettings) => JSON.stringify({
+  ...settings,
+  shipping_payment_providers: Object.fromEntries(Object.entries(settings.shipping_payment_providers)
+    .filter(([, ids]) => ids.length).map(([optionId, ids]) => [optionId, [...ids].sort()]).sort()),
+});
 
 const PaymentSettingsPage = () => {
   const client = useQueryClient();
@@ -44,6 +54,7 @@ const PaymentSettingsPage = () => {
           instapay_url: settings.instapay_url,
           whatsapp_number: settings.whatsapp_number,
           fallback_payment_provider: settings.fallback_payment_provider,
+          shipping_payment_providers: settings.shipping_payment_providers,
         },
       }),
     onSuccess: async () => {
@@ -58,7 +69,7 @@ const PaymentSettingsPage = () => {
       <div className="px-6 py-4">
         <Heading level="h1">Payment settings</Heading>
         <Text className="mt-2 text-ui-fg-subtle">
-          Set a fallback for each region and manage product payment blocks. InstaPay requires a valid payment link and WhatsApp number for Egypt / EGP checkout.
+          Set a fallback for each region, limit payment providers per delivery method, and manage product payment blocks. InstaPay requires a valid payment link and WhatsApp number for Egypt / EGP checkout.
         </Text>
       </div>
       {isLoading ? (
@@ -109,17 +120,29 @@ const PaymentSettingsPage = () => {
                   </Select.Trigger>
                   <Select.Content>
                     <Select.Item value={NO_FALLBACK}>No fallback</Select.Item>
-                    {region.provider_ids.map((id) => <Select.Item key={id} value={id}>{id}</Select.Item>)}
+                    {region.provider_ids.map((id) => <Select.Item key={id} value={id}>{providerLabel(id)}</Select.Item>)}
                   </Select.Content>
                 </Select>
               </div>
-              <div>
+              <DeliveryPaymentRules
+                providers={region.provider_ids}
+                rules={draft.shipping_payment_providers}
+                disabled={save.isPending}
+                onChange={(rules) => setDrafts((current) => ({
+                  ...current,
+                  [region.region_id]: { ...draft, shipping_payment_providers: rules },
+                }))}
+              />
+              <div className="flex items-center gap-3">
                 <Button
                   disabled={save.isPending || (region.egypt_egp && Boolean(draft.instapay_url) !== Boolean(draft.whatsapp_number))}
                   onClick={() => save.mutate(draft)}
                 >
                   Save settings
                 </Button>
+                {comparable(draft) !== comparable(region) && (
+                  <Text size="small" className="text-ui-fg-subtle" role="status">Unsaved changes</Text>
+                )}
               </div>
               <ProductBlocklist regionId={region.region_id} providers={region.provider_ids} />
             </section>

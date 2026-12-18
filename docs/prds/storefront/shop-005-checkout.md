@@ -27,7 +27,9 @@ A shopper submits delivery and payment details for a NextPull order.
 - Show Contact, Delivery, Payment, and Review as a single accordion on `/checkout`. Keep one panel open and reflect it in the `step` query parameter. Shoppers can reopen completed steps. Editing contact, delivery, or payment requires reconfirming later steps.
 - Medusa validates cart, shipping, totals and payment before order placement; show final charges before confirmation. Delivery options and prices come from Medusa. Checkout offers only eligible region providers and excludes any provider blocked by a cart product, except the region’s eligible fallback. When the cart blocks all providers, checkout offers only the eligible fallback. If no method remains, show “No payment method is available for these items” and disable checkout. InstaPay and Cash on delivery are offline providers for the Egypt / EGP region; both authorize at order placement and use Admin Capture and Refund as manual ledger actions after staff verify settlement or refund outside Medusa.
 - Admins configure the fallback and per-product blocks on Medusa’s Payment settings page. Blocks apply across regions and have no effect on the enabled, eligible fallback for a cart’s region.
-- Medusa rechecks current product blocks at payment-session creation and cart completion, including sessions created before a product’s blocks changed.
+- Admins can limit a delivery method to exact payment providers per region on the same page (Delivery payment rules, stored in region metadata `shipping_payment_providers`). With such a method chosen, checkout offers only those providers (the fallback does not bypass the rule) and the Payment step shows a highlighted note, e.g. "Uber Scooter by customer accepts InstaPay only." With no providers ticked, the method allows all. The Delivery step marks a limited method with a highlighted tag ("Pay by InstaPay only"); when product blocks leave none of its providers, the option is greyed, not selectable, and tagged "Not available for the items in your cart". The Payment note is a tinted callout with an icon, linked to the payment choices for screen readers. A delivery method priced 0 shows "No charge at checkout" (free or paid to the driver). Admin locks delivery rules while saving and shows "Unsaved changes" until saved. Admin shows provider names (InstaPay, Cash on delivery, Manual payment), not IDs.
+- Product payment blocks: an admin picks a provider and ticks products. Any cart containing a ticked product hides that provider at checkout, in every region, unless it is that region’s fallback.
+- Medusa rechecks current product blocks and delivery payment rules at payment-session creation and cart completion, including sessions created before a product’s blocks changed.
 - From the InstaPay option at the payment step, open a standalone Next Pull payment page on desktop in a separate tab. Show the active cart’s EGP total, a QR and copy action for the configured merchant link, and official app-store links. On phones and tablets, send the shopper directly to the configured link. Keep the original checkout open so the shopper can place the order after transferring and send the receipt with the order reference on WhatsApp.
 - Recheck cart eligibility, payment settings, and the displayed total before showing payment instructions. If the amount changes after the shopper opens InstaPay, prompt them to contact support before paying again. Offer a manual copy option when clipboard access is unavailable.
 - Use React Hook Form for stage-specific validation and accessible field errors; retain entered values during navigation and invalidate delivery and payment selections when the address changes.
@@ -64,6 +66,7 @@ A shopper submits delivery and payment details for a NextPull order.
 
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
 - Verify single-product and mixed-cart blocks, fallback immunity, disabled or ineligible fallback, and no-method checkout. Verify a stale blocked session is rejected before order placement and admin settings persist after reload.
+- Tick only InstaPay for a delivery method in Payment settings, choose it at checkout, and verify only InstaPay shows with the highlighted note; pick another method and verify all providers return. Verify a COD session started before switching is rejected at completion.
 - Verify all three payment methods in Egypt / EGP, hide InstaPay until both settings are valid, hide the offline providers outside Egypt / EGP, and check transfer/COD instructions. Verify Admin Capture and Refund ledger changes after offline settlement.
 - For an eligible cart, open the payment link on desktop and verify the QR and copy action use the same configured URL, the app-store links work, and the checkout tab retains its progress. Verify direct handoff on a phone, manual copy when clipboard access is denied, and recovery when settings or a valid cart are missing or the total changes.
 - Verify the main flow, validation and failure handling, including retries and concurrent changes where applicable.
@@ -80,16 +83,16 @@ A shopper submits delivery and payment details for a NextPull order.
 
 ## UI Page Used
 
-- Medusa Admin → Payment settings (`/app/payment-settings`) manages regional fallback and product blocks.
+- Medusa Admin → Payment settings (`/app/payment-settings`) manages regional fallback, delivery payment rules and product blocks.
 - apps/public-web/app/(shared-layout)/checkout/page.tsx
 - apps/public-web/app/checkout/instapay/page.tsx
 - apps/backend/src/admin/routes/payment-settings/page.tsx
 
 ## Backend API Route Used
 
-- `GET /store/carts/:id/payment-providers` returns eligible providers for the current cart and InstaPay instructions when eligible.
+- `GET /store/carts/:id/payment-providers` returns eligible providers for the current cart, InstaPay instructions when eligible, `shipping_rule` (the limiting delivery method name) or null, and `shipping_rules` (shipping option ID → providers this cart may use with it).
 - `POST /store/payment-collections/:id/payment-sessions` checks the requested provider against the cart’s current restrictions.
-- `GET /admin/payment-settings` lists regional settings and enabled providers. `POST /admin/payment-settings` saves the fallback and InstaPay instructions.
+- `GET /admin/payment-settings` lists regional settings and enabled providers. `POST /admin/payment-settings` saves the fallback, InstaPay instructions and `shipping_payment_providers` (shipping option ID → allowed provider IDs).
 - `POST /admin/payment-settings/blocklist` adds or removes a provider block on a product.
 - `POST /store/carts/:id/promo-code` (`{ code }`) and `DELETE /store/carts/:id/promo-code` — storefront credential only; case-insensitive single-code apply/remove with rate limit. Returns 400 invalid, 422 not applicable, 429 rate-limited.
 - `POST /store/carts/:id/reviewed-completion` completes storefront orders after checking the reviewed snapshot. The existing Medusa `POST /store/carts/:id/complete` endpoint remains restricted to the storefront server credential.
@@ -145,6 +148,9 @@ A shopper submits delivery and payment details for a NextPull order.
 - apps/backend/src/api/admin/payment-settings/route.ts
 - apps/backend/src/api/store/payment-instructions/route.ts
 - apps/backend/src/admin/routes/payment-settings/page.tsx
+- apps/backend/src/admin/routes/payment-settings/delivery-payment-rules.tsx
+- apps/backend/src/admin/routes/payment-settings/provider-label.ts
+- apps/backend/src/scripts/seed-dev-checkout-options.ts
 - apps/public-web/src/lib/commerce/checkout-review.ts
 - apps/public-web/src/lib/clients/medusa.ts
 - apps/public-web/app/api/commerce/customer/route.ts

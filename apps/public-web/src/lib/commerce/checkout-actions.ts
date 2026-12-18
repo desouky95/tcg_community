@@ -16,6 +16,8 @@ function cartPaymentOptions(id: string) {
   return sdk.client.fetch<{
     payment_providers: HttpTypes.StorePaymentProvider[];
     instapay: { instapay_url: string; whatsapp_number: string } | null;
+    shipping_rule: { shipping_option: string } | null;
+    shipping_rules: Record<string, string[]>;
   }>(`/store/carts/${encodeURIComponent(id)}/payment-providers`, { cache: "no-store" });
 }
 
@@ -248,9 +250,11 @@ export async function saveAddress(input: unknown) {
       shipping_address: normalized,
       billing_address: normalized,
     });
-    const { shipping_options } = await sdk.store.fulfillment.listCartOptions({
-      cart_id: id,
-    });
+    const [{ shipping_options }, paymentRules] = await Promise.all([
+      sdk.store.fulfillment.listCartOptions({ cart_id: id }),
+      // Only a hint for the Delivery step: Medusa enforces the rules at payment and completion.
+      cartPaymentOptions(id).then(({ shipping_rules }) => shipping_rules ?? {}, () => ({})),
+    ]);
     const options = await Promise.all(
       shipping_options.map(async (option) => {
         if (option.price_type !== "calculated") return option;
@@ -270,6 +274,7 @@ export async function saveAddress(input: unknown) {
         (option): option is HttpTypes.StoreCartShippingOption =>
           option !== null,
       ),
+      paymentRules: paymentRules as Record<string, string[]>,
     };
   } catch {
     return {
@@ -289,12 +294,13 @@ export async function selectShipping(optionId: string) {
       option_id: optionId,
     });
     if (!cart.region_id) throw new Error("Missing region");
-    const { payment_providers: providers, instapay } = await cartPaymentOptions(id);
+    const { payment_providers: providers, instapay, shipping_rule } = await cartPaymentOptions(id);
     return {
       kind: "ready" as const,
       cart,
       providers,
       instapay,
+      shippingRule: shipping_rule?.shipping_option ?? "",
     };
   } catch {
     return {

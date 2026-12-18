@@ -2,6 +2,7 @@ import { Button, Checkbox, Input, Select, Text, toast } from "@medusajs/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { sdk } from "../../lib/client";
+import { providerLabel } from "./provider-label";
 
 const PAGE_SIZE = 10;
 
@@ -36,14 +37,14 @@ export function ProductBlocklist({ regionId, providers }: { regionId: string; pr
     <div className="grid gap-2 border-t pt-4">
       <Text weight="plus">Product payment blocks</Text>
       <Text className="text-ui-fg-subtle">
-        These blocks apply in every region that uses the provider. A region’s fallback stays available.
+        Pick a payment method, then tick products that must not be paid with it. A cart holding a ticked product hides that method at checkout. Applies in every region; a region’s fallback stays available.
       </Text>
       <Select value={activeProvider} onValueChange={setProviderId} disabled={save.isPending}>
         <Select.Trigger aria-label="Payment provider to block">
           <Select.Value placeholder="Choose a payment provider" />
         </Select.Trigger>
         <Select.Content>
-          {providers.map((id) => <Select.Item key={id} value={id}>{id}</Select.Item>)}
+          {providers.map((id) => <Select.Item key={id} value={id}>{providerLabel(id)}</Select.Item>)}
         </Select.Content>
       </Select>
       {activeProvider && (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ComponentPropsWithRef, type ReactNode, type Ref } from "react";
+import { Info } from "lucide-react";
 import { Button, Field, Input, Surface, TextLink } from "../../primitives";
 
 type InputProps = Omit<ComponentPropsWithRef<"input">, "size">;
@@ -15,6 +16,10 @@ export type CheckoutOption = {
   id: string;
   label: string;
   detail?: ReactNode;
+  /** Highlighted condition under the label, e.g. a payment limit. */
+  note?: ReactNode;
+  /** Shown but not selectable; pair with a `note` that says why. */
+  unavailable?: boolean;
   input: InputProps;
 };
 export type CheckoutLine = {
@@ -79,32 +84,57 @@ export function CheckoutChoices({
   options,
   error,
   empty,
+  notice,
 }: {
   legend: string;
   options: CheckoutOption[];
   error?: string;
   empty?: string;
+  /** Highlighted condition that applies to every option, read with the group. */
+  notice?: ReactNode;
 }) {
-  const errorId = `${options[0]?.id ?? "checkout-choice"}-error`;
+  const baseId = options[0]?.id ?? "checkout-choice";
+  const errorId = `${baseId}-error`;
+  const noticeId = `${baseId}-notice`;
   return (
-    <fieldset className="mt-8">
+    <fieldset className="mt-8" aria-describedby={notice ? noticeId : undefined}>
       <legend className="font-display text-lg font-semibold">{legend}</legend>
+      {notice && (
+        <p
+          id={noticeId}
+          className="mt-3 flex items-start gap-2.5 rounded-md border border-wax-gold bg-wax-gold/20 p-4 font-medium"
+        >
+          <Info aria-hidden className="mt-0.5 size-5 shrink-0" />
+          {notice}
+        </p>
+      )}
       <div className="mt-3 space-y-2">
-        {options.map(({ id, label, detail, input }) => (
+        {options.map(({ id, label, detail, note, unavailable, input }) => (
           <label
             key={id}
-            className="flex min-h-control cursor-pointer items-start gap-3 rounded-md border border-wax-line p-4 transition-colors hover:border-primary-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-checked:border-secondary-500 has-checked:bg-secondary-500/5 sm:items-center motion-reduce:transition-none"
+            className={`flex min-h-control items-start gap-3 rounded-md border border-wax-line p-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-checked:border-secondary-500 has-checked:bg-secondary-500/5 sm:items-center motion-reduce:transition-none ${unavailable ? "cursor-not-allowed bg-wax-line/10 text-wax-muted" : "cursor-pointer hover:border-primary-300"}`}
           >
             <input
               type="radio"
               {...input}
+              disabled={unavailable || input.disabled}
               className="mt-0.5 size-5 shrink-0 accent-secondary-500 sm:mt-0"
               aria-invalid={!!error}
               aria-describedby={error ? errorId : undefined}
             />
             {/* Phones stack the detail under the name; wider screens keep it on the right. */}
             <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              <span className="font-semibold">{label}</span>
+              <span className="flex min-w-0 flex-col gap-1.5">
+                <span className="font-semibold">{label}</span>
+                {note && (
+                  <span
+                    className={`inline-flex w-fit items-center gap-1.5 rounded-sm px-2 py-0.5 text-sm font-semibold ${unavailable ? "bg-wax-line/20" : "bg-wax-gold/30 text-wax-ink"}`}
+                  >
+                    <Info aria-hidden className="size-4 shrink-0" />
+                    {note}
+                  </span>
+                )}
+              </span>
               {detail && <span className="text-sm text-wax-muted sm:text-end">{detail}</span>}
             </span>
           </label>

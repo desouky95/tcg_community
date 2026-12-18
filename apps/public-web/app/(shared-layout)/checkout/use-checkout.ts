@@ -201,6 +201,10 @@ export function useCheckout() {
     instapay_url: string;
     whatsapp_number: string;
   } | null>(null);
+  // Delivery method that limits payment providers, shown to the shopper.
+  const [shippingRule, setShippingRule] = useState("");
+  // Delivery option id → the only payment providers it allows for this cart.
+  const [paymentRules, setPaymentRules] = useState<Record<string, string[]>>({});
   const [instapayHandoff, setInstapayHandoff] = useState<{
     total: number;
     whatsappNumber: string;
@@ -415,6 +419,7 @@ export function useCheckout() {
         else {
           setCart(result.cart);
           setShipping(result.options);
+          setPaymentRules(result.paymentRules);
           setValue("shippingId", "");
           if (!result.options.length)
             setError(
@@ -428,6 +433,7 @@ export function useCheckout() {
           setCart(result.cart);
           setProviders(result.providers);
           setInstapay(result.instapay);
+          setShippingRule(result.shippingRule);
           if (confirmedShipping.current !== getValues("shippingId") ||
             !result.providers.some(({ id }) => id === getValues("providerId")))
             setValue("providerId", "");
@@ -507,6 +513,8 @@ export function useCheckout() {
     providers,
     providerId,
     instapay,
+    shippingRule,
+    paymentRules,
     instapayTotalChange:
       instapayHandoff && cart?.total !== instapayHandoff.total
         ? instapayHandoff
