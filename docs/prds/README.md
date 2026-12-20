@@ -29,6 +29,7 @@
   - [CAT-017: Create missing-list draft product](catalogue/cat-017-create-missing-list-draft.md)
   - [CAT-018: Limit promotions to missing-list cards](catalogue/cat-018-promotion-missing-list-targeting.md)
   - [CAT-019: Limit promotions to registered customers](catalogue/cat-019-promotion-registered-customers.md)
+  - [CAT-020: Limit promo codes to payment methods](catalogue/cat-020-promotion-payment-providers.md)
 - **chat**
   - [CHAT-001: List conversations](chat/chat-001-list-conversations.md)
   - [CHAT-002: Find or create direct conversation](chat/chat-002-find-create-conversation.md)
