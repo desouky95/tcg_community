@@ -203,6 +203,8 @@ export function useCheckout() {
   } | null>(null);
   // Delivery method that limits payment providers, shown to the shopper.
   const [shippingRule, setShippingRule] = useState("");
+  // Promo code that limits payment providers, shown to the shopper.
+  const [promotionRule, setPromotionRule] = useState("");
   // Delivery option id → the only payment providers it allows for this cart.
   const [paymentRules, setPaymentRules] = useState<Record<string, string[]>>({});
   const [instapayHandoff, setInstapayHandoff] = useState<{
@@ -434,6 +436,7 @@ export function useCheckout() {
           setProviders(result.providers);
           setInstapay(result.instapay);
           setShippingRule(result.shippingRule);
+          setPromotionRule(result.promotionRule);
           if (confirmedShipping.current !== getValues("shippingId") ||
             !result.providers.some(({ id }) => id === getValues("providerId")))
             setValue("providerId", "");
@@ -514,6 +517,8 @@ export function useCheckout() {
     providerId,
     instapay,
     shippingRule,
+    promotionRule,
+    setPromotionRule,
     paymentRules,
     instapayTotalChange:
       instapayHandoff && cart?.total !== instapayHandoff.total

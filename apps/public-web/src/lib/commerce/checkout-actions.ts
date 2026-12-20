@@ -17,6 +17,7 @@ function cartPaymentOptions(id: string) {
     payment_providers: HttpTypes.StorePaymentProvider[];
     instapay: { instapay_url: string; whatsapp_number: string } | null;
     shipping_rule: { shipping_option: string } | null;
+    promotion_rule: { code: string } | null;
     shipping_rules: Record<string, string[]>;
   }>(`/store/carts/${encodeURIComponent(id)}/payment-providers`, { cache: "no-store" });
 }
@@ -164,7 +165,14 @@ async function promoCodeRequest(method: "POST" | "DELETE", code?: string) {
       },
     });
     const { cart } = await sdk.store.cart.retrieve(id);
-    return { kind: "ready" as const, cart };
+    // A code can limit payment methods, so refresh them once delivery is chosen.
+    const payment = cart.shipping_methods?.length
+      ? await cartPaymentOptions(id).then(({ payment_providers, promotion_rule }) => ({
+        providers: payment_providers,
+        promotionRule: promotion_rule?.code ?? "",
+      }), () => undefined)
+      : undefined;
+    return { kind: "ready" as const, cart, payment };
   } catch (error) {
     const status = (error as { status?: number }).status ?? 0;
     return {
@@ -294,13 +302,14 @@ export async function selectShipping(optionId: string) {
       option_id: optionId,
     });
     if (!cart.region_id) throw new Error("Missing region");
-    const { payment_providers: providers, instapay, shipping_rule } = await cartPaymentOptions(id);
+    const { payment_providers: providers, instapay, shipping_rule, promotion_rule } = await cartPaymentOptions(id);
     return {
       kind: "ready" as const,
       cart,
       providers,
       instapay,
       shippingRule: shipping_rule?.shipping_option ?? "",
+      promotionRule: promotion_rule?.code ?? "",
     };
   } catch {
     return {

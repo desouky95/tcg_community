@@ -6,3 +6,5 @@ const LABELS: Record<string, string> = {
 
 /** Admin-facing name for a payment provider id; unknown providers keep their id. */
 export const providerLabel = (id: string) => LABELS[id] ?? id;
+
+export const knownProviders = Object.keys(LABELS);

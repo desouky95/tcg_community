@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError, PromotionActions } from "@medusajs/framework/utils"
 import { updateCartPromotionsWorkflow } from "@medusajs/medusa/core-flows"
+import { getCartPaymentOptions } from "../../../../../lib/cart-payment-providers"
 import type { PostPromoCode } from "./validators"
 
 type CartPromotion = { code?: string | null; is_automatic?: boolean | null } | null
@@ -31,8 +32,12 @@ export async function POST(req: MedusaRequest<PostPromoCode>, res: MedusaRespons
   const match = (matches.find((p) => p.code === code) ?? matches[0])?.code
   if (!match) return res.status(400).json({ result: "invalid" })
 
+  const paymentBefore = (await getCartPaymentOptions(req.params.id, req.scope)).payment_providers.length
   await replaceCodes(req, [match])
-  if ((await enteredCodes(req)).includes(match)) return res.json({ result: "applied", code: match })
+  // A code whose payment limit leaves no method for this cart (delivery rule, product blocks) doesn't apply.
+  if ((await enteredCodes(req)).includes(match) &&
+    (!paymentBefore || (await getCartPaymentOptions(req.params.id, req.scope)).payment_providers.length))
+    return res.json({ result: "applied", code: match })
   await replaceCodes(req, previous)
   res.status(422).json({ result: "not_applicable" })
 }

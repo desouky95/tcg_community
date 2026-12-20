@@ -47,12 +47,12 @@ export function CookieNotice({ initialLocale }: { initialLocale: "en" | "ar" }) 
       className="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-4 rounded-xl bg-primary-500 p-5 text-paper-50 shadow-pop transition duration-500 ease-standard starting:translate-y-6 starting:opacity-0 motion-reduce:transition-none sm:inset-x-auto sm:end-6 sm:bottom-6 sm:w-full sm:max-w-md"
     >
       <div className="flex flex-col gap-1.5">
-        <h2
+        <p
           id="cookie-notice-title"
           className="font-display text-base font-semibold leading-tight"
         >
           {t.title}
-        </h2>
+        </p>
         <p className="text-sm leading-normal text-primary-100">
           {t.body}{" "}
           <Link

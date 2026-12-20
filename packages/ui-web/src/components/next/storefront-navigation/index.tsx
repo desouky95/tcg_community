@@ -291,10 +291,11 @@ export function DesktopStorefrontNavigation({
               <div className="grid grid-cols-[minmax(0,1fr)_minmax(14rem,25%)] gap-8">
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-8">
                 {section.groups.map((group) => (
-                  <section key={group.label}>
-                    <h2 className="mb-2 border-b border-wax-line px-2 pb-3 font-display text-lg font-semibold">
+                  // A labelled section, not a heading, so menu labels stay out of every page's outline.
+                  <section key={group.label} aria-label={group.label}>
+                    <p className="mb-2 border-b border-wax-line px-2 pb-3 font-display text-lg font-semibold">
                       {group.label}
-                    </h2>
+                    </p>
                     <DestinationList group={group} viewAll={labels.viewAll} onNavigate={close} onPreview={setPreview} hoverStyle="hover:bg-wax-line/15 hover:ring-1 hover:ring-inset hover:ring-wax-line" />
                   </section>
                 ))}

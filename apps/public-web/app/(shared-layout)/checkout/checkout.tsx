@@ -50,6 +50,10 @@ export function Checkout() {
     providerId,
     instapay,
     shippingRule,
+    promotionRule,
+    setPromotionRule,
+    setProviders,
+    invalidateAfter,
     instapayTotalChange,
     setInstapayHandoff,
     error,
@@ -63,7 +67,15 @@ export function Checkout() {
     submit,
     setCart,
   } = state;
-  const promo = usePromoCode(setCart, providerId || undefined);
+  const promo = usePromoCode(setCart, providerId || undefined, (payment) => {
+    setProviders(payment.providers);
+    setPromotionRule(payment.promotionRule);
+    if (!providerId || payment.providers.some(({ id }) => id === providerId)) return true;
+    setValue("providerId", "");
+    invalidateAfter(2);
+    return false;
+  });
+  const paymentLimits = [shippingRule, promotionRule && `Code ${promotionRule}`].filter(Boolean);
   const promoCode = enteredPromoCode(cart);
   // The summary renders the field twice (phone card and desktop panel); focus the one on screen.
   const focusPromoInput = () => {
@@ -289,8 +301,8 @@ export function Checkout() {
     <>
       <CheckoutChoices
         legend="Choose an available payment method."
-        notice={shippingRule && paymentOptions.length > 0 &&
-          `${shippingRule} accepts ${paymentOptions.map(({ label }) => label).join(" or ")} only.`}
+        notice={paymentLimits.length > 0 && paymentOptions.length > 0 &&
+          `${paymentLimits.join(" and ")} ${paymentLimits.length > 1 ? "accept" : "accepts"} ${paymentOptions.map(({ label }) => label).join(" or ")} only.`}
         options={paymentOptions}
         error={errors.providerId?.message}
         empty="No payment method is available for these items"

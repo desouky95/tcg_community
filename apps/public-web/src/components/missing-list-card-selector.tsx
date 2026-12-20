@@ -95,7 +95,7 @@ export function MissingListCardSelector({
           <div aria-hidden="true" />
         )}
         <div className="min-w-0">
-          <h2 className="font-display text-xl font-semibold leading-tight sm:text-3xl">{title}</h2>
+          <h1 className="font-display text-xl font-semibold leading-tight sm:text-3xl">{title}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-primary-400 sm:text-base">
             Pick the stickers you’re missing, set quantities, then add them together.
           </p>
