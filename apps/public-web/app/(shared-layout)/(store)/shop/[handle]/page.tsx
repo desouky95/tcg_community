@@ -24,21 +24,29 @@ const getProductDetail = cache(async (identifier: string) => {
 // Open Graph tags give shared links a title, summary and product image on Facebook, X and WhatsApp.
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
   const result = await getProductDetail((await params).handle);
+  // A failed load renders a thin "unavailable" page with status 200; keep it out of the index.
+  if (result.kind === "unavailable") return { robots: { index: false, follow: true } };
   if (result.kind !== "ready") return {};
   const { product } = result;
   const title = product.title;
-  const description = product.description?.trim() || undefined;
+  const category = product.categories?.[0]?.name;
+  // One line, cut at a word near 160 characters, so search snippets stay readable.
+  const text = product.description?.replace(/\s+/g, " ").trim();
+  const description = !text
+    ? `Buy ${title}${category ? ` (${category})` : ""} at Next Pull, an Egypt-first home for collectors.`
+    : text.length <= 160 ? text : `${text.slice(0, 157).replace(/\s+\S*$/, "")}…`;
   const origin = process.env.NEXT_PUBLIC_STOREFRONT_URL;
   const url = origin ? new URL(`/shop/${product.handle}`, origin).toString() : undefined;
-  const images = [...new Set([product.thumbnail, ...(product.images ?? []).map((image) => image.url)].filter((image): image is string => !!image))]
-    .map((image) => ({ url: origin ? new URL(image, origin).toString() : image, alt: title }));
+  // Google shows about 60 characters; the buying cue is dropped when it would push the name past that.
+  const fullTitle = `${title} – Buy in Egypt | Next Pull`;
   return {
-    title: `${"preview" in result ? "[Preview] " : ""}${title} | Next Pull`,
+    title: `${"preview" in result ? "[Preview] " : ""}${fullTitle.length <= 60 ? fullTitle : `${title} | Next Pull`}`,
     ...("preview" in result && { robots: { index: false, follow: false } }),
     description,
     alternates: url ? { canonical: url } : undefined,
-    openGraph: { type: "website", siteName: "Next Pull", title, description, url, images },
-    twitter: { card: images.length ? "summary_large_image" : "summary", title, description, images: images.map((image) => image.url) },
+    // Images come from the sibling opengraph-image.tsx (a 1200×630 card per product).
+    openGraph: { type: "website", siteName: "Next Pull", title, description, url },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -121,7 +129,6 @@ export default async function ProductPage({
           { label: product.title },
         ]}
       />
-      <h1 className="sr-only">{product.title}</h1>
       {isMissingList && product.type?.value === "Pre-order" && (
         <Badge tone="warning" className="mb-4">Pre-order — ships when available</Badge>
       )}
@@ -137,9 +144,9 @@ export default async function ProductPage({
         <div className="flex flex-col items-start gap-8 md:gap-10 lg:flex-row lg:gap-14 xl:gap-20">
           <ProductGallery title={product.title} images={images} />
           <div className="min-w-0 w-full max-w-xl lg:flex-1">
-            <h2 className="font-display text-[clamp(2rem,3vw,3rem)] font-semibold leading-[1.08] tracking-tight wrap-anywhere">
+            <h1 className="font-display text-[clamp(2rem,3vw,3rem)] font-semibold leading-[1.08] tracking-tight wrap-anywhere">
               {product.title}
-            </h2>
+            </h1>
             <PurchasePanel
               productId={product.id}
               productType={product.type?.value}

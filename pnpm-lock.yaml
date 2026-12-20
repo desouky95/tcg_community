@@ -986,6 +986,9 @@ importers:
       remark-gfm:
         specifier: 4.0.1
         version: 4.0.1(supports-color@10.2.2)
+      sharp:
+        specifier: ^0.35.5
+        version: 0.35.5(@types/node@24.19.2)
       simple-icons:
         specifier: ^16.39.0
         version: 16.39.0
@@ -41192,7 +41195,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 24.19.2
-    optional: true
 
   sharp@0.35.5(@types/node@26.6.6):
     dependencies:
