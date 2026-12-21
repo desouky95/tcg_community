@@ -96,7 +96,7 @@ describe("cart drawer", () => {
     expect(await screen.findByText("Hobby")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Decrease quantity of Box" }),
-    ).toBeDisabled();
+    ).toHaveAttribute("aria-disabled", "true");
     expect(
       screen.getByRole("link", { name: "Proceed to checkout" }),
     ).toHaveAttribute("href", "/checkout");
@@ -109,6 +109,7 @@ describe("cart drawer", () => {
       screen.getByRole("button", { name: "Remove Box from cart" }),
     );
     expect(await screen.findByText("Your cart is empty.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Box removed. Your cart is empty.");
   });
   it("hides a single variant and preserves cart on mutation error", async () => {
     const item = {
@@ -163,15 +164,15 @@ describe("cart drawer", () => {
     );
     expect(
       screen.getByRole("button", { name: "Increase quantity of Box" }),
-    ).toBeDisabled();
+    ).toHaveAttribute("aria-disabled", "true");
     expect(
       screen.getByRole("button", { name: "Remove Box from cart" }),
-    ).toBeDisabled();
+    ).toHaveAttribute("aria-disabled", "true");
     resolve({ kind: "ready", cart });
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: "Increase quantity of Box" }),
-      ).toBeEnabled(),
+      ).toHaveAttribute("aria-disabled", "false"),
     );
   });
   it("prevents concurrent add requests", async () => {
