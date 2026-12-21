@@ -5,7 +5,8 @@ import type { APIResponse, User } from "@tcg/api-contracts";
 import { authQuery } from "./src/lib/auth/auth-destination";
 import { createServerApiClient } from "./src/lib/clients/adonis.server";
 import { hasPublishedBlogPost } from "./src/lib/cms/editorial.server";
-import { productHandle } from "./src/lib/catalog/product-handle.server";
+import { listingMissing, productHandle } from "./src/lib/catalog/product-handle.server";
+import { previewCookie } from "./src/lib/catalog/product-preview.server";
 
 const storePath = /^\/(?:$|(?:shop|categories|collections|checkout)(?:\/|$))/;
 
@@ -24,6 +25,34 @@ function blogNotFound(language: string | undefined) {
       "X-Robots-Tag": "noindex",
     },
   });
+}
+
+/** Rewrites to a path no route matches, so Next.js renders app/not-found.tsx with status 404. */
+function notFound(request: NextRequest) {
+  return NextResponse.rewrite(new URL("/not-found/unmatched", request.url));
+}
+
+async function productResponse(request: NextRequest, identifier: string) {
+  const handle = await productHandle(identifier);
+  // Draft previews show products the store API hides.
+  if (handle === null && !request.cookies.has(previewCookie)) return notFound(request);
+  if (!handle || handle === identifier) return;
+  const url = request.nextUrl.clone();
+  url.pathname = `/shop/${handle}`;
+  // Not stored, because an edited handle would leave browsers on a dead URL.
+  return NextResponse.redirect(url, { status: 308, headers: { "Cache-Control": "no-store" } });
+}
+
+/** Redirect or 404 for a product, category or collection URL; undefined when the page should render. */
+async function catalogueResponse(request: NextRequest) {
+  // shortcut: percent-encoded handles skip the check and keep a 200 noindex page; decode them if such handles appear.
+  const match = request.nextUrl.pathname.match(/^\/(shop|categories|collections)\/([^/%]+)$/);
+  if (!match) return;
+  const [, kind, handle] = match;
+  // In-app navigations and prefetches need the product ID redirect but not the status.
+  if (request.headers.get("sec-fetch-dest") === "empty" && !handle.startsWith("prod_")) return;
+  if (kind === "shop") return productResponse(request, handle);
+  return (await listingMissing(kind, handle)) ? notFound(request) : undefined;
 }
 
 export async function proxy(request: NextRequest) {
@@ -63,14 +92,9 @@ export async function proxy(request: NextRequest) {
     }
 
     // Product ID URLs move to the canonical handle here, before Next.js can commit a streamed 200 response.
-    const productId = request.nextUrl.pathname.match(/^\/shop\/(prod_[^/]+)$/)?.[1];
-    const handle = productId && (await productHandle(productId));
-    if (handle) {
-      const url = request.nextUrl.clone();
-      url.pathname = `/shop/${handle}`;
-      // Not stored, because an edited handle would leave browsers on a dead URL.
-      return NextResponse.redirect(url, { status: 308, headers: { "Cache-Control": "no-store" } });
-    }
+    // Unknown catalogue URLs get a real 404 for the same reason.
+    const response = await catalogueResponse(request);
+    if (response) return response;
   }
 
   if (

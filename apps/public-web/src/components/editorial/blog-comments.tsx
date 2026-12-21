@@ -52,11 +52,11 @@ export async function BlogComments({ blogDocumentId, slug, locale }: Props) {
           <CommentForm blogDocumentId={blogDocumentId} locale={locale} />
         ) : (
           <p className="leading-relaxed">
-            <Link href={`/login?${query}`} className="focus-ring font-semibold underline decoration-secondary-500 decoration-2 underline-offset-4">
+            <Link rel="nofollow" href={`/login?${query}`} className="focus-ring font-semibold underline decoration-secondary-500 decoration-2 underline-offset-4">
               {ar ? "سجّل الدخول" : "Sign in"}
             </Link>{" "}
             {ar ? "أو " : "or "}
-            <Link href={`/signup?${query}`} className="focus-ring font-semibold underline decoration-secondary-500 decoration-2 underline-offset-4">
+            <Link rel="nofollow" href={`/signup?${query}`} className="focus-ring font-semibold underline decoration-secondary-500 decoration-2 underline-offset-4">
               {ar ? "أنشئ حسابًا" : "create an account"}
             </Link>{" "}
             {ar ? "لتشارك برأيك." : "to join the conversation."}

@@ -17,7 +17,7 @@ A shopper can inspect a product before purchase.
 
 - Show product images, description, selected variant, region-calculated price and availability from Medusa. Product IDs and handles both resolve; unknown products return 404.
 - Product pages emit Open Graph and Twitter metadata (title, description, canonical URL, product thumbnail and gallery images as absolute URLs) so links shared on Facebook, X and WhatsApp show a product preview.
-- `/shop/<product ID>` redirects with HTTP 308 to `/shop/<handle>` and keeps query parameters. Product links use the handle; search suggestions and the wishlist still use IDs and follow the redirect. An unknown ID, or an unreachable Medusa, falls through to the product page.
+- `/shop/<product ID>` redirects with HTTP 308 to `/shop/<handle>` and keeps query parameters. Product links use the handle; search suggestions and the wishlist still use IDs and follow the redirect. An unknown ID or handle returns HTTP 404 with `app/not-found.tsx`, except while a `product_preview` cookie is set, when the page decides. An unreachable Medusa falls through to the product page. In-app navigations skip the handle check.
 - When `NEXT_PUBLIC_STOREFRONT_URL` is set, product pages include schema.org `Product` JSON-LD with the displayed price and stock: one `Offer` per priced variant (variant name when there are several, `sku`, per-variant availability, `NewCondition`), and the product's first category. Missing-list products keep a single `AggregateOffer` because they carry one variant per card. Pre-order products use `PreOrder`. Coming Soon and unpriced products have no `Product` JSON-LD.
 - Product titles read `<title> – Buy in Egypt | Next Pull` when that fits in 60 characters, otherwise `<title> | Next Pull`. The meta and social description is the product description on one line, cut at a word near 160 characters with `…`; a blank description falls back to `Buy <title> (<first category>) at Next Pull, an Egypt-first home for collectors.`
 - The visible product title is the page's only `h1` (the missing-list selector's title on missing-list products). The storefront mega-menu group labels and the cookie notice title are labelled text, not headings.
@@ -62,6 +62,7 @@ A shopper can inspect a product before purchase.
 - From a draft product in Medusa Admin, verify Preview on storefront opens the product with the Preview banner, `noindex` and add to cart disabled; an expired or edited token returns 404 from `/api/preview` and the page 404s once the token expires; Exit preview returns to `/shop` and the draft 404s again; published products are unaffected. On a draft missing-list product, verify the card grid, filters and numbers view load in preview, add to cart is disabled, and `/store/missing-lists/:id/cards` still 404s for the draft without a valid token.
 - Verify the product page HTML includes `og:image` and `twitter:image` pointing at the product's `opengraph-image` (1200×630 `image/jpeg`, under 300 KB), that AVIF, WebP and PNG product photos all appear whole on the card, and that the Facebook Sharing Debugger shows the card after a re-scrape.
 - Verify `/robots.txt` no longer blocks `/shop/*?`, a product without a description gets the fallback meta description, the unavailable page has `noindex`, and a multi-variant product shows one `Offer` per variant in the Rich Results Test.
+- Open `/shop/<unknown handle>` and `/shop/prod_<unknown>` and verify HTTP 404.
 - Open `/shop/<product ID>?category=<handle>` and verify a 308 to the handle URL with the query kept. Validate in-stock, sold-out, Pre-order and missing-list pages in the Rich Results Test against the displayed price, and confirm Coming Soon has no `Product` JSON-LD.
 - Verify gallery selection, swipe and keyboard interaction, unavailable images, and zero, one, or many images across mobile, desktop, and short landscape viewports.
 - Verify the product and purchase information remains readable and usable with long titles and descriptions, multiple variants, and unavailable products at desktop and mobile sizes.
@@ -99,7 +100,9 @@ A shopper can inspect a product before purchase.
 ## Related Files
 
 - `apps/public-web/proxy.ts` applies the storefront verification redirect.
-- apps/public-web/proxy.ts also redirects product ID URLs to the handle.
+- apps/public-web/proxy.ts also redirects product ID URLs to the handle and returns 404 for unknown products.
+- apps/public-web/app/not-found.tsx
+- apps/public-web/app/(shared-layout)/(store)/_components/listing-product-link.tsx
 - apps/public-web/src/lib/catalog/product-handle.server.ts
 - apps/public-web/src/lib/catalog/product-json-ld.ts
 - apps/public-web/app/robots.ts

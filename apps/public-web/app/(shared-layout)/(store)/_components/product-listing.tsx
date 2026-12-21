@@ -20,6 +20,7 @@ import type {
 } from "../../../../src/lib/catalog/shop-data.server";
 import { FilterDrawer } from "./filter-drawer";
 import type { Facets } from "./filter-fields";
+import { ListingProductLink } from "./listing-product-link";
 import { FilterPanel, ListingFilters, LoadMore, SortSelect } from "./listing-filters";
 
 type Results = Awaited<ReturnType<typeof listProductResults>>;
@@ -203,8 +204,9 @@ export async function ProductListing({
             return (
               <ShopProductCard
                 key={product.id}
-                Link={Link}
-                href={`/shop/${product.handle}${from ? `?${from}` : ""}`}
+                Link={ListingProductLink}
+                href={`/shop/${product.handle}`}
+                data-from={from}
                 title={product.title}
                 productType={product.type?.value}
                 image={product.thumbnail}
@@ -221,6 +223,9 @@ export async function ProductListing({
           })}
         </div>
       ) : (
+        <>
+        {/* Search engines treat an empty listing as a soft 404; React hoists this to the head. */}
+        <meta name="robots" content="noindex, follow" />
         <EmptyStatePanel
           title={
             filters.q
@@ -246,6 +251,7 @@ export async function ProductListing({
             )
           }
         />
+        </>
       )}
       {pages > 1 && (
         <LoadMore

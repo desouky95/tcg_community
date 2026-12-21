@@ -63,6 +63,8 @@ An authorized editor publishes storefront content.
 - Storefront classification reads Medusa product metadata (`type: "missing_list"`); editors add pack thumbnails and sticker images to the corresponding CMS records.
 
 - Authorized Medusa administrators can sync an individual product and its variants to Strapi from the product details page.
+- Policy pages keep their top-level URLs (`/privacy-policy`) through a rewrite in `next.config.ts` to `/legal/<slug>`, so any other unknown top-level URL returns HTTP 404 with `app/not-found.tsx` inside the storefront header and footer.
+- Sign-in and sign-up links under blog comments carry `rel="nofollow"`.
 
 ## Acceptance and verification
 
@@ -98,7 +100,7 @@ An authorized editor publishes storefront content.
 
 - Shared storefront footer on every page using `apps/public-web/app/(shared-layout)/layout.tsx`.
 - Floating WhatsApp button on every shared-layout page, shown only when Store metadata `support_phone` is set; links to `https://wa.me/<digits>`.
-- `apps/public-web/app/(shared-layout)/[legalSlug]/page.tsx` — bilingual business-approved policy documents.
+- `apps/public-web/app/(shared-layout)/legal/[legalSlug]/page.tsx` — bilingual business-approved policy documents.
 
 - Strapi Content Manager → Storefront Navigation. Edit the order, English and Arabic labels, destinations, and optional promotional copy. Save a draft, then publish when ready to update the storefront header.
 - Medusa Admin product details — native product type selection under organization.
@@ -137,6 +139,8 @@ An authorized editor publishes storefront content.
 - Medusa Store API: `GET /store/products`, `GET /store/product-categories` and `GET /store/collections` — catalogue entries in the sitemap.
 
 ## Related Files
+- apps/public-web/app/not-found.tsx
+- apps/public-web/src/components/editorial/blog-comments.tsx
 - apps/public-web/app/robots.ts
 - packages/ui-web/src/components/primitives/brand-logo/index.tsx
 
