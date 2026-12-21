@@ -62,6 +62,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - All listings show the active sort and removable URL-backed filters, validate price ranges, and grow with Load more: `?page=N` shows every product through page N (24 per page), so links, refresh and Back restore the whole grid. The button is a real link to the next page (works without JavaScript and for crawlers), appends without scrolling or dimming the grid, shows "Showing X of Y products" with a progress bar, announces the new count, moves focus to the first new product, and is replaced by "You've seen all N products" on the last page. Filter and sort changes return to page 1.
 - Missing region pricing is explained with a retry.
 - Default ordering and pagination use the Store API; price and availability filtering and price ordering evaluate the complete matching set to preserve accurate counts.
+- Every product keeps its price, and so its promotion label, when one request covers more than 4,000 variants. Medusa prices variants in batches of 4,000; `patches/@medusajs__pricing@2.22.1.patch` stops the first batch from disabling price calculation for later ones. Recheck the patch on each Medusa upgrade.
 - `/shop`, category and collection pages show the shared `Breadcrumbs` (`@tcg/ui-web`) above the header: Home › Shop › each enabled ancestor category › the current category (collections: Home › Shop › collection). Ancestors are links with 44px tap height; the current page is last, unlinked, with `aria-current="page"`. Below `sm` the middle collapses to "…" (still read by screen readers, and a hidden crumb reappears while it has keyboard focus), keeping Home, the parent and the current page on one line with long names truncated. Product cards on category and collection pages link with `?category=<handle>` or `?collection=<handle>` so the product breadcrumb shows that listing. Each page also renders a schema.org `BreadcrumbList` JSON-LD with absolute URLs from `NEXT_PUBLIC_STOREFRONT_URL`.
 - Listings with no products, including empty search and filter results, are `noindex, follow`. A failed product load is not marked.
 - Listing product cards link to the clean `/shop/<handle>`. An in-app click adds `?category=<handle>` or `?collection=<handle>` so the product breadcrumb follows the listing; crawlers and new tabs get the clean URL.
@@ -88,6 +89,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Upload a collection image in Medusa Admin, verify the `/collections/[handle]` HTML has `og:image` with that absolute URL and the Facebook Sharing Debugger shows it after a re-scrape. Remove it and verify the Listing Banner image is used, or no image when there is no banner.
 - On `/shop`, select two categories and one collection, verify results, chips, Load more (count, progress, focus on the first new product, last-page message), Back to a loaded `?page=3` restoring all cards, Forward and chip removal.
 - Open `/shop` with a product whose variants have different prices; verify its card reads `From` plus the lowest price, and a single-price product shows the price alone.
+- Open a listing whose products total more than 4,000 variants, such as `/categories/missing-lists`; verify every card shows a price.
 - Add a sale price list and a live automatic promotion on one variant; after the listing cache refreshes, verify the card shows the label and the struck-through old price. Verified locally in the browser on `/shop`.
 - Target an advertised promotion at a category through the built-in Medusa rule; verify every product directly in that category shows the label, and a product only in a subcategory does not.
 - At desktop width on `/shop`, a category page and a collection page, select two values of one attribute and one of another; verify results widen within an attribute and narrow across attributes, counts update, focus stays on the checkbox, Sort by and Apply price work, and chips remove single values. Repeat in the phone drawer with Apply. In a group with more than eight values, search with different casing and accents, check the no-match message, tick a match, clear the search and verify the tick remains. Verify Clear all on a category page stays on that page.
@@ -221,6 +223,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - apps/backend/src/api/admin/products/validators.ts
 - apps/backend/src/workflows/hooks/product-created.ts
 - patches/@medusajs__dashboard@2.22.1.patch
+- patches/@medusajs__pricing@2.22.1.patch
 - apps/backend/src/admin/routes/product-attributes/page.tsx
 - apps/backend/src/admin/routes/product-attributes/[id]/page.tsx
 - apps/backend/src/admin/routes/missing-list/components/csv.ts

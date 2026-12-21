@@ -1,0 +1,14 @@
+diff --git a/dist/services/pricing-module.js b/dist/services/pricing-module.js
+index b8c4ee7c99c6e312465e4f7970cca61120b301d4..7dbef390fc37eba65b30fe8a6d58f133a3d9cc50 100644
+--- a/dist/services/pricing-module.js
++++ b/dist/services/pricing-module.js
+@@ -53,7 +53,8 @@ class PricingModuleService extends BaseClass {
+             return;
+         }
+         // cleanup virtual field "calculated_price"
+-        config.relations?.splice(fieldIdx, 1);
++        // Copy, do not mutate: query batches of 4,000 share this array, and later batches would lose their prices.
++        config.relations = config.relations.filter((relation) => relation !== "calculated_price");
+         return pricingContext;
+     }
+     // @ts-expect-error
