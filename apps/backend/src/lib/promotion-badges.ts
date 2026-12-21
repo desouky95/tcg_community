@@ -27,6 +27,13 @@ function label(method: any, type: string, partialGifts: boolean) {
   return `${String(method.currency_code ?? "").toUpperCase()} ${value} off`.trim();
 }
 
+/** Variants of products directly in these categories, as Medusa's `items.product.categories.id` rule matches cart items. */
+async function categoryVariantIds(query: any, categoryIds: string[]) {
+  if (!categoryIds.length) return [];
+  const { data } = await query.graph({ entity: "product", fields: ["variants.id"], filters: { categories: { id: categoryIds } } });
+  return (data as any[]).flatMap((product) => (product.variants ?? []).map((variant: { id: string }) => variant.id));
+}
+
 /** Inside campaign dates, under the promotion limit and under a shared usage/spend budget. */
 function isLive(promotion: any, now: number) {
   const { campaign } = promotion;
@@ -78,7 +85,10 @@ export async function activePromotionBadges(scope: MedusaContainer, showCardRole
         endsAt: campaign?.ends_at ? new Date(campaign.ends_at).toISOString() : null,
         ...(!promotion.is_automatic && { requiresCode: true }),
       };
-      const targetIds = new Set(values(method.target_rules, "items.variant_id"));
+      const targetIds = new Set([
+        ...values(method.target_rules, "items.variant_id"),
+        ...await categoryVariantIds(query, values(method.target_rules, "items.product.categories.id")),
+      ]);
       const withRoles = showCardRoles && promotion.type === "buyget";
       const buyIds = new Set(withRoles ? values(method.buy_rules, "items.variant_id") : []);
       for (const id of new Set([...targetIds, ...buyIds])) {

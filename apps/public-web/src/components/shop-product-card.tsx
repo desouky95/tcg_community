@@ -5,6 +5,9 @@ import { ProductCardActions } from "./product-card-actions";
 import type { MissingListVisual } from "../lib/catalog/product-card-visuals.server";
 import { cardImage } from "../lib/images";
 
+// shortcut: missing lists use the regular product card for now; set true to bring back the open-pack card.
+const PACK_CARDS = false;
+
 type Props = ProductCardProps & {
   productType?: string;
   isMissingList?: boolean;
@@ -29,7 +32,7 @@ export function ShopProductCard({
   const label = productType === "Coming Soon" || productType === "Pre-order" ? productType : undefined;
   return (
     <div className="group/card @container/card relative h-full">
-      {isMissingList ? (
+      {PACK_CARDS && isMissingList ? (
         <MissingListProductCard
           href={props.href}
           title={props.title}
@@ -56,7 +59,7 @@ export function ShopProductCard({
           wishlistVariantId={wishlistVariantId}
           quickAdd={isMissingList ? undefined : quickAdd}
           // Mirrors MissingListProductCard's canOpen.
-          packOpener={!!isMissingList && !!art.image && !!missingListVisuals?.stickers.length}
+          packOpener={PACK_CARDS && !!isMissingList && !!art.image && !!missingListVisuals?.stickers.length}
         />
       )}
     </div>
