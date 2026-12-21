@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import ReactMarkdown from "react-markdown";
-import { legalDocument, legalSlug, type LegalLocale } from "../../../src/lib/legal/documents";
+import { legalDocument, legalSlug, type LegalLocale } from "../../../../src/lib/legal/documents";
 
 type Props = {
   params: Promise<{ legalSlug: string }>;

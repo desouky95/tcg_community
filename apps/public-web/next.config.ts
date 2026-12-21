@@ -3,6 +3,7 @@ import { withStrapiTypes } from "strapi-typed-client/next";
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/is-bot";
 
 import type { NextConfig } from "next";
+import { legalFiles } from "./src/lib/legal/publication";
 const nextConfig: NextConfig = {
   output: "standalone",
   // outputFileTracingRoot: path.resolve(process.cwd(), "../.."),
@@ -31,6 +32,8 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 2_678_400,
     remotePatterns: [{ protocol: "https", hostname: "**.digitaloceanspaces.com" }],
   },
+  // Policies live at the top level by name; a top-level dynamic route would answer every unknown URL with status 200.
+  rewrites: async () => [{ source: `/:slug(${Object.keys(legalFiles).join("|")})`, destination: "/legal/:slug" }],
   // Include Googlebot so canonical and hreflang arrive in the head for blog URLs.
   htmlLimitedBots: new RegExp(`Googlebot|${HTML_LIMITED_BOT_UA_RE.source}`, HTML_LIMITED_BOT_UA_RE.flags),
 };

@@ -63,6 +63,9 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Missing region pricing is explained with a retry.
 - Default ordering and pagination use the Store API; price and availability filtering and price ordering evaluate the complete matching set to preserve accurate counts.
 - `/shop`, category and collection pages show the shared `Breadcrumbs` (`@tcg/ui-web`) above the header: Home › Shop › each enabled ancestor category › the current category (collections: Home › Shop › collection). Ancestors are links with 44px tap height; the current page is last, unlinked, with `aria-current="page"`. Below `sm` the middle collapses to "…" (still read by screen readers, and a hidden crumb reappears while it has keyboard focus), keeping Home, the parent and the current page on one line with long names truncated. Product cards on category and collection pages link with `?category=<handle>` or `?collection=<handle>` so the product breadcrumb shows that listing. Each page also renders a schema.org `BreadcrumbList` JSON-LD with absolute URLs from `NEXT_PUBLIC_STOREFRONT_URL`.
+- Listings with no products, including empty search and filter results, are `noindex, follow`. A failed product load is not marked.
+- Listing product cards link to the clean `/shop/<handle>`. An in-app click adds `?category=<handle>` or `?collection=<handle>` so the product breadcrumb follows the listing; crawlers and new tabs get the clean URL.
+- `proxy.ts` answers unknown or disabled category and collection handles with HTTP 404 and `app/not-found.tsx`. When Medusa is unreachable the request continues to the page.
 - Unknown or disabled categories and collections return 404; empty listings, no matching results and service failures have distinct states.
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
@@ -79,6 +82,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 - Manually publish a section with a path destination and no groups, confirm it stays in section order and navigates on desktop and mobile, and confirm mobile navigation closes. Check category and collection destinations, invalid destinations, mixed dropdown/link sections, keyboard focus, and existing English/Arabic labels. Check short and long shared-layout pages at desktop and mobile widths for footer placement.
 - On `/shop`, a top-level category, a nested category (e.g. `/categories/missing-lists-football-stickers`) and a collection, verify the breadcrumb trail, each ancestor link, `aria-current="page"` on the last item, the collapsed "…" trail at phone width, RTL chevrons, and that the `BreadcrumbList` JSON-LD passes the Rich Results Test. Verified by typecheck only; local API hosts did not resolve.
+- Verify an empty category and a filter with no matches have a `noindex` robots meta tag, and a populated listing has none.
+- Verify listing cards have no query in their `href`, and that clicking one from a collection page keeps that collection in the product breadcrumb.
 - Open an unknown and a disabled category and collection handle and verify 404. Check an empty and a populated category, and a Medusa outage.
 - Upload a collection image in Medusa Admin, verify the `/collections/[handle]` HTML has `og:image` with that absolute URL and the Facebook Sharing Debugger shows it after a re-scrape. Remove it and verify the Listing Banner image is used, or no image when there is no banner.
 - On `/shop`, select two categories and one collection, verify results, chips, Load more (count, progress, focus on the first new product, last-page message), Back to a loaded `?page=3` restoring all cards, Forward and chip removal.
@@ -150,7 +155,10 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - apps/public-web/src/providers/CartProvider.tsx
 - apps/public-web/src/lib/catalog/product-browse.server.ts
 
-- `apps/public-web/proxy.ts` applies the storefront verification redirect.
+- `apps/public-web/proxy.ts` applies the storefront verification redirect and the 404 for unknown listings.
+- apps/public-web/app/not-found.tsx
+- apps/public-web/app/(shared-layout)/(store)/_components/listing-product-link.tsx
+- apps/public-web/src/lib/catalog/product-handle.server.ts
 - apps/public-web/src/components/homepage-product-section.tsx
 - apps/public-web/src/components/editorial/product-rail.tsx
 
