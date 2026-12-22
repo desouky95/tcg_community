@@ -19,7 +19,7 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   const page = Number(req.query.page ?? 1);
   const limit = Number(req.query.limit ?? 24);
   const search = String(req.query.search ?? "").trim().toLocaleLowerCase();
-  // album=1 returns every card (no images) so the storefront can resolve pasted numbers and draw the album grid.
+  // album=1 returns every card (variant images only, no catalog lookup) so the storefront can resolve pasted numbers and draw the album grid.
   const album = req.query.album === "1";
   const inStock = req.query.in_stock === "1";
   if (
@@ -61,7 +61,7 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   const { data: variants } = await query.graph({
     entity: "product_variant",
     fields: [
-      "id", "title", "metadata", "calculated_price.calculated_amount", "calculated_price.original_amount",
+      "id", "title", "metadata", "thumbnail", "calculated_price.calculated_amount", "calculated_price.original_amount",
       "inventory_items.inventory.location_levels.location_id",
       "inventory_items.inventory.location_levels.stocked_quantity",
       "inventory_items.inventory.location_levels.reserved_quantity",
@@ -116,6 +116,8 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       return {
         variantId: variant.id,
         catalogCardId: metadata.catalog_card_id ? String(metadata.catalog_card_id) : null,
+        // Same image the cart line takes (Medusa: variant thumbnail, then product thumbnail).
+        variantImage: safeImageUrl(variant.thumbnail),
         number,
         name,
         price: Number.isFinite(price) && price > 0 ? price : null,
@@ -151,7 +153,7 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
 
   const offset = (page - 1) * limit;
   const visibleCards = album ? cards : cards.slice(offset, offset + limit);
-  const catalogIds = album ? [] : [...new Set(visibleCards.flatMap((card: any) => card.catalogCardId ? [card.catalogCardId] : []))];
+  const catalogIds = album ? [] : [...new Set(visibleCards.flatMap((card: any) => card.catalogCardId && !card.variantImage ? [card.catalogCardId] : []))];
   let catalogImages = new Map<string, string | null>();
   if (catalogIds.length && !catalog) {
     try {
@@ -174,7 +176,7 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       variantId: card.variantId,
       number: card.number,
       name: card.name,
-      image: card.catalogCardId ? catalogImages.get(card.catalogCardId) ?? null : null,
+      image: card.variantImage ?? (card.catalogCardId ? catalogImages.get(card.catalogCardId) ?? null : null),
       section: card.catalogCardId ? checklistSection.get(card.catalogCardId) ?? null : null,
       type: card.catalogCardId ? checklistType.get(card.catalogCardId) ?? null : null,
       price: card.price,

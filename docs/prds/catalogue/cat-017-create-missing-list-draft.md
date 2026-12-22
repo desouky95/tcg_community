@@ -17,6 +17,7 @@ Administrators create draft products from an external card collection or CSV, th
 - Variants keep the card order given at creation (the catalog API order for collection lists, file order for CSV lists) via `variant_rank`; the manage page and exported CSV list cards in that order. Lists created before this have rank 0 for every variant and keep database order.
 - After a collection is loaded on the create-from-collection page, administrators pick which cards become variants with an Include checkbox per card (plus "Include shown" / "Exclude shown" for the current search and view, and an "Included" view). Only included cards are sent; excluded cards are not validated. At least one card must be included.
 - The same page exports a collection CSV `catalog_card_id,card_number,card_name,section,type,include,price,quantity,active` and imports it back before the product exists. Import requires `catalog_card_id,price,quantity,active`; `include` (default true), identity, section, and type columns are optional, and identity/section/type are never imported. Rows must reference cards of the loaded collection once; cards missing from the file are excluded. The created product stays linked to the AdonisJS collection and cards through `catalog_collection_id` and `catalog_card_id` metadata.
+- The Manage cards page has a Card images section: administrators upload many image files at once (PNG, JPEG, WebP, AVIF; choosing more files adds to the set, and any image can be removed), then assign each image to a card by typing or picking its card number (matched case-insensitively; file names are never used). Images with no card or an unknown number are skipped on save. A number shared by several cards (catalog lists can repeat a number across sections) matches none of them and shows "Several cards have this number", so an image is never saved on the wrong card; such cards cannot get images from this section yet. Each card with assigned images lists them (plus its current thumbnail as "Keep current" when it has one) and the administrator picks the thumbnail; the first assigned image is the default. Saving uploads the assigned files, adds them to the product's images, links each card's images to its variant, and sets the chosen variant thumbnails, which the storefront, cart and checkout show. If a step fails, earlier steps stay saved and the admin is told to reload before retrying, to avoid duplicates.
 - The Manage cards page shows a read-only Reserved column per card: units held by placed orders not yet fulfilled (the location level's `reserved_quantity`). The storefront sells quantity minus reserved.
 - The admin order page shows a "Missing-list cards" widget listing each missing-list line item's card number and name (from the variant's `card_number`/`card_name` metadata), list, and quantity, because the built-in summary shows only the catalog-ID option value. Orders without such items show no widget.
 - Import accepts a complete CSV matching every product variant once; invalid or incomplete files do not change the draft.
@@ -42,6 +43,7 @@ Administrators create draft products from an external card collection or CSV, th
 - Imported quantity, price, and availability changes persist after save.
 - After an order with a missing-list card is placed and before it is fulfilled, the Manage cards page shows that card's Reserved count increased while its quantity is unchanged.
 - An order with missing-list cards shows their number, name, list, and quantity in the widget; other orders do not show it.
+- Bulk images: upload several images, assign two to one card and one to another, leave one unassigned, type an unknown number on another and, on a catalog list with a repeated number, type that number (shows "Several cards have this number"); only assigned images save, after saving, each card's variant has the images linked and the chosen thumbnail, the storefront missing-list page and a new cart line show it, and "Keep current" leaves the thumbnail unchanged.
 - A downloaded collection CSV re-imports unchanged; setting `include` to false or deleting rows leaves those cards out of the created product; unknown or duplicate card IDs and non-boolean `include`/`active` values are rejected.
 
 ## UI Page Used
@@ -62,8 +64,9 @@ Administrators create draft products from an external card collection or CSV, th
 - `GET /admin/card-catalog/collections` and `GET /admin/card-catalog/collections/:id` — authenticated catalog selection for the missing-list create form.
 - `GET /admin/missing-lists` — server-filtered list (`q`, `limit`, `offset`).
 - `POST /admin/missing-lists`
-- `GET /admin/missing-lists/:id`
+- `GET /admin/missing-lists/:id` — includes each variant's `thumbnail`.
 - `POST /admin/missing-lists/:id`
+- Stock Medusa routes used by Card images: `POST /admin/uploads`, `GET`/`POST /admin/products/:id` (images), `POST /admin/products/:id/variants/:variant_id/images/batch`, `POST /admin/products/:id/variants/batch` (thumbnail).
 
 ## Related Files
 
@@ -75,6 +78,7 @@ Administrators create draft products from an external card collection or CSV, th
 - `apps/backend/src/api/admin/missing-lists/validators.ts`
 - `apps/backend/src/workflows/missing-list.ts`
 - `apps/backend/src/admin/widgets/order-missing-list-cards.tsx`
+- `apps/backend/src/admin/routes/missing-list/components/bulk-images.tsx`
 
 ## After Implementation
 

@@ -6,11 +6,13 @@ import { Check, Search, X } from "lucide-react";
 import { Select } from "@tcg/ui-web/components/radix/select";
 import { SalePrice } from "../sale-price";
 import {
+  CardThumb,
   cardsUrl,
   formatMoney,
   isAvailable,
   plural,
   QuantityStepper,
+  SectionTag,
   StockNote,
   type CardPage,
   type MissingCard,
@@ -31,11 +33,12 @@ function CardTile({ card, selection }: { card: MissingCard; selection: Selection
   return (
     <article className={`flex h-full flex-col gap-3 rounded-xl border p-3 ${choice ? "border-primary-500 bg-white ring-1 ring-primary-500" : available ? "border-wax-line bg-white" : "border-wax-line bg-paper-100"}`}>
       <div className="flex gap-3">
-        <div className={`grid h-[4.5rem] w-14 shrink-0 place-items-center overflow-hidden rounded-md text-center font-display text-xs font-semibold tabular-nums ${available ? "bg-paper-200" : "bg-paper-200 text-primary-300"}`}>
-          {card.image ? <img src={card.image} alt="" loading="lazy" className="h-full w-full object-contain" /> : card.number || "Card"}
-        </div>
+        <CardThumb card={card} sizes="72px" className={`h-24 w-[4.5rem] ${available ? "" : "opacity-60"}`} />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-xs font-semibold tracking-wide text-primary-400">{card.number || "Card"}</p>
+          <p className="flex flex-wrap items-center gap-1.5 font-display text-xs font-semibold tracking-wide text-primary-400">
+            {card.number || "Card"}
+            <SectionTag section={card.section} />
+          </p>
           <h3 className={`mt-0.5 line-clamp-2 font-semibold leading-snug ${available ? "" : "text-primary-400"}`}>{card.name || "Untitled card"}</h3>
           <p className="mt-1.5 text-sm font-bold tabular-nums">
             <CardPrice card={card} />

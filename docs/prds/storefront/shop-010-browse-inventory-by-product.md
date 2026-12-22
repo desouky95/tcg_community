@@ -11,6 +11,7 @@ An authorized Medusa operator identifies linked products in the original invento
 - Enable Medusa’s experimental `view_configurations` feature and configure the Settings module’s `InventoryItem` entity with a computed `Product` column on the original inventory table. Default column order is title, SKU, Product, reserved, stocked. Existing saved views may need Product enabled through the table’s column settings.
 - Register the `inventory_products` renderer through Medusa’s native `src/admin/cell-renderers.tsx` entry. Fetch linked variant product IDs and titles with the inventory rows, show each linked product once with a product-details link, and show “No linked product” for unlinked inventory. Do not enable unsupported Product sorting or filtering.
 - Configurable views apply to other supported Admin tables as well; this feature remains experimental. The native inventory table retains stock-editing actions and item pagination. Product grouping remains available through the separate grouped view.
+- Configurable tables first query with empty `fields` (columns not loaded yet), which returns rows with only `id`. `patches/@medusajs__dashboard@2.22.1.patch` changes each configurable list's `placeholderData` to drop previous rows whenever `fields` changed, including from empty, so cells such as promotion Status never render id-only rows (`Cannot read properties of undefined (reading 'toUpperCase')`).
 
 - Add a “Group by product” link above the native inventory list and an “Inventory by product” sidebar route. Use supported Admin widgets and UI routes without replacing Medusa’s built-in table.
 - Fetch product groups from the authenticated native Admin product API with linked variant inventory and location levels. Search products and paginate by ten products, keeping each product’s linked inventory items together.
@@ -27,7 +28,7 @@ An authorized Medusa operator identifies linked products in the original invento
 
 - Restart/rebuild Medusa, open the original inventory list, and verify Product appears by default for a new view. For existing saved views, enable Product in column settings and save the view.
 - Verify one linked product, several variants linked to the same product (deduplicated), several different linked products, and no linked product. Product links must open product details rather than triggering inventory row navigation.
-- Verify native inventory search, pagination, stock actions, column visibility, and saved views. Verify other configurable Admin tables remain usable after enabling the feature flag.
+- Verify native inventory search, pagination, stock actions, column visibility, and saved views. Verify other configurable Admin tables remain usable after enabling the feature flag. Open `/app/promotions` on a cold load: the list renders statuses without a crash, and the second `GET /admin/promotions` carries the column fields.
 
 - Manually verify a product with multiple variants, a shared inventory item, and a variant with multiple inventory components. Confirm each inventory item appears once within the product and links to the correct inventory detail page.
 - Verify multiple stock locations, zero and negative available stock, missing SKU/title, products without inventory links, and items not linked to products.
@@ -54,6 +55,7 @@ An authorized Medusa operator identifies linked products in the original invento
 ## Related Files
 
 - apps/backend/medusa-config.ts
+- patches/@medusajs__dashboard@2.22.1.patch
 - apps/backend/src/admin/cell-renderers.tsx
 
 - apps/backend/src/admin/routes/inventory-by-product/page.tsx

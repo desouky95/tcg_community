@@ -495,7 +495,7 @@ overrides:
 
 patchedDependencies:
   '@alphabite/medusa-wishlist@0.7.6': 925da3438a419995538f4d077f81589111f2c2d2738ad227e41ec8be3f700942
-  '@medusajs/dashboard@2.22.1': 09c757617e88cd37e50f2990caad2a0513470c4acb5d3325259feb91fd477a15
+  '@medusajs/dashboard@2.22.1': ad6d1e52a91c45f5f6053ba5bfbb0f3296da5e808ee154903686320c957a06db
   '@medusajs/pricing@2.22.1': 0bfe0fb3a38b1223cf8b506bbc2595936892ef52b32081e1ed14de1e850de7cf
   '@medusajs/promotion@2.22.1': 615ad5ffd50e4f422b7469cc0ce30f5f38d312ff855566b4d817fdbf0801bea1
 
@@ -677,10 +677,10 @@ importers:
         version: 2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/dashboard':
         specifier: 'catalog:'
-        version: 2.22.1(patch_hash=09c757617e88cd37e50f2990caad2a0513470c4acb5d3325259feb91fd477a15)(@emotion/is-prop-valid@1.4.0)(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(ajv@8.13.0)(typescript@5.9.3)
+        version: 2.22.1(patch_hash=ad6d1e52a91c45f5f6053ba5bfbb0f3296da5e808ee154903686320c957a06db)(@emotion/is-prop-valid@1.4.0)(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(ajv@8.13.0)(typescript@5.9.3)
       '@medusajs/draft-order':
         specifier: 'catalog:'
-        version: 2.22.1(b3d30f7132b42e2259219034584f8950)
+        version: 2.22.1(4b1ddbbd9621fb46b13b103e17f52035)
       '@medusajs/framework':
         specifier: 'catalog:'
         version: 2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)
@@ -692,7 +692,7 @@ importers:
         version: 2.22.1
       '@medusajs/medusa':
         specifier: 'catalog:'
-        version: 2.22.1(4afeeeba2fbeaaae895123d3f86801a2)
+        version: 2.22.1(ffe13866d4e7929cbe5a1ea88b9f268b)
       '@medusajs/ui':
         specifier: 'catalog:'
         version: 4.2.6(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
@@ -19433,7 +19433,7 @@ snapshots:
       '@medusajs/cli': 2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)
       '@medusajs/icons': 2.22.2(react@18.3.1)
-      '@medusajs/medusa': 2.22.1(4afeeeba2fbeaaae895123d3f86801a2)
+      '@medusajs/medusa': 2.22.1(ffe13866d4e7929cbe5a1ea88b9f268b)
       '@medusajs/test-utils': 2.22.1(@medusajs/core-flows@2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)))(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))(@medusajs/medusa@2.22.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/ui': 4.2.6(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
       '@mikro-orm/cli': 6.6.14(better-sqlite3@12.11.1)(pg@8.23.1)(supports-color@10.2.2)
@@ -19456,7 +19456,7 @@ snapshots:
       '@medusajs/cli': 2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)
       '@medusajs/icons': 2.22.2(react@18.3.1)
-      '@medusajs/medusa': 2.22.1(4afeeeba2fbeaaae895123d3f86801a2)
+      '@medusajs/medusa': 2.22.1(ffe13866d4e7929cbe5a1ea88b9f268b)
       '@medusajs/test-utils': 2.22.1(@medusajs/core-flows@2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)))(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))(@medusajs/medusa@2.22.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/ui': 4.2.6(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
       '@mikro-orm/cli': 6.6.14(better-sqlite3@12.11.1)(pg@8.23.1)(supports-color@10.2.2)
@@ -19479,7 +19479,7 @@ snapshots:
       '@medusajs/cli': 2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)
       '@medusajs/icons': 2.22.2(react@18.3.1)
-      '@medusajs/medusa': 2.22.1(4afeeeba2fbeaaae895123d3f86801a2)
+      '@medusajs/medusa': 2.22.1(ffe13866d4e7929cbe5a1ea88b9f268b)
       '@medusajs/test-utils': 2.22.1(@medusajs/core-flows@2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)))(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))(@medusajs/medusa@2.22.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/ui': 4.2.6(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
 
@@ -23593,7 +23593,7 @@ snapshots:
     dependencies:
       '@medusajs/admin-shared': 2.22.1
       '@medusajs/admin-vite-plugin': 2.22.1(picomatch@4.0.7)(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))
-      '@medusajs/dashboard': 2.22.1(patch_hash=09c757617e88cd37e50f2990caad2a0513470c4acb5d3325259feb91fd477a15)(@emotion/is-prop-valid@1.4.0)(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(ajv@8.13.0)(typescript@5.9.3)
+      '@medusajs/dashboard': 2.22.1(patch_hash=ad6d1e52a91c45f5f6053ba5bfbb0f3296da5e808ee154903686320c957a06db)(@emotion/is-prop-valid@1.4.0)(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(ajv@8.13.0)(typescript@5.9.3)
       '@vitejs/plugin-react': 5.2.0(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))
       autoprefixer: 10.6.2(postcss@8.5.32)
       compression: 1.8.2(supports-color@10.2.2)
@@ -23806,7 +23806,7 @@ snapshots:
     dependencies:
       '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)
 
-  '@medusajs/dashboard@2.22.1(patch_hash=09c757617e88cd37e50f2990caad2a0513470c4acb5d3325259feb91fd477a15)(@emotion/is-prop-valid@1.4.0)(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(ajv@8.13.0)(typescript@5.9.3)':
+  '@medusajs/dashboard@2.22.1(patch_hash=ad6d1e52a91c45f5f6053ba5bfbb0f3296da5e808ee154903686320c957a06db)(@emotion/is-prop-valid@1.4.0)(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(ajv@8.13.0)(typescript@5.9.3)':
     dependencies:
       '@ariakit/react': 0.4.42(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@babel/runtime': 7.29.10
@@ -23906,7 +23906,7 @@ snapshots:
       - supports-color
       - tedious
 
-  '@medusajs/draft-order@2.22.1(b3d30f7132b42e2259219034584f8950)':
+  '@medusajs/draft-order@2.22.1(4b1ddbbd9621fb46b13b103e17f52035)':
     dependencies:
       '@ariakit/react': 0.4.42(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@babel/runtime': 7.29.10
@@ -23925,7 +23925,7 @@ snapshots:
     optionalDependencies:
       '@medusajs/admin-sdk': 2.22.1
       '@medusajs/cli': 2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
-      '@medusajs/dashboard': 2.22.1(patch_hash=09c757617e88cd37e50f2990caad2a0513470c4acb5d3325259feb91fd477a15)(@emotion/is-prop-valid@1.4.0)(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(ajv@8.13.0)(typescript@5.9.3)
+      '@medusajs/dashboard': 2.22.1(patch_hash=ad6d1e52a91c45f5f6053ba5bfbb0f3296da5e808ee154903686320c957a06db)(@emotion/is-prop-valid@1.4.0)(@sinclair/typebox@0.34.52)(@standard-schema/spec@1.1.0)(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(ajv@8.13.0)(typescript@5.9.3)
       '@medusajs/icons': 2.22.2(react@18.3.1)
       '@medusajs/test-utils': 2.22.1(@medusajs/core-flows@2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)))(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))(@medusajs/medusa@2.22.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/ui': 4.2.6(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
@@ -24101,7 +24101,7 @@ snapshots:
     dependencies:
       '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)
 
-  '@medusajs/medusa@2.22.1(4afeeeba2fbeaaae895123d3f86801a2)':
+  '@medusajs/medusa@2.22.1(ffe13866d4e7929cbe5a1ea88b9f268b)':
     dependencies:
       '@inquirer/checkbox': 2.5.0
       '@inquirer/confirm': 2.0.17
@@ -24124,7 +24124,7 @@ snapshots:
       '@medusajs/core-flows': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
       '@medusajs/currency': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
       '@medusajs/customer': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
-      '@medusajs/draft-order': 2.22.1(b3d30f7132b42e2259219034584f8950)
+      '@medusajs/draft-order': 2.22.1(4b1ddbbd9621fb46b13b103e17f52035)
       '@medusajs/event-bus-local': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
       '@medusajs/event-bus-redis': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))(supports-color@10.2.2)
       '@medusajs/file': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
@@ -24394,7 +24394,7 @@ snapshots:
       ulid: 2.4.0
     optionalDependencies:
       '@medusajs/core-flows': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
-      '@medusajs/medusa': 2.22.1(4afeeeba2fbeaaae895123d3f86801a2)
+      '@medusajs/medusa': 2.22.1(ffe13866d4e7929cbe5a1ea88b9f268b)
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -38075,7 +38075,7 @@ snapshots:
       '@mdxeditor/editor': 4.5.0(@codemirror/language@6.13.1)(@lezer/highlight@1.2.5)(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@10.2.2)(typescript@5.9.3)(yjs@13.6.33)
       '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)
       '@medusajs/js-sdk': 2.22.1
-      '@medusajs/medusa': 2.22.1(4afeeeba2fbeaaae895123d3f86801a2)
+      '@medusajs/medusa': 2.22.1(ffe13866d4e7929cbe5a1ea88b9f268b)
       '@shikijs/rehype': 4.6.0
       multer: 2.5.0
       rehype-sanitize: 6.0.0
@@ -38104,7 +38104,7 @@ snapshots:
       '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)
       '@medusajs/icons': 2.22.2(react@18.3.1)
       '@medusajs/js-sdk': 2.22.1
-      '@medusajs/medusa': 2.22.1(4afeeeba2fbeaaae895123d3f86801a2)
+      '@medusajs/medusa': 2.22.1(ffe13866d4e7929cbe5a1ea88b9f268b)
       '@medusajs/test-utils': 2.22.1(@medusajs/core-flows@2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)))(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))(@medusajs/medusa@2.22.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/ui': 4.2.6(@types/react-dom@19.0.5(@types/react@19.0.5))(@types/react@19.0.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.9.3)
       '@mikro-orm/cli': 6.6.14(better-sqlite3@12.11.1)(pg@8.23.1)(supports-color@10.2.2)

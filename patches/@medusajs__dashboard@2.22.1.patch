@@ -1,3 +1,68 @@
+diff --git a/dist/api-key-management-detail-X3AUNHCO.mjs b/dist/api-key-management-detail-X3AUNHCO.mjs
+index 74af3ae7555d88a7e8d41327586056107335eccf..34f9206a86161fd6aacf256ab35c55086ebac5fe 100644
+--- a/dist/api-key-management-detail-X3AUNHCO.mjs
++++ b/dist/api-key-management-detail-X3AUNHCO.mjs
+@@ -597,7 +597,7 @@ var ConfigurableApiKeySalesChannelSection = ({
+           {
+             placeholderData: (previousData, previousQuery) => {
+               const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-              if (prevFields && prevFields !== fields) {
++              if (prevFields !== fields) {
+                 return void 0;
+               }
+               return previousData;
+diff --git a/dist/api-key-management-list-WHT7LED5.mjs b/dist/api-key-management-list-WHT7LED5.mjs
+index bde7d32dc8c869535825ce8fbca7c6000b1223f4..4de938744f21ab94d9fafa6cf7465e055e49a2fc 100644
+--- a/dist/api-key-management-list-WHT7LED5.mjs
++++ b/dist/api-key-management-list-WHT7LED5.mjs
+@@ -421,7 +421,7 @@ function createApiKeyTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/campaign-list-TPH4BBDI.mjs b/dist/campaign-list-TPH4BBDI.mjs
+index 699d4e4a23732892ee53197dbbbecbf771a55deb..5c057d0adc6d1c738a90b705bd6dc0619a0952ad 100644
+--- a/dist/campaign-list-TPH4BBDI.mjs
++++ b/dist/campaign-list-TPH4BBDI.mjs
+@@ -245,7 +245,7 @@ function createCampaignTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/category-detail-I6RNSMTN.mjs b/dist/category-detail-I6RNSMTN.mjs
+index 11f51d610c7791d4230ee56464710108b8d9b94f..4e32dd7a632860c082a668e02b381a02b2832124 100644
+--- a/dist/category-detail-I6RNSMTN.mjs
++++ b/dist/category-detail-I6RNSMTN.mjs
+@@ -590,7 +590,7 @@ function createCategoryProductTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/chunk-25A53KSK.mjs b/dist/chunk-25A53KSK.mjs
+index 629a85663d761f31ba63982b9beedce42dddf570..c9489c23d755e1bdffa99a8471726eaeb654003b 100644
+--- a/dist/chunk-25A53KSK.mjs
++++ b/dist/chunk-25A53KSK.mjs
+@@ -108,7 +108,7 @@ function createProductTableAdapter() {
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
 diff --git a/dist/chunk-WICCF7LK.mjs b/dist/chunk-WICCF7LK.mjs
 index 434202a7b5334a452f6837b849e44cb995291642..20cc0724bc5243ce268074cd7f1d4fa44cac87f3 100644
 --- a/dist/chunk-WICCF7LK.mjs
@@ -70,6 +135,84 @@ index 434202a7b5334a452f6837b849e44cb995291642..20cc0724bc5243ce268074cd7f1d4fa4
            ] })
          ]
        }
+diff --git a/dist/collection-detail-7SG445Z7.mjs b/dist/collection-detail-7SG445Z7.mjs
+index 008a0baeef9956500ed2e05b7e77bc3531220453..67ec18d470eae442fe97c8f7998ff28be32c88ed 100644
+--- a/dist/collection-detail-7SG445Z7.mjs
++++ b/dist/collection-detail-7SG445Z7.mjs
+@@ -492,7 +492,7 @@ function createCollectionProductTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/collection-list-4DQ3KSL6.mjs b/dist/collection-list-4DQ3KSL6.mjs
+index 368e29ba7446a9786240b8be5fa8c1a9c9aa196a..1a8f91f579712f5a94a373c4a51aeb80003eb9b5 100644
+--- a/dist/collection-list-4DQ3KSL6.mjs
++++ b/dist/collection-list-4DQ3KSL6.mjs
+@@ -296,7 +296,7 @@ function createCollectionTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/customer-group-list-3ESALQFX.mjs b/dist/customer-group-list-3ESALQFX.mjs
+index 6b6d4e31eee2c2fca4b30a0ccb5efaf1c9078f2f..915fc2803f53881779838c7e9703ef724cf05d51 100644
+--- a/dist/customer-group-list-3ESALQFX.mjs
++++ b/dist/customer-group-list-3ESALQFX.mjs
+@@ -317,7 +317,7 @@ function createCustomerGroupTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/customer-list-6QEB7GKU.mjs b/dist/customer-list-6QEB7GKU.mjs
+index fbcdf776de8fb94720eb97c04797d7d8b25bc6f7..b4cf815c9126512ec31cf36c3302e02ffb41898b 100644
+--- a/dist/customer-list-6QEB7GKU.mjs
++++ b/dist/customer-list-6QEB7GKU.mjs
+@@ -230,7 +230,7 @@ function createCustomerTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/order-list-Y4KAYHDB.mjs b/dist/order-list-Y4KAYHDB.mjs
+index 1ff7836ad6dfb225613f5cb6be714da8a89c1254..af98b5f4412094f2202fefced27a1aedd9f1b9fc 100644
+--- a/dist/order-list-Y4KAYHDB.mjs
++++ b/dist/order-list-Y4KAYHDB.mjs
+@@ -255,7 +255,7 @@ function createOrderTableAdapter() {
+               // @ts-ignore not sure what the expected type here is
+               previousQuery?.[previousQuery?.length - 1]?.query?.fields
+             );
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/price-list-list-B3PGM3ND.mjs b/dist/price-list-list-B3PGM3ND.mjs
+index 72ea44e5adbed569f5b122b5e24120f380298523..04cd828f6216b8095c3c619273863fd61e6b18a8 100644
+--- a/dist/price-list-list-B3PGM3ND.mjs
++++ b/dist/price-list-list-B3PGM3ND.mjs
+@@ -317,7 +317,7 @@ function createPriceListTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
 diff --git a/dist/product-create-3XQUET7Y.mjs b/dist/product-create-3XQUET7Y.mjs
 index 9a895ce8cc25c1d06376ea16622a1c292aa2a99b..4f5fd687c2dc1459d6da669a329407daf524ea2d 100644
 --- a/dist/product-create-3XQUET7Y.mjs
@@ -240,3 +383,159 @@ index 9a895ce8cc25c1d06376ea16622a1c292aa2a99b..4f5fd687c2dc1459d6da669a329407da
        {
          onSuccess: (data) => {
            toast.success(
+diff --git a/dist/product-option-detail-LE44YFQQ.mjs b/dist/product-option-detail-LE44YFQQ.mjs
+index e9a360d67372372717955dc6a2ebf47db48e6dfe..b84f4eac0ab00eab5abffc45649df470f14849a9 100644
+--- a/dist/product-option-detail-LE44YFQQ.mjs
++++ b/dist/product-option-detail-LE44YFQQ.mjs
+@@ -526,7 +526,7 @@ function createProductOptionValueTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/product-option-list-JQGZMNPD.mjs b/dist/product-option-list-JQGZMNPD.mjs
+index aedf1a7ff7e5d8e782dfcff7848e23fea735716b..546e99f9af8f16de2dfa3db51d09ea5d20dbea33 100644
+--- a/dist/product-option-list-JQGZMNPD.mjs
++++ b/dist/product-option-list-JQGZMNPD.mjs
+@@ -393,7 +393,7 @@ function createProductOptionTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/product-tag-list-D5HZNBL3.mjs b/dist/product-tag-list-D5HZNBL3.mjs
+index 37764bb3f1a8a13dbfaaa665f3c6906527353e2c..14a269e92447a64c24f78154ca65e94af2795999 100644
+--- a/dist/product-tag-list-D5HZNBL3.mjs
++++ b/dist/product-tag-list-D5HZNBL3.mjs
+@@ -309,7 +309,7 @@ function createProductTagTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/product-type-list-2FWI6OVE.mjs b/dist/product-type-list-2FWI6OVE.mjs
+index 0ca4d9fda0a963cbefe385c5ca485d57475a1275..7c17f7ee4f8491859561367718a1b655cfdbfaf5 100644
+--- a/dist/product-type-list-2FWI6OVE.mjs
++++ b/dist/product-type-list-2FWI6OVE.mjs
+@@ -237,7 +237,7 @@ function createProductTypeTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/promotion-list-SRJ6MO3U.mjs b/dist/promotion-list-SRJ6MO3U.mjs
+index 9622cd145c616389e31449c086f971d929d51725..3aa00092f8871f1a85050b16e308721bb09ae55a 100644
+--- a/dist/promotion-list-SRJ6MO3U.mjs
++++ b/dist/promotion-list-SRJ6MO3U.mjs
+@@ -275,7 +275,7 @@ function createPromotionTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/refund-reason-list-RKULHAWA.mjs b/dist/refund-reason-list-RKULHAWA.mjs
+index 4b2458033492231d311046e02af8fc4acff969a2..4b00574350909b74f5a617268f2c4bdcab6110cb 100644
+--- a/dist/refund-reason-list-RKULHAWA.mjs
++++ b/dist/refund-reason-list-RKULHAWA.mjs
+@@ -279,7 +279,7 @@ function createRefundReasonTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/region-list-UOWKWKH3.mjs b/dist/region-list-UOWKWKH3.mjs
+index 203e0e6cecd56b6fe769c3bbc238425c338dec1d..d4ad7f973272d2ddf1f1b22719ddccdf334ef4c8 100644
+--- a/dist/region-list-UOWKWKH3.mjs
++++ b/dist/region-list-UOWKWKH3.mjs
+@@ -283,7 +283,7 @@ function createRegionTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/return-reason-list-2NBTNAH3.mjs b/dist/return-reason-list-2NBTNAH3.mjs
+index a8e804eedd9b2c70d5c7e56fd703f6358d459157..01a0d81a803f24c8999be25cca093ea7fc709bbe 100644
+--- a/dist/return-reason-list-2NBTNAH3.mjs
++++ b/dist/return-reason-list-2NBTNAH3.mjs
+@@ -252,7 +252,7 @@ function createReturnReasonTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/sales-channel-list-P7JPONDZ.mjs b/dist/sales-channel-list-P7JPONDZ.mjs
+index e1cc5c9c77577f8188ad6282210e4302d91ebe4f..50628f016569f191ef23d424ac8660cfcd934849 100644
+--- a/dist/sales-channel-list-P7JPONDZ.mjs
++++ b/dist/sales-channel-list-P7JPONDZ.mjs
+@@ -262,7 +262,7 @@ function createSalesChannelTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/shipping-option-type-list-MZGGUXYT.mjs b/dist/shipping-option-type-list-MZGGUXYT.mjs
+index adb13d1bc1401cbb1a10bab0d56233440fed4245..dc37cfb8b7a83c17a81a3487a226f53023662cda 100644
+--- a/dist/shipping-option-type-list-MZGGUXYT.mjs
++++ b/dist/shipping-option-type-list-MZGGUXYT.mjs
+@@ -322,7 +322,7 @@ function createShippingOptionTypeTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/shipping-profiles-list-3TNRV7U4.mjs b/dist/shipping-profiles-list-3TNRV7U4.mjs
+index 18d4bf630677b8d87bbf955a674e89a85a81dedf..7ea3fec5797417328c20c7d34046a82c95378bb3 100644
+--- a/dist/shipping-profiles-list-3TNRV7U4.mjs
++++ b/dist/shipping-profiles-list-3TNRV7U4.mjs
+@@ -293,7 +293,7 @@ function createShippingProfileTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;
+diff --git a/dist/user-list-GN3FM5YA.mjs b/dist/user-list-GN3FM5YA.mjs
+index ab8557a9907802340a338b440687455a7125507b..628a80bbd88af069f076519104e3b961b29510ce 100644
+--- a/dist/user-list-GN3FM5YA.mjs
++++ b/dist/user-list-GN3FM5YA.mjs
+@@ -233,7 +233,7 @@ function createUserTableAdapter({
+         {
+           placeholderData: (previousData, previousQuery) => {
+             const prevFields = previousQuery?.[previousQuery?.length - 1]?.query?.fields;
+-            if (prevFields && prevFields !== fields) {
++            if (prevFields !== fields) {
+               return void 0;
+             }
+             return previousData;

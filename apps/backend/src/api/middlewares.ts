@@ -2,6 +2,7 @@ import multer from "multer";
 import { authorizeCheckout } from "./checkout-authorization";
 import { validateCartPaymentSession } from "./cart-payment-session";
 import { limitPromoAttempts, rejectPromoCodes, requireStorefront } from "./promo-code-guard";
+import { productRuleValueOptions } from "./admin/promotions/product-rule-options";
 import { PostPromoCodeSchema } from "./store/carts/[id]/promo-code/validators";
 import {
   configureStoreSearch,
@@ -198,6 +199,11 @@ export default defineMiddlewares({
           },
         }),
       ],
+    },
+    {
+      matcher: "/admin/promotions/rule-value-options/:rule_type/:rule_attribute_id",
+      method: "GET",
+      middlewares: [authenticate("user", ["session", "bearer", "api-key"]), productRuleValueOptions],
     },
     {
       matcher: "/admin/collection-sale",

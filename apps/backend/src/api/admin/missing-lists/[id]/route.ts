@@ -5,7 +5,7 @@ import type { UpdateMissingList } from "../validators"
 
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const { data } = await query.graph({ entity: "product", fields: ["id", "title", "metadata", "variants.id", "variants.title", "variants.variant_rank", "variants.metadata", "variants.inventory_items.inventory.location_levels.location_id", "variants.inventory_items.inventory.location_levels.stocked_quantity", "variants.inventory_items.inventory.location_levels.reserved_quantity"], filters: { id: req.params.id } })
+  const { data } = await query.graph({ entity: "product", fields: ["id", "title", "metadata", "variants.id", "variants.title", "variants.thumbnail", "variants.variant_rank", "variants.metadata", "variants.inventory_items.inventory.location_levels.location_id", "variants.inventory_items.inventory.location_levels.stocked_quantity", "variants.inventory_items.inventory.location_levels.reserved_quantity"], filters: { id: req.params.id } })
   if (!data[0] || data[0].metadata?.type !== "missing_list") throw new MedusaError(MedusaError.Types.NOT_FOUND, "Missing-list product not found")
   const product: any = data[0]
   // Medusa does not order nested variants; keep the card order chosen at creation
