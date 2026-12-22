@@ -20,6 +20,7 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 
 - For item Buy X Get Y promotions, add `allow_partial_gifts` with value `true` under **Metadata** to allow fewer gift units. Each group still requires the purchase minimum. A unit cannot count as both a purchase and a gift. The maximum quantity still caps all gifts in the cart.
 - Add `show_on_storefront` with value `true` under **Metadata** to advertise an active code promotion and highlight the selected cards. The storefront displays the terms with "With code" and keeps the code private. Compact album badges show the role (Buy/Gift) or the short promotion label. Configure both keys on `MISSING125` after deploying the feature.
+- In Medusa's built-in promotion rule editor, the Product picker labels each product as "Title · Collection · Categories · Status", so products with similar titles can be told apart. Other rule attributes keep Medusa's labels.
 
 ## Acceptance and verification
 
@@ -29,6 +30,7 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 - Cards chosen from two lists are all discounted.
 - Variants chosen from a non-missing-list product, found through the category filter, are discounted and listed under that product with its category.
 - After reloading the page, the widget shows the saved cards. Editing built-in rules keeps the card rule.
+- In a promotion's rule editor, search the Product attribute and verify each option shows collection, categories and status; saved product rules still show their labels after reload.
 - Manual check: admin promotion page in `apps/backend` dev, cart adjustments through the store API.
 
 ## UI Page Used
@@ -46,6 +48,7 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 - `GET /admin/product-variants` (Medusa core, by ID)
 - `GET /admin/product-categories`, `GET /admin/products`, `GET /admin/products/:id` (Medusa core, any-product picker)
 - `GET /admin/missing-lists`, `GET /admin/missing-lists/:id`
+- `GET /admin/promotions/rule-value-options/:rule_type/product` (Medusa core route, answered by our middleware with richer labels; other attributes fall through)
 
 ## Related Files
 
@@ -58,6 +61,8 @@ From a promotion's admin page, administrators limit an item promotion (fixed amo
 
 - `patches/@medusajs__promotion@2.22.1.patch`
 - `apps/backend/src/lib/promotion-badges.ts`
+- `apps/backend/src/api/admin/promotions/product-rule-options.ts`
+- `apps/backend/src/api/middlewares.ts`
 
 ## After Implementation
 
