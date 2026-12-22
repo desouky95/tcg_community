@@ -1,21 +1,29 @@
 "use client";
 
-import { useDeferredValue, useEffect, useId, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, Textarea, ToggleGroup } from "@tcg/ui-web";
 import { groupCards, type GroupBy } from "@tcg/ui-web/lib";
-import { Plus } from "lucide-react";
+import { Hand, Plus, X } from "lucide-react";
+import { Dialog } from "@tcg/ui-web/components/radix/dialog";
+import { resizedImage } from "../../lib/images";
+import { Tooltip } from "@tcg/ui-web/components/radix/tooltip";
 import {
+  CardThumb,
   cardsUrl,
   formatMoney,
+  formatPrice,
   isAvailable,
   maxQuantity,
   plural,
+  QuantityStepper,
+  SectionTag,
+  StockNote,
   type CardPage,
   type MissingCard,
   type Selection,
 } from "./shared";
 import { exampleInput, parsePastedNumbers, type PastedEntry } from "./parse-numbers";
-import { badgeText, PromotionLabel } from "../sale-price";
+import { badgeText, PromotionLabel, SalePrice } from "../sale-price";
 
 type Resolved = PastedEntry<MissingCard> & { status: "ok" | "sold" | "missing" };
 
@@ -57,8 +65,188 @@ function mainPrefix(cards: MissingCard[]) {
 const tileLabel = (number: string, prefix: string) =>
   prefix && number.startsWith(prefix) && /\d/.test(number.charAt(prefix.length)) ? number.slice(prefix.length) : number;
 
+const HINT_KEY = "missing-list-album-hint-dismissed";
+
+/** Touch has no hover: press and hold calls `onHold` instead of the tap. `consumed()` tells the click a hold just happened. */
+function useHold(onHold: () => void) {
+  const timer = useRef<number | undefined>(undefined);
+  const held = useRef(false);
+  const cancel = () => window.clearTimeout(timer.current);
+  const handlers = {
+    onPointerDown: (event: React.PointerEvent) => {
+      if (event.pointerType !== "touch") return;
+      held.current = false;
+      timer.current = window.setTimeout(() => {
+        held.current = true;
+        onHold();
+      }, 450);
+    },
+    onPointerUp: cancel,
+    onPointerLeave: cancel,
+    onPointerCancel: cancel,
+    onContextMenu: (event: React.MouseEvent) => held.current && event.preventDefault(),
+  };
+  const consumed = () => {
+    const was = held.current;
+    held.current = false;
+    return was;
+  };
+  return { handlers, consumed };
+}
+
+/** Tile content. Phones show the card art; the number and price move to a chip and a strip over it. */
+function TileFace({ card, label, picked, available }: { card: MissingCard; label: string; picked: boolean; available: boolean }) {
+  const art = !!card.image;
+  return (
+    <>
+      {art && (
+        <img
+          {...resizedImage(card.image!, "34vw")}
+          alt=""
+          loading="lazy"
+          aria-hidden="true"
+          className={`absolute inset-0 size-full rounded-[inherit] bg-paper-200 object-contain sm:hidden ${available ? "" : "opacity-50 grayscale"}`}
+        />
+      )}
+      <span className="flex min-w-0 flex-col items-center gap-0.5 leading-tight">
+        <span
+          className={`${label.length > 4 ? "break-words px-0.5 text-center text-[0.6875rem]" : ""} ${available ? "" : "line-through"} ${
+            art ? "max-sm:absolute max-sm:start-1 max-sm:top-1 max-sm:rounded max-sm:bg-primary-500 max-sm:px-1.5 max-sm:text-xs max-sm:text-primary-50 max-sm:no-underline" : ""
+          }`}
+        >
+          {label}
+        </span>
+        {/* Whole amounts drop ".00" so the currency still fits the tile. */}
+        {card.price !== null && available && (
+          <span
+            className={`whitespace-nowrap font-body text-[0.6875rem] font-medium ${picked ? "text-primary-100" : "text-primary-400"} ${
+              art
+                ? `max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:py-0.5 max-sm:text-xs max-sm:font-bold ${picked ? "max-sm:bg-primary-500 max-sm:text-signature-lime-500" : "max-sm:bg-paper-50/95 max-sm:text-primary-500"}`
+                : ""
+            }`}
+          >
+            {formatPrice(card.price, card.currencyCode)}
+          </span>
+        )}
+        {art && !available && (
+          <span className="absolute inset-x-0 bottom-0 bg-paper-50/95 py-0.5 font-body text-xs font-bold text-primary-400 sm:hidden">Sold out</span>
+        )}
+        {card.promotion && (
+          <span className={art ? "max-sm:absolute max-sm:bottom-6 max-sm:start-1" : ""}>
+            <PromotionLabel badge={card.promotion} compact withEnd />
+          </span>
+        )}
+      </span>
+    </>
+  );
+}
+
+function AlbumTile({ card, label, selection, onDetails }: { card: MissingCard; label: string; selection: Selection; onDetails: (card: MissingCard) => void }) {
+  const choice = selection.selected[card.variantId];
+  const available = isAvailable(card);
+  const status = available ? "in stock" : "sold out";
+  const price = card.price !== null ? formatMoney(card.price, card.currencyCode) : null;
+  const hold = useHold(() => onDetails(card));
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger asChild>
+        <button
+          type="button"
+          aria-pressed={!!choice}
+          // Not `disabled`: sold-out tiles still open the tooltip and the hold-to-view sheet.
+          aria-disabled={!available}
+          aria-label={`${card.number} ${card.name}, ${price ? `${price}, ` : ""}${status}${card.promotion ? `, ${badgeText(card.promotion, true)}` : ""}`}
+          {...hold.handlers}
+          onClick={() => {
+            if (!hold.consumed() && available) selection.toggle(card, !choice);
+          }}
+          className={`focus-ring relative grid aspect-[3/4] min-h-11 select-none place-items-center rounded-md border font-display text-sm font-semibold tabular-nums transition-colors [-webkit-touch-callout:none] ${
+            choice
+              ? "border-primary-500 bg-primary-500 text-primary-50 ring-2 ring-signature-lime-500 ring-offset-2 ring-offset-paper-50"
+              : available
+                ? "border-wax-line bg-white text-primary-500 hover:border-primary-500"
+                : "cursor-not-allowed border-transparent bg-paper-200 text-primary-300"
+          }`}
+        >
+          <TileFace card={card} label={label} picked={!!choice} available={available} />
+          {choice && choice.quantity > 1 && (
+            <span className="absolute -end-1.5 -top-1.5 z-10 grid h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-[0.6875rem] text-primary-500">×{choice.quantity}</span>
+          )}
+        </button>
+      </Tooltip.Trigger>
+      <Tooltip.Content side="top" className="flex max-w-64 gap-3 bg-white p-2 font-normal text-primary-500">
+        <CardThumb card={card} className="h-[4.5rem] w-[3.375rem]" sizes="54px" />
+        <span className="min-w-0 py-0.5">
+          <SectionTag section={card.section} />
+          <span className="mt-1 block font-display text-sm font-semibold leading-snug">{card.number} · {card.name || "Untitled card"}</span>
+          <span className="mt-0.5 block text-primary-400">{price ?? "Price unavailable"} · {status}</span>
+        </span>
+      </Tooltip.Content>
+    </Tooltip.Root>
+  );
+}
+
+/** Phone-sized bottom sheet with the card's art and details, opened by pressing and holding an album tile. */
+function CardSheet({ card, selection, onClose }: { card: MissingCard | null; selection: Selection; onClose: () => void }) {
+  const choice = card ? selection.selected[card.variantId] : undefined;
+  return (
+    <Dialog.Root open={!!card} onOpenChange={(open) => !open && onClose()}>
+      {card && (
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="inset-x-0 bottom-0 left-0 top-auto max-h-[85dvh] w-full translate-x-0 translate-y-0 rounded-b-none rounded-t-xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        >
+          <div className="flex gap-4">
+            <CardThumb card={card} className="h-44 w-[8.25rem] text-base" sizes="132px" />
+            <div className="min-w-0 flex-1 pt-1">
+              <SectionTag section={card.section} />
+              <Dialog.Title className="mt-2 text-xl leading-tight">{card.number}</Dialog.Title>
+              <p className="mt-1 font-semibold leading-snug">{card.name || "Untitled card"}</p>
+              <p className="mt-3 font-bold tabular-nums">
+                <SalePrice
+                  price={card.price === null ? "Price unavailable" : formatMoney(card.price, card.currencyCode)}
+                  was={card.originalPrice ? formatMoney(card.originalPrice, card.currencyCode) : null}
+                  badge={card.promotion}
+                  withEnd
+                />
+              </p>
+              <p className="mt-1"><StockNote card={card} /></p>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center gap-2">
+            {choice ? (
+              <>
+                <QuantityStepper card={card} quantity={choice.quantity} onChange={(quantity) => selection.setQuantity(card, quantity)} />
+                <Button variant="outline" className="flex-1" onClick={() => selection.toggle(card, false)}>Remove</Button>
+              </>
+            ) : (
+              <Button tone="primary" className="flex-1" disabled={!isAvailable(card)} onClick={() => selection.toggle(card, true)}>
+                <Plus aria-hidden="true" className="size-4" /> Pick sticker
+              </Button>
+            )}
+            <Dialog.Close asChild>
+              <Button variant="outline">Done</Button>
+            </Dialog.Close>
+          </div>
+        </Dialog.Content>
+      )}
+    </Dialog.Root>
+  );
+}
+
 function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; selection: Selection }) {
   const [mode, setMode] = useGroupBy(kind);
+  const [details, setDetails] = useState<MissingCard | null>(null);
+  const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) !== "1");
+  const hasArt = cards.some((card) => card.image);
+  const dismissHint = () => {
+    setHint(false);
+    localStorage.setItem(HINT_KEY, "1");
+  };
+  const openDetails = (card: MissingCard) => {
+    setDetails(card);
+    if (hint) dismissHint();
+  };
   const groups = useMemo(() => {
     // Cards arrive in checklist order; the number prefix (MEX, RSA) stands in for a missing section.
     const ordered = cards.map((card, order) => ({ ...card, order, section: card.section || prefixOf(card.number) || null }));
@@ -74,7 +262,7 @@ function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; s
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="album-heading" className="font-display text-xl font-semibold">Browse the album</h2>
-          <p className="mt-1 text-sm text-primary-400">Tap a number to pick it. Set quantities in your selection.</p>
+          <p className="mt-1 text-sm text-primary-400">Tap a number to pick it. <span className="sm:hidden">Press and hold a sticker to see its details. </span><span className="max-sm:hidden">Hover a number to see the card. </span>Set quantities in your selection.</p>
         </div>
         <ToggleGroup.Root
           type="single"
@@ -84,7 +272,7 @@ function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; s
           className="inline-flex rounded-md border border-wax-line bg-white p-1"
         >
           {GROUP_BY_OPTIONS.map((option) => (
-            <ToggleGroup.Item key={option.value} value={option.value} className="min-h-9 px-2.5 text-xs whitespace-nowrap data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">
+            <ToggleGroup.Item key={option.value} value={option.value} className="min-h-11 px-3 text-xs whitespace-nowrap data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">
               {option.label}
             </ToggleGroup.Item>
           ))}
@@ -95,51 +283,34 @@ function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; s
           <li className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-paper-200" />Sold out</li>
         </ul>
       </div>
+      {hint && (
+        <div className="mt-4 flex items-center gap-2 rounded-lg border border-wax-line bg-white py-1 ps-3 text-sm sm:hidden">
+          <Hand aria-hidden="true" className="size-4 shrink-0 text-secondary-500" />
+          <p className="flex-1">Tap a sticker to pick it. Press and hold to see its details.</p>
+          <button type="button" onClick={dismissHint} aria-label="Dismiss tip" className="focus-ring grid size-11 shrink-0 place-items-center rounded-md text-primary-400">
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+      )}
+      <CardSheet card={details} selection={selection} onClose={() => setDetails(null)} />
+      <Tooltip.Provider delayDuration={300}>
       {groups.map(({ key, label: group, cards: groupCards, prefix }) => {
         const picked = groupCards.filter((card) => selection.selected[card.variantId]).length;
         return (
           <div key={key} className="mt-6">
-            <h3 className="mb-2 flex items-baseline gap-2">
+            <h3 className="-mx-1 mb-2 flex items-baseline gap-2 bg-paper-50 px-1 py-2 max-sm:sticky max-sm:top-0 max-sm:z-20">
               <span className="font-display font-semibold">{group}</span>
               <span className="text-sm text-primary-400">{prefix && `${prefix} · `}{plural(groupCards.length, "sticker")}{picked ? ` · ${picked} picked` : ""}</span>
             </h3>
-            <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-8 xl:grid-cols-10">
-              {groupCards.map((card) => {
-                const choice = selection.selected[card.variantId];
-                const available = isAvailable(card);
-                const label = tileLabel(card.number, prefix);
-                const status = available ? "in stock" : "sold out";
-                return (
-                  <button
-                    key={card.variantId}
-                    type="button"
-                    aria-pressed={!!choice}
-                    disabled={!available}
-                    title={`${card.number} · ${card.name}${card.price !== null ? ` · ${formatMoney(card.price, card.currencyCode)}` : ""}${card.originalPrice ? ` (was ${formatMoney(card.originalPrice, card.currencyCode)})` : ""}${card.promotion ? ` · ${badgeText(card.promotion, true)}` : ""} · ${status}`}
-                    aria-label={`${card.number} ${card.name}, ${status}${card.promotion ? `, ${badgeText(card.promotion, true)}` : ""}`}
-                    onClick={() => selection.toggle(card, !choice)}
-                    className={`focus-ring relative grid aspect-square min-h-11 place-items-center rounded-md border font-display text-sm font-semibold tabular-nums transition-colors ${
-                      choice
-                        ? "border-primary-500 bg-primary-500 text-primary-50 ring-2 ring-signature-lime-500 ring-offset-2 ring-offset-paper-50"
-                        : available
-                          ? "border-wax-line bg-white text-primary-500 hover:border-primary-500"
-                          : "cursor-not-allowed border-transparent bg-paper-200 text-primary-300 line-through"
-                    }`}
-                  >
-                    <span className="flex min-w-0 flex-col items-center gap-0.5 leading-tight">
-                      <span className={label.length > 4 ? "break-words px-0.5 text-center text-[0.6875rem]" : ""}>{label}</span>
-                      {card.promotion && <PromotionLabel badge={card.promotion} compact withEnd />}
-                    </span>
-                    {choice && choice.quantity > 1 && (
-                      <span className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-[0.6875rem] text-primary-500">×{choice.quantity}</span>
-                    )}
-                  </button>
-                );
-              })}
+            <div className={`grid sm:grid-cols-8 sm:gap-1.5 xl:grid-cols-10 ${hasArt ? "grid-cols-4 gap-2" : "grid-cols-5 gap-1.5"}`}>
+              {groupCards.map((card) => (
+                <AlbumTile key={card.variantId} card={card} label={tileLabel(card.number, prefix)} selection={selection} onDetails={openDetails} />
+              ))}
             </div>
           </div>
         );
       })}
+      </Tooltip.Provider>
     </section>
   );
 }

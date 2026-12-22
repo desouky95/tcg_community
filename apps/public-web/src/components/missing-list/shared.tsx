@@ -2,6 +2,7 @@
 
 import { Minus, Plus } from "lucide-react";
 import type { PromotionBadge } from "../sale-price";
+import { resizedImage } from "../../lib/images";
 
 export type MissingCard = {
   variantId: string;
@@ -42,6 +43,16 @@ export function formatMoney(amount: number, currencyCode: string) {
   }).format(amount);
 }
 
+/** Like formatMoney but drops ".00" on whole amounts (EGP 20), for tight spots such as tiles and tray rows. */
+export function formatPrice(amount: number, currencyCode: string) {
+  return new Intl.NumberFormat("en-EG", {
+    style: "currency",
+    currency: currencyCode.toUpperCase(),
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
 export function cardsUrl(productId: string, params: Record<string, string>) {
   return `/api/missing-lists/${encodeURIComponent(productId)}/cards?${new URLSearchParams(params)}`;
 }
@@ -75,4 +86,18 @@ export function QuantityStepper({
       </button>
     </div>
   );
+}
+
+/** Card art (variant image, else catalog image), or its number on a paper tile when it has none. */
+export function CardThumb({ card, className, sizes }: { card: MissingCard; className: string; sizes: string }) {
+  return (
+    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-md bg-paper-200 text-center font-display text-xs font-semibold tabular-nums text-primary-400 ${className}`}>
+      {card.image ? <img {...resizedImage(card.image, sizes)} alt="" loading="lazy" className="h-full w-full object-contain" /> : card.number || "Card"}
+    </span>
+  );
+}
+
+export function SectionTag({ section }: { section?: string | null }) {
+  if (!section) return null;
+  return <span className="inline-block rounded bg-secondary-100 px-1.5 font-display text-[0.6875rem] font-semibold tracking-wide text-primary-500">{section}</span>;
 }

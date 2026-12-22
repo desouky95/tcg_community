@@ -52,6 +52,7 @@ export function ShopProductCard({
           Link={LinkComponent}
         />
       )}
+      <MissingListBadge show={isMissingList} />
       {label && <Badge tone="warning" className="pointer-events-none absolute end-3 top-3 bg-paper-50">{label}</Badge>}
       {(wishlistVariantId || quickAdd) && (
         <ProductCardActions
@@ -63,5 +64,15 @@ export function ShopProductCard({
         />
       )}
     </div>
+  );
+}
+
+/** Marks missing-list products in grids; the pack-card design already shows the stickers instead. */
+function MissingListBadge({ show }: { show?: boolean }) {
+  if (PACK_CARDS || !show) return null;
+  return (
+    <span className="pointer-events-none absolute start-3 top-3 z-10 rounded-md bg-primary-500 px-2.5 py-1.5 text-xs font-bold text-white">
+      Missing list
+    </span>
   );
 }

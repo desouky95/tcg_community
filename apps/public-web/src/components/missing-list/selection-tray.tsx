@@ -2,7 +2,7 @@
 
 import { Button } from "@tcg/ui-web";
 import { ShoppingBag, X } from "lucide-react";
-import { formatMoney, plural, QuantityStepper, type MissingCard, type SelectedCard } from "./shared";
+import { CardThumb, formatMoney, formatPrice, plural, QuantityStepper, SectionTag, type MissingCard, type SelectedCard } from "./shared";
 
 export type AddFailure = { variantId: string; label: string; message: string };
 
@@ -47,19 +47,31 @@ export function SelectionTray({ items, failures, addedCount, pending, onQuantity
         </div>
 
         {items.length ? (
-          <ul className="max-h-[22rem] overflow-auto">
+          // Desktop keeps the tray beside the album, so only there does the list scroll on its own.
+          <ul className="lg:max-h-[26rem] lg:overflow-auto">
             {items.map(({ card, quantity }) => (
-              <li key={card.variantId} className="flex items-center gap-3 border-b border-wax-line px-5 py-3">
+              <li key={card.variantId} className="flex gap-3 border-b border-wax-line py-3 ps-5 pe-2">
+                <CardThumb card={card} sizes="40px" className="h-[3.375rem] w-10 text-[0.625rem]" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold">{card.name || "Untitled card"}</p>
-                  <p className="text-xs tabular-nums text-primary-400">
-                    {card.number} · {card.price !== null ? formatMoney(card.price * quantity, card.currencyCode) : "—"}
+                  <div className="flex items-start gap-1">
+                    <p className="line-clamp-2 min-w-0 flex-1 pt-0.5 text-sm font-bold leading-snug">
+                      <span className="font-display tabular-nums">{card.number}</span> · {card.name || "Untitled card"}
+                    </p>
+                    <button type="button" onClick={() => onRemove(card)} aria-label={`Remove ${card.number} ${card.name}`} className="focus-ring -mt-2.5 grid size-11 shrink-0 place-items-center rounded-md text-primary-400 hover:text-primary-500">
+                      <X aria-hidden="true" className="size-4" />
+                    </button>
+                  </div>
+                  <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs tabular-nums text-primary-400">
+                    <SectionTag section={card.section} />
+                    <span>{card.price === null ? "Price unavailable" : `${formatPrice(card.price, card.currencyCode)} each`}</span>
                   </p>
+                  <div className="mt-2 flex items-center justify-between gap-3 pe-3">
+                    <QuantityStepper card={card} quantity={quantity} onChange={(next) => onQuantity(card, next)} />
+                    <span className="font-display font-semibold tabular-nums">
+                      {card.price === null ? "—" : formatPrice(card.price * quantity, card.currencyCode)}
+                    </span>
+                  </div>
                 </div>
-                <QuantityStepper card={card} quantity={quantity} onChange={(next) => onQuantity(card, next)} />
-                <button type="button" onClick={() => onRemove(card)} aria-label={`Remove ${card.number} ${card.name}`} className="focus-ring grid size-11 shrink-0 place-items-center rounded-md text-primary-400 hover:text-primary-500">
-                  <X aria-hidden="true" className="size-4" />
-                </button>
               </li>
             ))}
           </ul>
@@ -105,6 +117,11 @@ export function SelectionDock({ items, pending, onAdd }: Pick<TrayProps, "items"
   return (
     <div data-selection-dock className="fixed inset-x-0 bottom-0 z-40 rounded-t-xl bg-primary-500 px-4 py-3 text-primary-50 shadow-pop pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
       <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="flex shrink-0">
+          {items.slice(0, 3).map(({ card }) => (
+            <CardThumb key={card.variantId} card={card} sizes="24px" className="-ms-2 h-8 w-6 text-[0.625rem] ring-2 ring-primary-500 first:ms-0" />
+          ))}
+        </span>
         <a href="#selection-summary" className="focus-ring min-w-0 flex-1 rounded-md">
           <span className="block font-display font-semibold tabular-nums">
             {plural(stickers, "sticker")} · {formatMoney(total, currencyCode)}

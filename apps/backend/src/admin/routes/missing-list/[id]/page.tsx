@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { sdk } from "../../../lib/client";
+import { BulkImagesSection } from "../components/bulk-images";
 import { CardTable } from "../components/card-table";
 import { cardErrors, downloadCsv, parseUpdateCsv, serializeUpdateCsv, type DraftCard } from "../components/csv";
 import { useUnsavedGuard } from "../components/use-unsaved-guard";
@@ -14,6 +15,7 @@ type Product = {
   metadata: { catalog_collection_name?: string | null } | null;
   variants: {
     id: string;
+    thumbnail: string | null;
     reserved: number;
     metadata: {
       card_number: string;
@@ -137,6 +139,11 @@ function CardsManager({ product }: { product: Product }) {
         </Button>
       </div>
       <CsvUpdateSection original={original} onDraft={setDraft} />
+      <BulkImagesSection
+        productId={product.id}
+        cards={product.variants.map((v) => ({ id: v.id, number: v.metadata.card_number, name: v.metadata.card_name, thumbnail: v.thumbnail }))}
+        onSaved={() => client.invalidateQueries({ queryKey: ["missing-list", product.id] })}
+      />
       <section aria-labelledby="cards-heading" className="grid gap-3 px-6 py-4">
         <Heading level="h2" id="cards-heading">
           Cards
