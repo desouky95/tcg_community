@@ -119,6 +119,11 @@ async function syncCheckoutCustomer() {
   throw new Error("Customer link unavailable");
 }
 
+/** The storefront dropped another account's cart; checkout must show it as empty. */
+function cartCleared(error: unknown) {
+  return axios.isAxiosError<{ cleared?: unknown }>(error) && error.response?.data?.cleared === true;
+}
+
 function checkoutContactError(error: unknown, fallback: string) {
   const message = axios.isAxiosError<{ error?: unknown }>(error)
     ? error.response?.data?.error
@@ -342,8 +347,12 @@ export function useCheckout() {
         setValue("email", accountEmail.current);
         setFurthestStep((current) => Math.max(current, 1));
         stepUrl("delivery", true);
-      } catch {
+      } catch (error) {
         // Contact stays open so the shopper can continue manually.
+        if (cartCleared(error)) {
+          setError(checkoutContactError(error, ""));
+          setLoad("empty");
+        }
       } finally {
         locked.current = false;
         setBusy(false);
@@ -484,6 +493,11 @@ export function useCheckout() {
         }
       }
     } catch (error) {
+      if (cartCleared(error)) {
+        setError(checkoutContactError(error, ""));
+        setLoad("empty");
+        return;
+      }
       const fieldErrors = step === 0 ? contactFieldErrors(error) : [];
       fieldErrors.forEach(([name, message], index) =>
         setFieldError(name, { type: "availability", message }, { shouldFocus: index === 0 }),

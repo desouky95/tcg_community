@@ -65,6 +65,19 @@ export async function POST(request: NextRequest) {
       }
       if (!guest) return NextResponse.json({ data: { authenticated: false } });
     }
+    if (userId !== null && !guest && cartId) {
+      const { customer } = await retrieveCartWithCustomer(cartId, "id,*customer");
+      // Another account's cart left in this browser (its session expired, no sign-out): drop it so this shopper isn't stuck.
+      if (customer && customer.has_account !== false &&
+          customer.metadata?.next_pull_user_id !== String(userId)) {
+        const foreign = NextResponse.json(
+          { error: "This cart belonged to another account, so it was cleared. Add your items again to check out.", cleared: true },
+          { status: 409 },
+        );
+        foreign.cookies.delete("next_pull_cart");
+        return foreign;
+      }
+    }
 
     const path = guest ? `guest/${guest}` : "customer";
     const input: Record<string, unknown> = guest ? await request.json() : {};

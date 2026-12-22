@@ -102,7 +102,7 @@ export function Checkout() {
             ? "Your cart is temporarily unavailable."
             : load === "completed"
               ? "This cart has already been completed. Check your orders before starting a new cart."
-              : "Your cart is empty."
+              : error || "Your cart is empty."
         }
       >
         {load === "error" ? (
