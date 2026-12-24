@@ -100,7 +100,7 @@ An authorized editor publishes storefront content.
 
 - Shared storefront footer on every page using `apps/public-web/app/(shared-layout)/layout.tsx`.
 - Floating WhatsApp button on every shared-layout page, shown only when Store metadata `support_phone` is set; links to `https://wa.me/<digits>`.
-- `apps/public-web/app/(shared-layout)/legal/[legalSlug]/page.tsx` — bilingual business-approved policy documents.
+- `apps/public-web/app/(shared-layout)/legal/[legalSlug]/page.tsx` — bilingual business-approved policy documents. Policy files are read once and cached with the max profile, since they change only on deploy; the Clear cache button also expires them. Dev draft preview (`?preview=1`) reads the file fresh.
 
 - Strapi Content Manager → Storefront Navigation. Edit the order, English and Arabic labels, destinations, and optional promotional copy. Save a draft, then publish when ready to update the storefront header.
 - Medusa Admin product details — native product type selection under organization.

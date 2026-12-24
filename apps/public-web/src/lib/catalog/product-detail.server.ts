@@ -42,39 +42,47 @@ export async function getCachedStoreCurrency() {
 }
 
 export async function getProductDetail(identifier: string) {
+  let regionId: string | undefined;
   try {
-    let regionId: string | undefined;
-    try {
-      regionId = await getCachedStoreRegion();
-    } catch {
-      /* Show product without regional pricing. */
-    }
-    const fields = regionId
-      ? "+description,+metadata,*categories,+variants.metadata,*type,*variants.calculated_price,+variants.inventory_quantity,*images"
-      : "+description,+metadata,*categories,+variants.metadata,*type,+variants.inventory_quantity,*images";
-    const query = identifier.startsWith("prod_")
-      ? { id: [identifier] }
-      : { handle: [identifier] };
-    const options = {
-      ...(regionId ? { region_id: regionId } : {}),
-      fields,
-      limit: 1,
-    };
-    const { products } = await sdk.store.product.list({ ...query, ...options });
-    let product = products.find(
-      (item) => item.id === identifier || item.handle === identifier,
-    );
-    if (!product && identifier.startsWith("prod_")) {
-      const byHandle = await sdk.store.product.list({
-        handle: [identifier],
-        ...options,
-      });
-      product = byHandle.products.find((item) => item.handle === identifier);
-    }
-    return product
-      ? { kind: "ready" as const, product, regionId }
-      : { kind: "not-found" as const };
+    regionId = await getCachedStoreRegion();
+  } catch {
+    /* Show product without regional pricing. */
+  }
+  try {
+    return await loadProductDetail(identifier, regionId);
   } catch {
     return { kind: "unavailable" as const };
   }
+}
+
+// Throws instead of returning "unavailable", and takes the region from outside, so a failed Medusa call is never cached.
+async function loadProductDetail(identifier: string, regionId: string | undefined) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
+  cacheTag(medusaTag.products);
+  const fields = regionId
+    ? "+description,+metadata,*categories,+variants.metadata,*type,*variants.calculated_price,+variants.inventory_quantity,*images"
+    : "+description,+metadata,*categories,+variants.metadata,*type,+variants.inventory_quantity,*images";
+  const query = identifier.startsWith("prod_")
+    ? { id: [identifier] }
+    : { handle: [identifier] };
+  const options = {
+    ...(regionId ? { region_id: regionId } : {}),
+    fields,
+    limit: 1,
+  };
+  const { products } = await sdk.store.product.list({ ...query, ...options });
+  let product = products.find(
+    (item) => item.id === identifier || item.handle === identifier,
+  );
+  if (!product && identifier.startsWith("prod_")) {
+    const byHandle = await sdk.store.product.list({
+      handle: [identifier],
+      ...options,
+    });
+    product = byHandle.products.find((item) => item.handle === identifier);
+  }
+  return product
+    ? { kind: "ready" as const, product, regionId }
+    : { kind: "not-found" as const };
 }
