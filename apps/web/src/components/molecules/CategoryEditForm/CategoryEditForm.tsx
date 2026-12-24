@@ -42,83 +42,88 @@ export const CategoryEditForm = ({ category }: { category: Category }) => {
       <PageHeading
         size="xl"
         title={t("admin.categories.edit_title")}
-        description={t("admin.categories.edit_parent_description")}
+        description={t(
+          isParent
+            ? "admin.categories.edit_parent_description"
+            : "admin.categories.edit_child_description",
+        )}
         actions={
           <Button asChild variant="outline" tone="primary">
             <Link to={backTo()}>
               <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
-              {hasParentUrl
-                ? `${t("common.back")} ${t("common.to")} ${data?.name}`
+              {hasParentUrl && data?.name
+                ? t("admin.categories.back_to", { name: data.name })
                 : t("admin.categories.back")}
             </Link>
           </Button>
         }
       />
-      <Field
-        label={t(`admin.categories.cat_name`)}
-        error={errors.category?.message}
-        hint={t("admin.categories.parent_name_hint")}
-      >
-        <Controller
-          control={control}
-          name="category"
-          render={({ field }) => (
-            <Input
-              required
-              {...field}
-              placeholder={t("admin.categories.name_placeholder")}
-            />
+      <form onSubmit={handleUpdate} className="grid gap-6">
+        <Field
+          label={t(`admin.categories.cat_name`)}
+          error={errors.category?.message}
+          hint={t(
+            isParent
+              ? "admin.categories.parent_name_hint"
+              : "admin.categories.child_name_hint",
           )}
-        />
-      </Field>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-wax-line pt-6">
-        <div>
-          {category && (
-            <AlertDialog.Root>
-              <AlertDialog.Trigger asChild>
-                <Button type="button" variant="outline" tone="danger">
-                  <Trash2 aria-hidden="true" className="size-4" />
-                  {t("admin.categories.delete")}
-                </Button>
-              </AlertDialog.Trigger>
-              <AlertDialog.Content>
-                <AlertDialog.Title>
-                  {t("admin.categories.delete_title")}
-                </AlertDialog.Title>
-                <AlertDialog.Description>
-                  {t("admin.categories.delete_description", {
-                    name: category.name,
-                  })}
-                </AlertDialog.Description>
-                <div className="mt-6 flex justify-end gap-3">
-                  <AlertDialog.Cancel asChild>
-                    <Button variant="outline" tone="primary">
-                      {t("common.cancel")}
-                    </Button>
-                  </AlertDialog.Cancel>
-                  <AlertDialog.Action asChild>
-                    <Button
-                      tone="danger"
-                      loading={deleteCategory.isPending}
-                      onClick={handleDelete}
-                    >
-                      {t("admin.categories.confirm_delete")}
-                    </Button>
-                  </AlertDialog.Action>
-                </div>
-              </AlertDialog.Content>
-            </AlertDialog.Root>
-          )}
-        </div>
-        <Button
-          type="submit"
-          onClick={handleUpdate}
-          loading={updateCategory.isPending}
-          // disabled={needsParent && parentsLoading}
         >
-          {t("common.update")}
-        </Button>
-      </div>
+          <Controller
+            control={control}
+            name="category"
+            render={({ field }) => (
+              <Input
+                required
+                {...field}
+                placeholder={t("admin.categories.name_placeholder")}
+              />
+            )}
+          />
+        </Field>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-wax-line pt-6">
+          <div>
+            {category && (
+              <AlertDialog.Root>
+                <AlertDialog.Trigger asChild>
+                  <Button type="button" variant="outline" tone="danger">
+                    <Trash2 aria-hidden="true" className="size-4" />
+                    {t("admin.categories.delete")}
+                  </Button>
+                </AlertDialog.Trigger>
+                <AlertDialog.Content>
+                  <AlertDialog.Title>
+                    {t("admin.categories.delete_title")}
+                  </AlertDialog.Title>
+                  <AlertDialog.Description>
+                    {t("admin.categories.delete_description", {
+                      name: category.name,
+                    })}
+                  </AlertDialog.Description>
+                  <div className="mt-6 flex justify-end gap-3">
+                    <AlertDialog.Cancel asChild>
+                      <Button variant="outline" tone="primary">
+                        {t("common.cancel")}
+                      </Button>
+                    </AlertDialog.Cancel>
+                    <AlertDialog.Action asChild>
+                      <Button
+                        tone="danger"
+                        loading={deleteCategory.isPending}
+                        onClick={handleDelete}
+                      >
+                        {t("admin.categories.confirm_delete")}
+                      </Button>
+                    </AlertDialog.Action>
+                  </div>
+                </AlertDialog.Content>
+              </AlertDialog.Root>
+            )}
+          </div>
+          <Button type="submit" loading={updateCategory.isPending}>
+            {t("common.update")}
+          </Button>
+        </div>
+      </form>
       {isParent && (
         <Surface className="overflow-hidden rounded-xl">
           <div className="border-b border-wax-line p-5 sm:p-6">

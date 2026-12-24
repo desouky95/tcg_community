@@ -16,6 +16,7 @@ export const useCategoryEditForm = (category: Category) => {
     control,
     formState: { errors },
     handleSubmit,
+    setValue,
   } = useForm({
     mode: "all",
     resetOptions: {
@@ -45,11 +46,18 @@ export const useCategoryEditForm = (category: Category) => {
     }
   };
   const handleAddSubcategory = handleSubmit(async (data) => {
-    console.log(data);
-    addSubcategory.mutateAsync({
-      categoryId: String(category.id),
-      name: data.subCategoriesName,
-    });
+    try {
+      await addSubcategory.mutateAsync({
+        categoryId: String(category.id),
+        name: data.subCategoriesName.trim(),
+      });
+      setValue("subCategoriesName", "");
+      toast.success(t("admin.categories.subcategory_created"));
+    } catch (error) {
+      toast.error(
+        apiMessage(error) ?? t("admin.categories.errors.subcategory"),
+      );
+    }
   });
 
   const handleDelete = async () => {
@@ -73,14 +81,13 @@ export const useCategoryEditForm = (category: Category) => {
       },
       {
         onSuccess(data) {
+          toast.success(t("admin.categories.updated"));
           navigate(
-            `/admin/categories/${data.data.slug}/edit?${hasParentUrl ? `p=${parentSlug}` : ""}`,
+            `/admin/categories/${data.data.slug}/edit${hasParentUrl ? `?p=${parentSlug}` : ""}`,
           );
         },
         onError(error) {
-          if (error instanceof AxiosError) {
-            toast.error(error.response?.data.error?.details?.[0]?.message);
-          }
+          toast.error(apiMessage(error) ?? t("admin.categories.errors.save"));
         },
       },
     );
@@ -102,3 +109,9 @@ export const useCategoryEditForm = (category: Category) => {
     handleUpdate,
   };
 };
+
+const apiMessage = (error: unknown): string | undefined =>
+  error instanceof AxiosError
+    ? (error.response?.data?.error?.details?.[0]?.message ??
+      error.response?.data?.error?.message)
+    : undefined;

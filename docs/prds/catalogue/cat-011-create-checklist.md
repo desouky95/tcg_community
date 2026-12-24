@@ -14,8 +14,10 @@ A checklist is created under an authorized category. This is an established capa
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
+- The cover image is saved on the API's default drive disk under `checklist-covers/<file name>`: the app's `storage/` folder with `API_DRIVE_DISK=fs`, the private Spaces bucket with `API_DRIVE_DISK=spaces`. The database keeps the bare file name, so existing `fs` covers keep working. `GET /api/v1/checklists/:id/cover` streams it from that disk.
 - After the checklist and its imported cards commit, save the downloadable XLSX to private Spaces storage when enabled.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- The create and edit checklist forms share one validation schema and one set of fields (spreadsheet drop, cover image, details). Every details field, including Year, shows its validation error.
 
 ## Acceptance and verification
 
@@ -41,6 +43,11 @@ Existing evidence pointer: apps/api ChecklistsController.store. This pointer is 
 - apps/api/app/services/checklist_service.ts
 - apps/web/src/pages/Checklists.tsx
 - apps/public-web/app/(shared-layout)/checklists/page.tsx
+- apps/api/app/services/checklist_cover_storage.ts
+- apps/api/tests/functional/checklist_covers.spec.ts
+- `apps/web/src/components/molecules/CollectionFormFields.tsx`
+- `apps/web/src/components/molecules/collectionFormSchema.ts`
+- `apps/web/src/components/molecules/CollectionAddForm/CollectionAddForm.hook.ts`
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

@@ -45,8 +45,6 @@ export default function AdminCategories() {
     for (const [key, value] of Object.entries(filters)) {
       searchParams.set(key, value.toString());
     }
-    // navigate({ search: searchParams.toString() });
-    // navigate({search: searchParams.toString()});
     setSearchParams(searchParams, { replace: true });
   };
 
@@ -64,7 +62,6 @@ export default function AdminCategories() {
     }));
   }, [searchParams, categories?.meta?.filters]);
 
-  console.log("filters", filters);
   const showState = !isLoading && (isError || parentCategories.length === 0);
 
   return (
@@ -76,7 +73,7 @@ export default function AdminCategories() {
         leftActions={
           <Button onClick={() => setFiltersModalOpen((prev) => !prev)}>
             <Filter aria-hidden="true" className="size-4" />
-            Filters
+            {t("admin.categories.filters")}
           </Button>
         }
         actions={
@@ -185,7 +182,7 @@ export default function AdminCategories() {
                           onClick={(event) => event.stopPropagation()}
                           className="focus-ring inline-flex items-center gap-3 font-bold text-wax-ink"
                         >
-                          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-wax-gold/20 text-amber-700 dark:text-wax-gold">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-wax-gold/20 text-status-warning-fg">
                             <FolderTree aria-hidden="true" className="size-4" />
                           </span>
                           {category.name}

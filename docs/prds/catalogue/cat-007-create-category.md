@@ -15,6 +15,7 @@ An administrator creates a published category or subcategory visible in taxonomy
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- `AdminCategoryFormPage` renders the create form only for `/admin/categories/new`; edit routes render `CategoryEditForm`. Validation messages are translation keys shown through `t()`. The parent picker uses a `Select.Value` placeholder.
 
 ## Acceptance and verification
 
@@ -40,6 +41,8 @@ Existing evidence pointer: apps/api CategoriesController.store. This pointer is 
 - apps/web/src/pages/admin/AdminCategories/AdminCategoryFormPage.tsx
 - packages/api-contracts/src/client.ts
 - packages/react-query/src/hooks.ts
+- `packages/locale/src/locales/en/common.json`
+- `packages/locale/src/locales/ar/common.json`
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

@@ -265,8 +265,11 @@
         "save": "The category could not be saved. Try again.",
         "subcategory": "The subcategory could not be added. Try again.",
         "delete": "The category could not be archived. Try again.",
-        "not_found": "This category could not be found."
-      }
+        "not_found": "This category could not be found.",
+        "name_min": "Category name must be at least 3 characters."
+      },
+      "back_to": "Back to {{name}}",
+      "filters": "Filters"
     },
     "collections": {
       "title": "Checklist Vault",
@@ -376,7 +379,8 @@
         "unpublish": "The checklist could not be unpublished. Try again."
       },
       "unpublish": "Unpublish",
-      "unpublished": "Checklist moved to draft"
+      "unpublished": "Checklist moved to draft",
+      "save": "Save Changes"
     }
   },
   "category_not_found": "Category not found",
