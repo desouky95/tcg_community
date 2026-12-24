@@ -70,6 +70,9 @@ export function PublicShell({
         "wax-page flex min-h-dvh flex-col bg-background font-brand text-foreground",
         // Keeps the footer clear of the fixed phone tab bar.
         "max-md:has-[[data-tab-bar]]:pb-[calc(4rem+env(safe-area-inset-bottom))]",
+        // And of the add-to-cart bar, which stacks above the tab bar on phones.
+        "max-lg:has-[[data-cart-dock]]:pb-[calc(5rem+env(safe-area-inset-bottom))]",
+        "max-md:has-[[data-tab-bar]]:has-[[data-cart-dock]]:pb-[calc(9rem+env(safe-area-inset-bottom))]",
         className,
       )}
     >

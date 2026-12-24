@@ -18,7 +18,7 @@ const SAMPLE_VALUES: Record<string, string[]> = {
   format: ['Booster pack', 'Box'],
   player: ['Mohamed Salah', 'Bukayo Saka'],
   team: ['Liverpool', 'Arsenal'],
-  condition: ['Mint', 'Near mint'],
+  condition: ['Mint', 'Near mint', 'Excellent', 'Very good', 'Good', 'Poor'],
 };
 
 function downloadSample(attribute: Attribute) {

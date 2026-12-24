@@ -2,6 +2,7 @@
 
 import { Button } from "@tcg/ui-web";
 import { ShoppingBag, X } from "lucide-react";
+import { BottomDock } from "../bottom-dock";
 import { CardThumb, formatMoney, formatPrice, plural, QuantityStepper, SectionTag, type MissingCard, type SelectedCard } from "./shared";
 
 export type AddFailure = { variantId: string; label: string; message: string };
@@ -115,21 +116,19 @@ export function SelectionDock({ items, pending, onAdd }: Pick<TrayProps, "items"
   const { stickers, total, currencyCode } = selectionTotals(items);
   if (!items.length) return null;
   return (
-    <div data-selection-dock className="fixed inset-x-0 bottom-0 z-40 rounded-t-xl bg-primary-500 px-4 py-3 text-primary-50 shadow-pop pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-      <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="flex shrink-0">
-          {items.slice(0, 3).map(({ card }) => (
-            <CardThumb key={card.variantId} card={card} sizes="24px" className="-ms-2 h-8 w-6 text-[0.625rem] ring-2 ring-brand-ink first:ms-0" />
-          ))}
+    <BottomDock>
+      <span aria-hidden="true" className="flex shrink-0">
+        {items.slice(0, 3).map(({ card }) => (
+          <CardThumb key={card.variantId} card={card} sizes="24px" className="-ms-2 h-8 w-6 text-[0.625rem] ring-2 ring-brand-ink first:ms-0" />
+        ))}
+      </span>
+      <a href="#selection-summary" className="focus-ring min-w-0 flex-1 rounded-md">
+        <span className="block font-display font-semibold tabular-nums">
+          {plural(stickers, "sticker")} · {formatMoney(total, currencyCode)}
         </span>
-        <a href="#selection-summary" className="focus-ring min-w-0 flex-1 rounded-md">
-          <span className="block font-display font-semibold tabular-nums">
-            {plural(stickers, "sticker")} · {formatMoney(total, currencyCode)}
-          </span>
-          <span className="block text-xs text-primary-100">Review selection</span>
-        </a>
-        <AddButton short stickers={stickers} pending={pending} onAdd={onAdd} className="shrink-0" />
-      </div>
-    </div>
+        <span className="block text-xs text-primary-100">Review selection</span>
+      </a>
+      <AddButton short stickers={stickers} pending={pending} onAdd={onAdd} className="shrink-0" />
+    </BottomDock>
   );
 }

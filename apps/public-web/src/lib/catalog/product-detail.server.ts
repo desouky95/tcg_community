@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { sdk } from "../clients/medusa";
 import { medusaTag } from "#lib/catalog/medusa-cache-tags";
+import type { AttributeValue } from "#lib/catalog/product-facts";
 
 export async function resolveStoreRegion(): Promise<string | undefined> {
   const configured = process.env.NEXT_PUBLIC_DEFAULT_REGION?.trim();
@@ -82,7 +83,10 @@ async function loadProductDetail(identifier: string, regionId: string | undefine
     });
     product = byHandle.products.find((item) => item.handle === identifier);
   }
-  return product
-    ? { kind: "ready" as const, product, regionId }
-    : { kind: "not-found" as const };
+  if (!product) return { kind: "not-found" as const };
+  // Card details are extra: without them the product still shows, until the next revalidation.
+  const { product_attribute_values } = await sdk.client
+    .fetch<{ product_attribute_values: (AttributeValue | null)[] }>(`/store/products/${product.id}/attributes`)
+    .catch(() => ({ product_attribute_values: [] }));
+  return { kind: "ready" as const, product: { ...product, product_attribute_values }, regionId };
 }

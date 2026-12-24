@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CommerceCustomerLink } from "../commerce-customer-link";
 import { ProductGallery } from "./_components/product-gallery";
 import { PurchasePanel } from "./_components/purchase-panel";
+import { ProductFacts, TraitBadges } from "./_components/product-facts";
 import { PreviewBanner } from "./_components/preview-banner";
 import { RelatedProducts } from "./_components/related-products";
 import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
@@ -191,6 +192,7 @@ function StandardProduct({
         <h1 className="font-display text-[clamp(2rem,3vw,3rem)] font-semibold leading-[1.08] tracking-tight wrap-anywhere">
           {product.title}
         </h1>
+        <TraitBadges product={product} />
         <PurchasePanel
           productId={product.id}
           productType={product.type?.value}
@@ -210,6 +212,7 @@ function StandardProduct({
             again.
           </p>
         )}
+        <ProductFacts product={product} />
         {description && (
           <section
             aria-labelledby="product-description"

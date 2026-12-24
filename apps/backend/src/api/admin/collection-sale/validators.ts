@@ -1,4 +1,5 @@
 import { z } from "@medusajs/framework/zod";
+import { cardConditionKeys } from "../../../modules/collection-sale/card-conditions";
 
 export const PostAdminCardSaleSchema = z.object({
   product_id: z.string().min(1),
@@ -23,7 +24,7 @@ export const PostAdminCardSaleSchema = z.object({
         quantity_available: z.number().int().min(0).default(1),
 
         condition: z
-          .enum(["mint", "near_mint", "excellent", "good", "played"])
+          .enum(cardConditionKeys)
           .default("near_mint"),
       })
     )

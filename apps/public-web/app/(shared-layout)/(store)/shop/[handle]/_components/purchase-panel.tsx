@@ -1,8 +1,10 @@
 "use client";
-import { useId, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Button } from "@tcg/ui-web";
+import { Minus, Plus, ShoppingBag } from "lucide-react";
 import type { HttpTypes } from "@medusajs/types";
 import { useCart } from "../../../../../../src/providers/CartProvider";
+import { BottomDock } from "../../../../../../src/components/bottom-dock";
 import { SaveToWishlistButton } from "../../../../../../src/components/wishlist";
 import { money, SalePrice, type PromotionBadge } from "../../../../../../src/components/sale-price";
 
@@ -27,9 +29,22 @@ export function PurchasePanel({ productId, productType, variants, regionId, badg
   const max = selected?.manage_inventory && !selected.allow_backorder && typeof selected.inventory_quantity === "number" ? Math.min(99, selected.inventory_quantity) : 99;
   const quantity = quantityInput === "" ? NaN : Number(quantityInput);
   const validQuantity = Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= max;
+  const addButton = useRef<HTMLButtonElement>(null);
+  const [scrolledPastAdd, setScrolledPastAdd] = useState(false);
+  useEffect(() => {
+    const button = addButton.current;
+    if (!button) return;
+    // The huge bottom margin counts a button further down the page as in view, so only scrolling past it shows the bar.
+    // The top margin is the pinned header, which covers the button.
+    const observer = new IntersectionObserver(([entry]) => setScrolledPastAdd(!entry.isIntersecting), { rootMargin: "-64px 0px 100000px 0px", threshold: 0.5 });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
+  const purchasable = !preview && priceAvailable && status === "available";
+  const chosen = [variants.length > 1 && selected?.title, validQuantity && quantity > 1 && `Qty ${quantity}`].filter(Boolean).join(" · ");
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (preview || !selected || !priceAvailable || status !== "available" || !validQuantity) return;
+    if (!purchasable || !selected || !validQuantity) return;
     setError("");
     const message = await add(productId, selected.id, quantity);
     if (message) setError(message);
@@ -49,10 +64,20 @@ export function PurchasePanel({ productId, productType, variants, regionId, badg
           <input id={quantityId} name="quantity" type="number" min={1} max={Math.max(1, max)} step={1} disabled={comingSoon} value={quantityInput} onChange={event => setQuantityInput(event.target.value)} className="focus-ring w-12 min-w-0 border-0 bg-transparent p-0 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
           <button type="button" aria-label="Increase quantity" disabled={pending || status !== "available" || (Number.isFinite(quantity) && quantity >= max)} onClick={() => setQuantityInput(String(validQuantity ? quantity + 1 : 1))} className="focus-ring grid w-11 place-items-center rounded-e-md disabled:cursor-not-allowed disabled:opacity-40"><Plus size={16} aria-hidden="true" /></button>
         </div>
-        <button type="submit" name="add_to_cart" disabled={preview || pending || !priceAvailable || status !== "available" || !validQuantity} className="focus-ring min-h-14 min-w-36 flex-1 rounded-md bg-secondary-600 px-5 font-display font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{pending ? "Adding…" : comingSoon ? "Coming Soon" : status === "unavailable" ? "Unavailable" : preorder ? "Pre-order" : "Add to cart"}</button>
+        <button ref={addButton} type="submit" name="add_to_cart" disabled={!purchasable || pending || !validQuantity} className="focus-ring min-h-14 min-w-36 flex-1 rounded-md bg-secondary-600 px-5 font-display font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{pending ? "Adding…" : comingSoon ? "Coming Soon" : status === "unavailable" ? "Unavailable" : preorder ? "Pre-order" : "Add to cart"}</button>
       </div>
     </div>
     {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
     {!preview && <SaveToWishlistButton variantId={selectedId} />}
+    {scrolledPastAdd && purchasable && <BottomDock aboveTabs>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-lg font-semibold tabular-nums">{money(price!.calculated_amount!, price!.currency_code!)}</p>
+        {(error || chosen) && <p className="truncate text-xs text-primary-100">{error || chosen}</p>}
+      </div>
+      <Button type="submit" className="shrink-0" loading={pending} disabled={pending || !validQuantity}>
+        <ShoppingBag aria-hidden="true" className="size-4" />
+        {pending ? "Adding…" : preorder ? "Pre-order" : "Add to cart"}
+      </Button>
+    </BottomDock>}
   </form>;
 }

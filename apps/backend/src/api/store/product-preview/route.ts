@@ -1,5 +1,6 @@
 import type { MedusaStoreRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys, getTotalVariantAvailability, MedusaError, QueryContext } from "@medusajs/framework/utils";
+import { productAttributeFields } from "../../../lib/product-attribute-fields";
 import { verifyProductPreviewToken } from "../../../lib/product-preview-token";
 
 /** Product of any status for a valid admin preview token, shaped like `GET /store/products`. */
@@ -17,6 +18,7 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
     entity: "product",
     fields: [
       "*", "*categories", "*type", "*images", "*options", "*variants", "*variants.options",
+      ...productAttributeFields,
       ...(region ? ["variants.calculated_price.*"] : []),
     ],
     filters: { id: productId },

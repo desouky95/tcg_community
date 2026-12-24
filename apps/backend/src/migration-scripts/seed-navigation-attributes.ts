@@ -24,6 +24,19 @@ const ATTRIBUTES = [
   { handle: "deal", label: "Deal", values: ["Sale", "Bundle", "Clearance"] },
 ];
 
+/** Adds the missing values to an attribute. They match case-insensitively, like the admin import. */
+export async function addMissingValues(
+  service: ProductAttributeModuleService,
+  attribute: { id: string; values?: { value: string }[] },
+  values: string[],
+) {
+  const known = new Set((attribute.values ?? []).map((row) => row.value.toLocaleLowerCase()));
+  const missing = values.filter((value) => !known.has(value.toLocaleLowerCase()));
+  if (missing.length) {
+    await service.createProductAttributeValues(missing.map((value) => ({ value, attribute_id: attribute.id })));
+  }
+}
+
 export default async function seedNavigationAttributes({ container }: ExecArgs) {
   // Scripts run alphabetically, so create the base attributes first to keep their ranks.
   await seedProductAttributes({ container } as ExecArgs);
@@ -35,13 +48,6 @@ export default async function seedNavigationAttributes({ container }: ExecArgs) 
     const attribute =
       existing.find((row) => row.handle === handle) ??
       (await service.createProductAttributes({ handle, label, rank: rank++ }));
-    // Values are matched case-insensitively, like the admin import.
-    const known = new Set((attribute.values ?? []).map((row) => row.value.toLocaleLowerCase()));
-    const missing = values.filter((value) => !known.has(value.toLocaleLowerCase()));
-    if (missing.length) {
-      await service.createProductAttributeValues(
-        missing.map((value) => ({ value, attribute_id: attribute.id })),
-      );
-    }
+    await addMissingValues(service, attribute, values);
   }
 }
