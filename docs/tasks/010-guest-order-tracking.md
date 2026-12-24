@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Status | planned |
-| Owner | unassigned |
+| Status | implemented (form + redirect + email link; resend not done) |
+| Owner | Atlas (Claude) |
 | Worktree | — |
 | Branch | — |
 | Complexity | medium (medusa backend + api + public-web) |
@@ -85,3 +85,8 @@ Storefront (`apps/public-web`):
 ## Testing
 
 Do not add tests unless the user asks for them. Manual check: place a guest order locally (Mailpit), open the link, tamper with the token, and hit the resend limit.
+
+## Progress
+
+- 2026-12-24: The user chose a form that redirects, with a rate limit (option A plus the signed token from B). `/track` posts the order number plus email or phone to `POST /api/v1/auth/commerce/track`. On a match it redirects to `/account/orders/[id]?t=<token>`, which now serves both account and guest views. Not done: signed links in guest emails, the resend endpoint, header menu link, Arabic strings. See SHOP-006.
+- 2026-12-24: Risk fixes. The per-order limit counts misses only (`limiter.penalize`, 20 per hour, 15-minute block). Tokens use their own secret, `BACKEND_ORDER_TRACK_SECRET`. Guest emails carry the signed link. Still not done: resend endpoint, header menu link, Arabic strings.

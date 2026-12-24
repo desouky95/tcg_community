@@ -4,13 +4,18 @@ import { OrderDetails } from "./order-details";
 export const metadata: Metadata = {
   title: "Order details | Next Pull",
   robots: { index: false, follow: false },
+  // Guest links carry a tracking token in the URL.
+  referrer: "no-referrer",
 };
 
 export default async function OrderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ t?: string | string[] }>;
 }) {
   const { id } = await params;
-  return <OrderDetails orderId={id} />;
+  const { t } = await searchParams;
+  return <OrderDetails orderId={id} token={typeof t === "string" ? t : undefined} />;
 }

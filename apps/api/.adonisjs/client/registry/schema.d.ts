@@ -346,6 +346,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['guestAvailability']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'commerce.track_lookup': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/commerce/track'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/checkout_guest').orderTrackLookupValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/checkout_guest').orderTrackLookupValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['trackLookup']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['trackLookup']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['trackLookup']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'commerce.track_view': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/auth/commerce/track/:orderId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { orderId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['trackView']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['trackView']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_controller').default['trackView']>>>
+    }
+  }
   'auth.username_availability': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/auth/username-availability'

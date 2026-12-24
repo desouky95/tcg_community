@@ -2,6 +2,7 @@ import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework";
 import type { OrderDetailDTO } from "@medusajs/framework/types";
 import { ContainerRegistrationKeys, MathBN, Modules } from "@medusajs/framework/utils";
 import { getOrderDetailWorkflow } from "@medusajs/medusa/core-flows";
+import { orderTrackToken } from "../lib/order-track-token";
 import { sendOrderEmailWorkflow } from "../workflows/order-email";
 
 const phases = {
@@ -78,7 +79,12 @@ export default async function orderEmail({ event, container }: SubscriberArgs<Or
   const storefrontUrl = development
     ? "http://localhost:3000"
     : process.env.BACKEND_STOREFRONT_URL || defaultStorefrontUrl;
-  const orderUrl = account ? new URL(`/account/orders/${encodeURIComponent(order.id)}`, storefrontUrl).href : undefined;
+  const orderPath = `/account/orders/${encodeURIComponent(order.id)}`;
+  // Guests get a signed tracking link; with no BACKEND_ORDER_TRACK_SECRET the email goes out without one.
+  const guestToken = account ? undefined : (() => { try { return orderTrackToken(order.id); } catch { return undefined; } })();
+  const orderUrl = account || guestToken
+    ? new URL(guestToken ? `${orderPath}?t=${guestToken}` : orderPath, storefrontUrl).href
+    : undefined;
   const address = order.shipping_address;
   const details = {
     locale, orderNumber, orderUrl, storefrontUrl,
