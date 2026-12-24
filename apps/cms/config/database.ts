@@ -50,7 +50,7 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Database 
         },
         schema: env('CMS_DATABASE_SCHEMA', 'public'),
       },
-      pool: { min: env.int('CMS_DATABASE_POOL_MIN', 2), max: env.int('CMS_DATABASE_POOL_MAX', 10) },
+      pool: { min: env.int('CMS_DATABASE_POOL_MIN', 1), max: env.int('CMS_DATABASE_POOL_MAX', 4) },
     },
     sqlite: {
       client: 'sqlite',

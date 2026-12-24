@@ -61,12 +61,13 @@ if [[ $(timeout 1 redis-cli -h 127.0.0.1 ping 2>/dev/null) != PONG ]]; then
   exit 1
 fi
 
+# Postgres pool caps: api 4 + queue 3 + scraper 2 + medusa 5 + cms 4 = 18, under a small managed DB's ~22 usable slots.
 start_labeled_app MEDUSA /app/.medusa/server /usr/local/bin/run-app BACKEND env NODE_ENV=production HOST=127.0.0.1 PORT=9000 /app/node_modules/.bin/medusa start --port 9000
 start_labeled_app STOREFRONT /srv/public-web /usr/local/bin/run-app PUBLIC_WEB env NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3000 node apps/public-web/server.js
 start_labeled_app API /srv/api /usr/local/bin/run-app API env NODE_ENV=production HOST=127.0.0.1 PORT=3333 node bin/server.js
 if [[ ${API_QUEUE_DRIVER:-database} == database ]]; then
-  start_labeled_app API_QUEUE /srv/api /usr/local/bin/run-app API env HOST=127.0.0.1 PORT=3333 node ace.js queue:work
-  start_labeled_app API_SCRAPER /srv/api /usr/local/bin/run-app API env HOST=127.0.0.1 PORT=3333 node ace.js queue:work --queue=scraper --concurrency=1
+  start_labeled_app API_QUEUE /srv/api /usr/local/bin/run-app API env HOST=127.0.0.1 PORT=3333 API_DB_POOL_MAX=3 node ace.js queue:work
+  start_labeled_app API_SCRAPER /srv/api /usr/local/bin/run-app API env HOST=127.0.0.1 PORT=3333 API_DB_POOL_MAX=2 node ace.js queue:work --queue=scraper --concurrency=1
 fi
 start_labeled_app CMS /srv/cms /usr/local/bin/run-app CMS env NODE_ENV=production HOST=127.0.0.1 PORT=1337 ./node_modules/.bin/strapi start
 setsid node /usr/local/bin/bundle-readiness.mjs &
