@@ -19,7 +19,7 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   const page = Number(req.query.page ?? 1);
   const limit = Number(req.query.limit ?? 24);
   const search = String(req.query.search ?? "").trim().toLocaleLowerCase();
-  // album=1 returns every card (variant images only, no catalog lookup) so the storefront can resolve pasted numbers and draw the album grid.
+  // album=1 returns every card so the storefront can resolve pasted numbers and draw the album grid.
   const album = req.query.album === "1";
   const inStock = req.query.in_stock === "1";
   if (
@@ -61,7 +61,7 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   const { data: variants } = await query.graph({
     entity: "product_variant",
     fields: [
-      "id", "title", "metadata", "thumbnail", "calculated_price.calculated_amount", "calculated_price.original_amount",
+      "id", "title", "metadata", "calculated_price.calculated_amount", "calculated_price.original_amount",
       "inventory_items.inventory.location_levels.location_id",
       "inventory_items.inventory.location_levels.stocked_quantity",
       "inventory_items.inventory.location_levels.reserved_quantity",
@@ -73,15 +73,16 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
   });
   const badges = await activePromotionBadges(req.scope, true).catch(() => new Map());
   const collectionId = String(product.metadata.catalog_collection_id ?? "");
-  let catalog: CardCatalogService | undefined;
   let checklistOrder = new Map<string, number>();
   let checklistSection = new Map<string, string>();
   let checklistType = new Map<string, string>();
+  // Collector Disk (the card catalog API) is the only source of card images.
+  let checklistImage = new Map<string, string>();
   // Picks the storefront's default grouping; most missing lists are sticker albums.
   let kind: "sticker" | "card" = "sticker";
   if (/^[1-9]\d*$/.test(collectionId)) {
     try {
-      catalog = req.scope.resolve<CardCatalogService>(CARD_CATALOG_MODULE);
+      const catalog = req.scope.resolve<CardCatalogService>(CARD_CATALOG_MODULE);
       const { collection, cards: checklistCards } = await catalog.getCollectionCards(collectionId);
       if (collection?.type === "card") kind = "card";
       checklistOrder = new Map(checklistCards.map((card, index) => [card.id, index]));
@@ -94,6 +95,10 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       checklistType = new Map(checklistCards.flatMap((card) => {
         const type = card.rarity?.trim();
         return type && type !== "-" ? [[card.id, type] as const] : [];
+      }));
+      checklistImage = new Map(checklistCards.flatMap((card) => {
+        const image = safeImageUrl(card.image_url);
+        return image ? [[card.id, image] as const] : [];
       }));
     } catch {
       // Keep cards available in number order if the checklist service is down.
@@ -116,8 +121,6 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
       return {
         variantId: variant.id,
         catalogCardId: metadata.catalog_card_id ? String(metadata.catalog_card_id) : null,
-        // Same image the cart line takes (Medusa: variant thumbnail, then product thumbnail).
-        variantImage: safeImageUrl(variant.thumbnail),
         number,
         name,
         price: Number.isFinite(price) && price > 0 ? price : null,
@@ -153,30 +156,12 @@ export async function GET(req: MedusaStoreRequest, res: MedusaResponse) {
 
   const offset = (page - 1) * limit;
   const visibleCards = album ? cards : cards.slice(offset, offset + limit);
-  const catalogIds = album ? [] : [...new Set(visibleCards.flatMap((card: any) => card.catalogCardId && !card.variantImage ? [card.catalogCardId] : []))];
-  let catalogImages = new Map<string, string | null>();
-  if (catalogIds.length && !catalog) {
-    try {
-      catalog = req.scope.resolve<CardCatalogService>(CARD_CATALOG_MODULE);
-    } catch {
-      // Card imagery is optional; keep the selection usable during catalog outages.
-    }
-  }
-  if (catalogIds.length && catalog) {
-    try {
-      const externalCards = await catalog.retrieveCards(catalogIds);
-      catalogImages = new Map(externalCards.map((card) => [card.id, safeImageUrl(card.image_url)]));
-    } catch {
-      // Card imagery is optional; keep the selection usable during catalog outages.
-    }
-  }
-
   return res.json({
     cards: visibleCards.map((card: any) => ({
       variantId: card.variantId,
       number: card.number,
       name: card.name,
-      image: card.variantImage ?? (card.catalogCardId ? catalogImages.get(card.catalogCardId) ?? null : null),
+      image: card.catalogCardId ? checklistImage.get(card.catalogCardId) ?? null : null,
       section: card.catalogCardId ? checklistSection.get(card.catalogCardId) ?? null : null,
       type: card.catalogCardId ? checklistType.get(card.catalogCardId) ?? null : null,
       price: card.price,

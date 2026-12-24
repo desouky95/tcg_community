@@ -2,6 +2,10 @@ import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 
 export default () => {
+  // Public so storefront visitors can load card art.
+  router.get('/cards/:id/image', [() => import('#controllers/card_images_controller'), 'show'])
+
+  // Read-only browsing is public; the global silent auth still attaches a signed-in user.
   router
     .group(() => {
       router.get('/', [() => import('#controllers/checklists_controller'), 'index'])

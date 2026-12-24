@@ -16,7 +16,7 @@ const asCard = (card: Card) => ({
   section: card.section,
   variant: card.variant,
   rarity: card.type,
-  image_url: null,
+  image_url: card.imageUrl,
 })
 
 function paging(request: HttpContext['request']) {
@@ -65,7 +65,6 @@ export default class CommerceCatalogController {
     if (!item) return response.notFound({ error: 'Collection not found' })
     const search = String(request.input('search', '')).trim().slice(0, 100)
 
-    console.log(request.qs().search)
     const query = Card.query()
       .where('checklistId', item.id)
       .whereNot('status', 'archived')

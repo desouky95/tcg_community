@@ -216,6 +216,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin_controller').default['blockUser']>>>
     }
   }
+  'card_images.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/admin/checklists/:id/card-images'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['index']>>>
+    }
+  }
+  'card_images.update': {
+    methods: ["POST"]
+    pattern: '/api/v1/admin/checklists/:id/cards/:cardId/image'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; cardId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['update']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['update']>>>
+    }
+  }
+  'card_images.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/admin/checklists/:id/cards/:cardId/image'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; cardId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['destroy']>>>
+    }
+  }
   'auth.csrf': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/auth/csrf'
@@ -567,6 +606,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/categories_controller').default['show']>>>
     }
   }
+  'card_images.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/cards/:id/image'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/card_images_controller').default['show']>>>
+    }
+  }
   'checklists.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/checklists'
@@ -606,19 +658,6 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['show']>>>
     }
   }
-  'checklists.download': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/checklists/:id/download'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['download']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['download']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['download']>>>
-    }
-  }
   'cards.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/checklists/:id/cards'
@@ -630,6 +669,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['index']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['index']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/cards_controller').default['index']>>>
+    }
+  }
+  'checklists.download': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/checklists/:id/download'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['download']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['download']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/checklists_controller').default['download']>>>
     }
   }
   'catalogue.cards': {
