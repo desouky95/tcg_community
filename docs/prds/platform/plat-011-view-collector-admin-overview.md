@@ -9,6 +9,7 @@ Administrators can review member, published checklist, and parent category count
 - Show loading, successful count, and failure states independently for each area.
 - Count only published checklists. Use the parent-category total from pagination metadata when available.
 - Display an unavailable message for failed counts. An empty successful result displays zero.
+- The admin shell keeps the collapsed desktop sidebar `inert`, so hidden links take no focus. The desktop toggle has its own label and controls the desktop sidebar. Closing the mobile menu returns focus to the mobile menu button. The theme icon follows system theme changes. Scraper has its own navigation icon.
 
 ## Acceptance and verification
 
@@ -32,6 +33,7 @@ Administrators can review member, published checklist, and parent category count
 - `packages/react-query/src/hooks.ts`
 - `packages/locale/src/locales/en/common.json`
 - `packages/locale/src/locales/ar/common.json`
+- `apps/web/src/components/AdminLayout.tsx`
 
 ## After Implementation
 

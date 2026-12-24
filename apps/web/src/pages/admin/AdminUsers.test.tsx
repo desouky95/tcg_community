@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -128,6 +128,10 @@ describe("AdminUsers", () => {
       "danger",
     );
     await user.click(screen.getByRole("button", { name: "admin.users.unblock" }));
+    expect(blockUser).not.toHaveBeenCalled();
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "admin.users.unblock" }),
+    );
 
     await waitFor(() =>
       expect(blockUser).toHaveBeenCalledWith({ id: "7", blocked: false }),

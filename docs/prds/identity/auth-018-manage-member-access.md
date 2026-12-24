@@ -10,6 +10,8 @@ Administrators can review member status and reputation in Collector Disk and res
 - Administrator accounts (`admin`, `super_admin`) cannot be blocked; the block route returns 403 and the page hides the action for them.
 - Keep the directory scrollable at phone widths in English and Arabic. Vertical swipes over rows scroll the page, and horizontal swipes reveal the rest of the table.
 - Display empty and failure messages within the page width.
+- Restricting or restoring a member opens a confirmation dialog naming the member. Only the confirm button calls the block route. Success and failure toasts are translated. The dialog stays open on failure.
+- The page uses the shared `PageHeading`; the admin badge, phone and reputation use shared tokens, not raw colors or pixel font sizes.
 
 ## Acceptance and verification
 
@@ -35,6 +37,9 @@ Administrators can review member status and reputation in Collector Disk and res
 - `apps/api/start/routes/v1/admin.routes.ts`
 - `apps/api/app/controllers/admin_controller.ts`
 - `apps/api/app/middleware/admin_middleware.ts`
+- `apps/web/src/pages/admin/AdminUsers.test.tsx`
+- `packages/locale/src/locales/en/common.json`
+- `packages/locale/src/locales/ar/common.json`
 
 ## After Implementation
 

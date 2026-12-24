@@ -164,7 +164,8 @@
       "open_menu": "Open admin navigation",
       "close_menu": "Close admin navigation",
       "change_language": "Change language",
-      "toggle_theme": "Toggle color theme"
+      "toggle_theme": "Toggle color theme",
+      "toggle_sidebar": "Show or hide admin navigation"
     },
     "dashboard": {
       "count_unavailable": "Count unavailable",
@@ -203,7 +204,15 @@
       "empty_title": "No members found",
       "empty_description": "Member accounts will appear here when they join the community.",
       "error_title": "Members unavailable",
-      "error_description": "The member directory could not be loaded. Refresh the page to try again."
+      "error_description": "The member directory could not be loaded. Refresh the page to try again.",
+      "points": "{{count}} pts",
+      "blocked_toast": "{{name}} can no longer sign in",
+      "unblocked_toast": "{{name}} can sign in again",
+      "block_error": "Member access could not be changed. Try again.",
+      "block_title": "Restrict {{name}}?",
+      "unblock_title": "Restore access for {{name}}?",
+      "block_description": "They will be signed out and unable to sign in until you restore access.",
+      "unblock_description": "They will be able to sign in and use the community again."
     },
     "categories": {
       "title": "Taxonomy Manager",
