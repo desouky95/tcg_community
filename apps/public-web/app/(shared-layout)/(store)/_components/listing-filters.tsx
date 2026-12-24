@@ -67,6 +67,8 @@ export function ListingFilters({
 
 const sortOptions = (q: boolean, price: boolean) => [
   ...(q ? [["relevance", "Relevance"]] : []),
+  ["-season", "Season, new to old"],
+  ["season", "Season, old to new"],
   ["newest", "Date, new to old"],
   ["oldest", "Date, old to new"],
   ["title", "Alphabetically, A–Z"],

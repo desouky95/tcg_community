@@ -48,9 +48,9 @@ export function parseCollectionFilters(
     attr: list("attr")
       .filter((item) => item.indexOf(":") > 0 && item.length <= 200)
       .slice(0, 30),
-    sort: ["newest", "oldest", "title", "-title", "price", "-price"].includes(sort)
+    sort: ["-season", "season", "newest", "oldest", "title", "-title", "price", "-price"].includes(sort)
       ? sort
-      : q ? "relevance" : "newest",
+      : q ? "relevance" : "-season",
     min: numeric("min"),
     max: numeric("max"),
     availability: ["in-stock", "out-of-stock"].includes(availability)
@@ -65,7 +65,7 @@ export function filterQuery(filters: CollectionFilters) {
   for (const handle of filters.category) query.append("category", handle);
   for (const handle of filters.collection) query.append("collection", handle);
   for (const item of filters.attr) query.append("attr", item);
-  if (filters.sort !== "relevance" && (filters.q || filters.sort !== "newest")) {
+  if (filters.sort !== "relevance" && (filters.q || filters.sort !== "-season")) {
     query.set("sort", filters.sort);
   }
   if (filters.min) query.set("min", filters.min);
@@ -127,9 +127,16 @@ export function quickAddVariant(product: HttpTypes.StoreProduct) {
     : 99;
   return max > 0 ? { productId: product.id, variantId: variant.id, max } : undefined;
 }
+/** Orders numbers either way; products without one always come last. */
+function missingLast(x: number | null | undefined, y: number | null | undefined, ascending: boolean) {
+  if (x == null || y == null) return Number(x == null) - Number(y == null);
+  return ascending ? x - y : y - x;
+}
 export function filterCollectionProducts(
   products: HttpTypes.StoreProduct[],
   filters: CollectionFilters,
+  /** Season start year by product ID; products without one sort last, newest first. */
+  seasons: Record<string, number> = {},
 ) {
   const filtered = products.filter((product) => {
     const price = lowestProductPrice(product)?.calculated_amount;
@@ -144,10 +151,15 @@ export function filterCollectionProducts(
   if (filters.sort === "relevance") return filtered;
   filtered.sort((a, b) => {
     if (filters.sort === "price" || filters.sort === "-price") {
-      const x = lowestProductPrice(a)?.calculated_amount,
-        y = lowestProductPrice(b)?.calculated_amount;
-      if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
-      return (x - y) * (filters.sort === "price" ? 1 : -1);
+      return missingLast(
+        lowestProductPrice(a)?.calculated_amount,
+        lowestProductPrice(b)?.calculated_amount,
+        filters.sort === "price",
+      );
+    }
+    if (filters.sort === "season" || filters.sort === "-season") {
+      const order = missingLast(seasons[a.id], seasons[b.id], filters.sort === "season");
+      if (order) return order;
     }
     if (filters.sort === "title" || filters.sort === "-title")
       return (

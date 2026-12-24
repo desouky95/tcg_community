@@ -168,11 +168,35 @@ async function listIndexedProducts(
   };
 }
 
+/** Latest season start year by product ID. Read from the search index because the Store API does not expose attributes. */
+async function listSeasons() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(medusaTag.products);
+  const seasons: Record<string, number> = {};
+  for (let skip = 0; ;) {
+    const { hits, metadata } = await searchProducts<{ id: string; attributes?: string[] | null }>({
+      fields: ["id", "attributes"],
+      pagination: { take: 100, skip },
+      search_options: { count: "exact" },
+    });
+    for (const { id, document } of hits) {
+      // Admins type seasons freely: "2026/27", "2010/2011" and "2009" all start with the year.
+      const years = (document?.attributes ?? []).flatMap((item) => item.match(/^season:\D*(\d{4})/)?.[1] ?? []);
+      if (years.length) seasons[id] = Math.max(...years.map(Number));
+    }
+    skip += hits.length;
+    if (!hits.length || skip >= (metadata.count ?? 0)) return seasons;
+  }
+}
+
 async function loadFilterCandidates(
   base: Parameters<typeof listIndexedProducts>[1], index: IndexFilters | undefined, sort: string,
+  /** The unfiltered default listing may be a minute old; price and stock filters need fresh data. */
+  browse: boolean,
 ) {
   "use cache";
-  cacheLife({ stale: 0, revalidate: 5, expire: 30 });
+  cacheLife(browse ? { stale: 30, revalidate: 60, expire: 300 } : { stale: 0, revalidate: 5, expire: 30 });
   cacheTag(medusaTag.products);
   const all: HttpTypes.StoreProduct[] = [];
   for (let offset = 0; ;) {
@@ -187,7 +211,7 @@ async function loadFilterCandidates(
   return all;
 }
 
-/** Price, inventory and native scope filters need the full set of matching products. */
+/** Season sort and price, inventory and native scope filters need the full set of matching products. */
 export async function listProductResults(
   filters: import("./collection-queries").CollectionFilters,
   scope: { category_id?: string[]; collection_id?: string[] } = {},
@@ -216,7 +240,10 @@ export async function listProductResults(
   const index: IndexFilters | undefined =
     q || and.length ? { ...(q ? { q } : {}), ...(and.length ? { $and: and } : {}) } : undefined;
   // Index hits are narrowed again by the Store API scope, so a page of hits can shrink.
+  // shortcut: season sort loads every matching product, add a sortable season field to the search index past a few thousand.
+  const bySeason = ["season", "-season"].includes(effective.sort);
   const requiresAll =
+    bySeason ||
     (!invalidRange && requiresFullCollection(effective)) ||
     (index && (scope.category_id?.length || scope.collection_id?.length));
   const fields = region
@@ -231,13 +258,19 @@ export async function listProductResults(
     fields,
   };
   if (requiresAll) {
-    const all = await loadFilterCandidates(base, index, effective.sort);
+    const browse = bySeason && !index && !effective.min && !effective.max && !effective.availability;
+    const [all, seasons] = await Promise.all([
+      loadFilterCandidates(base, index, effective.sort, browse),
+      // Without seasons the listing falls back to newest first.
+      bySeason ? listSeasons().catch(() => ({})) : {},
+    ]);
     const unique = [
       ...new Map(all.map((product) => [product.id, product])).values(),
     ];
     const matched = filterCollectionProducts(
       unique,
       invalidRange ? { ...effective, min: "", max: "", availability: "" } : effective,
+      seasons,
     );
     const page = Math.min(
       effective.page,
