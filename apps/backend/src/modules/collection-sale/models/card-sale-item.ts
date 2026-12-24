@@ -1,5 +1,6 @@
 import { model } from "@medusajs/framework/utils";
 
+import { cardConditionKeys } from "../card-conditions";
 import CardSale from "./card-sale";
 
 const CardSaleItem = model.define("card_sale_item", {
@@ -24,7 +25,7 @@ const CardSaleItem = model.define("card_sale_item", {
   quantity_available: model.number().default(1),
 
   condition: model
-    .enum(["mint", "near_mint", "excellent", "good", "played"])
+    .enum(cardConditionKeys)
     .default("near_mint"),
 
   status: model.enum(["active", "inactive"]).default("active"),

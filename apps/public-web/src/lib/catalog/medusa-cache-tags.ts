@@ -9,7 +9,7 @@ export const medusaTag = {
 const rules: [RegExp, string[]][] = [
   [/^product-(category|collection)\./, [medusaTag.categories, medusaTag.products]],
   [/^region\./, [medusaTag.regions, medusaTag.products]],
-  [/^(product|product-variant|product-option|product-type|product-tag|price-list|inventory-item|inventory-level)\./, [medusaTag.products]],
+  [/^(product|product-variant|product-option|product-type|product-tag|product-attributes|price-list|inventory-item|inventory-level)\./, [medusaTag.products]],
 ];
 
 /** Tags a Medusa event makes stale; empty for events the storefront does not cache. */

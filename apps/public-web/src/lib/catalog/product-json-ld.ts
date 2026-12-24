@@ -1,5 +1,6 @@
 import type { HttpTypes } from "@medusajs/types";
 import { stockStatus } from "./collection-queries";
+import { factsJsonLd } from "./product-facts";
 
 type Variant = HttpTypes.StoreProductVariant;
 
@@ -23,6 +24,7 @@ export function productJsonLd(product: HttpTypes.StoreProduct, images: string[],
   if (type === "Coming Soon" || !priced.length) return undefined;
   const preorder = type === "Pre-order";
   const url = new URL(`/shop/${product.handle}`, origin).toString();
+  const { itemCondition, additionalProperty } = factsJsonLd(product);
   // Missing lists carry one variant per card (hundreds), so they keep a single AggregateOffer.
   const offers = product.metadata?.type === "missing_list"
     ? {
@@ -41,7 +43,7 @@ export function productJsonLd(product: HttpTypes.StoreProduct, images: string[],
         price: amount,
         priceCurrency: currency,
         availability: variantAvailability(variant, preorder),
-        itemCondition: "https://schema.org/NewCondition",
+        itemCondition,
         url,
       }));
   return {
@@ -52,6 +54,7 @@ export function productJsonLd(product: HttpTypes.StoreProduct, images: string[],
     image: images.map((image) => new URL(image, origin).toString()),
     sku: priced.length === 1 ? priced[0].variant.sku || undefined : undefined,
     category: product.categories?.[0]?.name,
+    additionalProperty,
     url,
     offers,
   };

@@ -282,8 +282,9 @@
             "mint",
             "near_mint",
             "excellent",
+            "very_good",
             "good",
-            "played"
+            "poor"
           ],
           "mappedType": "enum"
         },

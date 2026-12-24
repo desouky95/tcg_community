@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | planned |
-| Owner | unassigned |
+| Status | phase 1 and the condition scale implemented, in review; phases 2 and 3 planned |
+| Owner | Claude (fallback for Forge) |
 | Worktree | — |
-| Branch | — |
+| Branch | feat/single-card-details |
 | Complexity | medium (medusa backend + public-web; api optional in phase 2) |
 | Workflow | Atlas spec -> Forge -> Atlas review |
 | Source | [Kollectx comparison](../audits/kollectx-comparison-2026-12-24.md), P2-8 |
@@ -64,6 +64,15 @@ Kollectx types every fact by hand on each product. Next Pull already holds the c
   - "Part of <checklist> — see the full set", linking to Collector Disk
   - "N collectors are looking for this card", from `cards.need_count`, the wanted count kept for col-007. This number is a strong signal to buy.
 - Later, the same link lets Next Pull tell collectors who want the card that it is now in stock (ntf-*). Kollectx cannot do this.
+
+## Progress (2026-12-24)
+
+- Design: [mockup](../mockups/single-card-details.html), approved by the user.
+- Done: phase 1, the shared condition scale (moved up from phase 2, without the condition guide page), and a floating price and add-to-cart bar below desktop width (user request).
+- Option 2 for loading attributes does not work: Medusa 2.22 strips fields outside the store product allow-list. Built option 1, `GET /store/products/:id/attributes`.
+- `trait` was already in `seed-navigation-attributes.ts`.
+- Before release: run the backend migrations (`played` becomes `poor`), and re-tag live singles whose condition is "New".
+- Phase 2 correction: live singles are photographed front, front in holder, back, so captioning the first two "Front" and "Back" would mislabel photo 2.
 
 ## Out of scope
 

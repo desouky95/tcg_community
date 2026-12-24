@@ -51,6 +51,7 @@ export const config: SubscriberConfig = {
     "product-collection.created",
     "product-collection.updated",
     "product-collection.deleted",
+    "product-attributes.updated",
     "price-list.created",
     "price-list.updated",
     "price-list.deleted",
