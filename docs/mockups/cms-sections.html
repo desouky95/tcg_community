@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Pull — page sections in Strapi (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #101B2D; --blue: #2979FF; --lime: #C7F33B; --paper: #FCFBF9; --ink: #111;
+    --s-bg: #F6F6F9; --s-line: #EAEAEF; --s-line2: #DCDCE4; --s-text: #32324D; --s-muted: #666687; --s-primary: #4945FF; --s-primary-50: #F0F0FF; --s-primary-200: #D9D8FF;
+    --ok: #328048; --ok-bg: #EAFBE7; --warn: #A5550B; --warn-bg: #FDF4DC; --bad: #B72B1A; --bad-bg: #FCECEA;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --display: "Sora", ui-sans-serif, system-ui, sans-serif;
+    --body: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--s-bg); color: var(--s-text); font: 400 14px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--s-primary-200); }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--s-primary); outline-offset: 2px; border-radius: 4px; }
+  code, .mono { font: 500 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .top { background: var(--navy); color: var(--paper); padding: 24px clamp(16px, 3vw, 40px) 0; }
+  .top h1 { font: 700 clamp(1.25rem, 2.4vw, 1.75rem)/1.2 var(--display); letter-spacing: -0.02em; margin: 0 0 6px; }
+  .top p { margin: 0; color: #A9B3C4; max-width: 90ch; }
+  .tabs { display: flex; gap: 4px; margin-top: 20px; overflow-x: auto; }
+  .tab { background: transparent; border: 0; color: #A9B3C4; padding: 12px 16px; border-radius: 8px 8px 0 0; cursor: pointer; font: 600 14px var(--display); white-space: nowrap; }
+  .tab[aria-selected="true"] { background: var(--s-bg); color: var(--navy); }
+  .tab:hover:not([aria-selected="true"]) { color: var(--paper); }
+  .panel { padding: 24px clamp(16px, 3vw, 40px) 64px; }
+  .panel[hidden] { display: none; }
+
+  /* --- fake Strapi chrome --- */
+  .admin { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(300px, 380px); gap: 0; background: #fff; border: 1px solid var(--s-line); border-radius: 8px; overflow: hidden; min-height: 760px; }
+  .cm-nav { border-right: 1px solid var(--s-line); padding: 20px 12px; background: #fff; }
+  .cm-nav h2 { font: 700 16px var(--body); margin: 0 8px 16px; }
+  .cm-nav h3 { font: 700 11px var(--body); color: var(--s-muted); text-transform: uppercase; letter-spacing: .06em; margin: 18px 8px 6px; }
+  .cm-nav a { display: block; padding: 7px 8px; border-radius: 4px; color: var(--s-text); text-decoration: none; }
+  .cm-nav a[aria-current] { background: var(--s-primary-50); color: var(--s-primary); font-weight: 600; }
+  .cm-nav .new { font: 600 10px var(--body); color: var(--s-primary); background: var(--s-primary-50); border: 1px solid var(--s-primary-200); border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
+
+  .edit { padding: 20px 24px; background: var(--s-bg); min-width: 0; }
+  .edit-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .edit-head h2 { font: 700 22px/1.2 var(--body); margin: 0; }
+  .edit-head p { margin: 4px 0 0; color: var(--s-muted); font-size: 12px; }
+  .s-btn { height: 36px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--s-line2); background: #fff; cursor: pointer; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .s-btn.primary { background: var(--s-primary); border-color: var(--s-primary); color: #fff; }
+  .s-btn:hover { filter: brightness(.97); }
+  .card { background: #fff; border: 1px solid var(--s-line); border-radius: 4px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(33,33,52,.08); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .field label, .field .lbl { display: block; font: 600 12px var(--body); margin-bottom: 6px; }
+  .field .hint { font-size: 12px; color: var(--s-muted); margin-top: 4px; }
+  .s-input { width: 100%; height: 40px; border: 1px solid var(--s-line2); border-radius: 4px; background: #fff; padding: 0 12px; }
+  .s-input:focus { border-color: var(--s-primary); outline: none; box-shadow: 0 0 0 2px var(--s-primary-200); }
+  .seg { display: flex; border: 1px solid var(--s-line2); border-radius: 4px; overflow: hidden; }
+  .seg button { flex: 1; border: 0; background: #fff; height: 38px; cursor: pointer; font-size: 13px; font-weight: 500; }
+  .seg button + button { border-left: 1px solid var(--s-line2); }
+  .seg button[aria-pressed="true"] { background: var(--s-primary-50); color: var(--s-primary); font-weight: 700; }
+  .toggle { display: inline-flex; border: 1px solid var(--s-line2); border-radius: 4px; overflow: hidden; }
+  .toggle button { border: 0; background: #fff; height: 38px; padding: 0 16px; cursor: pointer; font-weight: 700; font-size: 12px; color: var(--s-muted); }
+  .toggle button[aria-pressed="true"].on { background: var(--ok-bg); color: var(--ok); }
+  .toggle button[aria-pressed="true"].off { background: var(--bad-bg); color: var(--bad); }
+
+  .dz-title { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 10px; }
+  .dz-title b { font-size: 13px; }
+  .dz-title span { color: var(--s-muted); font-size: 12px; }
+  .dz { display: grid; gap: 8px; }
+  .dz-item { background: #fff; border: 1px solid var(--s-line2); border-radius: 4px; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; animation: drop .45s var(--ease); }
+  @keyframes drop { from { transform: translateY(-6px); background: var(--s-primary-50); } }
+  .dz-ico { width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; color: #fff; }
+  .dz-item b { display: block; font-size: 13px; }
+  .dz-item small { color: var(--s-muted); font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dz-actions { display: flex; gap: 2px; }
+  .icon-btn { width: 30px; height: 30px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; color: var(--s-muted); display: grid; place-items: center; }
+  .icon-btn:hover { background: var(--s-bg); color: var(--s-text); }
+  .icon-btn:disabled { opacity: .3; cursor: default; }
+  .dz-empty { border: 1px dashed var(--s-line2); border-radius: 4px; padding: 16px; text-align: center; color: var(--s-muted); }
+  .add { margin-top: 10px; width: 100%; height: 44px; border: 1px dashed var(--s-primary-200); border-radius: 4px; background: var(--s-primary-50); color: var(--s-primary); font-weight: 700; cursor: pointer; }
+  .picker { margin-top: 10px; background: #fff; border: 1px solid var(--s-line2); border-radius: 4px; padding: 16px; }
+  .picker[hidden] { display: none; }
+  .picker h4 { margin: 0 0 8px; font: 700 11px var(--body); color: var(--s-muted); text-transform: uppercase; letter-spacing: .06em; }
+  .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .pick { border: 1px solid var(--s-line); background: var(--s-bg); border-radius: 4px; padding: 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; font-size: 12px; font-weight: 600; }
+  .pick:hover { border-color: var(--s-primary); background: var(--s-primary-50); color: var(--s-primary); }
+  .pick:disabled { opacity: .45; cursor: not-allowed; }
+  .pick:disabled:hover { border-color: var(--s-line); background: var(--s-bg); color: inherit; }
+  .pick .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+  /* --- page wireframe --- */
+  .preview { border-left: 1px solid var(--s-line); background: #fff; padding: 20px; position: sticky; top: 0; align-self: start; }
+  .preview h3 { font: 700 13px var(--body); margin: 0 0 2px; }
+  .preview > p { margin: 0 0 14px; color: var(--s-muted); font-size: 12px; }
+  .wf { border: 1px solid var(--s-line2); border-radius: 8px; overflow: hidden; background: var(--paper); font-size: 11px; }
+  .wf-bar { height: 22px; background: var(--navy); display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+  .wf-bar i { width: 6px; height: 6px; border-radius: 50%; background: #3a4762; }
+  .wf-fixed { margin: 6px 8px; border-radius: 4px; padding: 8px; background: #ECEAE6; color: #6b6a70; font-weight: 600; display: flex; justify-content: space-between; }
+  .wf-fixed.tall { height: 64px; align-items: start; }
+  .slot { margin: 6px 8px; border: 1px dashed #c9c6cc; border-radius: 4px; padding: 6px; min-height: 30px; transition: border-color .3s var(--ease), background .3s var(--ease); }
+  .slot.active { border-color: var(--s-primary); background: var(--s-primary-50); }
+  .slot-name { font: 600 10px var(--body); color: var(--s-muted); letter-spacing: .04em; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .wf-sec { border-radius: 3px; padding: 6px 8px; margin-top: 4px; color: #fff; font-weight: 600; display: flex; justify-content: space-between; gap: 6px; animation: drop .45s var(--ease); }
+  .wf-sec.inherited { opacity: .55; }
+  .wf-sec em { font-style: normal; font-weight: 500; opacity: .8; }
+  .legend { margin-top: 12px; display: grid; gap: 6px; color: var(--s-muted); font-size: 12px; }
+  .legend span { display: flex; gap: 8px; align-items: center; }
+  .legend i { width: 18px; height: 10px; border-radius: 2px; background: #888; }
+
+  /* --- library --- */
+  .lib { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .lib-list { background: #fff; border: 1px solid var(--s-line); border-radius: 8px; padding: 8px; position: sticky; top: 12px; }
+  .lib-list h4 { margin: 12px 10px 4px; font: 700 11px var(--body); color: var(--s-muted); text-transform: uppercase; letter-spacing: .06em; }
+  .lib-btn { width: 100%; display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; text-align: left; border: 0; background: transparent; padding: 9px 10px; border-radius: 6px; cursor: pointer; }
+  .lib-btn:hover { background: var(--s-bg); }
+  .lib-btn[aria-current="true"] { background: var(--s-primary-50); color: var(--s-primary); font-weight: 700; }
+  .lib-btn .dot { width: 12px; height: 12px; border-radius: 3px; }
+  .lib-btn .g { font: 600 11px var(--body); color: var(--s-muted); }
+  .detail { background: #fff; border: 1px solid var(--s-line); border-radius: 8px; padding: clamp(20px, 3vw, 32px); min-width: 0; }
+  .d-head { display: flex; gap: 16px; align-items: start; justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--s-line); padding-bottom: 20px; margin-bottom: 24px; }
+  .d-head h2 { font: 700 clamp(1.375rem, 2.4vw, 1.75rem)/1.15 var(--display); letter-spacing: -0.02em; margin: 0; color: var(--navy); }
+  .d-head p { margin: 8px 0 0; color: var(--s-muted); max-width: 70ch; font-size: 15px; }
+  .api { display: inline-block; margin-top: 10px; background: var(--s-bg); border: 1px solid var(--s-line); border-radius: 4px; padding: 3px 8px; }
+  .gen { min-width: 220px; }
+  .gen .lvl { font: 700 15px var(--display); color: var(--navy); }
+  .dots { display: flex; gap: 4px; margin: 6px 0; }
+  .dots i { width: 22px; height: 8px; border-radius: 2px; background: var(--s-line); }
+  .dots i.on { background: var(--s-primary); }
+  .gen small { color: var(--s-muted); display: block; max-width: 34ch; }
+  .meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .meta div { border: 1px solid var(--s-line); border-radius: 6px; padding: 12px 14px; }
+  .meta b { display: block; font: 700 11px var(--body); color: var(--s-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 600 12px var(--body); border-radius: 4px; padding: 3px 8px; background: var(--s-bg); border: 1px solid var(--s-line); }
+  .chip.yes { background: var(--ok-bg); border-color: #c6f0c2; color: var(--ok); }
+  .chip.no { color: #a5a5ba; text-decoration: line-through; }
+  .detail h3 { font: 700 16px var(--display); color: var(--navy); margin: 0 0 12px; letter-spacing: -0.01em; }
+  .tbl-wrap { overflow-x: auto; margin-bottom: 32px; border: 1px solid var(--s-line); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  th { text-align: left; font: 700 11px var(--body); color: var(--s-muted); text-transform: uppercase; letter-spacing: .06em; padding: 10px 14px; background: var(--s-bg); border-bottom: 1px solid var(--s-line); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--s-line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td code { color: var(--s-primary); }
+  .type { font: 600 11px var(--body); border-radius: 4px; padding: 2px 6px; background: #F0F0FF; color: var(--s-primary); white-space: nowrap; }
+  .type.cmp { background: #EAF5FF; color: #0C75AF; }
+  .type.rel { background: #FDF4DC; color: var(--warn); }
+  .type.enum { background: #EAFBE7; color: var(--ok); }
+  .type.med { background: #FCECEA; color: var(--bad); }
+  .req { color: var(--bad); font-weight: 700; }
+  .uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .use { border: 1px solid var(--s-line); border-radius: 8px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+  .use b { font: 700 14px var(--display); color: var(--navy); }
+  .use .where { font-size: 12px; color: var(--s-muted); }
+  .use dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; }
+  .use dt { color: var(--s-muted); }
+  .use dd { margin: 0; font-weight: 600; word-break: break-word; }
+  .limits { margin: 0; padding-left: 18px; color: var(--s-muted); }
+
+  /* --- shared blocks --- */
+  .blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .block { background: #fff; border: 1px solid var(--s-line); border-radius: 8px; padding: 20px; }
+  .block h3 { margin: 0; font: 700 16px var(--display); color: var(--navy); }
+  .block p { color: var(--s-muted); margin: 6px 0 12px; }
+  .block ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 4px; }
+  .block li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--s-line); font-size: 13px; }
+  .block li span:last-child { color: var(--s-muted); text-align: right; }
+  .tree { background: #fff; border: 1px solid var(--s-line); border-radius: 8px; padding: 20px 24px; margin-bottom: 20px; overflow-x: auto; }
+  .tree pre { margin: 0; font: 500 13px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--s-text); }
+  .tree .k { color: var(--s-primary); font-weight: 700; }
+  .tree .c { color: #8e8ea9; }
+
+  @media (max-width: 1180px) {
+    .admin { grid-template-columns: 200px minmax(0, 1fr); }
+    .preview { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--s-line); position: static; }
+  }
+  @media (max-width: 820px) {
+    .admin { grid-template-columns: 1fr; }
+    .cm-nav { display: none; }
+    .fields { grid-template-columns: 1fr; }
+    .lib { grid-template-columns: 1fr; }
+    .lib-list { position: static; display: flex; overflow-x: auto; gap: 4px; padding: 6px; }
+    .lib-list h4 { display: none; }
+    .lib-btn { width: auto; white-space: nowrap; grid-template-columns: 12px auto; }
+    .lib-btn .g { display: none; }
+    .meta { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Page sections in Strapi: concept</h1>
+  <p>How editors would place the 20 proposed sections on the homepage, category, collection and product pages, and what each reusable section type contains. Concept only; nothing exists in Strapi yet. Spec: <code style="color:var(--lime)">docs/prds/storefront/shop-012-compose-page-sections.md</code></p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="p-place" id="t-place">1 · Place sections on a page</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-lib" id="t-lib">2 · Section library (13 types)</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-shared" id="t-shared">3 · Shared building blocks</button>
+  </div>
+</header>
+
+<!-- TAB 1 -->
+<section class="panel" id="p-place" role="tabpanel" aria-labelledby="t-place">
+  <div class="admin">
+    <nav class="cm-nav" aria-label="Content Manager (mock)">
+      <h2>Content Manager</h2>
+      <h3>Collection types</h3>
+      <a href="#" id="nav-ps" aria-current="page">Page Sections <span class="new">NEW</span></a>
+      <a href="#">Listing Banner</a>
+      <a href="#">Blog</a>
+      <a href="#">Page</a>
+      <a href="#">Product</a>
+      <h3>Single types</h3>
+      <a href="#" id="nav-hp">Homepage</a>
+      <a href="#">Storefront Navigation</a>
+      <a href="#">Page Transition</a>
+    </nav>
+
+    <div class="edit">
+      <div class="edit-head">
+        <div><h2 id="entry-title">Edit entry</h2><p id="entry-sub">Page Sections · Draft</p></div>
+        <div style="display:flex;gap:8px"><button class="s-btn" type="button">Save</button><button class="s-btn primary" type="button">Publish</button></div>
+      </div>
+
+      <div class="card">
+        <div class="fields">
+          <div class="field">
+            <label for="target">target</label>
+            <select class="s-input" id="target">
+              <option value="home">Homepage (single type)</option>
+              <option value="category">category</option>
+              <option value="collection" selected>collection</option>
+              <option value="product">product</option>
+              <option value="all_categories">all_categories</option>
+              <option value="all_collections">all_collections</option>
+              <option value="all_products">all_products</option>
+            </select>
+            <div class="hint">Which page(s) this entry fills.</div>
+          </div>
+          <div class="field" id="pick-field">
+            <label for="pick" id="pick-label">collection</label>
+            <select class="s-input" id="pick"></select>
+            <div class="hint" id="pick-hint">Medusa picker (existing custom field).</div>
+          </div>
+          <div class="field" id="slot-field">
+            <span class="lbl" id="slot-lbl">slot</span>
+            <div class="seg" role="group" aria-labelledby="slot-lbl" id="slot">
+              <button type="button" data-slot="top" aria-pressed="true">top</button>
+              <button type="button" data-slot="after_main" aria-pressed="false">after_main</button>
+              <button type="button" data-slot="bottom" aria-pressed="false">bottom</button>
+            </div>
+            <div class="hint">Where on the page these sections go. Highlighted in the preview.</div>
+          </div>
+          <div class="field" id="inh-field">
+            <span class="lbl" id="inh-lbl">includeDefaults</span>
+            <div class="toggle" role="group" aria-labelledby="inh-lbl">
+              <button type="button" class="off" data-inh="false" aria-pressed="false">FALSE</button>
+              <button type="button" class="on" data-inh="true" aria-pressed="true">TRUE</button>
+            </div>
+            <div class="hint">TRUE: the matching "all_…" entry's sections also show, after these. FALSE: these replace them.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dz-title"><b>sections <span style="font-weight:400;color:var(--s-muted)">(dynamic zone)</span></b><span id="dz-count"></span></div>
+      <div class="dz" id="dz"></div>
+      <button class="add" type="button" id="add" aria-expanded="false" aria-controls="picker">+ Add a component to sections</button>
+      <div class="picker" id="picker" hidden></div>
+    </div>
+
+    <aside class="preview" aria-label="Page preview">
+      <h3 id="pv-title">Collection page preview</h3>
+      <p id="pv-sub">What shoppers see. Updates as you edit.</p>
+      <div class="wf" id="wf"></div>
+      <div class="legend">
+        <span><i style="background:#ECEAE6"></i>Fixed page part (code, not CMS)</span>
+        <span><i style="background:var(--s-primary);opacity:.55"></i>Inherited from an "all_…" entry</span>
+        <span><i style="border:1px dashed var(--s-primary);background:var(--s-primary-50)"></i>Slot being edited</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section class="panel" id="p-lib" role="tabpanel" aria-labelledby="t-lib" hidden>
+  <div class="lib">
+    <div class="lib-list" id="lib-list" role="list"></div>
+    <article class="detail" id="detail" aria-live="polite"></article>
+  </div>
+</section>
+
+<!-- TAB 3 -->
+<section class="panel" id="p-shared" role="tabpanel" aria-labelledby="t-shared" hidden>
+  <div class="tree">
+<pre><span class="c">// Every section is a header + its own fields + shared blocks. Example:</span>
+<span class="k">section.product-showcase</span>
+├─ header        → <span class="k">shared.section-header</span>   <span class="c">heading, intro, link, theme</span>
+├─ source        → <span class="k">shared.product-source</span>   <span class="c">which products (manual · collection · category · this page · recently viewed · related)</span>
+├─ layout, cardStyle, controls, action   <span class="c">← this section's own options</span>
+└─ chips[]       → <span class="k">navigation.link</span>          <span class="c">existing component, reused as-is</span></pre>
+  </div>
+  <div class="blocks" id="blocks"></div>
+</section>
+
+<script>
+/* ---------- data ---------- */
+const PAGES = ["Home", "Category", "Collection", "Product"];
+const COLORS = { products: "#2979FF", content: "#101B2D", media: "#7B3FE4", engage: "#0E8A6E", existing: "#8E8EA9" };
+const T = (t, c = "") => `<span class="type ${c}">${t}</span>`;
+const LINK = T("navigation.link", "cmp"), HEADER = T("shared.section-header", "cmp"), SOURCE = T("shared.product-source", "cmp");
+
+const SECTIONS = [
+  { id: "product-showcase", name: "Product showcase", group: "products", gen: 5,
+    desc: "Any set of products, in a rail, grid or feature-plus-list layout. Optional budget slider or filter chips. The workhorse section.",
+    covers: [3, 9, 10, 13, 17], pages: [1,1,1,1],
+    genNote: "Any products, any page. Change the source and layout and it becomes a different section. Can later replace the 3 existing product components.",
+    fields: [
+      ["header", HEADER, 1, "Heading, intro, link, theme"],
+      ["source", SOURCE, 1, "Which products: manual list, collection, category, this page, recently viewed, related. Filter by availability, kind, max price; sort; limit."],
+      ["layout", T("enum","enum"), 1, "rail · grid · feature_list"],
+      ["cardStyle", T("enum","enum"), 0, "standard · collectible (5:7 card art) · muted (sold out)"],
+      ["featureImage", T("media","med"), 0, "Big image for feature_list layout"],
+      ["controls", T("enum","enum"), 0, "none · budget (price slider) · chips (filter links)"],
+      ["chips", LINK + " ×8", 0, "Filter links when controls = chips"],
+      ["budgetPresets", T("string"), 0, "e.g. 500,1000,2000,3000"],
+      ["action", T("enum","enum"), 0, "default (open product) · notify_restock (phase 3)"],
+    ],
+    uses: [
+      { t: "Next drops", w: "Home · Category · Collection", d: { source: "this page · availability = pre_order", layout: "feature_list" } },
+      { t: "Gifts by budget", w: "Home", d: { source: "category Football Cards · sort price_asc", controls: "budget" } },
+      { t: "Chase cards", w: "Category: Singles", d: { source: "this page · newest · 6", cardStyle: "collectible", controls: "chips" } },
+      { t: "Just sold out", w: "Category: Singles", d: { source: "this page · sold_out", cardStyle: "muted", action: "notify_restock" } },
+      { t: "Recently viewed", w: "Product", d: { source: "recently_viewed · 8", layout: "rail" } },
+    ], limits: ["notify_restock needs the phase 3 alert backend."] },
+
+  { id: "tile-grid", name: "Tile grid", group: "media", gen: 5,
+    desc: "Image tiles with a title, subtitle, badge and link. Rail, grid or shelf; portrait, square or landscape.",
+    covers: [1, 15], pages: [1,1,1,0],
+    genNote: "Pure content: any images linking anywhere. Albums, competitions, brands, campaigns.",
+    fields: [
+      ["header", HEADER, 1, ""],
+      ["layout", T("enum","enum"), 1, "rail · grid · shelf"],
+      ["aspect", T("enum","enum"), 1, "portrait · square · landscape"],
+      ["textOverlay", T("boolean"), 0, "Text on the image (competitions) or under it (albums)"],
+      ["items", T("shared.media-item","cmp") + " ×1–24", 1, "image, alt, title, subtitle, badge, link"],
+    ],
+    uses: [
+      { t: "Pick your album", w: "Home · Category", d: { layout: "rail", aspect: "portrait", badge: "Missing list" } },
+      { t: "Pick your competition", w: "Home · Category: Football Cards", d: { layout: "grid", aspect: "portrait", textOverlay: "true" } },
+      { t: "Sibling albums", w: "Collection", d: { layout: "rail", aspect: "portrait" } },
+    ], limits: ["Tiles are picked by hand. Auto-filling from Medusa collections could come later."] },
+
+  { id: "spotlight", name: "Spotlight", group: "content", gen: 4,
+    desc: "A two-column story block: copy, bullet points, a quote, up to 2 buttons, and 1–4 images in a single, tilted, fan or shelf arrangement.",
+    covers: [5, 12, 18], pages: [1,1,1,1],
+    genNote: "Any story with images. Teasers, collector stories, sub-brand promos.",
+    fields: [
+      ["header", HEADER, 1, ""],
+      ["badgeEn / badgeAr", T("string"), 0, "e.g. Coming soon"],
+      ["bodyEn / bodyAr", T("text"), 0, ""],
+      ["points", T("shared.text-item","cmp") + " ×4", 0, "Bullet points with a bold label"],
+      ["media", T("media ×4","med"), 0, ""],
+      ["mediaLayout", T("enum","enum"), 0, "single · tilted · fan · shelf"],
+      ["mediaSide", T("enum","enum"), 0, "start · end"],
+      ["quoteEn / quoteAr + attribution", T("text"), 0, "For collector stories"],
+      ["ctas", LINK + " ×2", 0, ""],
+    ],
+    uses: [
+      { t: "Collector Disk teaser", w: "Home", d: { theme: "dark", mediaLayout: "fan", badge: "Coming soon" } },
+      { t: "Pull of the week", w: "Home · Collection · Product", d: { mediaLayout: "tilted", quote: "yes" } },
+      { t: "Not just football", w: "Home", d: { theme: "accent", mediaLayout: "shelf" } },
+    ], limits: [] },
+
+  { id: "feature-strip", name: "Feature strip", group: "content", gen: 4,
+    desc: "A row of 2–6 short points, each with an icon, title and line of text. Inline with dividers, or as tiles.",
+    covers: [4], pages: [1,1,0,1],
+    genNote: "Any short list of points: trust promises, how-it-works, delivery info.",
+    fields: [
+      ["header", HEADER, 0, "Optional; the trust strip has none"],
+      ["layout", T("enum","enum"), 1, "inline · tiles"],
+      ["items", T("shared.text-item","cmp") + " ×2–6", 1, "icon, title, body, link"],
+    ],
+    uses: [
+      { t: "Why Next Pull", w: "Home · Category", d: { layout: "inline", items: "4" } },
+      { t: "Compact trust", w: "Product (under purchase panel)", d: { layout: "tiles", items: "3" } },
+    ], limits: ["Icons come from a fixed set in code, not uploaded."] },
+
+  { id: "missing-list-finder", name: "Missing-list finder", group: "products", gen: 2,
+    desc: "Steps on the left, a tappable sticker-number board on the right, with a live count and total.",
+    covers: [2], pages: [1,1,1,0],
+    genNote: "Tied to missing-list products by design. Which missing list is configurable.",
+    fields: [
+      ["header", HEADER, 1, ""],
+      ["source", SOURCE, 1, "Locked to productKind = missing_list"],
+      ["steps", T("shared.text-item","cmp") + " ×4", 0, ""],
+      ["cta", LINK, 0, ""],
+    ],
+    uses: [
+      { t: "Home finder", w: "Home", d: { source: "manual · 3 albums" } },
+      { t: "This album's list", w: "Collection", d: { source: "this page" } },
+    ], limits: ["Sticker numbers need a data source (open decision).", "The product page already has its own selector."] },
+
+  { id: "article-list", name: "Article list", group: "content", gen: 3,
+    desc: "Blog posts: one big and two small, or a grid. Latest posts or hand-picked ones.",
+    covers: [6], pages: [1,1,1,1],
+    genNote: "Any blog posts, but only blog posts.",
+    fields: [
+      ["header", HEADER, 1, ""],
+      ["mode", T("enum","enum"), 1, "latest · manual"],
+      ["blogs", T("relation → Blog","rel"), 0, "manual mode"],
+      ["limit", T("integer"), 0, "1–6, default 3"],
+      ["layout", T("enum","enum"), 0, "feature_list · grid"],
+    ],
+    uses: [
+      { t: "From the blog", w: "Home", d: { mode: "latest", limit: "3" } },
+      { t: "Read before you buy", w: "Collection · Product", d: { mode: "manual", blogs: "2 guides" } },
+    ], limits: [] },
+
+  { id: "link-index", name: "Link index", group: "content", gen: 3,
+    desc: "Big-type rows, each with small link chips. Fill it from the main menu, the current category's children, or by hand.",
+    covers: [8], pages: [1,1,0,0],
+    genNote: "Any navigation-style list. Auto modes keep it in sync with the menu or category tree.",
+    fields: [
+      ["header", HEADER, 1, ""],
+      ["mode", T("enum","enum"), 1, "navigation · category_children · manual"],
+      ["groups", T("navigation.group","cmp") + " ×n", 0, "manual mode (existing component)"],
+    ],
+    uses: [
+      { t: "Everything we stock", w: "Home", d: { mode: "navigation" } },
+      { t: "Subcategories", w: "Category", d: { mode: "category_children" } },
+    ], limits: [] },
+
+  { id: "promo-band", name: "Promo band", group: "engage", gen: 3,
+    desc: "A full-width band with an offer, a copyable code and optional link. Hides itself outside its dates.",
+    covers: [11], pages: [1,1,1,1],
+    genNote: "Any offer, with or without a code. Dates make it self-expiring.",
+    fields: [
+      ["titleEn / titleAr", T("string"), 1, ""],
+      ["bodyEn / bodyAr", T("text"), 0, ""],
+      ["code", T("string"), 0, "Or a Medusa promotion picker (open decision)"],
+      ["startsAt / endsAt", T("datetime"), 0, "Hidden outside this window"],
+      ["link", LINK, 0, ""],
+      ["tone", T("enum","enum"), 0, "blue · navy · lime"],
+    ],
+    uses: [
+      { t: "10% off", w: "Home · Category", d: { code: "PULL10", tone: "blue" } },
+      { t: "Free delivery weekend", w: "Home", d: { code: "—", endsAt: "Sunday" } },
+    ], limits: ["Doesn't check product eligibility unless linked to a Medusa promotion."] },
+
+  { id: "choice-columns", name: "Choice columns", group: "products", gen: 4,
+    desc: "2–4 columns, each an image, title, text, optional product (live price) and link.",
+    covers: [16], pages: [1,1,1,0],
+    genNote: "Any 'pick a path' comparison: beginner routes, box vs pack, hobby vs retail.",
+    fields: [
+      ["header", HEADER, 1, ""],
+      ["items", T("shared.choice","cmp") + " ×2–4", 1, "image, product (live price), title, body, link"],
+    ],
+    uses: [
+      { t: "New to collecting?", w: "Home · Category", d: { items: "album · blister · box" } },
+      { t: "Hobby or retail?", w: "Collection", d: { items: "2 boxes" } },
+    ], limits: [] },
+
+  { id: "video-rail", name: "Video rail", group: "media", gen: 4,
+    desc: "Vertical video tiles that play Instagram, TikTok or YouTube links.",
+    covers: [19], pages: [1,1,1,1],
+    genNote: "Any short videos on any page.",
+    fields: [
+      ["header", HEADER, 1, ""],
+      ["items", T("shared.video","cmp") + " ×1–12", 1, "url, poster, title"],
+    ],
+    uses: [
+      { t: "Watch the openings", w: "Home", d: { items: "5 reels" } },
+      { t: "This box opened", w: "Product", d: { items: "1" } },
+    ], limits: ["Third-party embeds load extra scripts; use a poster and load on tap."] },
+
+  { id: "ranked-list", name: "Ranked list", group: "engage", gen: 3,
+    desc: "A numbered top-N list with a bar per row. Filled automatically from missing-list demand, or by hand.",
+    covers: [20], pages: [1,1,1,0],
+    genNote: "Any top list. The automatic mode is specific to missing lists.",
+    fields: [
+      ["header", HEADER, 1, ""],
+      ["mode", T("enum","enum"), 1, "missing_list_demand · manual"],
+      ["source", SOURCE, 0, "Which album(s), for the automatic mode"],
+      ["items", T("shared.ranked-item","cmp") + " ×n", 0, "manual mode: label, title, subtitle, value"],
+      ["cta", LINK, 0, ""],
+    ],
+    uses: [
+      { t: "Most wanted this week", w: "Home · Category: Missing Lists", d: { mode: "missing_list_demand" } },
+      { t: "Top 5 rookies", w: "Collection", d: { mode: "manual" } },
+    ], limits: ["The automatic mode needs demand data (phase 3)."] },
+
+  { id: "signup", name: "Signup", group: "engage", gen: 2,
+    desc: "An email box that subscribes the visitor to a list.",
+    covers: ["7b"], pages: [1,0,1,0],
+    genNote: "Same form, three lists.",
+    fields: [
+      ["header", HEADER, 1, ""],
+      ["bodyEn / bodyAr", T("text"), 0, ""],
+      ["list", T("enum","enum"), 1, "drops · restocks · newsletter"],
+      ["buttonEn / buttonAr", T("string"), 0, ""],
+    ],
+    uses: [
+      { t: "Never miss a drop", w: "Home", d: { list: "drops" } },
+      { t: "Tell me when this set lands", w: "Collection", d: { list: "drops" } },
+    ], limits: ["Needs a subscription backend (phase 3)."] },
+
+  { id: "faq", name: "FAQ", group: "existing", gen: 4, existing: "editorial.faq",
+    desc: "The existing blog FAQ component, now also allowed on pages. Adds Google FAQ rich results.",
+    covers: [7], pages: [1,1,1,1],
+    genNote: "Any questions on any page. Already exists.",
+    fields: [
+      ["headingEn / headingAr", T("string"), 1, ""],
+      ["items", T("editorial.faq-item","cmp") + " ×n", 1, "question, answer (EN/AR)"],
+    ],
+    uses: [
+      { t: "Questions, answered", w: "Home", d: { items: "5" } },
+      { t: "What's in a box?", w: "Collection", d: { items: "3" } },
+      { t: "Shipping & pre-orders", w: "Product (all_products)", d: { items: "3" } },
+    ], limits: [] },
+
+  { id: "hero-slider", name: "Hero slider", group: "existing", gen: 3, existing: "slider.hero-slider",
+    desc: "The existing homepage hero. Kept as-is and allowed in the new zones.", covers: ["hero"], pages: [1,1,1,0],
+    genNote: "Already exists.", fields: [["banners", T("relation → Banners","rel"), 1, "web + mobile image, title, url"]], uses: [], limits: [] },
+  { id: "banner-strip", name: "Banner strip", group: "existing", gen: 3, existing: "homepage.banner-strip",
+    desc: "The existing full-width image. Kept as-is.", covers: ["—"], pages: [1,1,1,1],
+    genNote: "Already exists.", fields: [["image", T("media","med"), 1, ""]], uses: [], limits: [] },
+];
+const byId = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
+const GEN_LABEL = ["", "Single-purpose", "Narrow", "Reusable", "Highly reusable", "Fully generic"];
+
+const SHARED = [
+  { n: "shared.section-header", d: "The top of every section.", f: [["headingEn / Ar","string, required"],["introEn / Ar","text"],["link","navigation.link"],["theme","light · dark · accent"]], u: "All 13" },
+  { n: "shared.product-source", d: "Which products a section shows. Read live from Medusa; nothing about products is stored in Strapi.", f: [["mode","manual · collection · category · context (this page) · recently_viewed · related"],["products","relation (manual)"],["collection / categoryId","existing Medusa pickers"],["filters","existing attribute filters"],["productKind","any · normal · missing_list"],["availability","any · in_stock · sold_out · pre_order · coming_soon"],["sort","manual · newest · price_asc · price_desc"],["limit / maxPrice","1–48 · EGP"]], u: "Product showcase, Missing-list finder, Ranked list" },
+  { n: "shared.media-item", d: "One image tile.", f: [["image","media, required"],["altEn / Ar","string"],["titleEn / Ar, subtitleEn / Ar","string"],["badgeEn / Ar","string"],["link","navigation.link"]], u: "Tile grid" },
+  { n: "shared.text-item", d: "One short point.", f: [["icon","fixed icon set"],["titleEn / Ar","string"],["bodyEn / Ar","text"],["link","navigation.link"]], u: "Feature strip, Spotlight, Missing-list finder" },
+  { n: "shared.choice", d: "One column in a comparison.", f: [["image","media"],["product","relation, live price"],["titleEn / Ar, bodyEn / Ar","string, text"],["link","navigation.link"]], u: "Choice columns" },
+  { n: "shared.video", d: "One video.", f: [["url","Instagram · TikTok · YouTube"],["poster","media"],["titleEn / Ar","string"]], u: "Video rail" },
+  { n: "shared.ranked-item", d: "One row in a top list.", f: [["label","e.g. 213"],["titleEn / Ar, subtitleEn / Ar","string"],["value","0–100"]], u: "Ranked list" },
+  { n: "navigation.link (existing)", d: "Reused for every link. Kinds: path, category, collection, page, blog, plus attribute filters.", f: [["kind","path · category · collection · page · blog"],["labelEn / Ar","string"],["filters","attribute filters"]], u: "Everywhere" },
+];
+
+/* ---------- placement data ---------- */
+const PICKS = {
+  category: ["Football Cards", "Football Stickers", "Single Cards", "Missing Lists", "Entertainment"],
+  collection: ["Panini FIFA 365 Adrenalyn XL 2027", "Premier League Flagship", "Topps Collectors Tins", "Panini FIFA 365 2027 Sticker Collection"],
+  product: ["Topps Liverpool Collector Tin 2026/27", "Adrenalyn XL FIFA 365 2027 Display Box", "FIFA 365 Golden Elite 2027 Album"],
+};
+const LAYOUT = {
+  home: { title: "Homepage", fixed: [["Header + menu", 0], ["slot:top"], ["Footer", 0]] },
+  category: { title: "Category page", fixed: [["Breadcrumbs + title", 0], ["slot:top"], ["Filters + product grid", 1], ["slot:after_main"], ["slot:bottom"], ["Footer", 0]] },
+  collection: { title: "Collection page", fixed: [["Breadcrumbs + banner", 0], ["slot:top"], ["Filters + product grid", 1], ["slot:after_main"], ["slot:bottom"], ["Footer", 0]] },
+  product: { title: "Product page", fixed: [["Gallery + purchase panel", 1], ["slot:top"], ["Related products", 0], ["slot:after_main"], ["slot:bottom"], ["Footer", 0]] },
+};
+LAYOUT.all_categories = LAYOUT.category; LAYOUT.all_collections = LAYOUT.collection; LAYOUT.all_products = LAYOUT.product;
+const PAGE_OF = { home: 0, category: 1, all_categories: 1, collection: 2, all_collections: 2, product: 3, all_products: 3 };
+const KIND_OF = { all_categories: "category", all_collections: "collection", all_products: "product" };
+
+// sections already saved per target+slot: [id, summary]
+const state = {
+  home: { top: [["hero-slider","Hero · 3 banners"],["tile-grid","Pick your album · rail"],["missing-list-finder","Missing a few? · 3 albums"],["product-showcase","Next drops · pre_order · feature_list"],["spotlight","Collector Disk teaser · fan"],["article-list","From the blog · latest 3"],["faq","Questions, answered · 5"],["signup","Never miss a drop · drops"]], after_main: [], bottom: [] },
+  category: { top: [["link-index","Subcategories · category_children"]], after_main: [["product-showcase","Chase cards · this page · collectible"]], bottom: [] },
+  collection: { top: [["missing-list-finder","This album's list · this page"]], after_main: [["video-rail","Watch it opened · 3"],["spotlight","Pull of the week · tilted"]], bottom: [["faq","What's in a box? · 3"]] },
+  product: { top: [["feature-strip","Compact trust · tiles"]], after_main: [["video-rail","This box opened · 1"]], bottom: [] },
+  all_categories: { top: [], after_main: [["promo-band","10% off · PULL10"]], bottom: [["feature-strip","Why Next Pull · inline"]] },
+  all_collections: { top: [], after_main: [], bottom: [["article-list","Read before you buy · manual"]] },
+  all_products: { top: [], after_main: [], bottom: [["faq","Shipping & pre-orders · 3"],["product-showcase","Recently viewed · recently_viewed"]] },
+};
+let target = "collection", slot = "top", inherit = true;
+
+/* ---------- placement UI ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;" }[c]));
+const color = id => COLORS[byId[id].group];
+const svg = { up: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>', down: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>', del: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4h10M6 4V3h4v1M5 4l.5 9h5l.5-9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', box: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 6.5h11" stroke="currentColor" stroke-width="1.5"/></svg>' };
+
+function renderPlace() {
+  const isHome = target === "home";
+  $("nav-ps").toggleAttribute("aria-current", !isHome);
+  $("nav-hp").toggleAttribute("aria-current", isHome);
+  $("entry-sub").textContent = isHome ? "Homepage (single type) · Draft" : "Page Sections · Draft";
+  const kind = KIND_OF[target];
+  const pickable = PICKS[target];
+  $("pick-field").style.display = pickable ? "" : "none";
+  $("inh-field").style.display = (isHome || kind) ? "none" : "";
+  $("slot-field").style.display = isHome ? "none" : "";
+  if (isHome) slot = "top";
+  if (pickable) {
+    $("pick-label").textContent = target === "category" ? "categoryId" : target;
+    $("pick-hint").textContent = target === "product" ? "Relation to the synced Product." : "Medusa picker (existing custom field).";
+    if ($("pick").dataset.for !== target) { $("pick").innerHTML = pickable.map(p => `<option>${esc(p)}</option>`).join(""); $("pick").dataset.for = target; }
+  }
+  const name = pickable ? $("pick").value : isHome ? "Homepage" : "Every " + kind + " page";
+  $("entry-title").textContent = name + (isHome ? "" : " · " + slot);
+  if (!isHome) $("slot").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.slot === slot));
+
+  // dynamic zone
+  const list = state[target][slot];
+  $("dz-count").textContent = `${list.length} component${list.length === 1 ? "" : "s"}`;
+  $("dz").innerHTML = list.length ? list.map(([id, sum], i) => `
+    <div class="dz-item">
+      <span class="dz-ico" style="background:${color(id)}">${svg.box}</span>
+      <div><b>${esc(byId[id].name)} <span class="mono" style="color:var(--s-muted);font-weight:500">${byId[id].existing || "section." + id}</span></b><small>${esc(sum)}</small></div>
+      <div class="dz-actions">
+        <button class="icon-btn" type="button" aria-label="Move up" data-mv="${i}" data-d="-1" ${i === 0 ? "disabled" : ""}>${svg.up}</button>
+        <button class="icon-btn" type="button" aria-label="Move down" data-mv="${i}" data-d="1" ${i === list.length - 1 ? "disabled" : ""}>${svg.down}</button>
+        <button class="icon-btn" type="button" aria-label="Delete" data-del="${i}">${svg.del}</button>
+      </div>
+    </div>`).join("") : `<div class="dz-empty">No components in this slot yet.</div>`;
+
+  // picker, grouped; disabled when not recommended for this page type
+  const page = PAGE_OF[target];
+  const groups = [["products","Products"],["content","Content"],["media","Media"],["engage","Engagement"],["existing","Existing components"]];
+  $("picker").innerHTML = groups.map(([g, label]) => `<h4>${label}</h4><div class="picker-grid">` +
+    SECTIONS.filter(s => s.group === g).map(s => `<button type="button" class="pick" data-add="${s.id}" ${s.pages[page] ? "" : "disabled title=\"Not recommended on this page type\""}><span class="dot" style="background:${COLORS[g]}"></span>${esc(s.name)}</button>`).join("") + `</div>`).join("") +
+    `<p style="margin:0;color:var(--s-muted);font-size:12px">Greyed out: not recommended for this page type (from the section-to-page map).</p>`;
+
+  // wireframe
+  const L = LAYOUT[target];
+  $("pv-title").textContent = L.title + " preview";
+  $("pv-sub").textContent = pickable ? $("pick").value : isHome ? "next-pull.com" : "Applies to every " + kind + " page";
+  const allKey = { category: "all_categories", collection: "all_collections", product: "all_products" }[target];
+  const inh = (!isHome && !kind && inherit) ? state[allKey] : null;
+  $("wf").innerHTML = `<div class="wf-bar"><i></i><i></i><i></i></div>` + L.fixed.map(([part, tall]) => {
+    if (!part.startsWith("slot:")) return `<div class="wf-fixed ${tall ? "tall" : ""}"><span>${part}</span><span>code</span></div>`;
+    const s = part.slice(5);
+    const own = state[target][s].map(([id, sum]) => `<div class="wf-sec" style="background:${color(id)}"><span>${esc(byId[id].name)}</span><em>${esc(sum.split(" · ")[0])}</em></div>`).join("");
+    const inherited = inh ? inh[s].map(([id, sum]) => `<div class="wf-sec inherited" style="background:${color(id)}"><span>${esc(byId[id].name)}</span><em>from ${allKey}</em></div>`).join("") : "";
+    return `<div class="slot ${s === slot ? "active" : ""}"><div class="slot-name"><span>${isHome ? "SECTIONS (whole page)" : s.toUpperCase()}</span><span>${s === slot ? "editing" : ""}</span></div>${own}${inherited}</div>`;
+  }).join("");
+}
+
+$("target").onchange = e => { target = e.target.value; $("picker").hidden = true; $("add").setAttribute("aria-expanded","false"); renderPlace(); };
+$("pick").onchange = renderPlace;
+$("slot").onclick = e => { const b = e.target.closest("button"); if (!b) return; slot = b.dataset.slot; $("slot").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderPlace(); };
+document.querySelector(".toggle").onclick = e => { const b = e.target.closest("button"); if (!b) return; inherit = b.dataset.inh === "true"; document.querySelectorAll(".toggle button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderPlace(); };
+$("add").onclick = () => { const open = $("picker").hidden; $("picker").hidden = !open; $("add").setAttribute("aria-expanded", open); };
+$("picker").onclick = e => { const b = e.target.closest("[data-add]"); if (!b || b.disabled) return; state[target][slot].push([b.dataset.add, "New · fill in the fields"]); $("picker").hidden = true; $("add").setAttribute("aria-expanded","false"); renderPlace(); };
+$("dz").onclick = e => {
+  const list = state[target][slot];
+  const mv = e.target.closest("[data-mv]"), del = e.target.closest("[data-del]");
+  if (mv) { const i = +mv.dataset.mv, j = i + +mv.dataset.d; [list[i], list[j]] = [list[j], list[i]]; }
+  if (del) list.splice(+del.dataset.del, 1);
+  if (mv || del) renderPlace();
+};
+renderPlace();
+
+/* ---------- library UI ---------- */
+let current = "product-showcase";
+function renderLib() {
+  const groups = [["products","Products"],["content","Content"],["media","Media"],["engage","Engagement"],["existing","Existing (reused)"]];
+  $("lib-list").innerHTML = groups.map(([g, label]) => `<h4>${label}</h4>` + SECTIONS.filter(s => s.group === g).map(s =>
+    `<button class="lib-btn" type="button" role="listitem" data-id="${s.id}" aria-current="${s.id === current}"><span class="dot" style="background:${COLORS[g]}"></span><span>${esc(s.name)}</span><span class="g">${s.gen}/5</span></button>`).join("")).join("");
+  const s = byId[current];
+  $("detail").innerHTML = `
+    <div class="d-head">
+      <div><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p><span class="api mono">${s.existing || "section." + s.id}</span></div>
+      <div class="gen"><span class="lvl">${GEN_LABEL[s.gen]}</span><div class="dots" aria-label="Reusability ${s.gen} of 5">${[1,2,3,4,5].map(n => `<i class="${n <= s.gen ? "on" : ""}"></i>`).join("")}</div><small>${esc(s.genNote)}</small></div>
+    </div>
+    <div class="meta">
+      <div><b>Covers mockup sections</b><div class="chips">${s.covers.map(c => `<span class="chip">#${c}</span>`).join("")}</div></div>
+      <div><b>Allowed on</b><div class="chips">${PAGES.map((p, i) => `<span class="chip ${s.pages[i] ? "yes" : "no"}">${p}</span>`).join("")}</div></div>
+      <div><b>Fields</b><span style="font:700 20px var(--display);color:var(--navy)">${s.fields.length}</span> <span style="color:var(--s-muted)">· text fields come in EN + AR pairs</span></div>
+    </div>
+    <h3>Properties</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Options / notes</th></tr></thead><tbody>
+      ${s.fields.map(([f, t, r, n]) => `<tr><td><code>${esc(f)}</code></td><td>${t}</td><td>${r ? '<span class="req">yes</span>' : "—"}</td><td>${esc(n)}</td></tr>`).join("")}
+    </tbody></table></div>
+    ${s.uses.length ? `<h3>Same component, different data</h3><div class="uses">${s.uses.map(u => `<div class="use"><b>${esc(u.t)}</b><span class="where">${esc(u.w)}</span><dl>${Object.entries(u.d).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>`).join("")}</div>` : ""}
+    ${s.limits.length ? `<h3 style="margin-top:28px">Limits</h3><ul class="limits">${s.limits.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}`;
+}
+$("lib-list").onclick = e => { const b = e.target.closest("[data-id]"); if (b) { current = b.dataset.id; renderLib(); } };
+renderLib();
+
+/* ---------- shared blocks ---------- */
+$("blocks").innerHTML = SHARED.map(b => `<div class="block"><h3 class="mono" style="font-size:14px;color:var(--s-primary)">${esc(b.n)}</h3><p>${esc(b.d)}</p><ul>${b.f.map(([k, v]) => `<li><span><code>${esc(k)}</code></span><span>${esc(v)}</span></li>`).join("")}</ul><div class="chips"><span class="chip">Used by: ${esc(b.u)}</span></div></div>`).join("");
+
+/* ---------- tabs ---------- */
+document.querySelector(".tabs").onclick = e => {
+  const t = e.target.closest(".tab"); if (!t) return;
+  document.querySelectorAll(".tab").forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); $(x.getAttribute("aria-controls")).hidden = !on; });
+};
+</script>
+</body>
+</html>
