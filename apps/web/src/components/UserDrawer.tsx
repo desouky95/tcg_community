@@ -14,7 +14,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import type { RefObject } from "react";
+import { useContext, type RefObject } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, Dialog, IconButton, ToggleGroup } from "@tcg/ui-web";
@@ -22,6 +22,7 @@ import { useStore } from "../store/useStore";
 import { useTheme } from "./ThemeProvider";
 import { useAuth, useTcgSession } from "@tcg/react-query";
 import { resetOnboarding } from "./onboarding/useOnboardingTour";
+import { ProtectedPageContext } from "../lib/protected-page";
 
 export default function UserDrawer({
   isOpen,
@@ -32,19 +33,21 @@ export default function UserDrawer({
   onClose: () => void;
   triggerRef?: RefObject<HTMLButtonElement | null>;
 }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const navigate = useNavigate();
   const user = useStore((state) => state.user);
   const { user: tcgUser, clearSession } = useTcgSession();
   const { theme, setTheme } = useTheme();
   const { logout } = useAuth();
+  const onProtectedPage = useContext(ProtectedPageContext);
   const handleLogout = async () => {
     try {
       await logout.mutateAsync();
+      // Public pages stay put as guest views; leave signed-in-only pages before the guard sends them to login.
+      if (onProtectedPage) navigate("/dashboard", { replace: true });
       clearSession();
       useStore.getState().setUser(null);
       onClose();
-      window.location.assign(import.meta.env.VITE_PUBLIC_WEB_URL);
     } catch {
       toast.error("Could not sign out. Please try again.");
     }
@@ -100,36 +103,7 @@ export default function UserDrawer({
           className="grid border-t border-wax-line [&_a]:flex [&_a]:min-h-control [&_a]:items-center [&_a]:gap-3 [&_a]:border-b [&_a]:border-wax-line [&_a:hover]:text-wax-red [&_svg]:size-4"
         >
           {user ? (
-            <>
-              <Link to="/profile" onClick={onClose}>
-                <UserRound aria-hidden="true" /> Profile
-              </Link>
-              <Link to="/settings" onClick={onClose}>
-                <Settings aria-hidden="true" /> Account settings
-              </Link>
-              <button
-                type="button"
-                className="flex min-h-control items-center gap-3 border-b border-wax-line text-start hover:text-wax-red focus-ring"
-                onClick={() => {
-                  resetOnboarding(user.id);
-                  onClose();
-                  // Routes remount per navigation, so the Desk picks the tour up again.
-                  navigate("/");
-                }}
-              >
-                <Compass aria-hidden="true" /> {t("onboarding.replay")}
-              </button>
-              {tcgUser?.role !== "user" && (
-                <Link to="/admin" onClick={onClose}>
-                  <ShieldCheck aria-hidden="true" /> Admin
-                </Link>
-              )}
-              {tcgUser?.role !== "user" && (
-                <Link to="/seller" onClick={onClose}>
-                  <Store aria-hidden="true" /> Seller
-                </Link>
-              )}
-            </>
+            <MemberLinks userId={user.id} staff={tcgUser?.role !== "user"} onClose={onClose} />
           ) : (
             <>
               <Link to="/login" onClick={onClose}>
@@ -187,5 +161,42 @@ export default function UserDrawer({
         )}
       </Dialog.Content>
     </Dialog.Root>
+  );
+}
+
+function MemberLinks({ userId, staff, onClose }: { userId: string | number; staff: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  return (
+    <>
+      <Link to="/profile" onClick={onClose}>
+        <UserRound aria-hidden="true" /> Profile
+      </Link>
+      <Link to="/settings" onClick={onClose}>
+        <Settings aria-hidden="true" /> Account settings
+      </Link>
+      <button
+        type="button"
+        className="flex min-h-control items-center gap-3 border-b border-wax-line text-start hover:text-wax-red focus-ring"
+        onClick={() => {
+          resetOnboarding(userId);
+          onClose();
+          // Routes remount per navigation, so the Desk picks the tour up again.
+          navigate("/");
+        }}
+      >
+        <Compass aria-hidden="true" /> {t("onboarding.replay")}
+      </button>
+      {staff && (
+        <>
+          <Link to="/admin" onClick={onClose}>
+            <ShieldCheck aria-hidden="true" /> Admin
+          </Link>
+          <Link to="/seller" onClick={onClose}>
+            <Store aria-hidden="true" /> Seller
+          </Link>
+        </>
+      )}
+    </>
   );
 }

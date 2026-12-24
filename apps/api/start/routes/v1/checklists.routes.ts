@@ -11,11 +11,12 @@ export default () => {
       router.get('/', [() => import('#controllers/checklists_controller'), 'index'])
       router.get('/:id/cover', [() => import('#controllers/checklists_controller'), 'cover'])
       router.get('/:id', [() => import('#controllers/checklists_controller'), 'show'])
-      router.get('/:id/download', [() => import('#controllers/checklists_controller'), 'download'])
       router.get('/:id/cards', [() => import('#controllers/cards_controller'), 'index'])
     })
     .prefix('checklists')
-    .middleware(middleware.auth())
+  router
+    .get('/checklists/:id/download', [() => import('#controllers/checklists_controller'), 'download'])
+    .use(middleware.auth())
 
   router
     .group(() => {

@@ -489,6 +489,7 @@
     "no_reviews": "لا توجد تقييمات لهذا المستخدم بعد.",
     "recent_feedback": "التعليقات الأخيرة",
     "lead_review": "أضف تقييم تداول",
+    "sign_in_to_review": "سجّل الدخول لإضافة تقييم",
     "comment_placeholder": "صف تجربة التبادل الخاصة بك مع {{name}}...",
     "submit_review": "نشر التقييم",
     "submitting": "جاري الإرسال...",

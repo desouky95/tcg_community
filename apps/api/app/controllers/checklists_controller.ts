@@ -92,10 +92,12 @@ export default class ChecklistsController {
     return response.api(await query)
   }
 
-  async show({ params, response, request }: HttpContext) {
+  async show({ params, response, request, auth }: HttpContext) {
     const id = params.id
     const qs = request.qs()
     const checklist = await this.service.get(id, qs)
+    // Guests only see published sets; signed-in behaviour is unchanged.
+    if (!auth.user && checklist.status !== 'published') return response.notFound()
 
     return response.api(checklist)
   }

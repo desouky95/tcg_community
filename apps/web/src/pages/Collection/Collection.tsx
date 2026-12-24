@@ -1,5 +1,6 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { buildLoginUrl } from "@tcg/auth-client";
 import { useTranslation } from "react-i18next";
 import {
   ArrowDown,
@@ -7,6 +8,10 @@ import {
   ArrowUpDown,
   ArrowUpToLine,
   ChevronRight,
+  LayoutGrid,
+  List,
+  SlidersHorizontal,
+  X,
   Edit3,
   FileSpreadsheet,
   Share2,
@@ -16,6 +21,7 @@ import { useMediaQuery } from "@reactuses/core";
 import {
   Button,
   DataTable,
+  Dialog,
   EmptyStatePanel,
   IconButton,
   Input,
@@ -23,7 +29,6 @@ import {
   Skeleton,
   TextLink,
   ToggleGroup,
-  ViewToggle,
   buttonStyles,
 } from "@tcg/ui-web";
 import Layout from "../../components/Layout";
@@ -32,7 +37,7 @@ import { SHOW_OPTIONS, useCollectionPage, type Show } from "./collection.hook";
 import { centeredColumns, type useCollectionTable } from "./collection.table";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import useStore from "../../store/useStore";
-import { TrackerGrid } from "./collection.tracker";
+import { GroupByControl, TrackerGrid, useGroupBy } from "./collection.tracker";
 import { ShareCollectionMenu } from "../../components/collections/ShareCollectionMenu";
 import { useOnboardingTour } from "../../components/onboarding/useOnboardingTour";
 
@@ -67,8 +72,9 @@ export function Collection() {
   const [setStickyMarker, headerStuck] = useStuckBelow(TOOLBAR_HEIGHT);
   const isDesktop = useMediaQuery("(min-width: 48rem)");
   const [view, setView] = useState<CardView>();
-  // Phones always open on the quick-tap grid; desktop reopens the last chosen view, else the table.
-  const activeView = isTracking ? (view ?? (isDesktop ? (storedView() ?? "list") : "grid")) : "list";
+  const [groupBy, setGroupBy] = useGroupBy(collection?.type);
+  // Reopens the last chosen view; with none saved, phones start on the quick-tap grid and desktop on the table.
+  const activeView = isTracking ? (view ?? storedView() ?? (isDesktop ? "list" : "grid")) : "list";
   const chooseView = (value: CardView) => {
     setView(value);
     localStorage.setItem(VIEW_KEY, value);
@@ -148,12 +154,12 @@ export function Collection() {
           </ol>
         </nav>
 
-        <header className="wax-collection-header grid items-stretch gap-2.5 bg-background py-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-x-4 md:gap-y-2 lg:py-3">
+        <header className="wax-collection-header grid items-stretch gap-2.5 bg-background py-2 md:grid-cols-[minmax(16rem,1fr)_auto] md:items-start md:gap-x-4 md:gap-y-2 lg:py-3">
           <div className="min-w-0 self-center">
             <p className="mb-0.5 font-mono text-[0.6875rem] font-bold tracking-[0.08em] text-wax-red uppercase">
               <bdi>{collection.category?.name}</bdi> - <bdi>{collection.year}</bdi>
             </p>
-            <h1 className="max-w-3xl text-xl leading-tight tracking-tight wrap-break-word text-wax-ink sm:text-2xl lg:text-3xl">
+            <h1 className="max-w-3xl text-xl leading-tight tracking-tight text-balance wrap-break-word text-wax-ink sm:text-2xl lg:text-3xl">
               <bdi>{collection.name}</bdi>
             </h1>
           </div>
@@ -169,7 +175,8 @@ export function Collection() {
               </div>
             )}
 
-            <CollectionActions
+            {/* The download needs an account, so guests get no actions row. */}
+            {isCollector && <CollectionActions
               id={id}
               canEdit={Boolean(currentUser)}
               editSecondary={isCollector && !isTracking}
@@ -177,17 +184,16 @@ export function Collection() {
               shareTitle={collection.name}
               onDownload={handleDownloadExcel}
               downloadLabel={isTracking ? t("collection.download_collection") : t("collection.download_checklist")}
-            />
+            />}
           </div>
 
-          {isCollector && (
-            <ProgressBlock
-              isLoading={!progress}
-              isTracking={isTracking}
-              progress={progress}
-              startTracking={startTracking}
-            />
-          )}
+          <ProgressBlock
+            isLoading={!progress}
+            isGuest={!isCollector}
+            isTracking={isTracking}
+            progress={progress}
+            startTracking={startTracking}
+          />
 
           <CommunityStats stats={stats} />
         </header>
@@ -199,12 +205,16 @@ export function Collection() {
             setShow={setShow}
             counts={isTracking ? showCounts(progress) : undefined}
             showCount={!hasCardsError && !isLoadingCards}
+            // The grid hides variants, so it counts its own tiles.
+            count={activeView === "grid" ? gridCards.length : rows.length}
             view={isTracking ? activeView : undefined}
             setView={chooseView}
+            compact={!isDesktop}
+            groupBy={activeView === "grid" ? <GroupByControl value={groupBy} onChange={setGroupBy} /> : undefined}
           />
           <div ref={setStickyMarker} aria-hidden="true" />
           {activeView === "grid" && !isLoadingCards && rows.length > 0 && (
-            <TrackerGrid cards={gridCards} tracker={tracker} resetKey={`${show}|${query}`} kind={collection.type} />
+            <TrackerGrid cards={gridCards} tracker={tracker} resetKey={`${show}|${query}`} mode={groupBy} />
           )}
           {(isLoadingCards || (activeView === "list" && rows.length > 0)) && (
             <DataTable.Root
@@ -327,23 +337,23 @@ function CollectionActions({ id, canEdit, editSecondary, onDownload, downloadLab
         aria-label={downloadLabel}
       >
         <FileSpreadsheet aria-hidden="true" />
-        <span className="lg:hidden">{t("collection.download")}</span>
-        <span className="hidden lg:inline">{downloadLabel}</span>
+        <span className="xl:hidden">{t("collection.download")}</span>
+        <span className="hidden xl:inline">{downloadLabel}</span>
       </Button>
       {canEdit && (
         <Button asChild className="w-full whitespace-nowrap md:w-auto" size="sm" variant={editSecondary ? "outline" : undefined}>
           <Link to={`/collection/${id}/edit`} aria-label={t("collection.edit_my_list")}>
             <Edit3 aria-hidden="true" />
-            <span className="lg:hidden">{t("collection.edit")}</span>
-            <span className="hidden lg:inline">{t("collection.edit_my_list")}</span>
+            <span className="xl:hidden">{t("collection.edit")}</span>
+            <span className="hidden xl:inline">{t("collection.edit_my_list")}</span>
           </Link>
         </Button>
       )}
       {canShare && (
         <ShareCollectionMenu userId={shareUserId!} checklistId={id!} title={shareTitle} className="w-full md:w-auto">
           <Share2 aria-hidden="true" />
-          <span className="lg:hidden">{t("collection.share")}</span>
-          <span className="hidden lg:inline">{t("collection.share_collection")}</span>
+          <span className="xl:hidden">{t("collection.share")}</span>
+          <span className="hidden xl:inline">{t("collection.share_collection")}</span>
         </ShareCollectionMenu>
       )}
     </div>
@@ -380,14 +390,19 @@ type CardIndexToolbarProps = {
   setShow: (value: Show) => void;
   counts?: Record<Show, number>;
   showCount: boolean;
+  count: number;
   view?: "grid" | "list";
   setView: (value: "grid" | "list") => void;
+  /** Grid only. */
+  groupBy?: ReactNode;
+  /** Phone layout: one pinned row, Show and Group by in a sheet. */
+  compact: boolean;
 };
 
-function CardIndexToolbar({ table, show, setShow, counts, showCount, view, setView }: CardIndexToolbarProps) {
+function CardIndexToolbar({ table, show, setShow, counts, showCount, count, view, setView, groupBy, compact }: CardIndexToolbarProps) {
   const { t } = useTranslation();
-  return (
-    <div className="sticky top-0 z-40 -mx-1 flex flex-wrap items-center gap-x-3 gap-y-2 bg-background px-1 py-2 md:mt-0">
+  const search = (
+    <>
       <label htmlFor="collection-search" className="sr-only">
         {t("collection.search_label")}
       </label>
@@ -395,27 +410,130 @@ function CardIndexToolbar({ table, show, setShow, counts, showCount, view, setVi
         id="collection-search"
         data-tour="card-search"
         type="search"
-        placeholder={t("collection.search_placeholder")}
+        placeholder={t(compact ? "collection.search_placeholder_short" : "collection.search_placeholder")}
         value={table.state.globalFilter}
         onChange={(e) => table.setGlobalFilter(e.target.value)}
         className="min-w-0 flex-1 basis-40 md:basis-56"
       />
-      {view && (
-        <div data-tour="card-view" className="shrink-0">
-          <ViewToggle
-            value={view}
-            onChange={setView}
-            labels={{ grid: t("collection.tracker.grid_view"), list: t("collection.tracker.table_view") }}
-            groupLabel={t("collection.tracker.view_label")}
-          />
-        </div>
-      )}
-      {counts && <ShowFilter show={show} setShow={setShow} counts={counts} />}
-      <span className="shrink-0 font-mono text-xs text-wax-muted tabular-nums" aria-live="polite">
-        {showCount && t("collection.result_count", { count: table.getRowModel().rows.length })}
-        {showCount && show !== "all" && <span className="sr-only"> · {t(`collection.show.${show}`)}</span>}
-      </span>
+    </>
+  );
+  const viewToggle = view && <CardViewToggle view={view} setView={setView} />;
+  const showFilter = counts && <ShowFilter show={show} setShow={setShow} counts={counts} />;
+  const filtered = show !== "all";
+
+  if (!compact) {
+    return (
+      <div className="sticky top-0 z-40 -mx-1 flex flex-wrap items-center gap-x-3 gap-y-2 bg-background px-1 py-2">
+        {search}
+        {viewToggle}
+        {groupBy}
+        {showFilter}
+        <span className="shrink-0 font-mono text-xs text-wax-muted tabular-nums" aria-live="polite">
+          {showCount && t("collection.result_count", { count })}
+          {showCount && filtered && <span className="sr-only"> · {t(`collection.show.${show}`)}</span>}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <PhoneToolbar search={search} viewToggle={viewToggle} showFilter={showFilter} groupBy={groupBy} filtered={filtered}>
+      {showCount && t("collection.result_count", { count })}
+      {/* The filter is out of sight in the sheet, so name it here. */}
+      {showCount && filtered && <span className="font-semibold text-wax-ink"> · {t(`collection.show.${show}`)}</span>}
+    </PhoneToolbar>
+  );
+}
+
+// Phones pin one row; Show and Group by live in a sheet so the cards keep the screen.
+function PhoneToolbar({ search, viewToggle, showFilter, groupBy, filtered, children }: {
+  filtered: boolean;
+  search: ReactNode;
+  viewToggle: ReactNode;
+  showFilter: ReactNode;
+  groupBy: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <div className="sticky top-0 z-40 -mx-1 flex items-center gap-2 bg-background px-1 py-2">
+        {search}
+        {viewToggle}
+        {(showFilter || groupBy) && (
+          <FilterSheet active={filtered} show={showFilter} groupBy={groupBy} />
+        )}
+      </div>
+      <p className="pb-2 font-mono text-xs text-wax-muted tabular-nums" aria-live="polite">
+        {children}
+      </p>
+    </>
+  );
+}
+
+function CardViewToggle({ view, setView }: { view: CardView; setView: (value: CardView) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div data-tour="card-view" className="shrink-0">
+      {/* Named by task, not layout: Track edits counts on tap, Details only reads. */}
+      <ToggleGroup.Root
+        type="single"
+        value={view}
+        onValueChange={(next) => next && setView(next as CardView)}
+        aria-label={t("collection.tracker.view_label")}
+        className="inline-flex gap-1 rounded-md border border-wax-line bg-wax-input/70 p-1"
+      >
+        <ToggleGroup.Item value="grid" className="min-h-11 gap-1.5 px-3 whitespace-nowrap">
+          <LayoutGrid aria-hidden="true" className="hidden size-4 sm:block" />
+          {t("collection.tracker.grid_view")}
+        </ToggleGroup.Item>
+        <ToggleGroup.Item value="list" className="min-h-11 gap-1.5 px-3 whitespace-nowrap">
+          <List aria-hidden="true" className="hidden size-4 sm:block" />
+          {t("collection.tracker.table_view")}
+        </ToggleGroup.Item>
+      </ToggleGroup.Root>
     </div>
+  );
+}
+
+function FilterSheet({ active, show, groupBy }: { active: boolean; show?: ReactNode; groupBy?: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger asChild>
+        <IconButton type="button" variant="outline" data-tour="card-show" aria-label={t("collection.filter")} className="relative shrink-0">
+          <SlidersHorizontal aria-hidden="true" className="size-5" />
+          {active && <span aria-hidden="true" className="absolute end-1.5 top-1.5 size-2 rounded-full bg-signature-lime-500" />}
+        </IconButton>
+      </Dialog.Trigger>
+      <Dialog.Content
+        aria-describedby={undefined}
+        className="inset-x-0 top-auto bottom-0 left-0 grid w-full max-w-none translate-x-0 translate-y-0 gap-5 rounded-t-xl rounded-b-none border-b-0 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+      >
+        <header className="flex items-center justify-between gap-3">
+          <Dialog.Title className="text-xl">{t("collection.filter_title")}</Dialog.Title>
+          <Dialog.Close asChild>
+            <IconButton variant="outline" aria-label={t("collection.filter_done")}>
+              <X aria-hidden="true" className="size-5" />
+            </IconButton>
+          </Dialog.Close>
+        </header>
+        {show && (
+          <section className="grid gap-2">
+            <h3 className="text-sm font-semibold text-wax-ink">{t("collection.show_label")}</h3>
+            {show}
+          </section>
+        )}
+        {groupBy && (
+          <section className="grid gap-2 [&_[role=radiogroup]]:grid [&_[role=radiogroup]]:grid-cols-3">
+            <h3 className="text-sm font-semibold text-wax-ink">{t("collection.tracker.group_by")}</h3>
+            {groupBy}
+          </section>
+        )}
+        <Dialog.Close asChild>
+          <Button type="button" className="w-full">{t("collection.filter_done")}</Button>
+        </Dialog.Close>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }
 
@@ -556,12 +674,13 @@ function CardIndexEmpty({ query, show, id, resetFilters }: CardIndexEmptyProps) 
 
 type ProgressBlockProps = {
   isLoading: boolean;
+  isGuest: boolean;
   isTracking: boolean;
   progress?: { total: number; owned: number; spareCopies: number };
   startTracking: ReturnType<typeof useCollectionPage>["startTracking"];
 };
 
-function ProgressBlock({ isLoading, isTracking, progress, startTracking }: ProgressBlockProps) {
+function ProgressBlock({ isLoading, isGuest, isTracking, progress, startTracking }: ProgressBlockProps) {
   const { t } = useTranslation();
   if (isLoading || !progress) {
     return <Skeleton className="h-16 md:col-span-2" aria-hidden="true" />;
@@ -585,15 +704,23 @@ function ProgressBlock({ isLoading, isTracking, progress, startTracking }: Progr
             </p>
           )}
         </div>
-        <Button
-          type="button"
-          size="sm"
-          disabled={startTracking.isPending}
-          aria-busy={startTracking.isPending}
-          onClick={() => startTracking.mutate()}
-        >
-          {t("collection.start_tracking")}
-        </Button>
+        {isGuest ? (
+          <Button asChild size="sm">
+            <a href={buildLoginUrl(import.meta.env.VITE_PUBLIC_WEB_URL, `${window.location.pathname}${window.location.search}`)}>
+              {t("collection.sign_in_to_track")}
+            </a>
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="sm"
+            disabled={startTracking.isPending}
+            aria-busy={startTracking.isPending}
+            onClick={() => startTracking.mutate()}
+          >
+            {t("collection.start_tracking")}
+          </Button>
+        )}
       </section>
     );
   }

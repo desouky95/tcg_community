@@ -474,6 +474,7 @@
     "no_reviews": "No reviews yet for this user.",
     "recent_feedback": "Recent Feedback",
     "lead_review": "Lead a Trade Review",
+    "sign_in_to_review": "Sign in to leave a review",
     "comment_placeholder": "Describe your swap experience with {{name}}...",
     "submit_review": "Post Review",
     "submitting": "Submitting...",

@@ -12,6 +12,7 @@ Only public collector information is returned.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- `/profile/:id` is public in Collector Disk. Guests see the profile and reviews; the review form is replaced by a sign-in link that returns to the profile.
 
 ## Acceptance and verification
 
@@ -25,6 +26,7 @@ Existing evidence pointer: apps/web/src/pages/Profile.tsx; apps/api ProfileContr
 
 ## Backend API Route Used
 - `GET /api/v1/users/:id`
+- `GET /api/v1/users/:id/reviews`
 
 ## Related Files
 - apps/api/start/routes/v1/auth.routes.ts
@@ -33,6 +35,8 @@ Existing evidence pointer: apps/web/src/pages/Profile.tsx; apps/api ProfileContr
 - apps/api/app/controllers/identity_controller.ts
 - apps/web/src/App.tsx
 - apps/web/src/pages/Profile.tsx
+- packages/locale/src/locales/en/common.json
+- packages/locale/src/locales/ar/common.json
 - apps/api/app/controllers/profile_controller.ts
 - apps/api/app/transformers/user_transformer.ts
 

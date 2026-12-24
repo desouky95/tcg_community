@@ -8,8 +8,7 @@ export default class CardsController {
   async index({ params, response, request, auth }: HttpContext) {
     const slug = params.id
     const qs = request.qs()
-    const user = await auth.authenticateUsing(['web'])
-    const { cards, filters, tracking } = await this.service.filterCards(slug, qs, user)
+    const { cards, filters, tracking } = await this.service.filterCards(slug, qs, auth.user)
     return response.api(cards, { filters, tracking })
   }
 }
