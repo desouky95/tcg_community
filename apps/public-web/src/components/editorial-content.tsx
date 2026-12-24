@@ -153,7 +153,7 @@ export function EditorialContent({ entry, locale, kind, comments }: Props) {
       data-blog-article={kind === "blog" ? "" : undefined}
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className="mx-auto max-w-360 px-gutter py-12 text-foreground selection:bg-signature-lime-300 selection:text-primary-500 sm:py-20"
+      className="mx-auto max-w-360 px-gutter py-12 text-foreground selection:bg-signature-lime-300 selection:text-primary-700 sm:py-20"
     >
       <article>
         <header

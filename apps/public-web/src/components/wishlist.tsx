@@ -38,14 +38,14 @@ export function WishlistLink() {
   return (
     <Link
       href="/wishlist"
-      className="focus-ring relative grid size-11 place-items-center rounded-md text-primary-500"
+      className="focus-ring relative grid size-11 place-items-center rounded-md text-brand-ink"
       aria-label={`Wishlist, ${items.length} saved`}
     >
       <Heart aria-hidden="true" className="size-5" />
       {items.length > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -inset-e-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-xs font-bold text-primary-500"
+          className="absolute -inset-e-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-xs font-bold text-primary-700"
         >
           {items.length}
         </span>

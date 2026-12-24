@@ -140,10 +140,10 @@ export function OrderDetails({ orderId }: { orderId: string }) {
                           <img
                             src={item.thumbnail}
                             alt=""
-                            className="size-20 shrink-0 rounded-lg border border-wax-line bg-white object-contain p-1"
+                            className="size-20 shrink-0 rounded-lg border border-wax-line bg-card object-contain p-1"
                           />
                         ) : (
-                          <span className="grid size-20 shrink-0 place-items-center rounded-lg border border-wax-line bg-white text-wax-muted">
+                          <span className="grid size-20 shrink-0 place-items-center rounded-lg border border-wax-line bg-card text-wax-muted">
                             <Package aria-hidden="true" className="size-7" />
                           </span>
                         )}

@@ -27,7 +27,7 @@ export function ProductCarousel({ label, children, dark = false }: { label: stri
   }, [embla, update]);
 
   const button = `focus-ring grid size-11 place-items-center rounded-full border disabled:cursor-not-allowed disabled:opacity-35 ${
-    dark ? "border-paper-50/40 text-paper-50 hover:bg-paper-50/10" : "border-primary-500/30 text-primary-500 hover:bg-primary-500/5"
+    dark ? "border-paper-50/40 text-paper-50 hover:bg-paper-50/10" : "border-primary-500/30 text-brand-ink hover:bg-primary-500/5"
   }`;
 
   return (

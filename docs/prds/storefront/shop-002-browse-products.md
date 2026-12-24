@@ -32,10 +32,12 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Use the published Strapi Storefront Navigation entry for the navigation structure, order, links, and localized copy. The initial Next Pull menu uses New Releases, Shop, Collections, and Missing Lists. Desktop opens one mega menu at a time. The mobile drawer uses nested single-open accordions sharing one start edge; store sections lead at the largest size, the fixed Home and Collector Disk links follow as a quieter list, and Sign in plus the primary action stay pinned to the drawer foot while the list scrolls.
 - Navigation links can include an optional Strapi image. On desktop, hovering or focusing a section link previews its image in the right-side feature panel; mobile remains text-only. Missing or failed images use the panel fallback.
 - Sections can have an optional destination using the existing path, category, or collection link component. A resolved destination takes precedence over groups and promotions and renders the section label as a direct link on desktop and mobile. Without a valid destination, retain the existing dropdown and empty-section filtering.
+- Below 768 px the header pins to the top, slides away while scrolling down past 120 px and returns on scroll up; it stays while the menu or search is open, and desktop keeps a header that scrolls away. The header publishes its visible height as `--header-h` (0 when hidden or scrolling away): page scroll padding adds it, so anchors, `scrollIntoView` and focused fields land below it, phones also reserve the tab bar at the bottom, and page-level sticky content (Collector Disk story chapters) offsets by it.
 - The shared public shell fills at least the viewport height. Its main content grows between the header and footer on short pages; long pages scroll normally without overlapping the footer.
 - Translate menu copy in English and Arabic. Mirror the navigation and drawer in RTL. Support keyboard activation, visible focus, outside dismissal, and Escape focus restoration on both screen sizes. Preserve the installed account and cart controls.
 - Use a 24 px desktop header gutter, an 84 px logo and account row, and 44 px minimum heights for desktop navigation controls. Align the logo with the first navigation label.
 - Place a compact product search field immediately before the cart in the desktop header's utility group. At narrower widths put it below the logo and utility controls. Localize the field and submit control in English and Arabic.
+- Below 768 px the header row keeps only the logo, a search button, the theme toggle, cart and menu button. The search button grows the search row open below (height and fade over 300 ms, the brand row stays put) while the field sweeps out from the button's edge (clip reveal, 450 ms, mirrored in RTL) and the magnifier turns into a close mark; closing reverses faster and reduced motion skips it and focuses the field within the tap so phones raise the keyboard; the X, Escape (after any open results), a press outside the row or navigating closes it, and a fixed bottom tab bar (z-50, above page content, below dialogs) carries fixed storefront tabs: Home, Shop (`/shop`), Wishlist and Account (Sign in when signed out). The active tab gets a lime pill with a navy icon; wishlist shows an announced count badge. Tabs are 44 px+ tall, labelled in English and Arabic, mirrored in RTL, and sit above the safe-area inset. The tab bar is absent on `/checkout` and hidden while the missing-list selection dock shows; the shell pads its foot so the footer clears the bar, and the WhatsApp button and cookie notice lift above it.
 - While the shopper types, debounce requests to Medusa's product index and reveal an animated panel beneath the field. Show at most five product matches with titles and available thumbnails, plus a persistent View all results link. Each product opens its detail page. Keep the panel usable with the keyboard and respect reduced motion.
 - Open `/shop?q=…` from View all results or form submission. Use the same product index for matches, default to relevance, and hydrate matching products from the Store API for current price, availability, and card data. Keep the query through filters and paging. Show a removable search term and recovery when there are no matches or search is unavailable.
 - Open desktop navigation panels on mouse hover and keep click and keyboard activation. Resize one panel over 320 ms and fade in the selected section over 200 ms when switching. Respect reduced-motion preferences and give hovered subitems an inset outline.
@@ -73,12 +75,18 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - Use the service ownership and security boundaries in the shared contracts.
 
 - The storefront region uses the hours cache profile. Filter options, listing banners, the default newest first page of each shop, category, or collection listing and the navigation data use 60-second server revalidation. Strapi publication events invalidate the menu and banner caches. Price and stock filters remain request-time reads. Navigation and card media fall back if upstream reads fail.
+- The storefront offers light and dark themes. The first visit follows the OS setting; the header toggle saves the choice in `localStorage` (`theme`), and an inline script applies the `.dark` class before first paint. Toggling reveals the new theme in a circle growing from the button over 500 ms (View Transitions); reduced motion or browsers without the API switch instantly. Storefront UI uses theme-aware tokens (`brand-ink`, `brand-ink-muted`, `card`, `background`, `surface-sunken`, `surface-well`); text on lime fills stays navy (`primary-700`) in both themes. Text meets 4.5:1 in both themes: in dark, danger/success text (`danger-600`, `success-600`) and blue text (`accent-600`) lift to light shades, solid blue buttons with white text use `secondary-600`, and the collector-disk story sections follow the theme.
 
 ## Acceptance and verification
+
+- Toggle the theme and verify the circular reveal starts at the button and covers the viewport, then repeat with reduced motion on and verify an instant switch.
+- With the OS in dark mode and no saved choice, verify the storefront loads dark with no light flash. Toggle the header theme button, reload, and verify the choice persists and the button's accessible name names the other theme.
 
 - In the served HTML of `/shop`, verify every menu category link is present before any menu opens. On desktop, open each section and verify only its links show, Tab from the trigger focuses its first link, and Shift+Tab returns to the trigger.
 - Verify a category page has its own title, description and a canonical URL without filter parameters.
 - Loading states for the shop page and its route loading state use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
+- On a phone, scroll a long listing down and up and verify the header hides and returns, stays while search or the menu is open, a hash link or `scrollIntoView` target is not covered by the header or tab bar, and Collector Disk chapters sit below a visible header. On desktop verify the header still scrolls away.
+- At 375 px and 320 px, verify the logo, search, theme, cart and menu header row, the search row opening focused and closing with X, Escape and navigation, all four tabs, the wishlist badge, the active pill on Home, Shop listings, Wishlist and Account, Arabic RTL order, dark theme, the footer clear of the bar, the WhatsApp button and cookie notice above it, no bar on `/checkout`, and no bar from 768 px up.
 - Type a known product term in the shared header. Verify at most five results, direct product links, and View all results opening the encoded query on Shop. Check Enter and magnifier submission, Escape and outside dismissal, desktop and phone layout, Arabic RTL, reduced motion, and loading, empty, and error states. Verify the query persists through filters and pagination on Shop and can be cleared.
 
 - Manually publish a section with a path destination and no groups, confirm it stays in section order and navigates on desktop and mobile, and confirm mobile navigation closes. Check category and collection destinations, invalid destinations, mixed dropdown/link sections, keyboard focus, and existing English/Arabic labels. Check short and long shared-layout pages at desktop and mobile widths for footer placement.
@@ -169,6 +177,12 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - apps/public-web/app/(shared-layout)/(store)/categories/[handle]/page.tsx
 - apps/public-web/app/(shared-layout)/(store)/_components/product-listing.tsx
 - packages/ui-web/src/components/next/public-header/index.tsx
+- packages/ui-web/src/components/next/mobile-tab-bar/index.tsx
+- apps/public-web/src/components/storefront-tabs.tsx
+- packages/ui-web/src/components/patterns/theme-toggle/index.tsx
+- packages/ui-web/src/foundations.css
+- apps/public-web/src/components/wishlist.tsx
+- apps/public-web/src/components/cookie-notice.tsx
 - apps/public-web/src/components/storefront-search.tsx
 - apps/public-web/src/components/storefront-search-results.tsx
 - apps/public-web/src/lib/catalog/product-search.ts
@@ -240,6 +254,11 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - packages/ui-web/src/components/patterns/hero-slider/index.tsx
 - apps/public-web/src/lib/cms/homepage.server.ts
 - apps/public-web/app/(shared-layout)/page.tsx
+- apps/public-web/app/layout.tsx
+- apps/public-web/app/(shared-layout)/layout.tsx
+- apps/public-web/src/components/footer-navigation.tsx
+- packages/ui-web/src/components/patterns/theme-toggle/index.tsx
+- packages/ui-web/src/tokens.css
 
 ## After Implementation
 

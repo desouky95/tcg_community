@@ -42,7 +42,7 @@ export function OtpLoginForm({
           disabled={requestOtp.isPending}
         />
       </AuthField>
-      {error && <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">{error}</p>}
+      {error && <p role="alert" className="m-0 text-sm text-danger-600">{error}</p>}
       <Button
         tone="primary"
         className="dark:border-primary-200"

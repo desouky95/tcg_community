@@ -41,3 +41,4 @@ export * from "./whatsapp-button";
 export * from "./tracker-tile";
 export * from "./seasonal-banner";
 export * from "./seasonal-banner/snowfall";
+export * from "./theme-toggle";

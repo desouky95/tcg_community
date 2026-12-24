@@ -309,7 +309,7 @@ export function AccountHub() {
   return (
     <main className="mx-auto w-full max-w-6xl px-gutter py-12 sm:py-16">
       <div className="mb-10">
-        <p className="mb-3 font-display text-xs font-semibold uppercase tracking-widest text-accent-500">
+        <p className="mb-3 font-display text-xs font-semibold uppercase tracking-widest text-accent-600">
           Next Pull / Account
         </p>
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">

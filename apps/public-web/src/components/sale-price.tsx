@@ -26,7 +26,7 @@ export function PromotionLabel({ badge, compact, withEnd }: { badge: PromotionBa
       {role ?? (compact ? badge.label : text)}
       {compact && <span className="sr-only"> · {text}</span>}
     </span>
-    {!compact && role && <span className="text-[0.6875rem] font-medium leading-tight text-primary-500">
+    {!compact && role && <span className="text-[0.6875rem] font-medium leading-tight text-brand-ink">
       {badgeText({ ...badge, role: undefined }, withEnd)}
     </span>}
   </span>;
@@ -37,7 +37,7 @@ export function SalePrice({ price, was, badge, withEnd }: { price: string; was?:
   return <>
     {badge && <PromotionLabel badge={badge} withEnd={withEnd} />}
     {/* Inline-block amounts: narrow cards wrap between the prices, not inside one. */}
-    {was && <s className="me-2 inline-block text-[0.85em] font-normal text-primary-400"><span className="sr-only">Was </span>{was}</s>}
+    {was && <s className="me-2 inline-block text-[0.85em] font-normal text-brand-ink-muted"><span className="sr-only">Was </span>{was}</s>}
     {was && <span className="sr-only">now </span>}
     <span className="inline-block">{price}</span>
   </>;

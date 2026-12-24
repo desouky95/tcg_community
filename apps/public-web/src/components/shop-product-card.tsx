@@ -53,7 +53,7 @@ export function ShopProductCard({
         />
       )}
       <MissingListBadge show={isMissingList} />
-      {label && <Badge tone="warning" className="pointer-events-none absolute end-3 top-3 bg-paper-50">{label}</Badge>}
+      {label && <Badge tone="warning" className="pointer-events-none absolute end-3 top-3 bg-background">{label}</Badge>}
       {(wishlistVariantId || quickAdd) && (
         <ProductCardActions
           title={props.title}

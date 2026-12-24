@@ -22,7 +22,7 @@ export default async function ShopPage({
 }) {
   const filters = parseCollectionFilters(await searchParams);
   return (
-    <section className="mx-auto max-w-360 px-gutter pb-24 pt-6 text-primary-500 sm:pt-10">
+    <section className="mx-auto max-w-360 px-gutter pb-24 pt-6 text-brand-ink sm:pt-10">
       <CommerceCustomerLink />
       <Breadcrumbs
         className="mb-3"

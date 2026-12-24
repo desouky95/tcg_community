@@ -41,7 +41,7 @@ export function VerifyOtpForm({
   }
   if (!mobile)
     return (
-      <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">
+      <p role="alert" className="m-0 text-sm text-danger-600">
         We need your mobile number. Please start again from sign in or signup.
       </p>
     );
@@ -76,8 +76,8 @@ export function VerifyOtpForm({
       >
         Request another code
       </Button>
-      {notice && <p role="status" className="m-0 text-sm text-success-600 dark:text-green-300">{notice}</p>}
-      {error && <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">{error}</p>}
+      {notice && <p role="status" className="m-0 text-sm text-success-600">{notice}</p>}
+      {error && <p role="alert" className="m-0 text-sm text-danger-600">{error}</p>}
     </form>
   );
 }

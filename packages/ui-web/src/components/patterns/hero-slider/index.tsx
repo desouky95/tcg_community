@@ -110,7 +110,7 @@ export function HeroSlider({ slides, interval = 6000 }: HeroSliderProps) {
                 </p>
                 <a
                   href={slide.url}
-                  className="mt-[30px] inline-flex min-h-control items-center gap-5 rounded-md bg-signature-lime-500 px-5 font-bold text-primary-500 no-underline hover:bg-[#ddff79]"
+                  className="mt-[30px] inline-flex min-h-control items-center gap-5 rounded-md bg-signature-lime-500 px-5 font-bold text-primary-700 no-underline hover:bg-[#ddff79]"
                 >
                   Explore <ArrowRight size={19} aria-hidden="true" />
                 </a>

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function WishlistPage() {
   return (
-    <section className="mx-auto max-w-6xl px-gutter pb-24 pt-12 text-primary-500 sm:pt-16">
+    <section className="mx-auto max-w-6xl px-gutter pb-24 pt-12 text-brand-ink sm:pt-16">
       <h1 className="font-display text-[clamp(2rem,3vw,3rem)] font-semibold leading-[1.08] tracking-tight">
         Wishlist
       </h1>

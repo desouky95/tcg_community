@@ -13,7 +13,7 @@ export function OtpField({ id, label, help, icon, className, inputClassName, ...
   return (
     <div className={cn("grid gap-2", className)}>
       <label htmlFor={id} className="text-xs font-extrabold text-wax-ink">{label}</label>
-      <div className="focus-within:ring-ring/20 flex min-h-control items-center rounded-md border border-wax-line bg-wax-input px-3.5 transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-4 [&>svg]:size-4 [&>svg]:text-wax-muted">
+      <div className="focus-within:ring-ring/20 flex min-h-control items-center rounded-md border border-control-line bg-wax-input px-3.5 transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-4 [&>svg]:size-4 [&>svg]:text-wax-muted">
         {icon}
         <input
           {...props}

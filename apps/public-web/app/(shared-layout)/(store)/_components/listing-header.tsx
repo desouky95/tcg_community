@@ -28,7 +28,7 @@ export function ListingHeader({
       </h1>
       {description && (
         <p
-          className={`mt-3 max-w-[65ch] leading-relaxed ${banner ? "text-white/90" : "text-primary-400"}`}
+          className={`mt-3 max-w-[65ch] leading-relaxed ${banner ? "text-white/90" : "text-brand-ink-muted"}`}
         >
           {description}
         </p>

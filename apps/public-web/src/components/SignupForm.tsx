@@ -177,7 +177,7 @@ export function SignupForm({
           </AuthField>
         </div>
         {error && (
-          <p role="alert" className="m-0 text-sm text-danger-600 dark:text-red-300">
+          <p role="alert" className="m-0 text-sm text-danger-600">
             {error}
           </p>
         )}

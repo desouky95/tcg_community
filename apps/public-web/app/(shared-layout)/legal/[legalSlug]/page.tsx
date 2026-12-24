@@ -41,7 +41,7 @@ export default async function LegalPage(props: Props) {
   const document = await requestedDocument(props);
   if (!document) notFound();
   return (
-    <section aria-labelledby="legal-title" lang={document.locale} dir={document.locale === "ar" ? "rtl" : "ltr"} className="bg-paper-50 px-gutter py-12 text-primary-500 sm:py-20">
+    <section aria-labelledby="legal-title" lang={document.locale} dir={document.locale === "ar" ? "rtl" : "ltr"} className="bg-background px-gutter py-12 text-brand-ink sm:py-20">
       <div className="mx-auto max-w-6xl">
         <header className="border-b border-wax-line pb-8">
           <h1 id="legal-title" className="max-w-4xl font-display text-4xl font-bold leading-tight sm:text-6xl">{document.title}</h1>

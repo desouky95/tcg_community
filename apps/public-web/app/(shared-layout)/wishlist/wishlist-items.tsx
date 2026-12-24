@@ -137,7 +137,7 @@ function Item({ id, grid, variant, product, name, href, label, soldOut, price, p
   const status = (label || soldOut) && (
     <motion.span layoutId={`wishlist-status-${id}`} transition={glide} className={grid ? "absolute end-3 top-3" : "mt-2 inline-flex"}>
       {label ? (
-        <StatusBadge tone="warning" className="bg-paper-50">
+        <StatusBadge tone="warning" className="bg-background">
           {label}
         </StatusBadge>
       ) : (
@@ -159,7 +159,7 @@ function Item({ id, grid, variant, product, name, href, label, soldOut, price, p
     >
       <Frame
         href={href as string}
-        className={`group focus-ring flex min-w-0 rounded-xl text-primary-500 ${
+        className={`group focus-ring flex min-w-0 rounded-xl text-brand-ink ${
           grid ? "h-full flex-col" : "flex-1 items-center gap-4 sm:gap-6"
         }`}
       >
@@ -204,10 +204,10 @@ function Item({ id, grid, variant, product, name, href, label, soldOut, price, p
         aria-label={`Remove ${name} from wishlist`}
         disabled={pending}
         onClick={onRemove}
-        className={`focus-ring grid shrink-0 place-items-center rounded-md text-primary-500 disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`focus-ring grid shrink-0 place-items-center rounded-md text-brand-ink disabled:cursor-not-allowed disabled:opacity-50 ${
           grid
-            ? "absolute start-2 top-[calc(100cqw-3rem)] size-10 bg-paper-50 shadow-soft hover:bg-white sm:start-3 sm:top-[calc(100cqw-3.25rem)]"
-            : "size-11 transition-colors hover:bg-paper-100"
+            ? "absolute start-2 top-[calc(100cqw-3rem)] size-10 bg-background shadow-soft hover:bg-card sm:start-3 sm:top-[calc(100cqw-3.25rem)]"
+            : "size-11 transition-colors hover:bg-surface-sunken"
         }`}
       >
         {grid ? (

@@ -87,7 +87,7 @@ export function ProductGallery({
         width: `min(100%, ${imageSize === undefined ? "55svh" : `${imageSize}px`})`,
       }}
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-paper-200">
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-surface-well">
         <span
           aria-hidden="true"
           className="absolute start-0 top-0 z-10 size-16 bg-accent-500 [clip-path:polygon(0_0,100%_0,0_100%)]"
@@ -127,7 +127,7 @@ export function ProductGallery({
                       className="aspect-square w-full object-contain"
                     />
                   ) : (
-                    <p className="text-sm font-semibold text-primary-500">
+                    <p className="text-sm font-semibold text-brand-ink">
                       Image unavailable
                     </p>
                   )}
@@ -137,7 +137,7 @@ export function ProductGallery({
           </div>
         ) : (
           <div className="grid h-full place-items-center">
-            <p className="text-sm font-semibold text-primary-500">
+            <p className="text-sm font-semibold text-brand-ink">
               Image unavailable
             </p>
           </div>
@@ -156,7 +156,7 @@ export function ProductGallery({
               onClick={() => embla?.scrollTo(index)}
               aria-label={`Show image ${index + 1} of ${images.length}`}
               aria-pressed={selected === index}
-              className="focus-ring size-20 shrink-0 overflow-hidden rounded-md border-2 border-transparent bg-paper-200 p-1 aria-pressed:border-accent-500"
+              className="focus-ring size-20 shrink-0 overflow-hidden rounded-md border-2 border-transparent bg-surface-well p-1 aria-pressed:border-accent-500"
             >
               {!failed.includes(src) && (
                 <img

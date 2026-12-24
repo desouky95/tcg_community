@@ -26,7 +26,7 @@ export function MissingListProductCard({
   const canOpen = !!image && stickers.length > 0;
 
   return (
-    <article className="group flex h-full min-w-0 flex-col rounded-xl text-primary-500">
+    <article className="group flex h-full min-w-0 flex-col rounded-xl text-brand-ink">
       <div className="relative isolate aspect-square overflow-hidden rounded-xl bg-accent-500">
         <div
           aria-hidden="true"
@@ -34,7 +34,7 @@ export function MissingListProductCard({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-paper-100 [clip-path:polygon(100%_61%,100%_100%,63%_100%)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:translate-y-2 motion-safe:group-focus-visible:translate-y-2"
+          className="absolute inset-0 bg-surface-sunken [clip-path:polygon(100%_61%,100%_100%,63%_100%)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:translate-y-2 motion-safe:group-focus-visible:translate-y-2"
         />
         <div
           aria-hidden="true"

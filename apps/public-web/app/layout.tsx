@@ -99,6 +99,13 @@ export default function RootLayout({
   return (
     <html lang="en" style={fontVariables} suppressHydrationWarning>
       <head>
+        {/* Pre-paint: saved choice wins, else follow the OS. Key matches ThemeToggle's themeStorageKey. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              '(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}})()',
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html:

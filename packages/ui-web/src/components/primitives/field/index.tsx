@@ -55,7 +55,7 @@ export function Field({
             id={descriptionId}
             className={cn(
               "m-0 text-xs text-wax-muted",
-              error && "text-danger-600 dark:text-red-300",
+              error && "text-danger-600",
             )}
             role={error ? "alert" : undefined}
           >

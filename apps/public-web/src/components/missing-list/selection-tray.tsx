@@ -38,7 +38,7 @@ export function SelectionTray({ items, failures, addedCount, pending, onQuantity
   const { stickers, total, currencyCode } = selectionTotals(items);
   return (
     <aside id="selection-summary" aria-labelledby="selection-summary-heading" className="scroll-mt-24 lg:sticky lg:top-6">
-      <div className="overflow-hidden rounded-xl border border-wax-line bg-white">
+      <div className="overflow-hidden rounded-xl border border-wax-line bg-card">
         <div className="bg-primary-500 px-5 py-5 text-primary-50">
           <h2 id="selection-summary-heading" className="font-display text-xl font-semibold">Your selection</h2>
           <p className="mt-1 text-sm text-primary-100">
@@ -57,11 +57,11 @@ export function SelectionTray({ items, failures, addedCount, pending, onQuantity
                     <p className="line-clamp-2 min-w-0 flex-1 pt-0.5 text-sm font-bold leading-snug">
                       <span className="font-display tabular-nums">{card.number}</span> · {card.name || "Untitled card"}
                     </p>
-                    <button type="button" onClick={() => onRemove(card)} aria-label={`Remove ${card.number} ${card.name}`} className="focus-ring -mt-2.5 grid size-11 shrink-0 place-items-center rounded-md text-primary-400 hover:text-primary-500">
+                    <button type="button" onClick={() => onRemove(card)} aria-label={`Remove ${card.number} ${card.name}`} className="focus-ring -mt-2.5 grid size-11 shrink-0 place-items-center rounded-md text-brand-ink-muted hover:text-brand-ink">
                       <X aria-hidden="true" className="size-4" />
                     </button>
                   </div>
-                  <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs tabular-nums text-primary-400">
+                  <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs tabular-nums text-brand-ink-muted">
                     <SectionTag section={card.section} />
                     <span>{card.price === null ? "Price unavailable" : `${formatPrice(card.price, card.currencyCode)} each`}</span>
                   </p>
@@ -76,14 +76,14 @@ export function SelectionTray({ items, failures, addedCount, pending, onQuantity
             ))}
           </ul>
         ) : (
-          <p className="border-b border-wax-line px-5 py-4 text-sm text-primary-400">
+          <p className="border-b border-wax-line px-5 py-4 text-sm text-brand-ink-muted">
             Pick stickers from the grid, or paste the numbers you’re missing.
           </p>
         )}
 
         <div className="px-5 pb-5 pt-4">
           {(failures.length > 0 || addedCount) && (
-            <div role="status" className="mb-4 rounded-lg border border-wax-line bg-paper-100 p-3 text-sm">
+            <div role="status" className="mb-4 rounded-lg border border-wax-line bg-surface-sunken p-3 text-sm">
               {addedCount ? <p className="font-semibold">{plural(addedCount, "sticker")} added to your cart.</p> : null}
               {failures.length > 0 && (
                 <>
@@ -119,7 +119,7 @@ export function SelectionDock({ items, pending, onAdd }: Pick<TrayProps, "items"
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="flex shrink-0">
           {items.slice(0, 3).map(({ card }) => (
-            <CardThumb key={card.variantId} card={card} sizes="24px" className="-ms-2 h-8 w-6 text-[0.625rem] ring-2 ring-primary-500 first:ms-0" />
+            <CardThumb key={card.variantId} card={card} sizes="24px" className="-ms-2 h-8 w-6 text-[0.625rem] ring-2 ring-brand-ink first:ms-0" />
           ))}
         </span>
         <a href="#selection-summary" className="focus-ring min-w-0 flex-1 rounded-md">

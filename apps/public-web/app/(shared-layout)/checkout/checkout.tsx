@@ -415,7 +415,7 @@ export function Checkout() {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-gutter py-10 sm:py-14">
-      <h1 className="font-display text-3xl font-bold text-primary-500 sm:text-4xl">
+      <h1 className="font-display text-3xl font-bold text-brand-ink sm:text-4xl">
         Checkout
       </h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-16">
@@ -446,7 +446,7 @@ export function Checkout() {
                 <Accordion.Trigger
                   ref={index === step ? stepTrigger : undefined}
                   aria-current={index === step ? "step" : undefined}
-                  className="group min-h-14 px-4 py-3 font-display text-base hover:bg-paper-200/40 disabled:opacity-60 motion-reduce:[&>svg]:transition-none sm:px-6"
+                  className="group min-h-14 px-4 py-3 font-display text-base hover:bg-surface-well/40 disabled:opacity-60 motion-reduce:[&>svg]:transition-none sm:px-6"
                 >
                   <span className="me-auto">
                     {index + 1}. {steps[index]}

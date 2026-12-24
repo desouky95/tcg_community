@@ -5,6 +5,9 @@
   border: 1px solid var(--wax-line);
   background: #fffaf1;
 }
+/* The cream field is light-only; on dark it put paper text on cream. */
+.dark .swap-demo { background: var(--wax-surface); }
+.dark .swap-demo-art-result { color: var(--status-success-fg); }
 .swap-demo ::selection { color: var(--wax-paper); background: var(--wax-navy); }
 .swap-demo-topline {
   display: flex;
@@ -37,6 +40,7 @@
 .swap-demo[data-phase="complete"] .swap-art-seal > path:first-child { fill: var(--swap-success); stroke: var(--swap-success); }
 .swap-demo[data-phase="complete"] .swap-art-seal .swap-art-seal-mark { stroke: #fffaf1; fill: none; }
 .swap-art-offered, .swap-art-requested { filter: drop-shadow(0 12px 12px rgb(16 45 77 / 16%)); }
+.dark :is(.swap-art-offered, .swap-art-requested) { filter: drop-shadow(0 12px 12px var(--shadow-color-lifted)); }
 .swap-demo[data-phase="swapping"] .swap-art-offered { animation: swap-offer-flight 1.7s cubic-bezier(0.65, 0, 0.25, 1) forwards; }
 .swap-demo[data-phase="swapping"] .swap-art-requested { animation: swap-receive-flight 1.7s cubic-bezier(0.65, 0, 0.25, 1) forwards; }
 .swap-demo[data-phase="complete"] .swap-art-offered { transform: translateX(493px); }

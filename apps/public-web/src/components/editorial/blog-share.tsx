@@ -10,7 +10,7 @@ const copy = {
 };
 
 const control =
-  "inline-flex size-11 items-center justify-center rounded-md border border-wax-line text-primary-500 transition-colors duration-200 ease-out hover:border-primary-500 hover:bg-primary-500 hover:text-paper-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-discovery-600";
+  "inline-flex size-11 items-center justify-center rounded-md border border-wax-line text-brand-ink transition-colors duration-200 ease-out hover:border-brand-ink hover:bg-primary-500 hover:text-paper-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-discovery-600";
 
 export function BlogShare({ path, title, locale }: { path: string; title: string; locale: "en" | "ar" }) {
   const t = copy[locale];

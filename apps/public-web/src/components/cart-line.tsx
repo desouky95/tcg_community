@@ -37,7 +37,7 @@ export function CartLine({
         <img
           {...resizedImage(item.thumbnail, "80px")}
           alt=""
-          className="size-20 shrink-0 rounded-md bg-paper-200 object-contain"
+          className="size-20 shrink-0 rounded-md bg-surface-well object-contain"
         />
       )}
       {/* The minimum width drops the title below the image when text is enlarged. */}

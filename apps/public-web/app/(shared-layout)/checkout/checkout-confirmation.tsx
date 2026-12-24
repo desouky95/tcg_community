@@ -47,7 +47,7 @@ export function CheckoutConfirmation({
     <main className="mx-auto w-full max-w-6xl px-gutter py-10 sm:py-16">
       <div className="grid overflow-hidden rounded-xl border border-wax-line bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)]">
         <div className="min-w-0 p-5 sm:p-9">
-          <h1 ref={headingRef} tabIndex={-1} className="font-display text-3xl font-bold text-primary-500 sm:text-4xl">
+          <h1 ref={headingRef} tabIndex={-1} className="font-display text-3xl font-bold text-brand-ink sm:text-4xl">
             Thank you for your order
           </h1>
           <p className="mt-3 text-wax-muted">Your order has been placed.</p>
@@ -85,7 +85,7 @@ export function CheckoutConfirmation({
             <TextLink asChild><Link href="/shop">Continue shopping</Link></TextLink>
           </div>
         </div>
-        <div className="relative aspect-video bg-paper-200 md:aspect-auto">
+        <div className="relative aspect-video bg-surface-well md:aspect-auto">
           <Image
             src="/checkout/order-placed.jpg"
             alt=""

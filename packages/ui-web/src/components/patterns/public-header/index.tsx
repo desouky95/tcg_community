@@ -66,7 +66,7 @@ export function PublicHeader({
           <ResolvedLink
             key={href}
             href={href}
-            className="focus-ring py-3 font-display font-semibold hover:text-accent-500 aria-[current=page]:text-accent-500 aria-[current=page]:underline"
+            className="focus-ring py-3 font-display font-semibold hover:text-accent-600 aria-[current=page]:text-accent-600 aria-[current=page]:underline"
             aria-current={isActive(href) ? "page" : undefined}
           >
             {label}
@@ -77,7 +77,7 @@ export function PublicHeader({
         {!authenticated && (
           <ResolvedLink
             href="/login"
-            className="focus-ring hidden px-2 py-3 font-semibold hover:text-accent-500 lg:block"
+            className="focus-ring hidden px-2 py-3 font-semibold hover:text-accent-600 lg:block"
           >
             Sign in
           </ResolvedLink>
@@ -127,7 +127,7 @@ export function PublicHeader({
                 <ResolvedLink
                   key={href}
                   href={href}
-                  className="focus-ring border-b border-wax-line py-4 font-display text-xl font-semibold aria-[current=page]:text-accent-500"
+                  className="focus-ring border-b border-wax-line py-4 font-display text-xl font-semibold aria-[current=page]:text-accent-600"
                   aria-current={isActive(href) ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                 >

@@ -31,7 +31,7 @@ const buttonSizes: Record<ControlSize, string> = {
 const solidTones: Record<ButtonTone, string> = {
   primary:
     "border-primary-500 bg-primary-500 text-primary-50 hover:brightness-110 dark:border-primary-300",
-  accent: "border-accent-500 bg-accent-500 text-white hover:brightness-110",
+  accent: "border-secondary-600 bg-secondary-600 text-white hover:brightness-110",
   danger: "border-danger-500 bg-danger-500 text-white hover:brightness-110",
   success: "border-success-500 bg-success-500 text-white hover:brightness-110",
 };
@@ -40,11 +40,11 @@ const outlineTones: Record<ButtonTone, string> = {
   primary:
     "border-primary-500 bg-transparent text-wax-ink hover:border-ring hover:bg-ring/5",
   accent:
-    "border-accent-500 bg-transparent text-accent-500 hover:border-ring hover:bg-ring/5",
+    "border-accent-500 bg-transparent text-accent-600 hover:border-ring hover:bg-ring/5",
   danger:
-    "border-danger-500 bg-transparent text-danger-500 hover:border-ring hover:bg-ring/5",
+    "border-danger-500 bg-transparent text-danger-600 hover:border-ring hover:bg-ring/5",
   success:
-    "border-success-500 bg-transparent text-success-500 hover:bg-success-500/10",
+    "border-success-500 bg-transparent text-success-600 hover:bg-success-500/10",
 };
 
 export function buttonStyles({
@@ -79,7 +79,7 @@ export function textLinkStyles(className?: string) {
 }
 
 export const controlStyles =
-  "focus-ring rounded-md border border-wax-line bg-wax-input text-wax-ink transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-wax-muted hover:border-ring/50 aria-invalid:border-danger-500 disabled:cursor-not-allowed disabled:opacity-50";
+  "focus-ring rounded-md border border-control-line bg-wax-input text-wax-ink transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-wax-muted hover:border-ring/50 aria-invalid:border-danger-500 disabled:cursor-not-allowed disabled:opacity-50";
 export const controlSizeVariants: Record<ControlSize, string> = {
   md: "min-h-control",
   lg: "min-h-control-lg",

@@ -13,7 +13,7 @@ export const Checkbox = forwardRef<
   <Primitive.Root
     ref={ref}
     className={cn(
-      "focus-ring inline-flex size-5 shrink-0 items-center justify-center rounded-sm border border-wax-line bg-wax-input text-primary-50 data-[state=checked]:border-primary-500 data-[state=checked]:bg-primary-500 disabled:cursor-not-allowed disabled:opacity-50",
+      "focus-ring inline-flex size-5 shrink-0 items-center justify-center rounded-sm border border-control-line bg-wax-input text-primary-50 data-[state=checked]:border-brand-ink data-[state=checked]:bg-primary-500 disabled:cursor-not-allowed disabled:opacity-50",
       className,
     )}
     {...props}

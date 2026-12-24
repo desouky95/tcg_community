@@ -37,7 +37,7 @@ export function ProductCard({
       href={href}
       {...props}
       className={cn(
-        "group focus-ring flex h-full min-w-0 flex-col rounded-xl text-primary-500",
+        "group focus-ring flex h-full min-w-0 flex-col rounded-xl text-brand-ink",
         className,
       )}
     >
@@ -80,7 +80,7 @@ export function ProductCardArt({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-paper-100 [clip-path:polygon(100%_61%,100%_100%,63%_100%)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:translate-y-2 motion-safe:group-focus-visible:translate-y-2"
+          className="absolute inset-0 bg-surface-sunken [clip-path:polygon(100%_61%,100%_100%,63%_100%)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:translate-y-2 motion-safe:group-focus-visible:translate-y-2"
         />
         <div
           aria-hidden="true"
@@ -101,8 +101,8 @@ export function ProductCardArt({
             )}
           />
         ) : fluid ? null : (
-          <div className="relative grid h-full place-items-center p-6 text-center text-sm font-semibold text-primary-500">
-            <span className="rounded-md bg-paper-50 px-3 py-2">
+          <div className="relative grid h-full place-items-center p-6 text-center text-sm font-semibold text-brand-ink">
+            <span className="rounded-md bg-background px-3 py-2">
               Image unavailable
             </span>
           </div>

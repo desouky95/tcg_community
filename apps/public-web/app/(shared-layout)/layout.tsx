@@ -2,7 +2,7 @@ import { FooterLegalLinks, FooterNavigation, FooterOrderHelp, FooterSocialLinks 
 import { StorefrontSearch } from "../../src/components/storefront-search";
 import { CommerceRoute } from "../../src/components/commerce-route";
 import { PublicShell } from "@tcg/ui-web/next";
-import { BrandLoader, SeasonalBanner, WhatsAppButton } from "@tcg/ui-web";
+import { BrandLoader, SeasonalBanner, ThemeToggle, WhatsAppButton } from "@tcg/ui-web";
 import { cookies } from "next/headers";
 import { cacheLife, io } from "next/cache";
 import { Suspense } from "react";
@@ -85,6 +85,7 @@ function SharedShell({
 }: ShellProps) {
   const { links, ...menu } = navigation;
   const locale = navigation.dir === "rtl" ? "ar" : "en";
+  const ar = locale === "ar";
   return (
     <PublicShell
       authenticated={authenticated}
@@ -93,7 +94,16 @@ function SharedShell({
       config={config}
       storeNavigation
       navigation={menu}
-      cartAction={<><WishlistLink /><CartButton /></>}
+      cartAction={
+        <>
+          <ThemeToggle
+            darkLabel={ar ? "التبديل إلى الوضع الداكن" : undefined}
+            lightLabel={ar ? "التبديل إلى الوضع الفاتح" : undefined}
+          />
+          <WishlistLink />
+          <CartButton />
+        </>
+      }
       search={<StorefrontSearch arabic={navigation.dir === "rtl"} />}
       logo={logo}
       accountAction={

@@ -125,10 +125,16 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-border: var(--border);
+  --color-control-line: var(--control-line);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  /* Brand ink: navy text in light, paper in dark. Use primary-700 for navy that must stay navy (on lime). */
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-ink-muted: var(--brand-ink-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-well: var(--surface-well);
   --color-status-success-fg: var(--status-success-fg);
   --color-status-success-bg: var(--status-success-bg);
   --color-status-success-border: var(--status-success-border);
@@ -172,9 +178,10 @@
   --text-title--line-height: 1.05;
   --text-display: 3.5rem;
   --text-display--line-height: 1;
-  --shadow-soft: 0 2px 4px color-mix(in srgb, var(--foreground) 12%, transparent);
-  --shadow-lifted: 0 4px 12px color-mix(in srgb, var(--foreground) 16%, transparent);
-  --shadow-pop: 0 8px 24px color-mix(in srgb, var(--foreground) 20%, transparent);
+  /* Colors live in :root and .dark: a foreground-based shadow turns into a white glow on dark. */
+  --shadow-soft: 0 2px 4px var(--shadow-color-soft);
+  --shadow-lifted: 0 4px 12px var(--shadow-color-lifted);
+  --shadow-pop: 0 8px 24px var(--shadow-color-pop);
   --z-index-60: 60;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --animate-garland-twinkle: garland-twinkle 2.8s ease-in-out infinite;
@@ -187,11 +194,20 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
+  --shadow-color-soft: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --shadow-color-lifted: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --shadow-color-pop: color-mix(in srgb, var(--foreground) 20%, transparent);
   --background: #fcfbf9;
+  --brand-ink: #101b2d;
+  --brand-ink-muted: #264a78;
+  --surface-sunken: #f6f4ef;
+  --surface-well: #e8e6e0;
   --foreground: #111111;
   --card: #ffffff;
   --card-foreground: #111111;
   --border: #b0adb2;
+  --control-line: var(--border);
   --input: #ffffff;
   --muted: #f2f3f5;
   --muted-foreground: #55515a;
@@ -231,19 +247,37 @@
 }
 
 .dark {
+  color-scheme: dark;
+  /* Near-black, about 2.5x stronger: 12-20% black barely registers on navy. */
+  --shadow-color-soft: rgb(2 6 14 / 0.3);
+  --shadow-color-lifted: rgb(2 6 14 / 0.42);
+  --shadow-color-pop: rgb(2 6 14 / 0.55);
   --background: #101b2d;
+  --brand-ink: #fcfbf9;
+  --brand-ink-muted: #b7c6dc;
+  --surface-sunken: #0b1424;
+  --surface-well: #22324c;
   --foreground: #fcfbf9;
-  --card: #17263d;
+  --card: #192a44;
   --card-foreground: #fcfbf9;
-  --border: #667085;
-  --input: #17263d;
+  /* Surface lines stay faint (1.6:1) so cards sit on the page; controls keep a 4.4:1 edge for WCAG 1.4.11. */
+  --border: rgb(252 251 249 / 0.16);
+  --control-line: #5c83af;
+  --input: #192a44;
   --muted: #17263d;
-  --muted-foreground: #dce8ff;
+  /* ~1.9:1 below foreground so secondary text reads as secondary; 7.4:1 on card. */
+  --muted-foreground: #aebbd0;
   --ring: #c7f33b;
   /* Navy is the dark page, so navy fills lift one step or they vanish (#101b2d on #101b2d = 1:1). */
   --color-primary-500: #2a5288;
   --color-primary-600: #244a7c;
   --wax-navy: #17385e;
+  /* Blue-600 is link text only; #1559cf on navy is 2.7:1, so lift it. */
+  --color-accent-600: #8db6ff;
+  --color-discovery-600: #8db6ff;
+  /* Danger/success 600 are text-only (fills use 500); #a92a27 on dark card is 2.2:1. */
+  --color-danger-600: #ffa3a0;
+  --color-success-600: #8fe0ad;
   --status-success-fg: #8fe0ad;
   --status-success-bg: #123326;
   --status-success-border: #3fa36b;
@@ -257,5 +291,6 @@
   --status-info-bg: #152d55;
   --status-info-border: #438aff;
   --wax-ink: var(--foreground);
+  --wax-surface: var(--card);
   --wax-red: #8db6ff;
 }

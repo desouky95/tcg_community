@@ -320,7 +320,7 @@ export function CartButton() {
     <button
       type="button"
       onClick={openCart}
-      className="focus-ring relative grid size-11 place-items-center rounded-md text-primary-500"
+      className="focus-ring relative grid size-11 place-items-center rounded-md text-brand-ink"
       aria-label="Open cart"
     >
       <ShoppingBag aria-hidden="true" className="size-5" />
@@ -328,7 +328,7 @@ export function CartButton() {
         aria-live="polite"
         aria-atomic="true"
         // Stays mounted for the live region; an empty cart shows no "0" badge, matching the wishlist.
-        className={`absolute -inset-e-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-xs font-bold text-primary-500 ${count ? "" : "sr-only"}`}
+        className={`absolute -inset-e-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-signature-lime-500 px-1 text-xs font-bold text-primary-700 ${count ? "" : "sr-only"}`}
       >
         {count}
       </span>

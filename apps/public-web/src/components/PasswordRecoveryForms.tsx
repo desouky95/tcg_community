@@ -6,7 +6,7 @@ import { AxiosError } from "@tcg/api-contracts";
 import { AuthField, AuthInput, AuthPasswordInput, Button, TextLink } from "@tcg/ui-web";
 import { api } from "../lib/clients/adonis";
 
-const errorClass = "m-0 text-sm text-danger-600 dark:text-red-300";
+const errorClass = "m-0 text-sm text-danger-600";
 
 export function ResetLinkRequestForm({ arabic }: { arabic: boolean }) {
   const [status, setStatus] = useState<"idle" | "pending" | "sent" | "error">("idle");
@@ -33,7 +33,7 @@ export function ResetLinkRequestForm({ arabic }: { arabic: boolean }) {
         <AuthInput id="recovery-email" name="email" type="email" autoComplete="email" dir="ltr" required maxLength={254} disabled={pending} />
       </AuthField>
       {status === "sent" && (
-        <p role="status" className="m-0 text-sm text-success-600 dark:text-green-300">
+        <p role="status" className="m-0 text-sm text-success-600">
           {arabic ? "إذا كان هناك حساب بهذا البريد، فستجد رابط إعادة التعيين في صندوق الوارد." : "If an account exists for that address, check your inbox for a reset link."}
         </p>
       )}
