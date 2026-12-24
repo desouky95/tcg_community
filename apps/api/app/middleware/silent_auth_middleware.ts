@@ -9,7 +9,8 @@ import type { NextFn } from '@adonisjs/core/types/http'
  */
 export default class SilentAuthMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
-    await ctx.auth.check()
+    // The web app signs in with the session guard, not the default token guard; try both.
+    await ctx.auth.authenticateUsing(['web', 'api']).catch(() => undefined)
 
     return next()
   }

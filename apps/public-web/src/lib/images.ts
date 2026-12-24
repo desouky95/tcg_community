@@ -1,7 +1,7 @@
 import { getImageProps } from "next/image";
 
 // Mirrors `images.remotePatterns` in next.config.ts; other hosts (local dev) keep the original URL.
-const optimizable = /^https:\/\/(?:[a-z0-9-]+\.)+digitaloceanspaces\.com\//i;
+const optimizable = /^https:\/\/(?:(?:[a-z0-9-]+\.)+digitaloceanspaces\.com\/|api\.next-pull\.com\/api\/v1\/cards\/\d+\/image\b)/i;
 
 /** `src`, `srcSet` and `sizes` for a resized AVIF/WebP copy of an uploaded image. `sizes` is the rendered width, e.g. `"50vw"`. */
 export function resizedImage(src: string, sizes: string) {

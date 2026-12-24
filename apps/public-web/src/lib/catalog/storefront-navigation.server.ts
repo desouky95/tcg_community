@@ -6,6 +6,7 @@ import { z } from "zod";
 import { sdk } from "../clients/medusa";
 import { strapiApiOrigin } from "../clients/strapi.server";
 import { getStrapiURL } from "../cms/homepage.server";
+import { medusaTag } from "#lib/catalog/medusa-cache-tags";
 
 const labels = {
   primary: ["Shop navigation", "التنقّل في المتجر"],
@@ -19,10 +20,13 @@ const labels = {
   shop: ["Shop now", "تسوّق الآن"],
   viewAll: ["View all", "عرض الكل"],
   explore: ["Explore now", "تصفّح الآن"],
+  tabs: ["Quick navigation", "تنقّل سريع"],
+  search: ["Search products", "ابحث عن المنتجات"],
 } as const;
 
 type Locale = "en" | "ar";
 type Link = { href: string; label: string; image?: string };
+
 
 const text = z.string().trim().min(1);
 const copy = { labelEn: text, labelAr: text };
@@ -76,14 +80,25 @@ function withFilters(href: string, filters: string[] | null | undefined) {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
+async function requestNavigation(populate: Record<string, string>) {
+  const url = new URL("/api/storefront-navigation", strapiApiOrigin);
+  url.search = new URLSearchParams({ status: "published", ...populate }).toString();
+  const token = process.env.PUBLIC_WEB_STRAPI_API_TOKEN;
+  const response = await fetch(url, {
+    cache: "no-store",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+  if (!response.ok)
+    throw new Error(`Strapi navigation request failed (${response.status})`);
+  return (await response.json()).data;
+}
+
 async function fetchPublishedNavigation() {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
   cacheTag("strapi:storefront-content");
 
-  const url = new URL("/api/storefront-navigation", strapiApiOrigin);
-  url.search = new URLSearchParams({
-    status: "published",
+  return menu.parse(await requestNavigation({
     "populate[links][populate][image]": "true",
     "populate[links][populate][page]": "true",
     "populate[links][populate][blog]": "true",
@@ -99,20 +114,13 @@ async function fetchPublishedNavigation() {
     "populate[sections][populate][groups][populate][links][populate][image]": "true",
     "populate[sections][populate][groups][populate][links][populate][page]": "true",
     "populate[sections][populate][groups][populate][links][populate][blog]": "true",
-  }).toString();
-  const token = process.env.PUBLIC_WEB_STRAPI_API_TOKEN;
-  const response = await fetch(url, {
-    cache: "no-store",
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-  });
-  if (!response.ok)
-    throw new Error(`Strapi navigation request failed (${response.status})`);
-  return menu.parse((await response.json()).data);
+  }));
 }
 
 async function fetchCategories(id: string[]) {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(medusaTag.categories);
   const { product_categories } = await sdk.store.category.list({
     id,
     limit: id.length,
@@ -124,6 +132,7 @@ async function fetchCategories(id: string[]) {
 async function fetchCollections(id: string[]) {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(medusaTag.categories);
   const { collections } = await sdk.store.collection.list({
     id,
     limit: id.length,
@@ -152,6 +161,8 @@ export async function getStorefrontNavigation(
       shop: labels.shop[index],
       viewAll: labels.viewAll[index],
       explore: labels.explore[index],
+      tabs: labels.tabs[index],
+      search: labels.search[index],
     },
   };
   if (!configuration) {

@@ -6,6 +6,7 @@ import type {
   CategoryCreatePayload,
   CategoryUpdatePayload,
   CardDetail,
+  CardImage,
   Checklist,
   ChecklistWritePayload,
   ConversationListDto,
@@ -487,6 +488,17 @@ export function createApiClient(options: ApiClientOptions) {
         undefined,
         requestConfig(false, requestOptions),
       ),
+    getCardImages: (checklistId: string) =>
+      http.get<{ data: CardImage[] }>(`/admin/checklists/${checklistId}/card-images`),
+    uploadCardImage: (checklistId: string, cardId: number, image: File) => {
+      const payload = new FormData();
+      payload.append("image", image);
+      return http.post<{ data: { id: number; imageUrl: string } }>(
+        `/admin/checklists/${checklistId}/cards/${cardId}/image`, payload,
+      );
+    },
+    removeCardImage: (checklistId: string, cardId: number) =>
+      http.delete(`/admin/checklists/${checklistId}/cards/${cardId}/image`),
     getScrapperList: (requestOptions?: ApiRequestOptions) =>
       http.get<APIResponse<ScrapperCollection[]>>(
         "/admin/scrapper/done",

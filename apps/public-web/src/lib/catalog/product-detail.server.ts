@@ -1,6 +1,7 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { sdk } from "../clients/medusa";
+import { medusaTag } from "#lib/catalog/medusa-cache-tags";
 
 export async function resolveStoreRegion(): Promise<string | undefined> {
   const configured = process.env.NEXT_PUBLIC_DEFAULT_REGION?.trim();
@@ -26,12 +27,14 @@ export async function resolveStoreRegion(): Promise<string | undefined> {
 export async function getCachedStoreRegion() {
   "use cache";
   cacheLife("hours");
+  cacheTag(medusaTag.regions);
   return resolveStoreRegion();
 }
 
 export async function getCachedStoreCurrency() {
   "use cache";
   cacheLife("hours");
+  cacheTag(medusaTag.regions);
   const regionId = await resolveStoreRegion();
   if (!regionId) return undefined;
   const { region } = await sdk.store.region.retrieve(regionId, { fields: "id,currency_code" });

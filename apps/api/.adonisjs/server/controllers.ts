@@ -6,6 +6,7 @@
 export const controllers = {
   Admin: () => import('#controllers/admin_controller'),
   Auth: () => import('#controllers/auth_controller'),
+  CardImages: () => import('#controllers/card_images_controller'),
   Cards: () => import('#controllers/cards_controller'),
   Catalogue: () => import('#controllers/catalogue_controller'),
   Categories: () => import('#controllers/categories_controller'),

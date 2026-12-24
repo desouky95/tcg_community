@@ -171,47 +171,6 @@
     flex: 0 0 auto;
     perspective: 1000px;
   }
-  .wax-pack-card {
-    aspect-ratio: 0.78 !important;
-    background: var(--wax-paper) !important;
-    border: 6px solid #fffaf1 !important;
-    box-shadow: 8px 12px 0 rgba(0, 0, 0, 0.2) !important;
-    height: 340px !important;
-    overflow: hidden !important;
-    width: 230px !important;
-  }
-  .wax-pack-card > div:first-child {
-    background: var(--wax-paper) !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    inset: 0.5rem !important;
-  }
-  .wax-pack-card > div:first-child > img {
-    height: 100%;
-    object-fit: cover;
-    width: 100%;
-  }
-  .wax-pack-card .test {
-    background: linear-gradient(
-      180deg,
-      transparent 44%,
-      rgba(16, 45, 77, 0.92)
-    );
-    padding: 1rem;
-  }
-  .wax-pack-card .test p {
-    color: var(--wax-gold) !important;
-    font-family: var(--font-mono);
-    font-size: 0.5rem;
-    letter-spacing: 0.08em;
-    margin: 0 0 0.35rem;
-  }
-  .wax-pack-card .test h3 {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    line-height: 1;
-    text-transform: uppercase;
-  }
   .wax-pack-fade {
     bottom: 0;
     pointer-events: none;
@@ -285,10 +244,6 @@
       gap: 0.8rem;
       padding-inline: 1rem;
     }
-    .wax-pack-card {
-      height: 250px !important;
-      width: 165px !important;
-    }
     .wax-pack-opening {
       inset: 3rem 0.75rem 3rem;
     }
@@ -357,7 +312,7 @@
     width: 100%;
   }
   .wax-market-search input::placeholder {
-    color: #687078;
+    color: var(--muted-foreground);
     opacity: 1;
   }
   .wax-market-hero-action > span,
@@ -379,10 +334,14 @@
       box-shadow: 6px 9px 18px rgba(16, 45, 77, 0.14);
       transform: translateY(-4px);
     }
+    /* Navy shadow vanishes on the navy page. */
+    .dark .wax-market-card:hover {
+      box-shadow: 6px 9px 18px var(--shadow-color-lifted);
+    }
   }
   .wax-market-search {
     align-items: center;
-    background: #fffaf1;
+    background: var(--card);
     border-bottom: 2px solid var(--wax-line);
     display: flex;
     gap: 0.75rem;
@@ -510,7 +469,7 @@
   }
   .wax-collection-search {
     align-items: center;
-    background: #fffaf1;
+    background: var(--card);
     border-bottom: 2px solid var(--wax-line);
     display: flex;
     gap: 0.75rem;
@@ -542,7 +501,7 @@
   }
   .wax-collection-toolbar select,
   .wax-collection-advanced select {
-    background: #fffaf1;
+    background: var(--card);
     border: 1px solid var(--wax-line);
     border-radius: 0;
     color: var(--wax-ink);
@@ -675,7 +634,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .wax-market-card {
-    background: #fffaf1;
+    background: var(--card);
     border: 1px solid var(--wax-line);
     display: block;
     transition:

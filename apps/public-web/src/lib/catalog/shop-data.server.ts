@@ -1,7 +1,7 @@
 import "server-only";
 export const instant = false;
 
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import type { HttpTypes } from "@medusajs/types";
 import { sdk } from "../clients/medusa";
 import { getCachedStoreRegion } from "./product-detail.server";
@@ -13,6 +13,7 @@ import {
   PAGE_SIZE,
   requiresFullCollection,
 } from "./collection-queries";
+import { medusaTag } from "#lib/catalog/medusa-cache-tags";
 
 export async function listProducts(categoryId?: string) {
   let region: string | undefined;
@@ -41,6 +42,7 @@ export async function listProducts(categoryId?: string) {
 export async function listDiscovery() {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(medusaTag.categories);
   const collections: HttpTypes.StoreCollection[] = [];
   const categories: HttpTypes.StoreProductCategory[] = [];
   for (let offset = 0; ;) {
@@ -171,6 +173,7 @@ async function loadFilterCandidates(
 ) {
   "use cache";
   cacheLife({ stale: 0, revalidate: 5, expire: 30 });
+  cacheTag(medusaTag.products);
   const all: HttpTypes.StoreProduct[] = [];
   for (let offset = 0; ;) {
     const result = index
@@ -320,6 +323,7 @@ export type AttributeFacet = {
 async function listAttributeDefinitions() {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(medusaTag.products);
   const { product_attributes } = await sdk.client.fetch<{
     product_attributes: { handle: string; label: string }[];
   }>("/store/product-attributes");

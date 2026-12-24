@@ -30,7 +30,7 @@ export function Breadcrumbs({ items, origin, Link = NativeLink, className }: Bre
     })),
   };
   return (
-    <nav aria-label="Breadcrumb" className={cn("text-sm text-primary-400", className)}>
+    <nav aria-label="Breadcrumb" className={cn("text-sm text-brand-ink-muted", className)}>
       <ol className="flex min-w-0 items-center">
         {items.map((item, index) => (
           <Fragment key={`${index}-${item.label}`}>
@@ -51,14 +51,14 @@ export function Breadcrumbs({ items, origin, Link = NativeLink, className }: Bre
               {index === last || !item.href ? (
                 <span
                   aria-current={index === last ? "page" : undefined}
-                  className={cn("truncate py-3", index === last && "font-semibold text-primary-500")}
+                  className={cn("truncate py-3", index === last && "font-semibold text-brand-ink")}
                 >
                   {item.label}
                 </span>
               ) : (
                 <Link
                   href={item.href}
-                  className="focus-ring inline-block max-w-[10rem] truncate py-3 hover:text-primary-500 hover:underline underline-offset-4 sm:max-w-none"
+                  className="focus-ring inline-block max-w-[10rem] truncate py-3 hover:text-brand-ink hover:underline underline-offset-4 sm:max-w-none"
                 >
                   {item.label}
                 </Link>

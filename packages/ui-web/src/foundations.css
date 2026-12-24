@@ -8,7 +8,16 @@
   html,
   body {
     scroll-behavior: smooth;
-    scroll-padding-top: 20px;
+    /* --header-h: the pinned header's visible height (public header); anchors clear it. */
+    scroll-padding-top: calc(20px + var(--header-h, 0px));
+  }
+
+  /* Focused fields and anchors also clear the phone tab bar. */
+  @media (max-width: 47.99rem) {
+    html:has([data-tab-bar]),
+    html:has([data-tab-bar]) body {
+      scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom) + 20px);
+    }
   }
 
   body {
@@ -43,4 +52,11 @@
     outline: 3px solid var(--ring);
     outline-offset: 3px;
   }
+}
+
+/* Theme toggle reveal: the new theme clips in over the old one, no cross-fade. */
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

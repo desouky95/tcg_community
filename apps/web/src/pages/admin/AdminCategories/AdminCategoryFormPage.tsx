@@ -1,6 +1,4 @@
-import type { Category } from "@tcg/api-contracts";
 import {
-  AlertDialog,
   Button,
   Field,
   Input,
@@ -9,7 +7,7 @@ import {
   Select,
   Surface,
 } from "@tcg/ui-web";
-import { ArrowLeft, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, Plus, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -24,15 +22,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CategoryEditForm } from "../../../components";
 
 const createParentSchema = z.object({
-  category: z.string().min(3, "Category name must be at least 3 characters"),
+  category: z.string().min(3, "admin.categories.errors.name_min"),
   creationType: z.literal("parent"),
   subcategories: z.array(z.string()).optional(),
   parentId: z.number().optional(),
 });
 const createSubcategoriesSchema = z.object({
   creationType: z.literal("subcategory"),
-  category: z.string().min(3, "Category name must be at least 3 characters"),
-  parentId: z.string().min(1, "Select a parent category"),
+  category: z.string().min(3, "admin.categories.errors.name_min"),
+  parentId: z.string().min(1, "admin.categories.errors.parent_required"),
 });
 const formSchema = z.discriminatedUnion("creationType", [
   createParentSchema,
@@ -41,13 +39,11 @@ const formSchema = z.discriminatedUnion("creationType", [
 
 type FormSchema = z.infer<typeof formSchema>;
 
-function CategoryForm({ category }: { category?: Category }) {
+function CategoryForm() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: categories, isLoading: parentsLoading } = useCategories();
-  const { createCategory, deleteCategory, updateCategory } =
-    useCategoryMutations();
-  const isEditing = Boolean(category);
+  const { createCategory } = useCategoryMutations();
   const {
     control,
     formState: { errors },
@@ -58,7 +54,7 @@ function CategoryForm({ category }: { category?: Category }) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       creationType: "parent",
-      category: category?.name ?? "",
+      category: "",
       subcategories: [],
     },
   });
@@ -69,12 +65,10 @@ function CategoryForm({ category }: { category?: Category }) {
     name: "subcategories" as never,
   });
 
-  const isParent = category?.parentId === -1;
-  const parentCategories = categories?.data.filter((item) => item.parentId === -1) || [];
-  const saving = createCategory.isPending || updateCategory.isPending;
-
-  const needsParent =
-    (!isEditing && creationType === "subcategory") || (isEditing && !isParent);
+  const parentCategories =
+    categories?.data.filter((item) => item.parentId === -1) || [];
+  const saving = createCategory.isPending;
+  const needsParent = creationType === "subcategory";
   const handleSubmit = submitForm(async (data) => {
     try {
       const subcategories =
@@ -95,33 +89,12 @@ function CategoryForm({ category }: { category?: Category }) {
     }
   });
 
-  const handleDelete = async () => {
-    if (!category) return;
-    try {
-      await deleteCategory.mutateAsync(String(category.id));
-      toast.success(t("admin.categories.deleted"));
-      navigate("/admin/categories");
-    } catch {
-      toast.error(t("admin.categories.errors.delete"));
-    }
-  };
-
   return (
     <div className="grid gap-8">
       <PageHeading
         size="xl"
-        title={t(
-          category
-            ? "admin.categories.edit_title"
-            : "admin.categories.create_title",
-        )}
-        description={t(
-          category
-            ? isParent
-              ? "admin.categories.edit_parent_description"
-              : "admin.categories.edit_child_description"
-            : "admin.categories.create_description",
-        )}
+        title={t("admin.categories.create_title")}
+        description={t("admin.categories.create_description")}
         actions={
           <Button asChild variant="outline" tone="primary">
             <Link to="/admin/categories">
@@ -133,69 +106,65 @@ function CategoryForm({ category }: { category?: Category }) {
       />
       <Surface className="rounded-xl p-5 sm:p-7">
         <form onSubmit={handleSubmit} className="grid gap-6">
-          {!isEditing && (
-            <fieldset className="grid gap-3">
-              <legend className="text-xs font-extrabold text-wax-ink">
-                {t("admin.categories.creation_type")}
-              </legend>
-              <div className="flex flex-wrap gap-3">
-                <Controller
-                  control={control}
-                  name="creationType"
-                  render={({ field }) => (
-                    <RadioGroup.Root
-                      {...field}
-                      name="creation-type"
-                      onValueChange={(value) => field.onChange(value)}
-                      value={field.value}
-                      className="flex flex-wrap gap-3"
-                    >
-                      {(["parent", "subcategory"] as const).map((type) => (
-                        <label
-                          key={type}
-                          className="flex cursor-pointer items-center gap-2 rounded-md border border-wax-line px-3 py-2 text-sm font-semibold text-wax-ink has-[:checked]:border-primary-500 has-[:checked]:bg-primary-500/10"
-                        >
-                          <RadioGroup.Item
-                            value={type}
-                            checked={field.value === type}
-                          />
-                          {t(
-                            type === "parent"
-                              ? "admin.categories.creation_parent"
-                              : "admin.categories.creation_subcategory",
-                          )}
-                        </label>
-                      ))}
-                    </RadioGroup.Root>
-                  )}
-                />
-              </div>
-            </fieldset>
-          )}
-
-          {(!isEditing || creationType === "parent") && (
-            <Field
-              label={t(`admin.categories.cat_name`)}
-              error={errors.category?.message}
-              hint={
-                isEditing && !isParent
-                  ? t("admin.categories.child_name_hint")
-                  : t("admin.categories.parent_name_hint")
-              }
-            >
+          <fieldset className="grid gap-3">
+            <legend className="text-xs font-extrabold text-wax-ink">
+              {t("admin.categories.creation_type")}
+            </legend>
+            <div className="flex flex-wrap gap-3">
               <Controller
                 control={control}
-                name="category"
+                name="creationType"
                 render={({ field }) => (
-                  <Input
-                    required
+                  <RadioGroup.Root
                     {...field}
-                    placeholder={t("admin.categories.name_placeholder")}
-                  />
+                    name="creation-type"
+                    onValueChange={(value) => field.onChange(value)}
+                    value={field.value}
+                    className="flex flex-wrap gap-3"
+                  >
+                    {(["parent", "subcategory"] as const).map((type) => (
+                      <label
+                        key={type}
+                        className="flex cursor-pointer items-center gap-2 rounded-md border border-wax-line px-3 py-2 text-sm font-semibold text-wax-ink has-[:checked]:border-primary-500 has-[:checked]:bg-primary-500/10"
+                      >
+                        <RadioGroup.Item
+                          value={type}
+                          checked={field.value === type}
+                        />
+                        {t(
+                          type === "parent"
+                            ? "admin.categories.creation_parent"
+                            : "admin.categories.creation_subcategory",
+                        )}
+                      </label>
+                    ))}
+                  </RadioGroup.Root>
                 )}
               />
-            </Field>
-          )}
+            </div>
+          </fieldset>
+
+          <Field
+            label={t(`admin.categories.cat_name`)}
+            error={errors.category?.message && t(errors.category.message)}
+            hint={t(
+              needsParent
+                ? "admin.categories.child_name_hint"
+                : "admin.categories.parent_name_hint",
+            )}
+          >
+            <Controller
+              control={control}
+              name="category"
+              render={({ field }) => (
+                <Input
+                  required
+                  {...field}
+                  placeholder={t("admin.categories.name_placeholder")}
+                />
+              )}
+            />
+          </Field>
 
           {needsParent && (
             <Field
@@ -204,7 +173,7 @@ function CategoryForm({ category }: { category?: Category }) {
               error={
                 !parentsLoading && parentCategories.length === 0
                   ? t("admin.categories.errors.no_parents")
-                  : undefined
+                  : errors.parentId?.message && t(errors.parentId.message)
               }
             >
               <Controller
@@ -214,23 +183,21 @@ function CategoryForm({ category }: { category?: Category }) {
                   <Select.Root
                     required
                     {...field}
-                    value={field.value?.toString() ?? ""}
+                    value={field.value?.toString() || undefined}
                     disabled={parentsLoading || parentCategories.length === 0}
                     onValueChange={(e) => field.onChange(e)}
                   >
-                    <Select.Trigger>
-                      <Select.Value />
+                    <Select.Trigger id="parent-category">
+                      <Select.Value
+                        placeholder={t(
+                          parentsLoading
+                            ? "common.loading"
+                            : "admin.categories.select_parent",
+                        )}
+                      />
                     </Select.Trigger>
-                    <Select.Content id="parent-category">
+                    <Select.Content>
                       <Select.Group>
-                        <Select.Item
-                          value={t("admin.categories.select_parent")}
-                          disabled
-                        >
-                          {parentsLoading
-                            ? t("common.loading")
-                            : t("admin.categories.select_parent")}
-                        </Select.Item>
                         {parentCategories.map((parent) => (
                           <Select.Item
                             key={parent.id}
@@ -247,7 +214,7 @@ function CategoryForm({ category }: { category?: Category }) {
             </Field>
           )}
 
-          {!isEditing && creationType === "parent" && (
+          {creationType === "parent" && (
             <section className="grid gap-3 rounded-lg border border-wax-line bg-wax-input/30 p-4">
               <div>
                 <h2 className="font-display text-lg font-bold text-wax-ink">
@@ -290,51 +257,13 @@ function CategoryForm({ category }: { category?: Category }) {
             </section>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-wax-line pt-6">
-            <div>
-              {category && (
-                <AlertDialog.Root>
-                  <AlertDialog.Trigger asChild>
-                    <Button type="button" variant="outline" tone="danger">
-                      <Trash2 aria-hidden="true" className="size-4" />
-                      {t("admin.categories.delete")}
-                    </Button>
-                  </AlertDialog.Trigger>
-                  <AlertDialog.Content>
-                    <AlertDialog.Title>
-                      {t("admin.categories.delete_title")}
-                    </AlertDialog.Title>
-                    <AlertDialog.Description>
-                      {t("admin.categories.delete_description", {
-                        name: category.name,
-                      })}
-                    </AlertDialog.Description>
-                    <div className="mt-6 flex justify-end gap-3">
-                      <AlertDialog.Cancel asChild>
-                        <Button variant="outline" tone="primary">
-                          {t("common.cancel")}
-                        </Button>
-                      </AlertDialog.Cancel>
-                      <AlertDialog.Action asChild>
-                        <Button
-                          tone="danger"
-                          loading={deleteCategory.isPending}
-                          onClick={handleDelete}
-                        >
-                          {t("admin.categories.confirm_delete")}
-                        </Button>
-                      </AlertDialog.Action>
-                    </div>
-                  </AlertDialog.Content>
-                </AlertDialog.Root>
-              )}
-            </div>
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-wax-line pt-6">
             <Button
               type="submit"
               loading={saving}
               disabled={needsParent && parentsLoading}
             >
-              {t(category ? "common.update" : "admin.categories.create")}
+              {t("admin.categories.create")}
             </Button>
           </div>
         </form>
@@ -365,12 +294,7 @@ export default function AdminCategoryFormPage() {
         </Button>
       </Surface>
     );
-  if (isEditing && categoryQuery.isSuccess && categoryQuery.data)
+  if (isEditing && categoryQuery.data)
     return <CategoryEditForm category={categoryQuery.data} />;
-  return (
-    <CategoryForm
-      key={categoryQuery.data?.id ?? "new"}
-      category={categoryQuery.data ?? undefined}
-    />
-  );
+  return <CategoryForm />;
 }

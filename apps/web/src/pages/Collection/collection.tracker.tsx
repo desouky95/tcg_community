@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import type { Card } from "@tcg/api-contracts";
-import { Accordion, ToggleGroup, TrackerTile } from "@tcg/ui-web";
+import { Accordion, Button, ToggleGroup, TrackerTile } from "@tcg/ui-web";
 import { groupCards, markerTypes, type CardGroup, type GroupBy } from "@tcg/ui-web/lib";
 import { api } from "../../lib/api";
 
@@ -144,20 +144,22 @@ const retainTouched = (previous: Card[], cards: Card[], counts: Counts) => {
   return [...kept, ...cards.filter((card) => !seen.has(card.id))];
 };
 
-type ChecklistKind = "card" | "sticker";
+export type ChecklistKind = "card" | "sticker";
 const GROUP_BY_OPTIONS = ["auto", "section", "type"] as const satisfies readonly GroupBy[];
 // Sticker albums read by page (team); card sets by subset (base, inserts, autographs).
 const DEFAULT_GROUP_BY: Record<ChecklistKind, GroupBy> = { sticker: "section", card: "type" };
 
 /** "Group by" choice, remembered in this browser separately for sticker albums and card sets. */
-function useGroupBy(kind: ChecklistKind) {
+export function useGroupBy(kind: ChecklistKind = "card") {
   const storageKey = `collection-group-by:${kind}`;
-  const [mode, setMode] = useState<GroupBy>(() => {
-    const stored = localStorage.getItem(storageKey);
-    return GROUP_BY_OPTIONS.find((option) => option === stored) ?? DEFAULT_GROUP_BY[kind];
-  });
+  // Called before the checklist loads, so the kind can change after mount; a choice only applies to its own kind.
+  const [choice, setChoice] = useState<{ kind: ChecklistKind; value: GroupBy }>();
+  const stored = localStorage.getItem(storageKey);
+  const mode = choice?.kind === kind
+    ? choice.value
+    : GROUP_BY_OPTIONS.find((option) => option === stored) ?? DEFAULT_GROUP_BY[kind];
   const choose = (value: GroupBy) => {
-    setMode(value);
+    setChoice({ kind, value });
     localStorage.setItem(storageKey, value);
   };
   return [mode, choose] as const;
@@ -208,11 +210,14 @@ const QuickTile = memo(function QuickTile({
   card,
   tag,
   count,
+  art,
   onChange,
 }: {
   card: Card;
   tag?: string;
   count: number;
+  /** The set has card art: tiles turn portrait and show it. */
+  art: boolean;
   onChange: Change;
 }) {
   const { t } = useTranslation();
@@ -222,6 +227,7 @@ const QuickTile = memo(function QuickTile({
       number={card.number}
       name={card.name}
       tag={tag}
+      image={art ? card.thumbnailUrl ?? card.imageUrl ?? null : undefined}
       count={count}
       onIncrement={() => onChange(card, 1)}
       onDecrement={() => onChange(card, -1)}
@@ -231,13 +237,18 @@ const QuickTile = memo(function QuickTile({
   );
 });
 
-type TileContext = { countOf: (card: Card) => number; tagOf: (card: Card) => string | undefined; onChange: Change };
+type TileContext = { countOf: (card: Card) => number; tagOf: (card: Card) => string | undefined; onChange: Change; art: boolean };
 
 function TileGrid({ cards, tiles }: { cards: Card[]; tiles: TileContext }) {
   return (
-    <div data-tour="card-tiles" className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2 pt-1 sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]">
+    <div
+      data-tour="card-tiles"
+      className={tiles.art
+        ? "grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] gap-2 pt-1 sm:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]"
+        : "grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2 pt-1 sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]"}
+    >
       {cards.map((card) => (
-        <QuickTile key={card.id} card={card} tag={tiles.tagOf(card)} count={tiles.countOf(card)} onChange={tiles.onChange} />
+        <QuickTile key={card.id} card={card} tag={tiles.tagOf(card)} count={tiles.countOf(card)} art={tiles.art} onChange={tiles.onChange} />
       ))}
     </div>
   );
@@ -285,7 +296,7 @@ function GroupPanel({ entry, tiles }: { entry: BudgetedGroup; tiles: TileContext
   );
 }
 
-function GroupByControl({ value, onChange }: { value: GroupBy; onChange: (value: GroupBy) => void }) {
+export function GroupByControl({ value, onChange }: { value: GroupBy; onChange: (value: GroupBy) => void }) {
   const { t } = useTranslation();
   return (
     <ToggleGroup.Root
@@ -296,7 +307,7 @@ function GroupByControl({ value, onChange }: { value: GroupBy; onChange: (value:
       className="inline-flex gap-1 rounded-md bg-wax-input p-1"
     >
       {GROUP_BY_OPTIONS.map((option) => (
-        <ToggleGroup.Item key={option} value={option} className="min-h-9 px-2.5 text-xs whitespace-nowrap">
+        <ToggleGroup.Item key={option} value={option} className="min-h-11 px-3 text-xs whitespace-nowrap">
           {t(`collection.tracker.group.${option}`)}
         </ToggleGroup.Item>
       ))}
@@ -310,20 +321,21 @@ type TrackerGridProps = {
   tracker: Tracker;
   /** Changes when the collector changes search or filter; tapped cards are retained only within one key. */
   resetKey: string;
-  /** Sets the default grouping: section for sticker albums, type for card sets. */
-  kind: ChecklistKind;
+  /** Grouping, chosen in the page toolbar. */
+  mode: GroupBy;
 };
 
-export function TrackerGrid({ cards, tracker, resetKey, kind }: TrackerGridProps) {
+export function TrackerGrid({ cards, tracker, resetKey, mode }: TrackerGridProps) {
   const { t } = useTranslation();
   const { counts, change } = tracker;
-  const [mode, setMode] = useGroupBy(kind);
   const shown = useShownCards(cards, resetKey, counts);
   const { budget, sentinel, hasMore } = useTileBudget(`${resetKey}|${mode}`, shown.length);
 
   const labels = { noSection: t("collection.tracker.no_section"), mainSet: t("collection.tracker.main_set") };
   const groups = useMemo(() => groupCards(shown, mode, labels), [shown, mode, labels.noSection, labels.mainSet]);
   const markers = useMemo(() => (mode === "type" ? new Set<string>() : markerTypes(shown)), [shown, mode]);
+  // Same rule as the storefront album: once any card in the set has art, every tile shows the art layout.
+  const art = useMemo(() => cards.some((card) => card.imageUrl), [cards]);
   // Track collapsed groups so groups revealed later by search or filter start open.
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const keys = groups.map((group) => group.key);
@@ -331,7 +343,25 @@ export function TrackerGrid({ cards, tracker, resetKey, kind }: TrackerGridProps
   const [message, setMessage] = useState("");
   const onChange = useCallback<Change>((card, delta) => {
     const next = change(card, delta);
-    if (next !== undefined) setMessage(t("collection.tracker.announce", { number: card.number, count: next }));
+    if (next === undefined) return next;
+    const announce = t("collection.tracker.announce", { number: card.number, count: next });
+    setMessage(announce);
+    // One toast for the latest tap; a mistaken tap while scrolling is one click to reverse.
+    toast(
+      (item) => (
+        <span className="flex items-center gap-3">
+          <bdi>{announce}</bdi>
+          <Button type="button" size="sm" variant="outline" onClick={() => {
+            const undone = change(card, delta === 1 ? -1 : 1);
+            if (undone !== undefined) setMessage(t("collection.tracker.announce", { number: card.number, count: undone }));
+            toast.dismiss(item.id);
+          }}>
+            {t("collection.tracker.undo")}
+          </Button>
+        </span>
+      ),
+      { id: "tracker-undo", duration: 4000 },
+    );
     return next;
   }, [change, t]);
 
@@ -342,14 +372,12 @@ export function TrackerGrid({ cards, tracker, resetKey, kind }: TrackerGridProps
       return type && markers.has(type) ? type : undefined;
     },
     onChange,
+    art,
   };
 
   return (
     <div className="grid gap-2 pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p className="text-xs text-wax-muted">{t("collection.tracker.hint")}</p>
-        <GroupByControl value={mode} onChange={setMode} />
-      </div>
+      <p className="text-xs text-wax-muted">{t("collection.tracker.hint")}</p>
       <p className="sr-only" role="status" aria-live="polite">{message}</p>
       <Accordion.Root
         type="multiple"

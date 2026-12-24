@@ -79,6 +79,7 @@
     "luxon": "catalog:",
     "pg": "^8.20.0",
     "reflect-metadata": "catalog:",
+    "sharp": "^0.35.5",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "hotHook": {

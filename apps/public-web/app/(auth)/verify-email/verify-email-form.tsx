@@ -93,7 +93,7 @@ export function VerifyEmailForm({ confirm, locale, description, accountEmail, co
 
   if (status === "verified") return (
     <div className="grid justify-items-center gap-4">
-      <p role="status" className="m-0 text-center text-success-600 dark:text-green-300">{labels.verified}</p>
+      <p role="status" className="m-0 text-center text-success-600">{labels.verified}</p>
       {continueToStore && <TextLink href={continueToStore.href}>{continueToStore.label}</TextLink>}
     </div>
   );
@@ -102,7 +102,7 @@ export function VerifyEmailForm({ confirm, locale, description, accountEmail, co
     <form onSubmit={submit} className="grid gap-4">
       {status === "idle" && <p className="m-0 text-center text-sm text-wax-muted">{description}</p>}
       {status !== "idle" && (
-        <p role={status === "sent" ? "status" : "alert"} className={status === "sent" ? "m-0 text-sm text-success-600 dark:text-green-300" : "m-0 text-sm text-danger-600 dark:text-red-300"}>{labels[status]}</p>
+        <p role={status === "sent" ? "status" : "alert"} className={status === "sent" ? "m-0 text-sm text-success-600" : "m-0 text-sm text-danger-600"}>{labels[status]}</p>
       )}
       {!confirming && (
         <AuthField id="verify-email-address" label={labels.email}>

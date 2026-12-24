@@ -35,6 +35,36 @@
         "--strictPort"
       ],
       "port": 5174
+    },
+    {
+      "name": "web-local-api",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VITE_API_URL=http://localhost:3333/api/v1",
+        "pnpm",
+        "--filter",
+        "@tcg/web",
+        "dev",
+        "--port",
+        "5175",
+        "--strictPort"
+      ],
+      "port": 5175
+    },
+    {
+      "name": "public-web-host",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PUBLIC_WEB_MEDUSA_INTERNAL_URL=http://127.0.0.1:9000",
+        "PUBLIC_WEB_API_URL=http://127.0.0.1:3333/api/v1",
+        "pnpm",
+        "--filter",
+        "@tcg/public-web",
+        "dev",
+        "--port",
+        "3101"
+      ],
+      "port": 3101
     }
   ]
 }

@@ -43,6 +43,12 @@ export interface ApiDefinition {
     show: typeof routes['checklists.show']
     download: typeof routes['checklists.download']
   }
+  cardImages: {
+    index: typeof routes['card_images.index']
+    update: typeof routes['card_images.update']
+    destroy: typeof routes['card_images.destroy']
+    show: typeof routes['card_images.show']
+  }
   auth: {
     csrf: typeof routes['auth.csrf']
     requestOtp: typeof routes['auth.request_otp']

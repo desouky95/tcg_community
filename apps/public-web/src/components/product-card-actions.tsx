@@ -65,7 +65,7 @@ function WishlistToggle({ title, variantId, className }: { title: string; varian
         setBusy(false);
         if (result.kind !== "ready") toast.error("Your wishlist couldn’t be updated. Please try again.");
       }}
-      className={`${control} ${reveal} ${className} pointer-events-auto absolute bottom-2 start-2 rounded-md bg-paper-50 text-primary-500 shadow-soft transition-[bottom] hover:bg-white sm:bottom-3 sm:start-3`}
+      className={`${control} ${reveal} ${className} pointer-events-auto absolute bottom-2 start-2 rounded-md bg-background text-brand-ink shadow-soft transition-[bottom] hover:bg-card sm:bottom-3 sm:start-3`}
     >
       <Heart
         aria-hidden="true"

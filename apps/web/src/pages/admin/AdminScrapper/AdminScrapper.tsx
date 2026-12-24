@@ -1,12 +1,27 @@
 import { useChecklists, useScrapperList } from "@tcg/react-query";
-import { Button, DataTable, EmptyState, IconButton, PageHeading } from "@tcg/ui-web";
-import { ChevronDown, Link } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
+import {
+  Button,
+  DataTable,
+  EmptyState,
+  IconButton,
+  PageHeading,
+  Select,
+} from "@tcg/ui-web";
+import { ChevronDown, ExternalLink } from "lucide-react";
+import { Fragment, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../../../lib/api";
 import { isAxiosError } from "axios";
 import type { Checklist, ScrapperCollection } from "@tcg/api-contracts";
 import { ScrapperModal } from "../../../components/patterns/ScrapperModal";
+
+const formatDate = (value: string | Date | null | undefined, locale: string) =>
+  value
+    ? new Date(value).toLocaleString(locale, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : "—";
 
 export const AdminScrapper = () => {
   const { data, isLoading, isError, refetch } = useScrapperList();
@@ -44,10 +59,18 @@ export const AdminScrapper = () => {
         <EmptyState role={isError ? "alert" : undefined}>
           <div>
             <p className="font-display text-xl font-bold">
-              {t(isError ? "admin.scraper_history.error_title" : "admin.scraper_history.empty_title")}
+              {t(
+                isError
+                  ? "admin.scraper_history.error_title"
+                  : "admin.scraper_history.empty_title",
+              )}
             </p>
             <p className="mt-1 text-sm text-wax-muted">
-              {t(isError ? "admin.scraper_history.error_description" : "admin.scraper_history.empty_description")}
+              {t(
+                isError
+                  ? "admin.scraper_history.error_description"
+                  : "admin.scraper_history.empty_description",
+              )}
             </p>
           </div>
         </EmptyState>
@@ -61,16 +84,27 @@ export const AdminScrapper = () => {
             <DataTable.Header>
               <DataTable.Row>
                 <DataTable.Head className="w-14">
-                  <span className="sr-only">{t("admin.scraper.job_details")}</span>
+                  <span className="sr-only">
+                    {t("admin.scraper.job_details")}
+                  </span>
                 </DataTable.Head>
-                <DataTable.Head>{t("admin.scraper.job_collection")}</DataTable.Head>
+                <DataTable.Head>
+                  {t("admin.scraper.job_collection")}
+                </DataTable.Head>
                 <DataTable.Head>{t("admin.scraper.source")}</DataTable.Head>
                 <DataTable.Head>{t("admin.scraper.year")}</DataTable.Head>
-                <DataTable.Head>{t("admin.scraper_history.date")}</DataTable.Head>
+                <DataTable.Head>
+                  {t("admin.scraper_history.date")}
+                </DataTable.Head>
               </DataTable.Row>
             </DataTable.Header>
             <DataTable.Body aria-busy={isLoading}>
-              {isLoading && <DataTable.LoadingRows columns={5} label={t("common.loading")} />}
+              {isLoading && (
+                <DataTable.LoadingRows
+                  columns={5}
+                  label={t("common.loading")}
+                />
+              )}
               {jobs.map(({ job, collections }) => {
                 const isExpanded = expandedIds.has(job.name);
                 const children = collections ?? [];
@@ -85,7 +119,7 @@ export const AdminScrapper = () => {
                             isExpanded
                               ? "admin.scraper.hide_job"
                               : "admin.scraper.show_job",
-                            { name: job.name }
+                            { name: job.name },
                           )}
                           aria-expanded={isExpanded}
                           onClick={(event) => {
@@ -112,42 +146,56 @@ export const AdminScrapper = () => {
                         )}
                       </DataTable.Cell>
                       <DataTable.Cell>
-                        {job.createdAt ? new Date(job.createdAt).toLocaleString(i18n.language) : "—"}
+                        {formatDate(job.createdAt, i18n.language)}
                       </DataTable.Cell>
                     </DataTable.Row>
 
                     {isExpanded &&
                       children.map((collection) => (
-                        <DataTable.Row
-                          key={`${job.name}-${collection.name}`}
-                        >
+                        <DataTable.Row key={`${job.name}-${collection.name}`}>
                           <DataTable.Cell />
                           <DataTable.Cell>
-                            <ScrapeReview job={job.name} entry={collection}
-                              checklists={checklists} refresh={async () => { await Promise.all([refetch(), refetchChecklists()]); }} />
+                            <ScrapeReview
+                              job={job.name}
+                              entry={collection}
+                              checklists={checklists}
+                              refresh={async () => {
+                                await Promise.all([
+                                  refetch(),
+                                  refetchChecklists(),
+                                ]);
+                              }}
+                            />
                           </DataTable.Cell>
                           <DataTable.Cell>
-                            {(collection.content.sourceUrl ?? collection.content.requestedUrl) && <Button variant="ghost" asChild>
-                              <a
-                                target="_blank"
-                                rel="noreferrer"
-                                href={collection.content.sourceUrl ?? collection.content.requestedUrl}
-                              >
-                                {t("admin.scraper.open_source")}
-                                <Link size={14} />
-                              </a>
-                            </Button>}
+                            {(collection.content.sourceUrl ??
+                              collection.content.requestedUrl) && (
+                              <Button variant="ghost" asChild>
+                                <a
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  href={
+                                    collection.content.sourceUrl ??
+                                    collection.content.requestedUrl
+                                  }
+                                >
+                                  {t("admin.scraper.open_source")}
+                                  <ExternalLink
+                                    aria-hidden="true"
+                                    className="size-3.5 rtl:-scale-x-100"
+                                  />
+                                </a>
+                              </Button>
+                            )}
                           </DataTable.Cell>
                           <DataTable.Cell>
                             {collection.content.year}
                           </DataTable.Cell>
                           <DataTable.Cell>
-                            {collection.content.scrapedAt
-                              ? new Date(collection.content.scrapedAt).toLocaleString(i18n.language, {
-                                  timeZone: "UTC",
-                                  timeZoneName: "short",
-                                })
-                              : "—"}
+                            {formatDate(
+                              collection.content.scrapedAt,
+                              i18n.language,
+                            )}
                           </DataTable.Cell>
                         </DataTable.Row>
                       ))}
@@ -162,7 +210,12 @@ export const AdminScrapper = () => {
   );
 };
 
-function ScrapeReview({ job, entry, checklists, refresh }: {
+function ScrapeReview({
+  job,
+  entry,
+  checklists,
+  refresh,
+}: {
   job: string;
   entry: ScrapperCollection["collections"][number];
   checklists: Checklist[];
@@ -170,13 +223,19 @@ function ScrapeReview({ job, entry, checklists, refresh }: {
 }) {
   const { t } = useTranslation();
   const { content } = entry;
-  const [selection, setSelection] = useState<{ id: string; version?: number }>();
+  const targetLabelId = useId();
+  const [selection, setSelection] = useState<{
+    id: string;
+    version?: number;
+  }>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const pending = content.outcome === "review" || content.outcome === "relink";
   const relink = content.outcome === "relink";
-  const available = checklists.filter((checklist) =>
-    checklist.status !== "archived" && (!relink || Number(checklist.id) === content.checklistId),
+  const available = checklists.filter(
+    (checklist) =>
+      checklist.status !== "archived" &&
+      (!relink || Number(checklist.id) === content.checklistId),
   );
   const approve = async () => {
     if (!selection || saving) return;
@@ -190,7 +249,12 @@ function ScrapeReview({ job, entry, checklists, refresh }: {
       setSelection(undefined);
       await refresh();
     } catch (err) {
-      setError(isAxiosError(err) ? err.response?.data?.error?.message ?? t("admin.scraper.approval_error") : t("admin.scraper.approval_error"));
+      setError(
+        isAxiosError(err)
+          ? (err.response?.data?.error?.message ??
+              t("admin.scraper.approval_error"))
+          : t("admin.scraper.approval_error"),
+      );
       if (isAxiosError(err) && err.response?.status === 409) {
         setSelection(undefined);
         await refresh();
@@ -202,41 +266,86 @@ function ScrapeReview({ job, entry, checklists, refresh }: {
   return (
     <div className="grid gap-2">
       <span>{content.title ?? content.requestedUrl ?? entry.name}</span>
-      {content.outcome && <span className="text-sm text-wax-muted">{t(`admin.scraper.${content.outcome}`)}</span>}
-      {content.reason && <span className="text-sm text-wax-muted">{content.reason}</span>}
+      {content.outcome && (
+        <span className="text-sm text-wax-muted">
+          {t(`admin.scraper.${content.outcome}`)}
+        </span>
+      )}
+      {content.reason && (
+        <span className="text-sm text-wax-muted">{content.reason}</span>
+      )}
       {pending && (
         <>
           <p className="text-sm text-wax-muted">
             {t(
-              content.advertisedCardCount === content.checklistCardCount && content.skippedRows === 0
+              content.advertisedCardCount === content.checklistCardCount &&
+                content.skippedRows === 0
                 ? "admin.scraper.complete_preview"
                 : "admin.scraper.partial_preview",
               { count: content.checklistCardCount },
             )}
           </p>
-          {relink && <p className="text-sm break-all">{t("admin.scraper.redirect", {
-            before: content.requestedUrl, after: content.sourceUrl,
-          })}</p>}
-          <label className="grid gap-1 text-sm">
-            {t("admin.scraper.target")}
-            <select className="min-h-11 rounded-md border border-wax-line bg-wax-input px-2"
-              value={selection?.id ?? ""} onChange={(event) => {
-                const id = event.target.value;
-                setSelection(id ? { id, version: available.find((item) => String(item.id) === id)?.version } : undefined);
-              }}>
-              <option value="">{t("admin.scraper.choose_target")}</option>
-              {!relink && <option value="new">{t("admin.scraper.create")}</option>}
-              {available.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.year})</option>)}
-            </select>
-          </label>
-          <Button type="button" size="sm" variant="outline" loading={saving}
-            disabled={!selection || (selection.id !== "new" && selection.version === undefined)}
-            onClick={() => void approve()}>
-            {t(relink ? "admin.scraper.approve_relink" : "admin.scraper.approve")}
+          {relink && (
+            <p className="text-sm break-all">
+              {t("admin.scraper.redirect", {
+                before: content.requestedUrl,
+                after: content.sourceUrl,
+              })}
+            </p>
+          )}
+          <div className="grid gap-1 text-sm">
+            <span id={targetLabelId}>{t("admin.scraper.target")}</span>
+            <Select.Root
+              value={selection?.id}
+              onValueChange={(id) =>
+                setSelection({
+                  id,
+                  version: available.find((item) => String(item.id) === id)
+                    ?.version,
+                })
+              }
+            >
+              <Select.Trigger aria-labelledby={targetLabelId}>
+                <Select.Value placeholder={t("admin.scraper.choose_target")} />
+              </Select.Trigger>
+              <Select.Content>
+                <Select.Group>
+                  {!relink && (
+                    <Select.Item value="new">
+                      {t("admin.scraper.create")}
+                    </Select.Item>
+                  )}
+                  {available.map((item) => (
+                    <Select.Item key={item.id} value={String(item.id)}>
+                      {item.name} ({item.year})
+                    </Select.Item>
+                  ))}
+                </Select.Group>
+              </Select.Content>
+            </Select.Root>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            loading={saving}
+            disabled={
+              !selection ||
+              (selection.id !== "new" && selection.version === undefined)
+            }
+            onClick={() => void approve()}
+          >
+            {t(
+              relink ? "admin.scraper.approve_relink" : "admin.scraper.approve",
+            )}
           </Button>
         </>
       )}
-      {error && <p role="alert" className="text-sm">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-status-danger-fg">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,5 +1,14 @@
-import { Button, DataTable, EmptyState, StatusBadge } from "@tcg/ui-web";
+import {
+  AlertDialog,
+  Button,
+  DataTable,
+  EmptyState,
+  PageHeading,
+  StatusBadge,
+} from "@tcg/ui-web";
+import type { User } from "@tcg/api-contracts";
 import { Award, Ban, CheckCircle, Phone, Users } from "lucide-react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -10,50 +19,58 @@ export default function AdminUsers() {
   const { data: users = [], isLoading, isError } = useUsers();
   const blockMutation = useBlockUser();
   const navigate = useNavigate();
+  const [target, setTarget] = useState<User | null>(null);
 
-  const handleBlockUser = async (id: string, currentlyBlocked: boolean) => {
+  const confirmBlock = async () => {
+    if (!target) return;
+    const blocked = !target.blocked;
     try {
-      await blockMutation.mutateAsync({ id, blocked: !currentlyBlocked });
-      toast.success(currentlyBlocked ? "Member Unblocked" : "Member Blocked");
+      await blockMutation.mutateAsync({ id: String(target.id), blocked });
+      toast.success(
+        t(
+          blocked ? "admin.users.blocked_toast" : "admin.users.unblocked_toast",
+          { name: target.fullName },
+        ),
+      );
+      setTarget(null);
     } catch {
-      toast.error("Action failed");
+      toast.error(t("admin.users.block_error"));
     }
   };
 
   const showState = !isLoading && (isError || users.length === 0);
 
   return (
-    <>
-      <div className="mb-8 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div>
-            <h1 className="flex items-center text-xl font-black uppercase tracking-tight">
-              <Users
-                aria-hidden="true"
-                className="me-3 size-6 text-primary-500"
-              />
-              {t("admin.users.title")}
-            </h1>
-            <p className="text-sm font-medium text-muted-foreground">
-              {t("admin.users.subtitle")}
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="grid gap-8">
+      <PageHeading
+        size="xl"
+        title={t("admin.users.title")}
+        description={t("admin.users.subtitle")}
+      />
 
       {showState ? (
         <EmptyState role={isError ? "alert" : undefined}>
           <div className="grid justify-items-center gap-3">
             <Users
               aria-hidden="true"
-              className={isError ? "size-8 text-danger-600" : "size-8 text-wax-muted"}
+              className={
+                isError ? "size-8 text-danger-600" : "size-8 text-wax-muted"
+              }
             />
             <div>
               <p className="font-display text-xl font-bold">
-                {t(isError ? "admin.users.error_title" : "admin.users.empty_title")}
+                {t(
+                  isError
+                    ? "admin.users.error_title"
+                    : "admin.users.empty_title",
+                )}
               </p>
               <p className="mt-1 text-sm text-wax-muted">
-                {t(isError ? "admin.users.error_description" : "admin.users.empty_description")}
+                {t(
+                  isError
+                    ? "admin.users.error_description"
+                    : "admin.users.empty_description",
+                )}
               </p>
             </div>
           </div>
@@ -77,7 +94,10 @@ export default function AdminUsers() {
             </DataTable.Header>
             <DataTable.Body aria-busy={isLoading}>
               {isLoading && (
-                <DataTable.LoadingRows columns={4} label={t("common.loading")} />
+                <DataTable.LoadingRows
+                  columns={4}
+                  label={t("common.loading")}
+                />
               )}
 
               {!isLoading &&
@@ -96,30 +116,33 @@ export default function AdminUsers() {
                           onClick={(event) => event.stopPropagation()}
                           className="focus-ring flex items-center gap-4"
                         >
-                          <span className="flex size-12 shrink-0 -rotate-3 items-center justify-center border border-wax-gold bg-primary-500 font-display text-xl font-extrabold text-wax-paper shadow-soft transition-transform group-hover:rotate-0 rtl:rotate-3">
+                          <span
+                            aria-hidden="true"
+                            className="flex size-12 shrink-0 items-center justify-center rounded-md bg-primary-500 font-display text-xl font-extrabold text-wax-paper"
+                          >
                             {user.fullName.charAt(0)}
                           </span>
                           <span>
                             <span className="flex items-center gap-2">
-                              <strong className="text-base font-black tracking-tight text-foreground">
+                              <strong className="text-base font-bold text-foreground">
                                 {user.fullName}
                               </strong>
                               {user.role !== "user" && (
-                                <span className="rounded-full border border-success-500/20 bg-success-500/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-success-600">
+                                <StatusBadge tone="success">
                                   {t("admin.users.admin_badge")}
-                                </span>
+                                </StatusBadge>
                               )}
                             </span>
                             <span className="flex flex-col gap-0.5">
-                              <span className="font-mono text-xs font-bold text-primary-500">
+                              <bdi className="font-mono text-xs font-bold text-primary-500">
                                 @{user.username}
-                              </span>
-                              <span className="flex items-center text-[11px] text-muted-foreground">
+                              </bdi>
+                              <span className="flex items-center text-xs text-muted-foreground">
                                 <Phone
                                   aria-hidden="true"
-                                  className="me-1 size-3 opacity-50"
+                                  className="me-1 size-3"
                                 />
-                                {user.mobile}
+                                <bdi>{user.mobile}</bdi>
                               </span>
                             </span>
                           </span>
@@ -130,7 +153,10 @@ export default function AdminUsers() {
                           {user.blocked ? (
                             <Ban aria-hidden="true" className="size-3" />
                           ) : (
-                            <CheckCircle aria-hidden="true" className="size-3" />
+                            <CheckCircle
+                              aria-hidden="true"
+                              className="size-3"
+                            />
                           )}
                           {t(
                             user.blocked
@@ -143,13 +169,10 @@ export default function AdminUsers() {
                         <div className="flex items-center gap-2">
                           <Award
                             aria-hidden="true"
-                            className="size-4 text-amber-500"
+                            className="size-4 text-warning-500"
                           />
-                          <span className="text-sm font-black tabular-nums">
-                            {user.points}
-                          </span>
-                          <span className="text-xs font-bold uppercase text-muted-foreground">
-                            PT
+                          <span className="text-sm font-bold tabular-nums">
+                            {t("admin.users.points", { count: user.points ?? 0 })}
                           </span>
                         </div>
                       </DataTable.Cell>
@@ -157,20 +180,12 @@ export default function AdminUsers() {
                         {user.role === "user" && (
                           <Button
                             size="sm"
+                            variant={user.blocked ? "outline" : "solid"}
                             tone={user.blocked ? "success" : "danger"}
                             onClick={(event) => {
                               event.stopPropagation();
-                              void handleBlockUser(
-                                String(user.id),
-                                Boolean(user.blocked),
-                              );
+                              setTarget(user);
                             }}
-                            className={
-                              user.blocked
-                                ? "border-success-600 bg-success-600 hover:brightness-90"
-                                : "hover:brightness-90"
-                            }
-                            disabled={blockMutation.isPending}
                           >
                             {t(
                               user.blocked
@@ -187,6 +202,53 @@ export default function AdminUsers() {
           </DataTable.Table>
         </DataTable.Root>
       )}
-    </>
+
+      <AlertDialog.Root
+        open={!!target}
+        onOpenChange={(open) => {
+          if (!open && !blockMutation.isPending) setTarget(null);
+        }}
+      >
+        <AlertDialog.Content>
+          <AlertDialog.Title>
+            {t(
+              target?.blocked
+                ? "admin.users.unblock_title"
+                : "admin.users.block_title",
+              { name: target?.fullName },
+            )}
+          </AlertDialog.Title>
+          <AlertDialog.Description>
+            {t(
+              target?.blocked
+                ? "admin.users.unblock_description"
+                : "admin.users.block_description",
+            )}
+          </AlertDialog.Description>
+          <div className="mt-6 flex justify-end gap-3">
+            <AlertDialog.Cancel asChild>
+              <Button
+                variant="outline"
+                tone="primary"
+                disabled={blockMutation.isPending}
+              >
+                {t("common.cancel")}
+              </Button>
+            </AlertDialog.Cancel>
+            <Button
+              tone={target?.blocked ? "success" : "danger"}
+              loading={blockMutation.isPending}
+              onClick={() => void confirmBlock()}
+            >
+              {t(
+                target?.blocked
+                  ? "admin.users.unblock"
+                  : "admin.users.restrict",
+              )}
+            </Button>
+          </div>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
+    </div>
   );
 }

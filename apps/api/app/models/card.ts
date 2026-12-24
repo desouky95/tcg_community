@@ -1,5 +1,7 @@
 import { CardSchema } from '#database/schema'
-import { beforeSave, belongsTo, column, hasMany, hasOne, scope } from '@adonisjs/lucid/orm'
+import { beforeSave, belongsTo, column, computed, hasMany, hasOne, scope } from '@adonisjs/lucid/orm'
+import { appUrl } from '#config/app'
+import { CARD_THUMB_WIDTH } from '#services/card_image_storage'
 import type { BelongsTo, HasMany, HasOne } from '@adonisjs/lucid/types/relations'
 import Checklist from '#models/checklist'
 import User from './user.ts'
@@ -19,6 +21,22 @@ export default class Card extends CardSchema {
   declare variant: string | null
   @column()
   declare baseCardId: number | null
+  @column({ serializeAs: null })
+  declare imagePath: string | null
+
+  // Public, cacheable URL; the key's random part changes on every upload, so it busts caches.
+  @computed()
+  get imageUrl() {
+    if (!this.imagePath) return null
+    const version = this.imagePath.split('/').pop()!.split('.')[0]
+    return `${appUrl.replace(/\/$/, '')}/api/v1/cards/${this.id}/image?v=${version}`
+  }
+
+  /** Small WebP of the same art for grids of tiles. */
+  @computed()
+  get thumbnailUrl() {
+    return this.imageUrl && `${this.imageUrl}&w=${CARD_THUMB_WIDTH}`
+  }
 
   @beforeSave()
   static validateVariant(card: Card) {

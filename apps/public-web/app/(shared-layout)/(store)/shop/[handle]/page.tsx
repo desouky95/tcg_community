@@ -5,6 +5,7 @@ import { CommerceCustomerLink } from "../commerce-customer-link";
 import { ProductGallery } from "./_components/product-gallery";
 import { PurchasePanel } from "./_components/purchase-panel";
 import { PreviewBanner } from "./_components/preview-banner";
+import { RelatedProducts } from "./_components/related-products";
 import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
 import { getProductDetail as fetchProductDetail } from "#lib/catalog/product-detail.server";
@@ -12,7 +13,7 @@ import { getPreviewProductDetail } from "#lib/catalog/product-preview.server";
 import { productJsonLd } from "#lib/catalog/product-json-ld";
 import { categoryTrail, listFilterOptions } from "#lib/catalog/shop-data.server";
 import type { Metadata } from "next";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 
 // Shared by generateMetadata and the page so the product loads once per request.
 // Products the store API hides (drafts) fall back to an admin draft-mode preview.
@@ -75,23 +76,7 @@ export default async function ProductPage({
   const { cart, category: fromCategory, collection: fromCollection } = await searchParams;
   const result = await getProductDetail(handle);
   if (result.kind === "not-found") notFound();
-  if (result.kind === "unavailable")
-    return (
-      <section className="mx-auto max-w-360 px-gutter py-section">
-        <h1 className="font-display text-3xl font-semibold">
-          Product unavailable
-        </h1>
-        <p className="mt-4">
-          We couldn’t load this product. Please try again later.
-        </p>
-        <Link
-          href="/shop"
-          className="focus-ring mt-5 inline-block underline underline-offset-4"
-        >
-          Browse the shop
-        </Link>
-      </section>
-    );
+  if (result.kind === "unavailable") return <ProductUnavailable />;
   const { product, regionId } = result;
   const preview = "preview" in result;
   const badges = await getPromotionBadges();
@@ -108,7 +93,7 @@ export default async function ProductPage({
   const origin = process.env.NEXT_PUBLIC_STOREFRONT_URL;
   const jsonLd = origin && productJsonLd(product, images, origin);
   return (
-    <section className="mx-auto max-w-360 px-gutter pb-24 pt-10 text-primary-500 sm:pt-14">
+    <section className="mx-auto max-w-360 px-gutter pb-24 pt-10 text-brand-ink sm:pt-14">
       {jsonLd && (
         <script
           type="application/ld+json"
@@ -141,50 +126,105 @@ export default async function ProductPage({
           preview={preview}
         />
       ) : (
-        <div className="flex flex-col items-start gap-8 md:gap-10 lg:flex-row lg:gap-14 xl:gap-20">
-          <ProductGallery title={product.title} images={images} />
-          <div className="min-w-0 w-full max-w-xl lg:flex-1">
-            <h1 className="font-display text-[clamp(2rem,3vw,3rem)] font-semibold leading-[1.08] tracking-tight wrap-anywhere">
-              {product.title}
-            </h1>
-            <PurchasePanel
-              productId={product.id}
-              productType={product.type?.value}
-              variants={product.variants ?? []}
-              regionId={regionId}
-              preview={preview}
-              badges={Object.fromEntries((product.variants ?? []).flatMap((v) => badges[v.id] ? [[v.id, badges[v.id]]] : []))}
-            />
-            {cart === "added" && (
-              <p role="status" className="mt-5 font-semibold">
-                Added to your cart.
-              </p>
-            )}
-            {cart === "error" && (
-              <p role="alert" className="mt-5 font-semibold">
-                We couldn’t add this item. Please check availability and try
-                again.
-              </p>
-            )}
-            {description && (
-              <section
-                aria-labelledby="product-description"
-                className="mt-10 border-t border-wax-line pt-7"
-              >
-                <h3
-                  id="product-description"
-                  className="font-display text-lg font-semibold"
-                >
-                  Description
-                </h3>
-                <p className="mt-4 whitespace-pre-line leading-relaxed text-primary-400 wrap-anywhere">
-                  {description}
-                </p>
-              </section>
-            )}
-          </div>
-        </div>
+        <StandardProduct
+          product={product}
+          images={images}
+          regionId={regionId}
+          preview={preview}
+          badges={badges}
+          cart={cart}
+          description={description}
+        />
+      )}
+      {/* Search scopes to published products, so a draft preview has no related row. */}
+      {!preview && (
+        <Suspense fallback={null}>
+          <RelatedProducts productId={product.id} />
+        </Suspense>
       )}
     </section>
+  );
+}
+
+function ProductUnavailable() {
+  return (
+    <section className="mx-auto max-w-360 px-gutter py-section">
+      <h1 className="font-display text-3xl font-semibold">
+        Product unavailable
+      </h1>
+      <p className="mt-4">
+        We couldn’t load this product. Please try again later.
+      </p>
+      <Link
+        href="/shop"
+        className="focus-ring mt-5 inline-block underline underline-offset-4"
+      >
+        Browse the shop
+      </Link>
+    </section>
+  );
+}
+
+type ReadyProduct = Extract<Awaited<ReturnType<typeof getProductDetail>>, { kind: "ready" }>;
+
+function StandardProduct({
+  product,
+  images,
+  regionId,
+  preview,
+  badges,
+  cart,
+  description,
+}: Pick<ReadyProduct, "product" | "regionId"> & {
+  images: string[];
+  preview: boolean;
+  badges: Awaited<ReturnType<typeof getPromotionBadges>>;
+  cart?: string;
+  description?: string;
+}) {
+  return (
+    <div className="flex flex-col items-start gap-8 md:gap-10 lg:flex-row lg:gap-14 xl:gap-20">
+      <ProductGallery title={product.title} images={images} />
+      <div className="min-w-0 w-full max-w-xl lg:flex-1">
+        <h1 className="font-display text-[clamp(2rem,3vw,3rem)] font-semibold leading-[1.08] tracking-tight wrap-anywhere">
+          {product.title}
+        </h1>
+        <PurchasePanel
+          productId={product.id}
+          productType={product.type?.value}
+          variants={product.variants ?? []}
+          regionId={regionId}
+          preview={preview}
+          badges={Object.fromEntries((product.variants ?? []).flatMap((v) => badges[v.id] ? [[v.id, badges[v.id]]] : []))}
+        />
+        {cart === "added" && (
+          <p role="status" className="mt-5 font-semibold">
+            Added to your cart.
+          </p>
+        )}
+        {cart === "error" && (
+          <p role="alert" className="mt-5 font-semibold">
+            We couldn’t add this item. Please check availability and try
+            again.
+          </p>
+        )}
+        {description && (
+          <section
+            aria-labelledby="product-description"
+            className="mt-10 border-t border-wax-line pt-7"
+          >
+            <h3
+              id="product-description"
+              className="font-display text-lg font-semibold"
+            >
+              Description
+            </h3>
+            <p className="mt-4 whitespace-pre-line leading-relaxed text-brand-ink-muted wrap-anywhere">
+              {description}
+            </p>
+          </section>
+        )}
+      </div>
+    </div>
   );
 }

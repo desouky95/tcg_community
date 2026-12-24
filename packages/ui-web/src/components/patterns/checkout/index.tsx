@@ -47,7 +47,7 @@ export function CheckoutProgress({
         <li
           key={label}
           aria-current={index === current ? "step" : undefined}
-          className={`text-xs font-semibold sm:text-sm ${index === current ? "text-accent-500" : "text-wax-muted"}`}
+          className={`text-xs font-semibold sm:text-sm ${index === current ? "text-accent-600" : "text-wax-muted"}`}
         >
           <span className="me-1">{index + 1}.</span>
           {label}
@@ -363,7 +363,7 @@ export function CheckoutPromoCode({
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const status = message && (
-    <p className={message.error ? "m-0 text-xs text-danger-600 dark:text-red-300" : "m-0 text-xs text-wax-muted"} role={message.error ? "alert" : "status"}>
+    <p className={message.error ? "m-0 text-xs text-danger-600" : "m-0 text-xs text-wax-muted"} role={message.error ? "alert" : "status"}>
       {message.text}
     </p>
   );
@@ -456,7 +456,7 @@ function SummaryContents({
                 <img
                   src={item.thumbnail}
                   alt=""
-                  className="size-16 shrink-0 rounded-md bg-paper-200 object-contain"
+                  className="size-16 shrink-0 rounded-md bg-surface-well object-contain"
                 />
               )}
               <div className="min-w-0 flex-1">

@@ -87,7 +87,8 @@ function SearchForm({ arabic, query = "" }: { arabic: boolean; query?: string })
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
         maxLength={PRODUCT_QUERY_LIMIT}
-        className="ps-12 text-start md:min-h-control-sm"
+        // Inset ring: the header packs rows tight, so an outer ring would paint over the logo and icons.
+        className="min-h-control-sm ps-12 text-start focus-visible:outline-offset-[-3px]!"
       />
       <IconButton
         type="submit"

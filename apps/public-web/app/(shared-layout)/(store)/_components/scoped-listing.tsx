@@ -66,7 +66,7 @@ export async function ScopedListing({
   const image = await getListingBanner(kind, current.id);
 
   return (
-    <section className="mx-auto max-w-360 px-gutter pb-24 pt-6 text-primary-500 sm:pt-10">
+    <section className="mx-auto max-w-360 px-gutter pb-24 pt-6 text-brand-ink sm:pt-10">
       <Breadcrumbs
         className="mb-3"
         Link={Link}

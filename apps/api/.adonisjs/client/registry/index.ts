@@ -104,6 +104,24 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"admin"],[0,"users"],[1,"id"],[0,"block"]],
     types: placeholder as Registry['admin.block_user']['types'],
   },
+  'card_images.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/admin/checklists/:id/card-images',
+    tokens: [[0,"api"],[0,"v1"],[0,"admin"],[0,"checklists"],[1,"id"],[0,"card-images"]],
+    types: placeholder as Registry['card_images.index']['types'],
+  },
+  'card_images.update': {
+    methods: ["POST"],
+    pattern: '/api/v1/admin/checklists/:id/cards/:cardId/image',
+    tokens: [[0,"api"],[0,"v1"],[0,"admin"],[0,"checklists"],[1,"id"],[0,"cards"],[1,"cardId"],[0,"image"]],
+    types: placeholder as Registry['card_images.update']['types'],
+  },
+  'card_images.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/admin/checklists/:id/cards/:cardId/image',
+    tokens: [[0,"api"],[0,"v1"],[0,"admin"],[0,"checklists"],[1,"id"],[0,"cards"],[1,"cardId"],[0,"image"]],
+    types: placeholder as Registry['card_images.destroy']['types'],
+  },
   'auth.csrf': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/auth/csrf',
@@ -266,6 +284,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"categories"],[1,"id"]],
     types: placeholder as Registry['categories.show']['types'],
   },
+  'card_images.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/cards/:id/image',
+    tokens: [[0,"api"],[0,"v1"],[0,"cards"],[1,"id"],[0,"image"]],
+    types: placeholder as Registry['card_images.show']['types'],
+  },
   'checklists.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/checklists',
@@ -284,17 +308,17 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"checklists"],[1,"id"]],
     types: placeholder as Registry['checklists.show']['types'],
   },
-  'checklists.download': {
-    methods: ["GET","HEAD"],
-    pattern: '/api/v1/checklists/:id/download',
-    tokens: [[0,"api"],[0,"v1"],[0,"checklists"],[1,"id"],[0,"download"]],
-    types: placeholder as Registry['checklists.download']['types'],
-  },
   'cards.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/checklists/:id/cards',
     tokens: [[0,"api"],[0,"v1"],[0,"checklists"],[1,"id"],[0,"cards"]],
     types: placeholder as Registry['cards.index']['types'],
+  },
+  'checklists.download': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/checklists/:id/download',
+    tokens: [[0,"api"],[0,"v1"],[0,"checklists"],[1,"id"],[0,"download"]],
+    types: placeholder as Registry['checklists.download']['types'],
   },
   'catalogue.cards': {
     methods: ["GET","HEAD"],

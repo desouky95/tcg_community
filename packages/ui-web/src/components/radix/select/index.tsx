@@ -14,7 +14,7 @@ const Trigger = forwardRef<
   <Primitive.Trigger
     ref={ref}
     className={cn(
-      "focus-ring inline-flex min-h-control min-w-48 items-center justify-between gap-3 rounded-md border border-wax-line bg-wax-input px-3.5 text-wax-ink w-full",
+      "focus-ring inline-flex min-h-control min-w-48 items-center justify-between gap-3 rounded-md border border-control-line bg-wax-input px-3.5 text-wax-ink w-full",
       className,
     )}
     {...props}

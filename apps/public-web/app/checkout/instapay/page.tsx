@@ -103,7 +103,7 @@ async function PaymentInstructions({ searchParams }: PaymentPageProps) {
 
 export default function InstapayPage({ searchParams }: PaymentPageProps) {
   return (
-    <div className="min-h-dvh bg-wax-paper">
+    <div className="min-h-dvh bg-background">
       <header className="bg-(--wax-navy)">
         <div className="mx-auto flex max-w-6xl items-center px-gutter py-3">
           <Image

@@ -75,6 +75,18 @@ export default () => {
         'rollbackImport',
       ])
       router.post('/users/:id/block', [() => import('#controllers/admin_controller'), 'blockUser'])
+      router.get('/checklists/:id/card-images', [
+        () => import('#controllers/card_images_controller'),
+        'index',
+      ])
+      router.post('/checklists/:id/cards/:cardId/image', [
+        () => import('#controllers/card_images_controller'),
+        'update',
+      ])
+      router.delete('/checklists/:id/cards/:cardId/image', [
+        () => import('#controllers/card_images_controller'),
+        'destroy',
+      ])
     })
     .prefix('admin')
     .use(middleware.admin())

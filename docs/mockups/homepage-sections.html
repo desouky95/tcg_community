@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Pull — proposed homepage sections</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #101B2D; --blue: #2979FF; --lime: #C7F33B; --divider: #B0ADB2;
+    --paper: #FCFBF9; --ink: #111111; --deep: #080808;
+    --muted: #55545A; --muted-dark: #A9B3C4; --line-dark: #26324A;
+    --gutter: clamp(20px, 4vw, 64px); --section: clamp(64px, 8vw, 128px);
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --display: "Sora", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+    --body: "Manrope", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--lime); color: var(--navy); }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-underline-offset: 4px; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter); }
+  h2 { font: 700 clamp(2rem, 4.2vw, 3.5rem)/1.05 var(--display); letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+  h3 { font: 600 1.25rem/1.15 var(--display); letter-spacing: -0.02em; margin: 0; }
+  .lede { color: var(--muted); max-width: 52ch; margin: 16px 0 0; font-size: 1.0625rem; }
+  .dark { background: var(--navy); color: var(--paper); }
+  .dark .lede { color: var(--muted-dark); }
+  .section { padding: var(--section) 0; }
+  .head { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--divider); margin-bottom: 32px; }
+  .dark .head { border-color: var(--line-dark); }
+  .more { font: 600 0.9375rem var(--display); white-space: nowrap; display: inline-flex; gap: 8px; align-items: center; }
+  .dark .more { color: var(--lime); }
+  .more svg { transition: transform .3s var(--ease); }
+  .more:hover svg { transform: translateX(4px); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; padding: 0 20px; border-radius: 8px; border: 1px solid transparent; font: 600 0.9375rem var(--display); text-decoration: none; cursor: pointer; transition: filter .2s var(--ease); }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-lime { background: var(--lime); color: var(--navy); }
+  .btn-navy { background: var(--navy); color: var(--paper); }
+  .btn-ghost { border-color: var(--line-dark); color: var(--paper); background: transparent; }
+
+  /* review chrome: not part of the design */
+  .note { font: 500 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #6b5a00; background: #fff8c4; border-top: 1px dashed #c9b400; border-bottom: 1px dashed #c9b400; padding: 8px var(--gutter); display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
+  .note b { font-weight: 700; }
+  .doc-top { background: var(--deep); color: var(--paper); padding: 28px var(--gutter); }
+  .doc-top h1 { font: 700 1.5rem/1.2 var(--display); letter-spacing: -0.02em; margin: 0 0 6px; }
+  .doc-top p { margin: 0; color: var(--muted-dark); max-width: 80ch; }
+  .doc-top ol { margin: 14px 0 0; padding-left: 20px; color: var(--muted-dark); columns: 2 280px; font-size: 14px; }
+  .doc-top ol a { color: var(--paper); }
+
+  /* 1 — album rail */
+  .albums { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(150px, 15vw, 200px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: thin; scrollbar-color: var(--divider) transparent; }
+  .album { scroll-snap-align: start; text-decoration: none; }
+  .album figure { margin: 0; aspect-ratio: 3/4; border-radius: 12px; overflow: hidden; background: #ECEAE6; position: relative; }
+  .album img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+  .album:hover img { transform: scale(1.04); }
+  .album .tag { position: absolute; left: 8px; bottom: 8px; font: 600 11px var(--display); letter-spacing: .04em; background: var(--paper); color: var(--navy); border-radius: 6px; padding: 4px 8px; }
+  .album h3 { font-size: 1rem; margin-top: 12px; }
+  .album p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+  /* 2 — missing list finder */
+  .finder { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .finder h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
+  .finder h2 em { font-style: normal; color: var(--lime); }
+  .steps { list-style: none; padding: 0; margin: 32px 0; display: grid; gap: 14px; }
+  .steps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; color: var(--muted-dark); }
+  .steps li span { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line-dark); display: grid; place-items: center; font: 600 13px var(--display); color: var(--paper); }
+  .steps li strong { color: var(--paper); font-weight: 600; }
+  .board { background: var(--deep); border: 1px solid var(--line-dark); border-radius: 16px; padding: clamp(16px, 2.5vw, 28px); }
+  .board-top { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .board-top img { width: 44px; height: 58px; object-fit: cover; border-radius: 6px; }
+  .board-top h3 { font-size: 1rem; }
+  .board-top p { margin: 2px 0 0; font-size: 13px; color: var(--muted-dark); }
+  .board-top select { margin-left: auto; height: 44px; border-radius: 8px; border: 1px solid var(--line-dark); background: var(--navy); color: var(--paper); font: 500 14px var(--body); padding: 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+  .slot { aspect-ratio: 3/4; border-radius: 6px; border: 1px solid var(--line-dark); background: var(--navy); color: var(--muted-dark); font: 600 clamp(10px, 1vw, 13px) var(--display); font-variant-numeric: tabular-nums; cursor: pointer; padding: 0; transition: background .25s var(--ease), color .25s var(--ease), transform .35s var(--ease), border-color .25s var(--ease); }
+  .slot:hover { border-color: var(--blue); color: var(--paper); }
+  .slot[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--navy); transform: translateY(-2px); }
+  .tally { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line-dark); flex-wrap: wrap; }
+  .tally .num { font: 700 1.75rem var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .tally small { display: block; color: var(--muted-dark); font-size: 13px; }
+
+  /* 3 — next drops */
+  .drops { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 64px); }
+  .feature-drop { position: relative; border-radius: 16px; overflow: hidden; background: #ECEAE6; min-height: 460px; display: grid; text-decoration: none; }
+  .feature-drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .feature-drop .cap { position: relative; align-self: end; margin: 16px; background: var(--paper); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+  .feature-drop .cap p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .drop-list { list-style: none; margin: 0; padding: 0; }
+  .drop-list li a { display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--divider); text-decoration: none; }
+  .drop-list li:first-child a { padding-top: 0; }
+  .drop-list img { width: 64px; height: 80px; object-fit: contain; background: #ECEAE6; border-radius: 8px; }
+  .drop-list h3 { font-size: 1rem; }
+  .drop-list p { margin: 2px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .status { font: 600 12px var(--display); border-radius: 6px; padding: 5px 9px; white-space: nowrap; }
+  .status.soon { background: #FFF1D6; color: #7A4B00; }
+  .status.pre { background: #E3EDFF; color: #0B4BC2; }
+  .drop-list a:hover h3 { color: var(--blue); }
+
+  /* 4 — promise strip */
+  .promise { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+  .promise div { padding: 28px 24px; display: grid; gap: 6px; }
+  .promise div + div { border-left: 1px solid var(--divider); }
+  .promise svg { color: var(--blue); margin-bottom: 6px; }
+  .promise strong { font: 600 1.0625rem var(--display); letter-spacing: -0.01em; }
+  .promise span { color: var(--muted); font-size: 14px; }
+
+  /* 5 — collector disk */
+  .disk { background: linear-gradient(135deg, var(--navy) 0%, var(--deep) 100%); color: var(--paper); border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+  .disk .copy { padding: clamp(32px, 5vw, 72px); }
+  .disk h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
+  .disk .lede { color: var(--muted-dark); }
+  .disk ul { list-style: none; padding: 0; margin: 28px 0 32px; display: grid; gap: 10px; }
+  .disk li { display: flex; gap: 12px; align-items: baseline; color: var(--muted-dark); }
+  .disk li strong { color: var(--paper); font-weight: 600; min-width: 74px; font-family: var(--display); }
+  .soon-pill { display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--display); color: var(--lime); margin-bottom: 20px; }
+  .fan { position: relative; min-height: 380px; }
+  .fan img { position: absolute; width: 42%; aspect-ratio: 3/4; object-fit: cover; border-radius: 12px; box-shadow: 0 24px 48px -12px rgba(0,0,0,.6); left: 50%; top: 50%; transition: transform .6s var(--ease); }
+  .fan img:nth-child(1) { transform: translate(-95%, -50%) rotate(-10deg); }
+  .fan img:nth-child(2) { transform: translate(-50%, -54%); z-index: 2; }
+  .fan img:nth-child(3) { transform: translate(-5%, -50%) rotate(10deg); }
+  .disk:hover .fan img:nth-child(1) { transform: translate(-110%, -50%) rotate(-14deg); }
+  .disk:hover .fan img:nth-child(3) { transform: translate(10%, -50%) rotate(14deg); }
+  .fan .spark { position: absolute; right: 14%; top: 12%; color: var(--lime); z-index: 3; }
+
+  /* 6 — blog */
+  .blog { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 56px); }
+  .post { text-decoration: none; display: grid; gap: 14px; }
+  .post figure { margin: 0; border-radius: 12px; overflow: hidden; background: #ECEAE6; }
+  .post img { width: 100%; aspect-ratio: 16/10; object-fit: cover; transition: transform .5s var(--ease); }
+  .post:hover img { transform: scale(1.03); }
+  .post.big h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+  .post p { margin: 0; color: var(--muted); }
+  .post time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .side-posts { display: grid; gap: 24px; align-content: start; }
+  .side-posts .post { grid-template-columns: 140px 1fr; align-items: start; padding-bottom: 24px; border-bottom: 1px solid var(--divider); }
+  .side-posts .post img { aspect-ratio: 1; }
+  .post:hover h3 { color: var(--blue); }
+
+  /* 7 — FAQ + alerts */
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); }
+  details { border-bottom: 1px solid var(--divider); }
+  summary { list-style: none; cursor: pointer; padding: 22px 0; display: flex; justify-content: space-between; gap: 16px; font: 600 1.0625rem var(--display); letter-spacing: -0.01em; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg { flex: none; transition: transform .3s var(--ease); color: var(--blue); }
+  details[open] summary svg { transform: rotate(45deg); }
+  details p { margin: 0 0 22px; color: var(--muted); max-width: 62ch; }
+  .alerts { margin-top: 40px; background: var(--navy); color: var(--paper); border-radius: 12px; padding: 28px; }
+  .alerts h3 { font-size: 1.25rem; }
+  .alerts p { color: var(--muted-dark); margin: 8px 0 20px; font-size: 15px; }
+  .alerts form { display: flex; gap: 8px; }
+  .alerts input { flex: 1; min-width: 0; height: 50px; border-radius: 8px; border: 1px solid var(--line-dark); background: var(--deep); color: var(--paper); padding: 0 14px; font: 400 15px var(--body); }
+  .alerts input::placeholder { color: #7E8AA0; }
+
+  /* 8 — category index */
+  .index { list-style: none; margin: 0; padding: 0; }
+  .index > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: center; border-bottom: 1px solid var(--line-dark); padding: 22px 0; position: relative; }
+  .index > li:first-child { border-top: 1px solid var(--line-dark); }
+  .index .big { font: 700 clamp(1.75rem, 3.6vw, 3rem)/1 var(--display); letter-spacing: -0.03em; text-decoration: none; display: inline-flex; align-items: center; gap: 16px; transition: color .25s var(--ease); }
+  .index .big svg { opacity: 0; transform: translateX(-8px); transition: opacity .25s var(--ease), transform .35s var(--ease); color: var(--lime); }
+  .index > li:hover .big { color: var(--lime); }
+  .index > li:hover .big svg { opacity: 1; transform: none; }
+  .index .subs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-dark); color: var(--muted-dark); font: 500 14px var(--body); text-decoration: none; transition: border-color .2s var(--ease), color .2s var(--ease); }
+  .chip:hover { border-color: var(--blue); color: var(--paper); }
+  .chip-light { border-color: var(--divider); color: var(--ink); background: #fff; }
+  .chip-light:hover { color: var(--blue); }
+
+  /* 9 — budget */
+  .budget-ctl { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; margin-bottom: 32px; }
+  .budget-val { font: 700 clamp(2rem, 4vw, 3rem)/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; min-width: 7ch; }
+  .budget-val small { display: block; font: 500 14px var(--body); color: var(--muted); letter-spacing: 0; margin-bottom: 6px; }
+  input[type=range] { width: 100%; accent-color: var(--blue); height: 32px; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .presets button { cursor: pointer; }
+  .presets button[aria-pressed="true"] { background: var(--navy); color: var(--paper); border-color: var(--navy); }
+  .gifts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .gift { background: #fff; border: 1px solid #E4E2DE; border-radius: 12px; padding: 12px; text-decoration: none; display: grid; gap: 10px; transition: opacity .3s var(--ease), transform .4s var(--ease); }
+  .gift img { aspect-ratio: 1; object-fit: contain; background: #F3F1ED; border-radius: 8px; width: 100%; padding: 10px; }
+  .gift h3 { font-size: 0.9375rem; line-height: 1.25; }
+  .gift p { margin: 0; font: 600 15px var(--display); font-variant-numeric: tabular-nums; }
+  .gift[hidden] { display: none; }
+  .gift-empty { color: var(--muted); }
+
+  /* 10 — chase cards */
+  .chase { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; perspective: 1000px; }
+  .chase a { text-decoration: none; display: grid; gap: 10px; }
+  .chase figure { margin: 0; aspect-ratio: 5/7; border-radius: 10px; overflow: hidden; background: #0d1626; transition: transform .5s var(--ease), box-shadow .5s var(--ease); transform-style: preserve-3d; }
+  .chase img { width: 100%; height: 100%; object-fit: cover; }
+  .chase a:hover figure { transform: rotateY(-8deg) rotateX(4deg) translateY(-6px); box-shadow: 0 24px 40px -16px rgba(0,0,0,.7); }
+  .chase h3 { font-size: 0.9375rem; line-height: 1.25; color: var(--paper); }
+  .chase .trait { font: 600 12px var(--display); color: var(--lime); }
+  .chase-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* 11 — promo band */
+  .promo { background: var(--blue); color: #fff; }
+  .promo .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 28px; padding-bottom: 28px; flex-wrap: wrap; }
+  .promo strong { font: 700 clamp(1.375rem, 2.4vw, 2rem)/1.1 var(--display); letter-spacing: -0.02em; }
+  .promo span { display: block; color: #DCE8FF; margin-top: 4px; }
+  .code { display: inline-flex; align-items: center; gap: 12px; background: var(--navy); border-radius: 8px; padding: 0 6px 0 16px; height: 50px; }
+  .code b { font: 700 1.125rem var(--display); letter-spacing: .08em; color: var(--lime); }
+  .code button { height: 38px; border: 0; border-radius: 6px; background: var(--paper); color: var(--navy); font: 600 14px var(--display); padding: 0 12px; cursor: pointer; }
+
+  /* 12 — pull of the week */
+  .pull { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .pull-card { position: relative; max-width: 380px; margin: 0 auto; }
+  .pull-card img { border-radius: 14px; aspect-ratio: 5/7; object-fit: cover; width: 100%; box-shadow: 0 32px 60px -20px rgba(16,27,45,.55); transform: rotate(-3deg); }
+  .pull-card .spark { position: absolute; top: -18px; right: -14px; color: var(--lime); filter: drop-shadow(0 2px 2px rgba(16,27,45,.4)); }
+  .pull blockquote { margin: 0; font: 600 clamp(1.5rem, 2.8vw, 2.25rem)/1.2 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+  .pull cite { display: block; font: 500 15px var(--body); color: var(--muted); margin-top: 20px; font-style: normal; }
+  .pull .actions { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+  .btn-outline { border-color: var(--divider); color: var(--ink); background: transparent; }
+
+  /* 13 — recently viewed */
+  .recent { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+  .recent a { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; background: #fff; border: 1px solid #E4E2DE; border-radius: 12px; padding: 10px; text-decoration: none; }
+  .recent img { width: 64px; height: 64px; object-fit: contain; background: #F3F1ED; border-radius: 8px; padding: 4px; }
+  .recent h3 { font-size: 0.9375rem; line-height: 1.25; }
+  .recent p { margin: 2px 0 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* 14 — help */
+  .help { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px; align-items: center; padding-top: 40px; padding-bottom: 40px; border-top: 1px solid var(--divider); }
+  .help h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .help-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .help-links a { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--divider); border-radius: 12px; text-decoration: none; font: 600 15px var(--display); transition: border-color .2s var(--ease); }
+  .help-links a:hover { border-color: var(--blue); }
+  .help-links svg { color: var(--blue); flex: none; }
+  .help-links small { display: block; font: 400 13px var(--body); color: var(--muted); }
+
+  /* 15 — competitions */
+  .comps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .comp { position: relative; aspect-ratio: 4/5; border-radius: 12px; overflow: hidden; text-decoration: none; color: var(--paper); display: grid; align-content: end; isolation: isolate; }
+  .comp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s var(--ease); }
+  .comp::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,27,45,0) 35%, rgba(8,8,8,.92) 100%); z-index: -1; }
+  .comp:hover img { transform: scale(1.05); }
+  .comp div { padding: 20px; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+  .comp h3 { font-size: clamp(1.125rem, 1.8vw, 1.5rem); }
+  .comp svg { flex: none; color: var(--lime); }
+
+  /* 16 — start here */
+  .paths { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--divider); }
+  .path { padding: 32px 28px 8px 0; display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; }
+  .path + .path { padding-left: 28px; border-left: 1px solid var(--divider); }
+  .path img { width: 120px; height: 140px; object-fit: contain; }
+  .path h3 { font-size: 1.5rem; }
+  .path p { margin: 0; color: var(--muted); }
+  .path .price { font: 600 15px var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* 17 — sold out */
+  .sold { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .sold-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .sold-card { display: grid; gap: 12px; }
+  .sold-card figure { margin: 0; position: relative; aspect-ratio: 5/7; border-radius: 10px; overflow: hidden; }
+  .sold-card img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.85) brightness(.75); transition: filter .5s var(--ease); }
+  .sold-card:hover img { filter: none; }
+  .sold-card .stamp { position: absolute; top: 12px; left: 12px; background: var(--paper); color: var(--navy); font: 700 12px var(--display); letter-spacing: .06em; padding: 6px 10px; border-radius: 6px; }
+  .sold-card h3 { font-size: 0.9375rem; line-height: 1.3; color: var(--paper); }
+  .sold-card button { justify-self: start; }
+
+  /* 18 — entertainment */
+  .ent { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 64px); align-items: center; background: #EEF3FF; border-radius: 16px; padding: clamp(24px, 4vw, 56px); }
+  .ent-shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: end; }
+  .ent-shelf a { text-decoration: none; display: grid; gap: 10px; }
+  .ent-shelf img { aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; box-shadow: 0 16px 28px -14px rgba(16,27,45,.45); transition: transform .4s var(--ease); }
+  .ent-shelf a:nth-child(even) img { transform: translateY(-18px); }
+  .ent-shelf a:hover img { transform: translateY(-26px); }
+  .ent-shelf h3 { font-size: 0.9375rem; }
+  .ent .btn { margin-top: 28px; }
+
+  /* 19 — reels */
+  .reels { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(180px, 19vw, 240px); gap: 16px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; }
+  .reel { scroll-snap-align: start; position: relative; aspect-ratio: 9/16; border-radius: 14px; overflow: hidden; background: var(--deep); text-decoration: none; color: var(--paper); display: grid; align-content: end; isolation: isolate; }
+  .reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: .85; }
+  .reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,8,8,0) 50%, rgba(8,8,8,.9)); z-index: -1; }
+  .reel .play { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 56px; height: 56px; border-radius: 50%; background: rgba(252,251,249,.92); color: var(--navy); display: grid; place-items: center; transition: scale .3s var(--ease); }
+  .reel:hover .play { scale: 1.1; }
+  .reel div { padding: 16px; }
+  .reel h3 { font-size: 0.9375rem; line-height: 1.3; }
+  .reel p { margin: 4px 0 0; font-size: 13px; color: var(--muted-dark); }
+
+  /* 20 — most wanted */
+  .wanted { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .wanted ol { list-style: none; margin: 0; padding: 0; counter-reset: w; }
+  .wanted li { display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line-dark); }
+  .wanted .no { width: 56px; height: 72px; border-radius: 8px; background: var(--deep); border: 1px solid var(--line-dark); display: grid; place-items: center; font: 700 1.125rem var(--display); color: var(--lime); font-variant-numeric: tabular-nums; }
+  .wanted li h3 { font-size: 1rem; }
+  .wanted li p { margin: 2px 0 0; font-size: 14px; color: var(--muted-dark); }
+  .wanted .bar { width: 120px; height: 6px; border-radius: 3px; background: var(--line-dark); overflow: hidden; }
+  .wanted .bar i { display: block; height: 100%; background: var(--blue); }
+
+  @media (max-width: 900px) {
+    .comps { grid-template-columns: 1fr 1fr; }
+    .paths { grid-template-columns: 1fr; }
+    .path, .path + .path { padding: 28px 0; border-left: 0; }
+    .path + .path { border-top: 1px solid var(--divider); }
+    .sold, .ent, .wanted { grid-template-columns: 1fr; }
+    .ent-shelf { grid-template-columns: repeat(2, 1fr); }
+    .ent-shelf a:nth-child(even) img { transform: none; }
+    .wanted .bar { width: 64px; }
+  }
+
+  @media (max-width: 900px) {
+    .index > li, .pull, .help { grid-template-columns: 1fr; }
+    .gifts { grid-template-columns: repeat(2, 1fr); }
+    .chase { grid-template-columns: repeat(6, 44%); overflow-x: auto; padding-bottom: 12px; perspective: none; }
+    .budget-ctl { grid-template-columns: 1fr; }
+    .pull-card { max-width: 240px; }
+  }
+  @media (max-width: 560px) {
+    .help-links { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 900px) {
+    .finder, .drops, .disk, .blog, .split { grid-template-columns: 1fr; }
+    .promise { grid-template-columns: 1fr 1fr; }
+    .promise div:nth-child(3) { border-left: 0; }
+    .promise div:nth-child(n+3) { border-top: 1px solid var(--divider); }
+    .grid { grid-template-columns: repeat(8, 1fr); }
+    .fan { min-height: 300px; }
+    .feature-drop { min-height: 380px; }
+  }
+  @media (max-width: 560px) {
+    .head { flex-direction: column; align-items: start; }
+    .promise { grid-template-columns: 1fr; }
+    .promise div + div { border-left: 0; border-top: 1px solid var(--divider); }
+    .side-posts .post { grid-template-columns: 96px 1fr; }
+    .alerts form { flex-direction: column; }
+    .board-top { flex-wrap: wrap; }
+    .board-top select { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="doc-top">
+  <h1>Proposed homepage sections</h1>
+  <p>Mockup only. These sections slot between the existing hero and product rails and use the live site's own album and product images. Yellow bars are review notes, not part of the design.</p>
+  <ol>
+    <li><a href="#albums">Pick your album</a></li>
+    <li><a href="#finder">Missing-list finder</a></li>
+    <li><a href="#drops">Next drops</a></li>
+    <li><a href="#promise">Why Next Pull strip</a></li>
+    <li><a href="#disk">Collector Disk teaser</a></li>
+    <li><a href="#blog">From the blog</a></li>
+    <li><a href="#faq">FAQ + drop alerts</a></li>
+    <li><a href="#index">Shop by category</a></li>
+    <li><a href="#budget">Gifts by budget</a></li>
+    <li><a href="#chase">Chase cards (singles)</a></li>
+    <li><a href="#promo">Promo code band</a></li>
+    <li><a href="#pull">Pull of the week</a></li>
+    <li><a href="#recent">Recently viewed</a></li>
+    <li><a href="#help">Help strip</a></li>
+    <li><a href="#comps">Shop by competition</a></li>
+    <li><a href="#start">New to collecting? Start here</a></li>
+    <li><a href="#sold">Just sold out + restock alerts</a></li>
+    <li><a href="#ent">For younger collectors</a></li>
+    <li><a href="#reels">Watch the openings</a></li>
+    <li><a href="#wanted">Most wanted stickers</a></li>
+  </ol>
+</header>
+
+<!-- 1 -->
+<div class="note"><span><b>1 · Pick your album</b> — a quick way into every album. Each tile opens its album page and missing list.</span><span>Source: Medusa collections · new CMS block <b>homepage.album-rail</b></span></div>
+<section class="section" id="albums" aria-labelledby="albums-h">
+  <div class="wrap">
+    <div class="head">
+      <div><h2 id="albums-h">Pick your album</h2><p class="lede">Albums, packs and missing lists, grouped by collection.</p></div>
+      <a class="more" href="#">All collections <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="albums">
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/fifa_365_2026_6bdd2eebb1.jpg" alt="FIFA 365 2026 album cover"><span class="tag">Missing list</span></figure><h3>FIFA 365 2026</h3><p>Panini</p></a>
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/topps_pl_2026_3c77e22a69.jpg" alt="Topps Premier League 2026 album cover"><span class="tag">Missing list</span></figure><h3>Premier League 2026</h3><p>Topps</p></a>
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/ucl_24_25_8b319be792.jpg" alt="Champions League 2024/25 album cover"><span class="tag">Missing list</span></figure><h3>Champions League 24/25</h3><p>Topps</p></a>
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/cwc_2025_4890261520.jpg" alt="Club World Cup 2025 album cover"><span class="tag">Missing list</span></figure><h3>Club World Cup 2025</h3><p>Panini</p></a>
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/efl_2026_4bd0594cb9.jpg" alt="EFL 2026 album cover"><span class="tag">Missing list</span></figure><h3>EFL 2026</h3><p>Panini</p></a>
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/world_cup_2006_7f3eabc45f.jpg" alt="World Cup 2006 album cover"><span class="tag">Missing list</span></figure><h3>World Cup 2006</h3><p>Panini</p></a>
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/spiderman_6c91e26947.jpg" alt="Spider-Man album cover"><span class="tag">Missing list</span></figure><h3>Spider-Man</h3><p>Entertainment</p></a>
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/toy_story_ac0fe8c8e0.jpg" alt="Toy Story album cover"><span class="tag">Missing list</span></figure><h3>Toy Story</h3><p>Entertainment</p></a>
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/stitch_01270aaf5c.jpg" alt="Stitch album cover"><span class="tag">Missing list</span></figure><h3>Stitch</h3><p>Entertainment</p></a>
+      <a class="album" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/sonic_panini_e0b0ce2ae7.png" alt="Sonic album cover"><span class="tag">Missing list</span></figure><h3>Sonic</h3><p>Entertainment</p></a>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<div class="note"><span><b>2 · Missing-list finder</b> — the standout moment. Collectors tap the numbers they need. Try it: the slots toggle.</span><span>Price per sticker is illustrative · would read from the missing-list product</span></div>
+<section class="section dark" id="finder" aria-labelledby="finder-h">
+  <div class="wrap finder">
+    <div>
+      <h2 id="finder-h">Missing a few? <em>Buy only those.</em></h2>
+      <p class="lede">No more packs full of doubles. Pick your album, tap the numbers you still need, and we send just those stickers.</p>
+      <ol class="steps">
+        <li><span>1</span><div><strong>Pick your album.</strong> Every current album has a missing list.</div></li>
+        <li><span>2</span><div><strong>Tap your gaps.</strong> Select the sticker numbers you're missing.</div></li>
+        <li><span>3</span><div><strong>Check out.</strong> Pay in EGP and we deliver.</div></li>
+      </ol>
+      <a class="btn btn-lime" href="#">Browse missing lists <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="board">
+      <div class="board-top">
+        <img src="https://nextpullstorage.fra1.digitaloceanspaces.com/fifa_365_2026_6bdd2eebb1.jpg" alt="">
+        <div><h3>FIFA 365 2026</h3><p>Stickers 1–72 shown</p></div>
+        <label class="sr-only" for="album-pick" style="position:absolute;left:-9999px">Album</label>
+        <select id="album-pick"><option>FIFA 365 2026</option><option>Premier League 2026</option><option>Club World Cup 2025</option></select>
+      </div>
+      <div class="grid" id="grid" role="group" aria-label="Sticker numbers"></div>
+      <div class="tally">
+        <div><span class="num" id="count">0</span> <span>stickers selected</span><small id="total">EGP 0.00 · illustrative EGP 10 each</small></div>
+        <a class="btn btn-lime" href="#">Add to cart</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<div class="note"><span><b>3 · Next drops</b> — pre-orders and coming-soon in one place (these are already in the nav). Status only, no invented dates.</span><span>Source: products tagged pre-order / coming soon</span></div>
+<section class="section" id="drops" aria-labelledby="drops-h">
+  <div class="wrap">
+    <div class="head">
+      <div><h2 id="drops-h">Next drops</h2><p class="lede">Pre-order now or get alerted the moment it lands.</p></div>
+      <a class="more" href="#">Pre-orders &amp; coming soon <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="drops">
+      <a class="feature-drop" href="#">
+        <img src="https://next-pull.com/_next/image?url=https%3A%2F%2Fnextpullstorage.fra1.digitaloceanspaces.com%2Fadrenalyn_web_desktop_2520x1080_ddd7f727b1.png&w=2048&q=75" alt="Adrenalyn XL FIFA 365 2027 range">
+        <div class="cap"><div><h3>Adrenalyn XL FIFA 365 2027</h3><p>Tins, blisters, starter packs and display boxes</p></div><span class="status pre">In stock</span></div>
+      </a>
+      <ul class="drop-list">
+        <li><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/73fbd89be9d48929a322125c40a3f42814f8179e-750x1050-01M8YFNB8TWNY22K2W8Z4XY9SD.avif" alt=""><div><h3>Topps Chelsea Collector Tin 2026/27</h3><p>Topps</p></div><span class="status soon">Coming soon</span></a></li>
+        <li><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/d2f4588d20b1361a67b62b4445b2e6b6ac764d2d-750x1050%20(1)_result-01MAF1V30S0HPYPRXPKFFZ1YD7.webp" alt=""><div><h3>Topps Paris Saint-Germain Collector Tin 2026/27</h3><p>Topps</p></div><span class="status soon">Coming soon</span></a></li>
+        <li><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/89f5ef25d40a8b06a79d186298011844658c5604-750x1050-01M8YG0T6Y8AEYTECRA7VCH8R8.avif" alt=""><div><h3>Topps Manchester City Collector Tin 2026/27</h3><p>Topps</p></div><span class="status soon">Coming soon</span></a></li>
+        <li><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/411a8963b7bf32802d243c9e7822e76ea9ce23d2-1060x1484-01MA1AJ7H30VK36D3JFJ573X0E.avif" alt=""><div><h3>Topps FC Bayern München Collector Tin 2026/27</h3><p>EGP 2,850.00</p></div><span class="status pre">Pre-order</span></a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<div class="note"><span><b>4 · Why Next Pull</b> — one quiet trust line, not a card grid.</span><span>Copy needs your confirmation: delivery area, payment methods, authenticity claim</span></div>
+<section id="promise" aria-label="Why shop with Next Pull">
+  <div class="wrap">
+    <div class="promise">
+      <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.75"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.75"/></svg><strong>Priced in EGP</strong><span>No conversion, no surprises at checkout.</span></div>
+      <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Official, sealed product</strong><span>Topps and Panini, straight from the box.</span></div>
+      <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.75" stroke="currentColor" stroke-width="1.75"/><circle cx="17" cy="17.5" r="1.75" stroke="currentColor" stroke-width="1.75"/></svg><strong>Delivery across Egypt</strong><span>Tracked from our door to yours.</span></div>
+      <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.75"/></svg><strong>Pay with InstaPay</strong><span>Or the methods you already use.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<div class="note"><span><b>5 · Collector Disk teaser</b> — PRODUCT.md says: coming soon, no launch date. This keeps it that way.</span><span>Links to the Collector Disk overview</span></div>
+<section class="section" id="disk" aria-labelledby="disk-h">
+  <div class="wrap">
+    <div class="disk">
+      <div class="copy">
+        <div class="soon-pill"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.8 9.2L24 12l-9.2 2.8L12 24l-2.8-9.2L0 12l9.2-2.8z" fill="currentColor"/></svg>Coming soon</div>
+        <h2 id="disk-h">Your whole collection, in one place.</h2>
+        <p class="lede">Collector Disk is where you'll track every album, swap your doubles and list cards for other collectors.</p>
+        <ul>
+          <li><strong>Track</strong> Tick off stickers as you stick them.</li>
+          <li><strong>Swap</strong> Trade doubles with collectors near you.</li>
+          <li><strong>List</strong> Sell the cards you don't need.</li>
+        </ul>
+        <a class="btn btn-ghost" href="#">See what's coming</a>
+      </div>
+      <div class="fan" aria-hidden="true">
+        <img src="https://nextpullstorage.fra1.digitaloceanspaces.com/ucl_24_25_8b319be792.jpg" alt="">
+        <img src="https://nextpullstorage.fra1.digitaloceanspaces.com/topps_pl_2026_3c77e22a69.jpg" alt="">
+        <img src="https://nextpullstorage.fra1.digitaloceanspaces.com/fifa_365_2026_6bdd2eebb1.jpg" alt="">
+        <svg class="spark" width="40" height="40" viewBox="0 0 24 24"><path d="M12 0l2.8 9.2L24 12l-9.2 2.8L12 24l-2.8-9.2L0 12l9.2-2.8z" fill="currentColor"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<div class="note"><span><b>6 · From the blog</b> — latest three posts. Good for SEO and return visits.</span><span>Titles below are samples · real ones come from Strapi <b>blog</b></span></div>
+<section class="section" id="blog" aria-labelledby="blog-h" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div><h2 id="blog-h">From the blog</h2></div>
+      <a class="more" href="#">All articles <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="blog">
+      <a class="post big" href="#"><figure><img src="https://next-pull.com/_next/image?url=https%3A%2F%2Fnextpullstorage.fra1.digitaloceanspaces.com%2Fplayers_tunnel_desktop_2520x1080_v4_405886b1d6.png&w=2048&q=75" alt="" style="object-position:right center"></figure><time>Sample post</time><h3>Topps Flagship 2026/27: what's in a box, and which parallels to chase</h3><p>A collector's guide to hobby vs retail, odds and the inserts worth keeping.</p></a>
+      <div class="side-posts">
+        <a class="post" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/005558_fifa_365_2026_27_stickers_composite_copy_dc82d8196c.png" alt=""></figure><div><time>Sample post</time><h3>How to finish an album without buying another 50 packs</h3></div></a>
+        <a class="post" href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/cwc_2025_4890261520.jpg" alt=""></figure><div><time>Sample post</time><h3>Storing your cards: sleeves, top loaders and binders</h3></div></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<div class="note"><span><b>7 · FAQ + drop alerts</b> — answers the questions new visitors ask; the FAQ also earns rich results in Google.</span><span>Answers need your confirmation · reuses CMS <b>editorial.faq</b></span></div>
+<section class="section" id="faq" aria-labelledby="faq-h">
+  <div class="wrap split">
+    <div>
+      <h2 id="faq-h">Questions, answered</h2>
+      <p class="lede">New to collecting, or just new here? Start with these.</p>
+      <div class="alerts">
+        <h3>Never miss a drop</h3>
+        <p>New releases and restocks, straight to your inbox. No spam.</p>
+        <form onsubmit="event.preventDefault()">
+          <label for="alert-email" style="position:absolute;left:-9999px">Email address</label>
+          <input id="alert-email" type="email" placeholder="you@example.com" autocomplete="email">
+          <button class="btn btn-lime" type="submit">Notify me</button>
+        </form>
+      </div>
+    </div>
+    <div>
+      <details open><summary>What is a missing list?<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></summary><p>A way to buy single stickers for an album. Pick the numbers you still need and we send exactly those, so you can finish an album without opening more packs.</p></details>
+      <details><summary>Are your cards and stickers official?<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></summary><p>Yes. We stock official Topps and Panini product.</p></details>
+      <details><summary>How do pre-orders work?<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></summary><p>Reserve a product before it arrives. We ship it as soon as stock lands.</p></details>
+      <details><summary>How can I pay?<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></summary><p>All prices are in EGP. You can pay with InstaPay at checkout.</p></details>
+      <details><summary>Where do you deliver?<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></summary><p>Across Egypt. Delivery cost and timing show at checkout.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<div class="note"><span><b>8 · Shop by category</b> — a big type index of the mega-menu, so visitors who skip the nav still find everything. Hover a row.</span><span>Links are the live category URLs · source: storefront-navigation</span></div>
+<section class="section dark" id="index" aria-labelledby="index-h">
+  <div class="wrap">
+    <div class="head"><div><h2 id="index-h">Everything we stock</h2></div><a class="more" href="https://next-pull.com/shop">Shop all <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+    <ul class="index"><li><a class="big" href="https://next-pull.com/categories/football-cards">Football Cards<svg width="32" height="32" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="subs"><a class="chip" href="https://next-pull.com/categories/football-cards-sealed-boxes">Sealed boxes</a><a class="chip" href="https://next-pull.com/categories/football-cards-packs">Packs</a><a class="chip" href="https://next-pull.com/categories/football-cards-tins">Tins</a><a class="chip" href="https://next-pull.com/categories/football-cards-starter-packs">Starter packs</a><a class="chip" href="https://next-pull.com/categories/football-cards-complete-sets">Complete sets</a></div></li><li><a class="big" href="https://next-pull.com/categories/football-stickers">Football Stickers<svg width="32" height="32" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="subs"><a class="chip" href="https://next-pull.com/categories/sticker-albums">Albums</a><a class="chip" href="https://next-pull.com/categories/sticker-boxes">Sticker boxes</a><a class="chip" href="https://next-pull.com/categories/sticker-packs">Sticker packs</a><a class="chip" href="https://next-pull.com/categories/stickers-complete-sets">Complete sets</a></div></li><li><a class="big" href="https://next-pull.com/categories/football-cards-singles">Singles<svg width="32" height="32" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="subs"><a class="chip" href="https://next-pull.com/categories/football-cards-singles?attr=trait%3AAutograph">Autographs</a><a class="chip" href="https://next-pull.com/categories/football-cards-singles?attr=trait%3ANumbered">Numbered</a><a class="chip" href="https://next-pull.com/categories/football-cards-singles?attr=trait%3ALimited+Edition">Limited editions</a><a class="chip" href="https://next-pull.com/categories/sticker-singles">Single stickers</a></div></li><li><a class="big" href="https://next-pull.com/categories/missing-lists">Missing Lists<svg width="32" height="32" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="subs"><a class="chip" href="https://next-pull.com/collections/match-attax?category=missing-lists">Match Attax</a><a class="chip" href="https://next-pull.com/collections/adrenalyn-xl?category=missing-lists">Adrenalyn XL</a><a class="chip" href="https://next-pull.com/collections/premier-league-stickers?category=missing-lists">Premier League</a></div></li><li><a class="big" href="https://next-pull.com/categories/entertainment">Entertainment<svg width="32" height="32" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="subs"><a class="chip" href="https://next-pull.com/categories/entertainment-trading-cards">Trading cards</a><a class="chip" href="https://next-pull.com/categories/entertainment-sticker-albums">Sticker albums</a><a class="chip" href="https://next-pull.com/categories/entertainment-sticker-packs">Sticker packs</a></div></li></ul>
+  </div>
+</section>
+
+<!-- 9 -->
+<div class="note"><span><b>9 · Gifts by budget</b> — drag the slider; products under that price show. Strong for the current Christmas season.</span><span>Real prices from the live store · source: Medusa price filter</span></div>
+<section class="section" id="budget" aria-labelledby="budget-h">
+  <div class="wrap">
+    <div class="head"><div><h2 id="budget-h">Gifts by budget</h2><p class="lede">Set a budget and see what fits. Every collector likes a pull.</p></div></div>
+    <div class="budget-ctl">
+      <div class="budget-val"><small>Up to</small><span id="bval">EGP 1,000</span></div>
+      <div>
+        <label for="brange" style="position:absolute;left:-9999px">Budget in EGP</label>
+        <input id="brange" type="range" min="100" max="3000" step="50" value="1000">
+        <div class="presets" id="presets">
+          <button class="chip chip-light" type="button" data-v="500">Under 500</button>
+          <button class="chip chip-light" type="button" data-v="1000">Under 1,000</button>
+          <button class="chip chip-light" type="button" data-v="2000">Under 2,000</button>
+          <button class="chip chip-light" type="button" data-v="3000">Under 3,000</button>
+        </div>
+      </div>
+    </div>
+    <div class="gifts" id="gifts"><a class="gift" href="#" data-price="125"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/pouch_transparent-01M8YPR0GH0F9H4KH82Y7WZ5QP.png" alt=""><h3>FIFA 365 Golden Elite 2027 Sticker Album</h3><p>EGP 125.00</p></a><a class="gift" href="#" data-price="495"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/eco_pack-01M8YS9RMFB8J71M09RFSEWHVJ.png" alt=""><h3>Adrenalyn XL FIFA 365 2027 Eco Blister</h3><p>EGP 495.00</p></a><a class="gift" href="#" data-price="795"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/classic_tin_02_transparent-01M8YS0RJS65JN0BNPEJ8029QC.png" alt=""><h3>Adrenalyn XL FIFA 365 2027 Classic Tin</h3><p>EGP 795.00</p></a><a class="gift" href="#" data-price="925"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/starter_pack_transparent-01M8YVGSBDYNRYEH9VE4EZCK6Q.png" alt=""><h3>Adrenalyn XL FIFA 365 2027 Starter Pack</h3><p>EGP 925.00</p></a><a class="gift" href="#" data-price="1800"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/box_transparent-01M8YP4JQESC9HF26MP0GWV9HB.png" alt=""><h3>FIFA 365 2027 Sticker Box of 36 Packets</h3><p>EGP 1,800.00</p></a><a class="gift" href="#" data-price="1920"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/packs_x50_transparent-01M8YV8Z0CF18VR7256PMQ241Z.png" alt=""><h3>Adrenalyn XL FIFA 365 2027 Display Box</h3><p>EGP 1,920.00</p></a><a class="gift" href="#" data-price="2750"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/ChatGPT%20Image%20Dec%203%2C%202026%2C%2011_48_35%20PM-01M8YY4BM0GAX6311XS2A73X2D.png" alt=""><h3>Adrenalyn XL FIFA 365 2027 Premium Box</h3><p>EGP 2,750.00</p></a><a class="gift" href="#" data-price="2850"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/7c5faacd83d6898a8044517b414a51381cd7923f-750x1050_result-01MAF1TP47RE5HJNCAJG74B1EB.webp" alt=""><h3>Topps Liverpool Collector Tin 2026/27</h3><p>EGP 2,850.00</p></a></div>
+    <p class="gift-empty" id="gift-empty" hidden>Nothing at that price yet. Try a higher budget.</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<div class="note"><span><b>10 · Chase cards</b> — singles rail. Hover tilts the card like holding it to the light.</span><span>Real singles from the live store · source: singles category, newest first</span></div>
+<section class="section dark" id="chase" aria-labelledby="chase-h">
+  <div class="wrap">
+    <div class="head"><div><h2 id="chase-h">Chase cards</h2><p class="lede">Hall of Famers, numbered parallels and rookies, one card at a time.</p></div>
+      <div class="chase-filters"><a class="chip" href="https://next-pull.com/categories/football-cards-singles?attr=trait%3AAutograph">Autographs</a><a class="chip" href="https://next-pull.com/categories/football-cards-singles?attr=trait%3ANumbered">Numbered</a><a class="chip" href="https://next-pull.com/categories/football-cards-singles?attr=trait%3ALimited+Edition">Limited editions</a></div></div>
+    <div class="chase"><a href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261221_103704_result-01MAF5CA6QH48J0VP9RXT39BR2.webp" alt="Harry Kane — King of Headers card"></figure><span class="trait">Chrome Award Winner</span><h3>Harry Kane — King of Headers</h3></a><a href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261220_145831-01MAC12KJ9EW807VTYTZVFX23S.webp" alt="Thierry Henry #HOF11 card"></figure><span class="trait">Hall of Fame · Limited</span><h3>Thierry Henry #HOF11</h3></a><a href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261220_150048-01MAC187F1TSPW54KK2FXV0YYJ.webp" alt="Wayne Rooney #HOF17 card"></figure><span class="trait">Hall of Fame · Limited</span><h3>Wayne Rooney #HOF17</h3></a><a href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261220_155304-01MAA5HQK3BJZPAS1MR57H4N71.webp" alt="Jude Bellingham card"></figure><span class="trait">Hologram · Limited</span><h3>Jude Bellingham</h3></a><a href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261217_213928-01MA2S4407536S81PK7008DS6P.webp" alt="Alex Iwobi #VI6 card"></figure><span class="trait">Gold Sparkle Foil · /50</span><h3>Alex Iwobi #VI6</h3></a><a href="#"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261217_192811-01MA2J7AC3DB1PMWMPCP3BKRHS.webp" alt="Jesse Derry #MA6 card"></figure><span class="trait">Blue Sparkle Foil · RC /150</span><h3>Jesse Derry #MA6</h3></a></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<div class="note"><span><b>11 · Promo code band</b> — the "10% off · With code" badge is already on products, but the code is never shown. This shows it with a copy button.</span><span>Code below is a placeholder · would come from Medusa promotions</span></div>
+<section class="promo" id="promo" aria-label="Current offer">
+  <div class="wrap">
+    <div><strong>10% off cards and stickers</strong><span>Use the code at checkout. Applies to marked products.</span></div>
+    <div class="code"><b id="code">PULL10</b><button type="button" id="copy">Copy code</button></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<div class="note"><span><b>12 · Pull of the week</b> — one collector story, chosen by the team. Builds community while Collector Disk is on hold.</span><span>Quote and name are samples · new CMS block, editor picks a product + quote</span></div>
+<section class="section" id="pull" aria-labelledby="pull-h">
+  <div class="wrap pull">
+    <div class="pull-card"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261217_213928-01MA2S4407536S81PK7008DS6P.webp" alt="Alex Iwobi Gold Sparkle Foil card numbered to 50"><svg class="spark" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.8 9.2L24 12l-9.2 2.8L12 24l-2.8-9.2L0 12l9.2-2.8z" fill="currentColor"/></svg></div>
+    <div>
+      <h2 id="pull-h" style="margin-bottom:28px">Pull of the week</h2>
+      <blockquote>“Third pack of the box and there it was. A gold /50. I actually shouted.”</blockquote>
+      <cite>Sample collector, Cairo · Topps Premier League 2026/27</cite>
+      <div class="actions"><a class="btn btn-navy" href="#">Shop this set</a><a class="btn btn-outline" href="#">Share your pull</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<div class="note"><span><b>13 · Recently viewed</b> — only for returning visitors; hidden on first visit. Brings people back to what they were looking at.</span><span>Stored in the browser · no backend needed</span></div>
+<section id="recent" aria-labelledby="recent-h" style="padding:64px 0 var(--section)">
+  <div class="wrap">
+    <div class="head"><div><h2 id="recent-h" style="font-size:clamp(1.5rem,2.6vw,2rem)">Pick up where you left off</h2></div><a class="more" href="#">Clear</a></div>
+    <div class="recent"><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/7c5faacd83d6898a8044517b414a51381cd7923f-750x1050_result-01MAF1TP47RE5HJNCAJG74B1EB.webp" alt=""><div><h3>Topps Liverpool Collector Tin 2026/27</h3><p>EGP 2,850.00</p></div></a><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/classic_tin_02_transparent-01M8YS0RJS65JN0BNPEJ8029QC.png" alt=""><div><h3>Adrenalyn XL FIFA 365 2027 Classic Tin</h3><p>EGP 795.00</p></div></a><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261220_145831-01MAC12KJ9EW807VTYTZVFX23S.webp" alt=""><div><h3>Thierry Henry #HOF11 — Hall of Fame</h3><p>Limited Edition</p></div></a><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/pouch_transparent-01M8YPR0GH0F9H4KH82Y7WZ5QP.png" alt=""><div><h3>FIFA 365 Golden Elite 2027 Album</h3><p>EGP 125.00</p></div></a></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<div class="note"><span><b>14 · Help strip</b> — sits right above the footer. Phone, email and policy links are the live ones.</span><span>Source: footer contact + policy pages</span></div>
+<section id="help" aria-labelledby="help-h">
+  <div class="wrap help">
+    <div><h2 id="help-h">Can't find a card?</h2><p class="lede">Tell us what you're hunting for. We'll check stock and let you know.</p></div>
+    <div class="help-links">
+      <a href="tel:+201222103287"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Call us<small>+20 122 210 3287</small></span></a>
+      <a href="mailto:help@next-pull.com"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 7l9 6 9-6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Email us<small>help@next-pull.com</small></span></a>
+      <a href="https://next-pull.com/shipping-and-delivery-policy?lang=en"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.75" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="17.5" r="1.75" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Shipping &amp; delivery<small>Where and how fast</small></span></a>
+      <a href="https://next-pull.com/refund-and-return-policy?lang=en"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Returns &amp; refunds<small>How returns work</small></span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<div class="note"><span><b>15 · Shop by competition</b> — four big image tiles. Fans think in leagues, not product types.</span><span>Live competition filter URLs from the menu</span></div>
+<section class="section" id="comps" aria-labelledby="comps-h">
+  <div class="wrap">
+    <div class="head"><div><h2 id="comps-h">Pick your competition</h2></div><a class="more" href="https://next-pull.com/categories/football-cards">All football cards <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+    <div class="comps"><a class="comp" href="https://next-pull.com/categories/football-cards?attr=competition%3APremier+League"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/topps_pl_2026_3c77e22a69.jpg" alt=""><div><h3>Premier League</h3><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></div></a><a class="comp" href="https://next-pull.com/categories/football-cards?attr=competition%3AUEFA+Club+Competitions"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/ucl_24_25_8b319be792.jpg" alt=""><div><h3>UEFA Club Competitions</h3><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></div></a><a class="comp" href="https://next-pull.com/categories/football-cards?attr=competition%3AFIFA+World+Cup"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/world_cup_2006_7f3eabc45f.jpg" alt=""><div><h3>FIFA World Cup</h3><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></div></a><a class="comp" href="https://next-pull.com/categories/football-cards?attr=competition%3AOther"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/cwc_2025_4890261520.jpg" alt=""><div><h3>Other competitions</h3><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></div></a></div>
+  </div>
+</section>
+
+<!-- 16 -->
+<div class="note"><span><b>16 · New to collecting? Start here</b> — three entry points at three price levels, for first-time buyers and gift shoppers.</span><span>Real products and prices from the live store</span></div>
+<section class="section" id="start" aria-labelledby="start-h" style="padding-top:64px">
+  <div class="wrap">
+    <h2 id="start-h" style="margin-bottom:12px">New to collecting? Start here.</h2>
+    <p class="lede" style="margin-bottom:32px">Three easy ways in, from a first album to a full box.</p>
+    <div class="paths"><div class="path"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/pouch_transparent-01M8YPR0GH0F9H4KH82Y7WZ5QP.png" alt=""><h3>Start an album</h3><p>Stick it yourself. The cheapest way in, and the classic.</p><div><p class="price">FIFA 365 Golden Elite 2027 album · EGP 125.00</p><a class="more" href="https://next-pull.com/categories/sticker-albums" style="margin-top:12px">Shop albums <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div><div class="path"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/eco_pack-01M8YS9RMFB8J71M09RFSEWHVJ.png" alt=""><h3>Try trading cards</h3><p>A blister of Adrenalyn XL packs to see if you're hooked.</p><div><p class="price">Adrenalyn XL Eco Blister · EGP 495.00</p><a class="more" href="https://next-pull.com/categories/football-cards-packs" style="margin-top:12px">Shop packs <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div><div class="path"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/packs_x50_transparent-01M8YV8Z0CF18VR7256PMQ241Z.png" alt=""><h3>Go all in</h3><p>A full display box. The best odds of a big pull.</p><div><p class="price">Adrenalyn XL Display Box · EGP 1,920.00</p><a class="more" href="https://next-pull.com/categories/football-cards-sealed-boxes" style="margin-top:12px">Shop sealed boxes <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div>
+  </div>
+</section>
+
+<!-- 17 -->
+<div class="note"><span><b>17 · Just sold out</b> — real sold-out singles with a restock alert. Shows scarcity honestly and captures demand.</span><span>These two are sold out on the live site now · needs a restock-alert backend</span></div>
+<section class="section dark" id="sold" aria-labelledby="sold-h">
+  <div class="wrap sold">
+    <div>
+      <h2 id="sold-h">Gone in a day.</h2>
+      <p class="lede">Singles like these don't sit around. Ask us to tell you if one comes back.</p>
+      <a class="btn btn-lime" href="https://next-pull.com/categories/football-cards-singles" style="margin-top:32px">See what's still in stock <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="sold-cards"><div class="sold-card"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261220_145946-01MAA4QAQXF69PVZ30F8TVXWXT.webp" alt=""><span class="stamp">SOLD OUT</span></figure><h3>Topps Premier League 2025/26 – Eden Hazard #HOF13 – Hall of Fame</h3><button class="btn btn-ghost" type="button" style="height:44px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2zM10 21h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg> Notify me</button></div><div class="sold-card"><figure><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261217_195651-01MA2R4Y2JYX8WVBEDAZW9EZ0Z.webp" alt=""><span class="stamp">SOLD OUT</span></figure><h3>Topps Premier League 2026/27 – Alexis Sánchez – Black &amp; White Sparkle Foil</h3><button class="btn btn-ghost" type="button" style="height:44px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2zM10 21h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg> Notify me</button></div></div>
+  </div>
+</section>
+
+<!-- 18 -->
+<div class="note"><span><b>18 · For younger collectors</b> — the Entertainment range (Disney, Marvel, Sonic) for kids and parents, a different audience from football.</span><span>Album covers from the live site · links to Entertainment category</span></div>
+<section class="section" id="ent" aria-labelledby="ent-h">
+  <div class="wrap">
+    <div class="ent">
+      <div>
+        <h2 id="ent-h" style="font-size:clamp(2rem,3.6vw,3rem)">Not just football.</h2>
+        <p class="lede">Sticker albums and cards from the films and games younger collectors love.</p>
+        <a class="btn btn-navy" href="https://next-pull.com/categories/entertainment">Shop Entertainment</a>
+      </div>
+      <div class="ent-shelf"><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/spiderman_6c91e26947.jpg" alt="Spider-Man sticker album"><h3>Spider-Man</h3></a><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/toy_story_ac0fe8c8e0.jpg" alt="Toy Story sticker album"><h3>Toy Story</h3></a><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/stitch_01270aaf5c.jpg" alt="Stitch sticker album"><h3>Stitch</h3></a><a href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/sonic_panini_e0b0ce2ae7.png" alt="Sonic sticker album"><h3>Sonic</h3></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 -->
+<div class="note"><span><b>19 · Watch the openings</b> — short box-break videos. Opening packs is the content collectors actually watch.</span><span>Videos are samples · would embed your Instagram/TikTok reels</span></div>
+<section class="section dark" id="reels" aria-labelledby="reels-h">
+  <div class="wrap">
+    <div class="head"><div><h2 id="reels-h">Watch the openings</h2><p class="lede">Box breaks, big pulls and what's inside every new release.</p></div><a class="more" href="#">Follow us <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+    <div class="reels"><a class="reel" href="#"><img src="https://next-pull.com/_next/image?url=https%3A%2F%2Fnextpullstorage.fra1.digitaloceanspaces.com%2Fadrenalyn_web_desktop_2520x1080_ddd7f727b1.png&w=1080&q=75" alt=""><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><div><h3>Opening an Adrenalyn XL Display Box</h3><p>Sample video</p></div></a><a class="reel" href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261220_145831-01MAC12KJ9EW807VTYTZVFX23S.webp" alt=""><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><div><h3>Chasing the Henry Hall of Fame</h3><p>Sample video</p></div></a><a class="reel" href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/7c5faacd83d6898a8044517b414a51381cd7923f-750x1050_result-01MAF1TP47RE5HJNCAJG74B1EB.webp" alt=""><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><div><h3>Liverpool Collector Tin: what's inside</h3><p>Sample video</p></div></a><a class="reel" href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/fifa_365_2026_6bdd2eebb1.jpg" alt=""><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><div><h3>Finishing FIFA 365 with a missing list</h3><p>Sample video</p></div></a><a class="reel" href="#"><img src="https://nextpullstorage.fra1.digitaloceanspaces.com/20261217_213928-01MA2S4407536S81PK7008DS6P.webp" alt=""><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><div><h3>Gold /50 pull, live</h3><p>Sample video</p></div></a></div>
+  </div>
+</section>
+
+<!-- 20 -->
+<div class="note"><span><b>20 · Most wanted stickers</b> — the numbers collectors are missing most, from missing-list orders. Fun, and pushes people to the finder (section 2).</span><span>All numbers and names are samples · would come from missing-list order data</span></div>
+<section class="section dark" id="wanted" aria-labelledby="wanted-h" style="padding-top:64px">
+  <div class="wrap wanted">
+    <div>
+      <h2 id="wanted-h">Most wanted this week</h2>
+      <p class="lede">The stickers everyone is missing. Got the album? Check yours.</p>
+      <a class="btn btn-lime" href="#finder" style="margin-top:32px">Find my missing stickers</a>
+    </div>
+    <ol><li><span class="no">213</span><div><h3>Sample player name</h3><p>FIFA 365 2026</p></div><span class="bar" aria-label="Demand 92%"><i style="width:92%"></i></span></li><li><span class="no">47</span><div><h3>Sample player name</h3><p>FIFA 365 2026</p></div><span class="bar" aria-label="Demand 78%"><i style="width:78%"></i></span></li><li><span class="no">305</span><div><h3>Sample player name</h3><p>Premier League 2026</p></div><span class="bar" aria-label="Demand 71%"><i style="width:71%"></i></span></li><li><span class="no">118</span><div><h3>Sample player name</h3><p>Club World Cup 2025</p></div><span class="bar" aria-label="Demand 60%"><i style="width:60%"></i></span></li><li><span class="no">9</span><div><h3>Sample badge foil</h3><p>FIFA 365 2026</p></div><span class="bar" aria-label="Demand 52%"><i style="width:52%"></i></span></li></ol>
+  </div>
+</section>
+
+<script>
+  const grid = document.getElementById("grid"), count = document.getElementById("count"), total = document.getElementById("total");
+  const preset = new Set([4, 11, 17, 23, 31, 38, 45, 52, 60, 67]);
+  for (let n = 1; n <= 72; n++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "slot"; b.textContent = n;
+    b.setAttribute("aria-pressed", preset.has(n));
+    b.setAttribute("aria-label", `Sticker ${n}`);
+    b.onclick = () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); tally(); };
+    grid.append(b);
+  }
+  function tally() {
+    const n = grid.querySelectorAll('[aria-pressed="true"]').length;
+    count.textContent = n;
+    total.textContent = `EGP ${(n * 10).toFixed(2)} · illustrative EGP 10 each`;
+  }
+  tally();
+  const range = document.getElementById("brange"), bval = document.getElementById("bval"), presets = document.getElementById("presets");
+  function budget() {
+    const v = +range.value; let shown = 0;
+    bval.textContent = "EGP " + v.toLocaleString("en-US");
+    document.querySelectorAll(".gift").forEach(g => { const ok = +g.dataset.price <= v; g.hidden = !ok; shown += ok; });
+    document.getElementById("gift-empty").hidden = shown > 0;
+    presets.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === v));
+  }
+  range.oninput = budget;
+  presets.onclick = e => { const b = e.target.closest("button"); if (b) { range.value = b.dataset.v; budget(); } };
+  budget();
+  document.getElementById("copy").onclick = async e => {
+    try { await navigator.clipboard.writeText(document.getElementById("code").textContent); e.target.textContent = "Copied"; }
+    catch { e.target.textContent = "Copy failed"; }
+    setTimeout(() => e.target.textContent = "Copy code", 1800);
+  };
+</script>
+</body>
+</html>

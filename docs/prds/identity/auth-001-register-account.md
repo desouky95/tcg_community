@@ -11,6 +11,7 @@ A guest creates an unverified account and a signup verification challenge, then 
 ## Requirements
 
 - Storefront sign-in, signup and recovery pages are `noindex, follow` through the `(auth)` layout.
+- When Google returns no sign-in nonce (the visitor is already signed in), the Google button slot and its "or sign up with your email" divider are not shown.
 
 - Signed-in shoppers with an unverified email are redirected to email verification when opening the store. They can request a new link and use Continue to store to retry the original page after verifying. The page prefills the account email in an editable field: submitting a different address saves it through `PUT /api/v1/account/profile` (which clears verification), then sends the link there; a taken address shows an error. The page only claims a link is waiting after a send in this visit (`status=sent`), since an earlier link may have expired. `POST /api/v1/auth/email-verification/resend` returns 429 with `Retry-After` during the 60-second cooldown only when the caller is signed in as that account; anonymous callers always get 202.
 

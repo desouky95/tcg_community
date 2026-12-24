@@ -15,6 +15,7 @@ import {
   type LinkComponent,
 } from "@tcg/ui-web";
 import Layout from "../../components/Layout";
+import useStore from "../../store/useStore";
 import { DEFAULT_FILTERS, useDashboard, type CatalogueFilterValues } from "./dashboard.hook";
 import { CatalogueFilters } from "./CatalogueFilters";
 import { useOnboardingTour } from "../../components/onboarding/useOnboardingTour";
@@ -53,6 +54,7 @@ export function Dashboard() {
     clear,
   } = useDashboard();
 
+  const isSignedIn = useStore((state) => Boolean(state.user));
   const [sheetOpen, setSheetOpen] = useState(false);
   useOnboardingTour("desk", !isLoading);
   const labels = { cardSet: t("dashboard.card_set"), stickerSet: t("dashboard.sticker_set"), cards: t("dashboard.cards") };
@@ -158,13 +160,13 @@ export function Dashboard() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Link
+            {isSignedIn && <Link
               to="/my-collections"
               className="focus-ring inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-wax-ink underline decoration-accent-500 decoration-2 underline-offset-4 hover:decoration-wax-ink"
             >
               {t("dashboard.my_collections")}
               <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-            </Link>
+            </Link>}
             <ViewToggle
               value={viewMode}
               onChange={setViewMode}

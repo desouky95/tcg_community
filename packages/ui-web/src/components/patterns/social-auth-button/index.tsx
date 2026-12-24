@@ -13,7 +13,7 @@ export function SocialAuthButton({ provider, className, ...props }: SocialAuthBu
       className={cn(
         "focus-ring inline-flex min-h-control items-center justify-center gap-3 rounded-md border px-4 text-sm font-semibold transition-colors",
         google
-          ? "border-[#747775] bg-white text-[#1f1f1f] hover:bg-[#f8f9fa]"
+          ? "border-[#747775] bg-card text-[#1f1f1f] hover:bg-[#f8f9fa]"
           : "border-[#0866ff] bg-[#0866ff] text-white hover:bg-[#0759de]",
         className,
       )}

@@ -20,10 +20,10 @@ import { Dashboard } from "./pages/Dashboard";
 import CollectionEdit from "./pages/CollectionEdit";
 import Profile from "./pages/Profile";
 import ProfileEdit from "./pages/ProfileEdit";
-import Recovery from "./pages/Recovery";
 import AccountSettings from "./pages/AccountSettings";
 import DeleteDeactivated from "./pages/DeleteDeactivated";
 import SharedCollection from "./pages/SharedCollection";
+import { ProtectedPageContext } from "./lib/protected-page";
 import Swapping from "./pages/Swapping";
 import MyCollections from "./pages/MyCollections";
 
@@ -40,7 +40,7 @@ function RedirectToLogin() {
 
   return <BrandLoader fullScreen label="Redirecting to sign in…" />;
 }
-function RedirectPublicAuth({ page }: { page: "login" | "signup" | "verify-otp" | "login/otp" }) {
+function RedirectPublicAuth({ page }: { page: "login" | "signup" | "verify-otp" | "login/otp" | "forgot-password" }) {
   const location = useLocation();
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -71,7 +71,11 @@ const ProtectedRoute = ({ requireAdmin }: { requireAdmin?: boolean }) => {
     return <RedirectToLogin />;
   }
 
-  return <Outlet />;
+  return (
+    <ProtectedPageContext.Provider value={true}>
+      <Outlet />
+    </ProtectedPageContext.Provider>
+  );
 };
 
 import {
@@ -171,24 +175,22 @@ const routes = createRoutesFromElements(
       handle="Delete Deactivated Account"
       element={<DeleteDeactivated />}
     />
-    <Route path="/forgot-password" handle="Reset Password" element={<Recovery />} />
+    <Route path="/forgot-password" handle="Reset Password" element={<RedirectPublicAuth page="forgot-password" />} />
+    {/* Public browsing: guests read, signing in unlocks tracking. */}
+    <Route path="/" handle="Dashboard" element={<Dashboard />} />
+    <Route path="/dashboard" handle="Dashboard" element={<Dashboard />} />
+    <Route path="/checklists/*" handle="Catalogues" element={<Checklists />} />
+    <Route path="/s/:categoryId" handle="Category" element={<CategoryDetail />} />
+    <Route path="/collection/:id" handle="Collection" element={<Collection />} />
+    <Route path="/profile/:id" handle="Collector Profile" element={<Profile />} />
     <Route element={<Outlet />}>
       <Route element={<ProtectedRoute />}>
-        <Route path="/" handle="Dashboard" element={<Dashboard />} />
-        <Route path="/dashboard" handle="Dashboard" element={<Dashboard />} />
         <Route path="/my-collections" handle="My Collections" element={<MyCollections />} />
-        <Route path="/checklists/*" handle="Catalogues" element={<Checklists />} />
-        <Route
-          path="/s/:categoryId"
-          handle="Category"
-          element={<CategoryDetail />}
-        />
         <Route
           path="/marketplace/*"
           handle="Marketplace"
           element={<RetiredMarketplace />}
         />
-        <Route path="/collection/:id" handle="Collection" element={<Collection />} />
 
         <Route
           path="/collection/:id/edit"
@@ -198,7 +200,6 @@ const routes = createRoutesFromElements(
         <Route path="/profile" handle="My Profile" element={<Profile />} />
         <Route path="/profile/edit" handle="Edit Profile" element={<ProfileEdit />} />
         <Route path="/settings" handle="Account Settings" element={<AccountSettings />} />
-        <Route path="/profile/:id" handle="Collector Profile" element={<Profile />} />
         <Route path="/swapping" handle="Swaps" element={<Swapping />} />
         <Route path="/chat/*" element={<Navigate to="/" replace />} />
       </Route>

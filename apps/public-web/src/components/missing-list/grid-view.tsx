@@ -31,15 +31,15 @@ function CardTile({ card, selection }: { card: MissingCard; selection: Selection
   const choice = selection.selected[card.variantId];
   const available = isAvailable(card);
   return (
-    <article className={`flex h-full flex-col gap-3 rounded-xl border p-3 ${choice ? "border-primary-500 bg-white ring-1 ring-primary-500" : available ? "border-wax-line bg-white" : "border-wax-line bg-paper-100"}`}>
+    <article className={`flex h-full flex-col gap-3 rounded-xl border p-3 ${choice ? "border-brand-ink bg-card ring-1 ring-brand-ink" : available ? "border-wax-line bg-card" : "border-wax-line bg-surface-sunken"}`}>
       <div className="flex gap-3">
         <CardThumb card={card} sizes="72px" className={`h-24 w-[4.5rem] ${available ? "" : "opacity-60"}`} />
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-1.5 font-display text-xs font-semibold tracking-wide text-primary-400">
+          <p className="flex flex-wrap items-center gap-1.5 font-display text-xs font-semibold tracking-wide text-brand-ink-muted">
             {card.number || "Card"}
             <SectionTag section={card.section} />
           </p>
-          <h3 className={`mt-0.5 line-clamp-2 font-semibold leading-snug ${available ? "" : "text-primary-400"}`}>{card.name || "Untitled card"}</h3>
+          <h3 className={`mt-0.5 line-clamp-2 font-semibold leading-snug ${available ? "" : "text-brand-ink-muted"}`}>{card.name || "Untitled card"}</h3>
           <p className="mt-1.5 text-sm font-bold tabular-nums">
             <CardPrice card={card} />
           </p>
@@ -131,7 +131,7 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="missing-cards-heading" className="font-display text-xl font-semibold">Cards in this set</h2>
-          {(result || showingSelected) && <p className="mt-1 text-sm text-primary-400">{plural(total, "card")}</p>}
+          {(result || showingSelected) && <p className="mt-1 text-sm text-brand-ink-muted">{plural(total, "card")}</p>}
         </div>
         <ToggleGroup.Root
           type="single"
@@ -142,7 +142,7 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
             setPage(1);
           }}
           aria-label="Filter cards"
-          className="inline-flex rounded-md border border-wax-line bg-white p-1"
+          className="inline-flex rounded-md border border-wax-line bg-card p-1"
         >
           <ToggleGroup.Item value="all" className="data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">All</ToggleGroup.Item>
           <ToggleGroup.Item value="in_stock" className="data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">In stock</ToggleGroup.Item>
@@ -155,16 +155,16 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
       <form onSubmit={submitSearch} className="mt-4 flex gap-2">
         <label htmlFor={searchId} className="sr-only">Search by sticker number or name</label>
         <div className="relative min-w-0 flex-1">
-          <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-primary-400" />
+          <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-brand-ink-muted" />
           <input
             id={searchId}
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Sticker number or player name"
-            className="focus-ring min-h-12 w-full rounded-md border border-wax-line bg-white ps-9 pe-11"
+            className="focus-ring min-h-12 w-full rounded-md border border-wax-line bg-card ps-9 pe-11"
           />
           {searchInput && (
-            <button type="button" onClick={clearSearch} aria-label="Clear search" className="focus-ring absolute end-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-md text-primary-400">
+            <button type="button" onClick={clearSearch} aria-label="Clear search" className="focus-ring absolute end-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-md text-brand-ink-muted">
               <X aria-hidden="true" className="size-4" />
             </button>
           )}
@@ -173,8 +173,8 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
       </form>
 
       {exact && (
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-primary-400">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-wax-line bg-white px-3 py-1 font-semibold text-primary-500">
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-brand-ink-muted">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-wax-line bg-card px-3 py-1 font-semibold text-brand-ink">
             <Check aria-hidden="true" className="size-3.5" /> Exact match: {exact.number}
           </span>
           {(result?.total ?? 0) > 1 && <span>then {plural((result?.total ?? 1) - 1, "more result")}</span>}

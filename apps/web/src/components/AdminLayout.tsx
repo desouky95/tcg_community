@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
+  CloudDownload,
   Languages,
   LayoutDashboard,
   LibraryBig,
@@ -18,7 +19,7 @@ import { useStore } from "../store/useStore";
 import { useTheme } from "./ThemeProvider";
 import { motion } from "motion/react";
 import { Button } from "@tcg/ui-web";
-import { useLocalStorage } from "@reactuses/core";
+import { useLocalStorage, usePreferredDark } from "@reactuses/core";
 
 type AdminNavigationItem = {
   to: string;
@@ -41,12 +42,11 @@ const navigation: readonly AdminNavigationItem[] = [
     icon: LibraryBig,
   },
   { to: "/admin/categories", label: "admin.navigation.categories", icon: Tags },
-  { to: "/admin/scrapper", label: "admin.navigation.scrapper", icon: Tags },
+  { to: "/admin/scrapper", label: "admin.navigation.scrapper", icon: CloudDownload },
 ];
 
 export default function AdminLayout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  // const [isMenuDesktopOpen, setIsMenuDesktopOpen] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileNavigationRef = useRef<HTMLElement>(null);
   const closeMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -124,10 +124,8 @@ export default function AdminLayout() {
     window.requestAnimationFrame(() => menuTriggerRef.current?.focus());
   };
 
-  const isDarkTheme =
-    theme === "dark" ||
-    (theme === "system" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const prefersDark = usePreferredDark();
+  const isDarkTheme = theme === "dark" || (theme === "system" && prefersDark);
 
   const navigationContent = (
     <>
@@ -207,6 +205,8 @@ export default function AdminLayout() {
   return (
     <motion.div className="wax-workspace min-h-dvh flex">
       <motion.aside
+        id="admin-desktop-navigation"
+        inert={!isMenuDesktopOpen}
         className="sticky top-0 hidden  h-screen flex-col overflow-y-auto bg-wax-navy lg:flex dark:border-e dark:border-border"
         animate={{
           width: isMenuDesktopOpen ? "" : "0px",
@@ -236,12 +236,11 @@ export default function AdminLayout() {
 
             <Button
               onClick={() => setIsMenuDesktopOpen((prev) => !prev)}
-              ref={menuTriggerRef}
               size="sm"
-              className="place-items-center hidden lg:block"
-              aria-label={t("admin.shell.open_menu")}
+              className="hidden place-items-center lg:grid"
+              aria-label={t("admin.shell.toggle_sidebar")}
               aria-expanded={Boolean(isMenuDesktopOpen)}
-              aria-controls="admin-mobile-navigation"
+              aria-controls="admin-desktop-navigation"
             >
               <Menu className="size-5" aria-hidden="true" />
             </Button>

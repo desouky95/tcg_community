@@ -15,6 +15,7 @@ The current token is revoked and the browser session is cleared.
 - The signed-in storefront header offers the same sign-out action through the username menu. The menu also links to the account page and keeps a failed sign-out available for retry.
 - For cookie-backed sessions with a shared domain, sign-out expires the session-data cookie using its configured domain and path.
 - `GET /api/v1/auth/me` includes the user's reputation `points` (from model extras), which the apps/web header shows.
+- Collector Disk sign-out (account drawer) keeps the visitor on the current page when it is public, shown as the guest view. On pages that need sign-in it goes to `/dashboard` instead.
 - Successful or expired-session storefront sign-out clears the local cart cookie so later guest activity starts with a fresh cart.
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
@@ -34,6 +35,7 @@ Existing evidence pointer: apps/api AuthController.logout. This pointer is not a
 
 ## UI Page Used
 - Shared header on storefront pages.
+- Collector Disk account drawer on every `apps/web` page.
 - apps/public-web/app/(shared-layout)/account/page.tsx
 
 ## Backend API Route Used
@@ -41,6 +43,9 @@ Existing evidence pointer: apps/api AuthController.logout. This pointer is not a
 - POST /api/v1/auth/logout
 
 ## Related Files
+- apps/web/src/components/UserDrawer.tsx
+- apps/web/src/lib/protected-page.ts
+- apps/web/src/App.tsx
 - apps/public-web/app/(shared-layout)/account/account-hub.tsx
 - apps/public-web/app/(shared-layout)/layout.tsx
 - apps/public-web/src/components/storefront-account-menu.tsx

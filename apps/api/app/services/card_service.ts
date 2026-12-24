@@ -18,13 +18,9 @@ type FilterOption = {
   display: string
 }
 export class CardService {
-  async filterCards(slug: string, qs: Record<string, string>, user: User) {
-    const isAdmin = user.role === 'admin' || user.role === 'super_admin'
-    const isId = /^\d+$/.test(slug)
-    const checklist = await Checklist.query()
-      .where(isId ? 'id' : 'slug', isId ? Number(slug) : slug)
-      .if(!isAdmin, (query) => query.whereNot('status', 'archived'))
-      .firstOrFail()
+  async filterCards(slug: string, qs: Record<string, string>, user?: User) {
+    const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
+    const checklist = await this.findChecklist(slug, isAdmin, !user)
     const catalogue = Card.query()
       .where('checklistId', checklist.id)
       .if(!isAdmin, (query) =>
@@ -38,7 +34,7 @@ export class CardService {
       )
     const query = catalogue.clone()
     // Every role can keep a collection, so the signed-in user's own quantities always attach.
-    query.apply((s) => s.withUserCards(user, checklist))
+    if (user) query.apply((s) => s.withUserCards(user, checklist))
     const filtered = filtering.filter<typeof Card>(query, {
       defaultSearch: 'name',
       defaultSortDirection: 'asc',
@@ -53,19 +49,32 @@ export class CardService {
     const [cards, filters, collection] = await Promise.all([
       filtered,
       this.getFiltersOptions(catalogue),
-      UserChecklist.query().where('userId', user.id).where('checklistId', checklist.id).first(),
+      user
+        ? UserChecklist.query().where('userId', user.id).where('checklistId', checklist.id).first()
+        : null,
     ])
-    if (collection) {
-      const quantities = cardQuantities(collection)
-      for (const card of cards) {
-        // Lists are keyed by printed number, so they describe base cards only.
-        if (card.userCard || card.variant) continue
-        const { quantity, wantedQuantity } = quantities(card.number)
-        if (quantity > 0 || wantedQuantity > 0)
-          card.$setRelated('userCard', new UserChecklistCard().merge({ quantity, wantedQuantity }))
-      }
-    }
+    if (collection) this.attachListQuantities(cards, collection)
     return { cards, filters, tracking: Boolean(collection) }
+  }
+
+  private findChecklist(slug: string, isAdmin: boolean, guest: boolean) {
+    const isId = /^\d+$/.test(slug)
+    return Checklist.query()
+      .where(isId ? 'id' : 'slug', isId ? Number(slug) : slug)
+      .if(!isAdmin, (query) => query.whereNot('status', 'archived'))
+      .if(guest, (query) => query.where('status', 'published'))
+      .firstOrFail()
+  }
+
+  private attachListQuantities(cards: Iterable<Card>, collection: UserChecklist) {
+    const quantities = cardQuantities(collection)
+    for (const card of cards) {
+      // Lists are keyed by printed number, so they describe base cards only.
+      if (card.userCard || card.variant) continue
+      const { quantity, wantedQuantity } = quantities(card.number)
+      if (quantity > 0 || wantedQuantity > 0)
+        card.$setRelated('userCard', new UserChecklistCard().merge({ quantity, wantedQuantity }))
+    }
   }
 
   private async getFiltersOptions(query: ModelQueryBuilderContract<typeof Card, Card>) {

@@ -4,6 +4,7 @@ import { useReviews, useAddReview } from "../hooks/useReviews";
 import { useStore, type UserChecklist } from "../store/useStore";
 import { useParams, Link } from "react-router-dom";
 import Layout from "../components/Layout";
+import { buildLoginUrl } from "@tcg/auth-client";
 import {
   ThumbsUp,
   ThumbsDown,
@@ -471,6 +472,14 @@ export default function Profile() {
                 <MessageCircle className="w-5 h-5 text-primary-500" />{" "}
                 {t("profile.lead_review")}
               </h3>
+              {!currentUser ? (
+                <a
+                  href={buildLoginUrl(import.meta.env.VITE_PUBLIC_WEB_URL, window.location.pathname)}
+                  className="flex w-full items-center justify-center rounded-lg bg-primary-600 px-6 py-2.5 font-bold text-white transition-colors hover:bg-primary-500"
+                >
+                  {t("profile.sign_in_to_review")}
+                </a>
+              ) : (
               <form onSubmit={handleSubmitReview} className="space-y-4">
                 <div className="flex flex-col gap-2">
                   <button
@@ -522,6 +531,7 @@ export default function Profile() {
                   </button>
                 </div>
               </form>
+              )}
             </div>
           )}
 

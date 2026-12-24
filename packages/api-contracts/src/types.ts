@@ -115,7 +115,20 @@ export type Card = {
   offerCount?: number;
   ratio?: string;
   order: number;
+  /** Collector Disk card art, or null when none was uploaded. */
+  imageUrl?: string | null;
+  /** 320px WebP of the same art, for tiles. */
+  thumbnailUrl?: string | null;
   userCard?: { quantity: number; wantedQuantity: number; duplicates: number } | null;
+};
+
+export type CardImage = {
+  id: number;
+  number: string;
+  name: string;
+  section: string | null;
+  variant: string | null;
+  imageUrl: string | null;
 };
 
 export type CardDetail = {

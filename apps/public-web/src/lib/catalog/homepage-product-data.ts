@@ -1,7 +1,8 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { createHomepageProductQueries } from "./homepage-product-queries";
 import { sdk } from "../clients/medusa";
+import { medusaTag } from "#lib/catalog/medusa-cache-tags";
 
 const queries = createHomepageProductQueries(
   sdk,
@@ -32,6 +33,7 @@ export async function getProductsByCollection(
 ) {
   "use cache";
   cacheLife({ stale: 60, revalidate: 120, expire: 600 });
+  cacheTag(medusaTag.products);
   const result = await queries.getProductsByCollections(collection, limit);
   if (result.kind === "unavailable") throw new Error("Products unavailable");
   return result.products;

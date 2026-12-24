@@ -30,7 +30,11 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 2_678_400,
-    remotePatterns: [{ protocol: "https", hostname: "**.digitaloceanspaces.com" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "**.digitaloceanspaces.com" },
+      // Collector Disk card images, streamed by the AdonisJS API.
+      { protocol: "https", hostname: "api.next-pull.com", pathname: "/api/v1/cards/*/image" },
+    ],
   },
   // Policies live at the top level by name; a top-level dynamic route would answer every unknown URL with status 200.
   rewrites: async () => [{ source: `/:slug(${Object.keys(legalFiles).join("|")})`, destination: "/legal/:slug" }],

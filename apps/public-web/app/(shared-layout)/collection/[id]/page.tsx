@@ -172,7 +172,7 @@ export default function Collection() {
           <span>{collection.name}</span>
         </nav> */}
 
-        <header className="wax-collection-header border-b-2 border-b-wax-ink gap-12 bg-wax-paper z-10">
+        <header className="wax-collection-header border-b-2 border-b-wax-ink gap-12 bg-background z-10">
           <div>
             <p>
               {collection.category?.name} · {collection.year}

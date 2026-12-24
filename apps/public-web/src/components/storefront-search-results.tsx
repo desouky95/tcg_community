@@ -39,7 +39,7 @@ export function StorefrontSearchResults({
       id={id}
       inert={!open}
       className={cn(
-        "absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-lg border border-wax-line bg-background text-foreground shadow-lg",
+        "absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-lg border border-wax-line bg-background text-foreground shadow-pop",
         "motion-safe:transition-[visibility,opacity,translate] motion-safe:duration-150",
         !open && "invisible opacity-0 motion-safe:-translate-y-1",
       )}

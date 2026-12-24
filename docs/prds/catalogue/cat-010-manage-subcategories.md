@@ -12,6 +12,7 @@ A validated parent-child relationship is created. This is an established capabil
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- Adding a subcategory awaits the API. Success clears the field and shows a toast; failure shows the API message or a translated fallback.
 
 ## Acceptance and verification
 

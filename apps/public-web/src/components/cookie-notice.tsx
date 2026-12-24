@@ -44,7 +44,7 @@ export function CookieNotice({ initialLocale }: { initialLocale: "en" | "ar" }) 
       aria-labelledby="cookie-notice-title"
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-4 rounded-xl bg-primary-500 p-5 text-paper-50 shadow-pop transition duration-500 ease-standard starting:translate-y-6 starting:opacity-0 motion-reduce:transition-none sm:inset-x-auto sm:end-6 sm:bottom-6 sm:w-full sm:max-w-md"
+      className="fixed inset-x-4 bottom-4 z-50 max-md:[body:has([data-tab-bar])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))] flex flex-col gap-4 rounded-xl bg-primary-500 p-5 text-paper-50 shadow-pop transition duration-500 ease-standard starting:translate-y-6 starting:opacity-0 motion-reduce:transition-none sm:inset-x-auto sm:end-6 sm:bottom-6 sm:w-full sm:max-w-md"
     >
       <div className="flex flex-col gap-1.5">
         <p

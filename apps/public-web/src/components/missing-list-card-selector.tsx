@@ -88,7 +88,7 @@ export function MissingListCardSelector({
     <div className={`mt-8 ${selectedCards.length ? "pb-24 lg:pb-0" : ""}`}>
       <div className="grid grid-cols-[5.5rem_1fr] items-center gap-4 border-b border-wax-line pb-6 sm:grid-cols-[minmax(8rem,11rem)_1fr] sm:gap-8 sm:pb-8">
         {cover ? (
-          <div className="aspect-square overflow-hidden rounded-xl bg-paper-200 p-2 sm:p-4">
+          <div className="aspect-square overflow-hidden rounded-xl bg-surface-well p-2 sm:p-4">
             <img src={cover} alt="" className="h-full w-full object-contain" />
           </div>
         ) : (
@@ -96,23 +96,23 @@ export function MissingListCardSelector({
         )}
         <div className="min-w-0">
           <h1 className="font-display text-xl font-semibold leading-tight sm:text-3xl">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-primary-400 sm:text-base">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-brand-ink-muted sm:text-base">
             Pick the stickers you’re missing, set quantities, then add them together.
           </p>
         </div>
         {description && (
-          <p className="col-span-2 whitespace-pre-line leading-relaxed text-primary-400 sm:col-start-2 sm:col-end-3">{description}</p>
+          <p className="col-span-2 whitespace-pre-line leading-relaxed text-brand-ink-muted sm:col-start-2 sm:col-end-3">{description}</p>
         )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p id="view-label" className="font-display text-sm font-semibold text-primary-400">How do you want to pick?</p>
+        <p id="view-label" className="font-display text-sm font-semibold text-brand-ink-muted">How do you want to pick?</p>
         <ToggleGroup.Root
           type="single"
           value={view}
           onValueChange={(next) => next && setView(next as View)}
           aria-labelledby="view-label"
-          className="inline-flex rounded-md border border-wax-line bg-white p-1"
+          className="inline-flex rounded-md border border-wax-line bg-card p-1"
         >
           <ToggleGroup.Item value="grid" className="min-h-10 gap-2 data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">
             <LayoutGrid aria-hidden="true" className="size-4" /> Card grid

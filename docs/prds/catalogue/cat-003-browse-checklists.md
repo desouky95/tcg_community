@@ -13,6 +13,7 @@ Published checklists can be paged and filtered. This is an established capabilit
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- `GET /api/v1/checklists` and the Collector Disk catalogue pages `/`, `/dashboard` and `/checklists` are public. Guests see only published checklists on published shelves, the same as signed-in collectors.
 
 ## Acceptance and verification
 
@@ -27,7 +28,8 @@ Published checklists can be paged and filtered. This is an established capabilit
 Existing evidence pointer: apps/api ChecklistsController.index. This pointer is not a fresh implementation audit.
 
 ## UI Page Used
-- `apps/web` `/` — catalogue home (search, category chips, grid/list)
+- `apps/web` `/` and `/dashboard` — public catalogue home (search, category chips, grid/list); the My collections link shows only to signed-in collectors
+- `apps/web` `/checklists` — public catalogue page
 
 ## Backend API Route Used
 - `GET /api/v1/checklists`
@@ -37,6 +39,7 @@ Existing evidence pointer: apps/api ChecklistsController.index. This pointer is 
 - apps/api/start/routes/v1/checklists.routes.ts
 - apps/api/app/controllers/checklists_controller.ts
 - apps/web/src/pages/Checklists.tsx
+- apps/web/src/App.tsx
 - apps/web/src/pages/Dashboard/Dashboard.tsx
 - apps/web/src/pages/Dashboard/dashboard.hook.ts
 - apps/web/src/pages/Dashboard/CatalogueFilters.tsx

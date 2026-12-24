@@ -33,7 +33,7 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CardSchema extends BaseModel {
-  static $columns = ['baseCardId', 'checklistId', 'createdAt', 'holdCount', 'id', 'name', 'needCount', 'number', 'offerCount', 'order', 'ratio', 'section', 'status', 'statusBeforeArchive', 'type', 'updatedAt', 'variant', 'version'] as const
+  static $columns = ['baseCardId', 'checklistId', 'createdAt', 'holdCount', 'id', 'imagePath', 'name', 'needCount', 'number', 'offerCount', 'order', 'ratio', 'section', 'status', 'statusBeforeArchive', 'type', 'updatedAt', 'variant', 'version'] as const
   $columns = CardSchema.$columns
   @column()
   declare baseCardId: number | null
@@ -45,6 +45,8 @@ export class CardSchema extends BaseModel {
   declare holdCount: number | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare imagePath: string | null
   @column()
   declare name: string
   @column()

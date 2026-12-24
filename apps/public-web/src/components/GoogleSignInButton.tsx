@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AuthDestination } from "../lib/auth/auth-destination";
 import { googleClientId, prepareGoogle, setGoogleTarget, type GoogleId } from "../lib/auth/google-identity";
 
@@ -18,6 +18,8 @@ export function GoogleSignInButton({
   divider: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  // Signed-in visitors get no nonce, so no button: drop the empty slot and its divider.
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
     let cancelled = false;
     const renderButton = (google: GoogleId) => {
@@ -37,13 +39,14 @@ export function GoogleSignInButton({
     setGoogleTarget({ destination, returnTo, renderButton });
     void prepareGoogle().then((google) => {
       if (google) renderButton(google);
+      else if (!cancelled) setUnavailable(true);
     });
     return () => {
       cancelled = true;
       setGoogleTarget(null);
     };
   }, [destination, returnTo]);
-  if (!googleClientId) return null;
+  if (!googleClientId || unavailable) return null;
   // Google's iframe button needs a fixed height to avoid layout shift while it loads.
   return (
     <>

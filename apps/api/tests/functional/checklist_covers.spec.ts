@@ -6,7 +6,8 @@ import { checklistCoverStorage } from '#services/checklist_cover_storage'
 import app from '@adonisjs/core/services/app'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { test } from '@japa/runner'
-import { access, mkdir, readdir, writeFile } from 'node:fs/promises'
+import drive from '@adonisjs/drive/services/main'
+import { readdir } from 'node:fs/promises'
 import XLSX from 'xlsx'
 
 const coverDirectory = app.makePath('storage', 'checklist-covers')
@@ -128,8 +129,7 @@ test.group('Checklist cover images', (group) => {
     const suffix = Date.now().toString()
     const { admin, category } = await createFixtures(suffix)
     const previousCover = `previous-${suffix}.png`
-    await mkdir(coverDirectory, { recursive: true })
-    await writeFile(checklistCoverStorage.path(previousCover), 'old-cover')
+    await drive.use().put(`checklist-covers/${previousCover}`, 'old-cover')
     const checklist = await Checklist.create({
       ...checklistFields(category.slug, `Replace cover ${suffix}`),
       categoryId: category.id,
@@ -153,8 +153,8 @@ test.group('Checklist cover images', (group) => {
     response.assertStatus(200)
     await checklist.refresh()
     assert.notEqual(checklist.coverImagePath, previousCover)
-    await assert.rejects(() => access(checklistCoverStorage.path(previousCover)))
-    await access(checklistCoverStorage.path(checklist.coverImagePath!))
+    assert.isFalse(await checklistCoverStorage.exists(previousCover))
+    assert.isTrue(await checklistCoverStorage.exists(checklist.coverImagePath!))
 
     await checklistCoverStorage.remove(checklist.coverImagePath)
   })

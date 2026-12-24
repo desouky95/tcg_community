@@ -181,7 +181,8 @@
       "open_menu": "فتح قائمة الإدارة",
       "close_menu": "إغلاق قائمة الإدارة",
       "change_language": "تغيير اللغة",
-      "toggle_theme": "تبديل المظهر اللوني"
+      "toggle_theme": "تبديل المظهر اللوني",
+      "toggle_sidebar": "إظهار أو إخفاء قائمة الإدارة"
     },
     "dashboard": {
       "count_unavailable": "العدد غير متاح",
@@ -220,7 +221,15 @@
       "empty_title": "لا يوجد أعضاء",
       "empty_description": "ستظهر حسابات الأعضاء هنا عند انضمامهم إلى المجتمع.",
       "error_title": "الأعضاء غير متاحين",
-      "error_description": "تعذر تحميل دليل الأعضاء. حدّث الصفحة للمحاولة مرة أخرى."
+      "error_description": "تعذر تحميل دليل الأعضاء. حدّث الصفحة للمحاولة مرة أخرى.",
+      "points": "{{count}} نقطة",
+      "blocked_toast": "لم يعد بإمكان {{name}} تسجيل الدخول",
+      "unblocked_toast": "يمكن لـ {{name}} تسجيل الدخول مجددًا",
+      "block_error": "تعذّر تغيير صلاحية العضو. حاول مرة أخرى.",
+      "block_title": "تقييد {{name}}؟",
+      "unblock_title": "استعادة وصول {{name}}؟",
+      "block_description": "سيتم تسجيل خروجه ولن يتمكن من الدخول حتى تستعيد وصوله.",
+      "unblock_description": "سيتمكن من تسجيل الدخول واستخدام المجتمع مرة أخرى."
     },
     "categories": {
       "title": "مدير التصنيف",
@@ -282,8 +291,11 @@
         "save": "تعذر حفظ الفئة. حاول مرة أخرى.",
         "subcategory": "تعذرت إضافة الفئة الفرعية. حاول مرة أخرى.",
         "delete": "تعذرت أرشفة الفئة. حاول مرة أخرى.",
-        "not_found": "تعذر العثور على هذه الفئة."
-      }
+        "not_found": "تعذر العثور على هذه الفئة.",
+        "name_min": "يجب أن يتكون اسم الفئة من 3 أحرف على الأقل."
+      },
+      "back_to": "العودة إلى {{name}}",
+      "filters": "عوامل التصفية"
     },
     "collections": {
       "title": "خزنة القوائم",
@@ -343,11 +355,39 @@
       "confirm_delete": "أرشفة القائمة",
       "form": "التفاصيل",
       "checklist": "البطاقات",
+      "images": "صور البطاقات",
+      "images_hint": "سمِّ الملفات برقم البطاقة (12.jpg) لربطها تلقائيًا. اختر بطاقة لأي صورة لم تُربط.",
+      "images_pick": "إضافة صور",
+      "images_search": "ابحث عن بطاقة بالرقم أو الاسم",
+      "images_link": "البطاقة للملف {{file}}",
+      "images_unlinked": "غير مرتبطة",
+      "images_duplicate": "هناك صورة أخرى مرتبطة بهذه البطاقة. احذف إحداهما للحفظ.",
+      "images_replaces": "ستحل محل الصورة الحالية",
+      "images_progress": "جارٍ رفع {{done}} من {{total}}",
+      "images_saved": "تم رفع الصور",
+      "images_save": "رفع الصور المرتبطة ({{count}})",
+      "images_failed": "تعذّر رفع بعض الصور ({{count}}). أبقيناها بالأسفل لإعادة المحاولة.",
+      "images_upload_failed": "فشل الرفع. تحقّق من الملف ثم أعد الرفع.",
+      "images_remove_failed": "تعذّر حذف الصورة. حاول مرة أخرى.",
+      "images_remove_title": "حذف صورة البطاقة؟",
+      "images_remove_description": "لن تظهر صورة للبطاقة {{card}} في Collector Disk أو المتجر حتى ترفع صورة جديدة.",
+      "images_remove_confirm": "حذف الصورة",
+      "images_count": "عرض {{shown}} من {{count}} بطاقة",
+      "images_more": "عرض المزيد من البطاقات",
+      "images_remove": "حذف صورة البطاقة {{number}}",
+      "images_discard": "تجاهل {{file}}",
+      "images_none": "لا توجد صورة",
+      "images_error": "تعذّر تحميل صور البطاقات.",
+      "images_empty": "لا توجد بطاقات مطابقة.",
       "cards_loading": "جارٍ تحميل البطاقات…",
       "cards_error": "تعذر تحميل بطاقات القائمة. حاول مرة أخرى.",
       "cards_empty": "لا توجد بطاقات في هذه القائمة.",
       "table": {
-        "checklist": "القائمة"
+        "checklist": "القائمة",
+        "number": "الرقم",
+        "name": "الاسم",
+        "section": "القسم",
+        "card_type": "النوع"
       },
       "errors": {
         "category_required": "اختر فئة قبل الحفظ.",
@@ -363,7 +403,8 @@
         "unpublish": "تعذر إلغاء نشر القائمة. حاول مرة أخرى."
       },
       "unpublish": "إلغاء النشر",
-      "unpublished": "تم نقل القائمة إلى المسودات"
+      "unpublished": "تم نقل القائمة إلى المسودات",
+      "save": "حفظ التغييرات"
     }
   },
   "category_not_found": "الفئة غير موجودة",
@@ -461,6 +502,7 @@
     "no_reviews": "لا توجد تقييمات لهذا المستخدم بعد.",
     "recent_feedback": "التعليقات الأخيرة",
     "lead_review": "أضف تقييم تداول",
+    "sign_in_to_review": "سجّل الدخول لإضافة تقييم",
     "comment_placeholder": "صف تجربة التبادل الخاصة بك مع {{name}}...",
     "submit_review": "نشر التقييم",
     "submitting": "جاري الإرسال...",
