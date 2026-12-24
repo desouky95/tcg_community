@@ -22,6 +22,7 @@ Admin can queue a scrape for LastSticker collection URLs without editing saved J
 - Apply the configured request timeout and minimum interval to submitted URLs.
 - Authorize Collector Disk requests with the administrator's session. Apply CSRF protection to job creation.
 - When database insertion is enabled, commit the checklist and card changes together. After commit, refresh the saved XLSX in private Spaces storage when enabled.
+- In scrape history, the approval target uses the shared `Select`. Job and scrape times both show in the viewer's locale and time zone. Approval and queue errors use the danger status color.
 
 ## Acceptance and verification
 

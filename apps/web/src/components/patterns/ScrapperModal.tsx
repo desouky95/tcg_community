@@ -123,7 +123,7 @@ export function ScrapperModal() {
               {t("admin.scraper.add_source")}
             </Button>
             {startJob.isError && (
-              <p role="alert" className="text-sm text-danger-600 dark:text-red-300">
+              <p role="alert" className="text-sm font-semibold text-status-danger-fg">
                 {t("admin.scraper.queue_error")}
               </p>
             )}
