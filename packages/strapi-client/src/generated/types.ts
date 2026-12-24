@@ -552,7 +552,7 @@ export interface SharedItemSource {
   /** @default "products" */
   kind: 'products' | 'collections' | 'categories' | 'blogs' | 'manual'
   /** @default "manual" */
-  mode: 'manual' | 'collection' | 'category' | 'context' | 'recently_viewed' | 'related' | null
+  mode: 'manual' | 'all' | 'collection' | 'category' | 'context' | 'recently_viewed' | 'related' | null
   collection: string | null
   categoryId: string | null
   filters: unknown | null
@@ -1313,6 +1313,7 @@ export interface SharedItemSourceCreateInput {
   /** @default "manual" */
   mode?:
     | 'manual'
+    | 'all'
     | 'collection'
     | 'category'
     | 'context'
@@ -1362,6 +1363,7 @@ export interface SharedItemSourceUpdateInput {
   /** @default "manual" */
   mode?:
     | 'manual'
+    | 'all'
     | 'collection'
     | 'category'
     | 'context'
@@ -5457,7 +5459,7 @@ export interface SharedItemSourceFilters extends LogicalOperators<SharedItemSour
   id?: number | IdFilterOperators
   kind?: ('products' | 'collections' | 'categories' | 'blogs' | 'manual') | StringFilterOperators
   mode?:
-    | ('manual' | 'collection' | 'category' | 'context' | 'recently_viewed' | 'related')
+    | ('manual' | 'all' | 'collection' | 'category' | 'context' | 'recently_viewed' | 'related')
     | StringFilterOperators
   collection?: string | StringFilterOperators
   categoryId?: string | StringFilterOperators

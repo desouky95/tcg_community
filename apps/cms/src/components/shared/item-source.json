@@ -22,6 +22,7 @@
       "type": "enumeration",
       "enum": [
         "manual",
+        "all",
         "collection",
         "category",
         "context",

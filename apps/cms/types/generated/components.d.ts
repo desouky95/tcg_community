@@ -681,6 +681,7 @@ export interface SharedItemSource extends Struct.ComponentSchema {
     mode: Schema.Attribute.Enumeration<
       [
         'manual',
+        'all',
         'collection',
         'category',
         'context',

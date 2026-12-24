@@ -106,13 +106,14 @@ export function createHomepageProductQueries(
         return { kind: "unavailable" };
       }
     },
+    /** Newest products in one collection, or in the whole store when `collection` is undefined. */
     async latest(
-      collection: string,
+      collection: string | undefined,
       limit: number,
     ): Promise<ProductSectionData> {
       try {
         const { products } = await sdk.store.product.list({
-          collection_id: [collection],
+          ...(collection !== undefined && { collection_id: [collection] }),
           order: "-created_at",
           limit: Math.min(48, Math.max(1, limit || 8)),
           ...(await priceOptions()),
