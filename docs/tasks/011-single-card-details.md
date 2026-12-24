@@ -68,7 +68,7 @@ Kollectx types every fact by hand on each product. Next Pull already holds the c
 ## Progress (2026-12-24)
 
 - Design: [mockup](../mockups/single-card-details.html), approved by the user.
-- Done: phase 1, the shared condition scale (moved up from phase 2, without the condition guide page), and a floating price and add-to-cart bar below desktop width (user request).
+- Done: phase 1, the shared condition scale (moved up from phase 2, without the condition guide page), and a floating price and add-to-cart bar below desktop width, shown after scrolling past the main button and stacked above the phone tab bar (user request).
 - Option 2 for loading attributes does not work: Medusa 2.22 strips fields outside the store product allow-list. Built option 1, `GET /store/products/:id/attributes`.
 - `trait` was already in `seed-navigation-attributes.ts`.
 - Before release: run the backend migrations (`played` becomes `poor`), and re-tag live singles whose condition is "New".

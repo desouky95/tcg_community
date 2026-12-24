@@ -30,12 +30,13 @@ export function PurchasePanel({ productId, productType, variants, regionId, badg
   const quantity = quantityInput === "" ? NaN : Number(quantityInput);
   const validQuantity = Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= max;
   const addButton = useRef<HTMLButtonElement>(null);
-  const [addOutOfView, setAddOutOfView] = useState(false);
+  const [scrolledPastAdd, setScrolledPastAdd] = useState(false);
   useEffect(() => {
     const button = addButton.current;
     if (!button) return;
-    // The margins keep a button hidden under the pinned header or the phone tab bar counted as out of view.
-    const observer = new IntersectionObserver(([entry]) => setAddOutOfView(!entry.isIntersecting), { rootMargin: "-64px 0px", threshold: 0.5 });
+    // The huge bottom margin counts a button further down the page as in view, so only scrolling past it shows the bar.
+    // The top margin is the pinned header, which covers the button.
+    const observer = new IntersectionObserver(([entry]) => setScrolledPastAdd(!entry.isIntersecting), { rootMargin: "-64px 0px 100000px 0px", threshold: 0.5 });
     observer.observe(button);
     return () => observer.disconnect();
   }, []);
@@ -68,7 +69,7 @@ export function PurchasePanel({ productId, productType, variants, regionId, badg
     </div>
     {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
     {!preview && <SaveToWishlistButton variantId={selectedId} />}
-    {addOutOfView && purchasable && <BottomDock>
+    {scrolledPastAdd && purchasable && <BottomDock aboveTabs>
       <div className="min-w-0 flex-1">
         <p className="font-display text-lg font-semibold tabular-nums">{money(price!.calculated_amount!, price!.currency_code!)}</p>
         {(error || chosen) && <p className="truncate text-xs text-primary-100">{error || chosen}</p>}
