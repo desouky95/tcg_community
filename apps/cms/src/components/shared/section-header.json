@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_shared_section_headers",
+  "info": {
+    "displayName": "Section Header",
+    "icon": "heading"
+  },
+  "options": {},
+  "attributes": {
+    "headingEn": {
+      "type": "string",
+      "required": true
+    },
+    "headingAr": {
+      "type": "string"
+    },
+    "introEn": {
+      "type": "text"
+    },
+    "introAr": {
+      "type": "text"
+    },
+    "link": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": false
+    },
+    "theme": {
+      "type": "enumeration",
+      "enum": [
+        "light",
+        "dark",
+        "accent"
+      ],
+      "default": "light"
+    }
+  }
+}

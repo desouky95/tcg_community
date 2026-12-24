@@ -6,6 +6,13 @@ import { StrapiError } from "@tcg/strapi-client";
 import { strapiClient, strapiPublicOrigin } from "../clients/strapi.server";
 import { resizedImage } from "../images";
 
+// navigation.link targets are needed to build hrefs; product relations only for their Medusa id.
+const linkPopulate = { populate: { image: true, page: true, blog: true } } as const;
+const headerPopulate = { populate: { link: linkPopulate } } as const;
+const sourcePopulate = { populate: { products: true, blogs: { populate: { cover: true } } } } as const;
+const mediaItemPopulate = { populate: { image: true, link: linkPopulate, product: true } } as const;
+const textItemPopulate = { populate: { iconImage: true, link: linkPopulate } } as const;
+
 async function fetchHomepage() {
   "use cache";
   cacheLife("hours");
@@ -21,10 +28,37 @@ async function fetchHomepage() {
                 banners: { populate: ["web_image", "mobile_image"] },
               },
             },
-            "homepage.product-section": { populate: { products: true } },
-            "homepage.latest-products": true,
             "homepage.banner-strip": { populate: { image: true } },
             "homepage.collection-section": true,
+            "section.product-showcase": {
+              populate: { header: headerPopulate, source: sourcePopulate, featureImage: true, chips: linkPopulate },
+            },
+            "section.card-grid": {
+              populate: { header: headerPopulate, source: sourcePopulate, items: mediaItemPopulate },
+            },
+            "section.spotlight": {
+              populate: {
+                header: headerPopulate,
+                points: textItemPopulate,
+                media: mediaItemPopulate,
+                source: sourcePopulate,
+                ctas: linkPopulate,
+              },
+            },
+            "section.feature-strip": { populate: { header: headerPopulate, items: textItemPopulate } },
+            "section.link-index": {
+              populate: {
+                header: headerPopulate,
+                source: sourcePopulate,
+                groups: { populate: { links: linkPopulate, viewAll: linkPopulate } },
+              },
+            },
+            "section.band": { populate: { link: linkPopulate } },
+            "section.variant-board": {
+              populate: { header: headerPopulate, source: sourcePopulate, steps: textItemPopulate, cta: linkPopulate },
+            },
+            "section.form": { populate: { header: headerPopulate } },
+            "editorial.faq": { populate: { items: true, entries: true } },
           },
         },
       },
@@ -64,12 +98,10 @@ export type PageTransitionState = PageTransition | null;
 export async function getHomepage(): Promise<HomepageState> {
   try {
     const homepage = await fetchHomepage();
-    console.log({ homepage });
     return homepage
       ? { kind: "ready", sections: homepage.sections ?? [] }
       : { kind: "setup" };
   } catch (error) {
-    console.log({ error });
     return error instanceof StrapiError && error.status === 404
       ? { kind: "setup" }
       : { kind: "unavailable" };

@@ -52,6 +52,7 @@ services:
       BACKEND_RESEND_API_KEY: ''
       BACKEND_ORDER_EMAIL_FROM: orders@example.test
       BACKEND_VITE_CARD_CATALOG_URL: http://api:3333/api/v1/internal/card-catalog
+      BACKEND_STOREFRONT_INTERNAL_URL: http://public-web:3000
     ports:
       - '9000:9000'
       - '24678:24678'

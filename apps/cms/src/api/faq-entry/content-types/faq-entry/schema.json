@@ -1,0 +1,30 @@
+{
+  "kind": "collectionType",
+  "collectionName": "faq_entries",
+  "info": {
+    "singularName": "faq-entry",
+    "pluralName": "faq-entries",
+    "displayName": "FAQ Entry"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "questionEn": {
+      "type": "string",
+      "required": true
+    },
+    "questionAr": {
+      "type": "string",
+      "required": true
+    },
+    "answerEn": {
+      "type": "richtext",
+      "required": true
+    },
+    "answerAr": {
+      "type": "richtext",
+      "required": true
+    }
+  }
+}

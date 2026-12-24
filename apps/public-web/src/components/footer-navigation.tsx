@@ -14,7 +14,10 @@ const footerGroups = [
   {
     title: "Shop",
     arabic: "المتجر",
-    links: [{ href: "/shop", label: "Shop all cards", arabic: "تسوّق جميع البطاقات" }],
+    links: [
+      { href: "/shop", label: "Shop all cards", arabic: "تسوّق جميع البطاقات" },
+      { href: "/track", label: "Track your order", arabic: "تتبّع طلبك" },
+    ],
   },
   {
     title: "Explore",

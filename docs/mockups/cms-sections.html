@@ -170,6 +170,19 @@
   .tree .k { color: var(--s-primary); font-weight: 700; }
   .tree .c { color: #8e8ea9; }
 
+  /* --- demo tour --- */
+  .top-row { display: flex; justify-content: space-between; align-items: start; gap: 16px; flex-wrap: wrap; }
+  .demo-btn { background: var(--lime); color: var(--navy); border: 0; border-radius: 6px; height: 40px; padding: 0 16px; font: 700 14px var(--display); cursor: pointer; flex: none; }
+  .demo-btn:hover { filter: brightness(.95); }
+  .tour-spot { position: fixed; z-index: 50; border-radius: 8px; box-shadow: 0 0 0 3px var(--lime), 0 0 0 9999px rgba(16,27,45,.5); pointer-events: none; transition: all .35s var(--ease); }
+  .tour { position: fixed; z-index: 51; width: 340px; background: #fff; border-radius: 8px; padding: 16px 18px; box-shadow: 0 12px 32px rgba(16,27,45,.3); transition: top .35s var(--ease), left .35s var(--ease); }
+  .tour p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; }
+  .tour-foot { display: flex; align-items: center; gap: 8px; }
+  .tour-foot span { margin-right: auto; color: var(--s-muted); font-size: 12px; font-weight: 600; }
+  .tour-x { position: absolute; top: 6px; right: 6px; }
+  .tour[hidden], .tour-spot[hidden] { display: none; }
+  @media (max-width: 600px) { .tour { left: 12px !important; right: 12px; top: auto !important; bottom: 12px; width: auto; } }
+
   @media (max-width: 1180px) {
     .admin { grid-template-columns: 200px minmax(0, 1fr); }
     .preview { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--s-line); position: static; }
@@ -191,11 +204,16 @@
 <body>
 
 <header class="top">
-  <h1>Page sections in Strapi: concept</h1>
-  <p>How editors would place the 20 proposed sections on the homepage, category, collection and product pages, and what each reusable section type contains. Concept only; nothing exists in Strapi yet. Spec: <code style="color:var(--lime)">docs/prds/storefront/shop-012-compose-page-sections.md</code></p>
+  <div class="top-row">
+    <div>
+      <h1>Page sections in Strapi: concept</h1>
+      <p>How editors would place the 20 proposed sections on the homepage, category, collection and product pages, and what each reusable section type contains. Concept only; nothing exists in Strapi yet. Spec: <code style="color:var(--lime)">docs/prds/storefront/shop-012-compose-page-sections.md</code></p>
+    </div>
+    <button class="demo-btn" type="button" id="demo">▶ Show me how (1 min)</button>
+  </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" aria-controls="p-place" id="t-place">1 · Place sections on a page</button>
-    <button class="tab" role="tab" aria-selected="false" aria-controls="p-lib" id="t-lib">2 · Section library (13 types)</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-lib" id="t-lib">2 · Section library (10 types)</button>
     <button class="tab" role="tab" aria-selected="false" aria-controls="p-shared" id="t-shared">3 · Shared building blocks</button>
   </div>
 </header>
@@ -293,10 +311,10 @@
 <!-- TAB 3 -->
 <section class="panel" id="p-shared" role="tabpanel" aria-labelledby="t-shared" hidden>
   <div class="tree">
-<pre><span class="c">// Every section is a header + its own fields + shared blocks. Example:</span>
+<pre><span class="c">// 10 section types. Each is a header + its own fields + shared blocks. Example:</span>
 <span class="k">section.product-showcase</span>
 ├─ header        → <span class="k">shared.section-header</span>   <span class="c">heading, intro, link, theme</span>
-├─ source        → <span class="k">shared.product-source</span>   <span class="c">which products (manual · collection · category · this page · recently viewed · related)</span>
+├─ source        → <span class="k">shared.item-source</span>      <span class="c">products · collections · categories · blogs · manual (fields show per kind)</span>
 ├─ layout, cardStyle, controls, action   <span class="c">← this section's own options</span>
 └─ chips[]       → <span class="k">navigation.link</span>          <span class="c">existing component, reused as-is</span></pre>
   </div>
@@ -308,59 +326,65 @@
 const PAGES = ["Home", "Category", "Collection", "Product"];
 const COLORS = { products: "#2979FF", content: "#101B2D", media: "#7B3FE4", engage: "#0E8A6E", existing: "#8E8EA9" };
 const T = (t, c = "") => `<span class="type ${c}">${t}</span>`;
-const LINK = T("navigation.link", "cmp"), HEADER = T("shared.section-header", "cmp"), SOURCE = T("shared.product-source", "cmp");
+const LINK = T("navigation.link", "cmp"), HEADER = T("shared.section-header", "cmp"), SOURCE = T("shared.item-source", "cmp");
 
 const SECTIONS = [
   { id: "product-showcase", name: "Product showcase", group: "products", gen: 5,
-    desc: "Any set of products, in a rail, grid or feature-plus-list layout. Optional budget slider or filter chips. The workhorse section.",
-    covers: [3, 9, 10, 13, 17], pages: [1,1,1,1],
-    genNote: "Any products, any page. Change the source and layout and it becomes a different section. Can later replace the 3 existing product components.",
+    desc: "Any set of live products, as a rail, grid, feature-plus-list or numbered ranking. Optional budget slider or filter chips.",
+    covers: [3, 9, 10, 13, 17, 20], pages: [1,1,1,1],
+    genNote: "Any products, any page, any order. Replaces the 4 existing product components.",
     fields: [
       ["header", HEADER, 1, "Heading, intro, link, theme"],
-      ["source", SOURCE, 1, "Which products: manual list, collection, category, this page, recently viewed, related. Filter by availability, kind, max price; sort; limit."],
-      ["layout", T("enum","enum"), 1, "rail · grid · feature_list"],
+      ["source", SOURCE, 1, "kind locked to products: manual, collection, category, this page, recently viewed, related. Filter by stock, product type, kind, max price; sort; limit."],
+      ["layout", T("enum","enum"), 1, "rail · grid · feature_list · ranked (numbered, with a bar)"],
       ["cardStyle", T("enum","enum"), 0, "standard · collectible (5:7 card art) · muted (sold out)"],
-      ["featureImage", T("media","med"), 0, "Big image for feature_list layout"],
+      ["featureImage", T("media","med"), 0, "Shown only for feature_list"],
       ["controls", T("enum","enum"), 0, "none · budget (price slider) · chips (filter links)"],
-      ["chips", LINK + " ×8", 0, "Filter links when controls = chips"],
-      ["budgetPresets", T("string"), 0, "e.g. 500,1000,2000,3000"],
+      ["chips", LINK + " ×8", 0, "Shown only when controls = chips"],
+      ["budgetPresets", T("json"), 0, "Whole EGP amounts, checked on save, e.g. [500, 1000, 2000]. Shown only when controls = budget"],
       ["action", T("enum","enum"), 0, "default (open product) · notify_restock (phase 3)"],
     ],
     uses: [
-      { t: "Next drops", w: "Home · Category · Collection", d: { source: "this page · availability = pre_order", layout: "feature_list" } },
-      { t: "Gifts by budget", w: "Home", d: { source: "category Football Cards · sort price_asc", controls: "budget" } },
+      { t: "Next drops", w: "Home · Category · Collection", d: { source: "this page · productType pre_order · in_stock", layout: "feature_list" } },
+      { t: "Gifts by budget", w: "Home", d: { source: "category Football Cards · price_asc", controls: "budget" } },
       { t: "Chase cards", w: "Category: Singles", d: { source: "this page · newest · 6", cardStyle: "collectible", controls: "chips" } },
       { t: "Just sold out", w: "Category: Singles", d: { source: "this page · sold_out", cardStyle: "muted", action: "notify_restock" } },
       { t: "Recently viewed", w: "Product", d: { source: "recently_viewed · 8", layout: "rail" } },
-    ], limits: ["notify_restock needs the phase 3 alert backend."] },
+      { t: "Most wanted", w: "Home · Category: Missing Lists", d: { source: "missing_list · most_wanted", layout: "ranked" } },
+    ], limits: ["recently_viewed is filled in the browser and hidden on a first visit.", "most_wanted and notify_restock need phase 3."] },
 
-  { id: "tile-grid", name: "Tile grid", group: "media", gen: 5,
-    desc: "Image tiles with a title, subtitle, badge and link. Rail, grid or shelf; portrait, square or landscape.",
-    covers: [1, 15], pages: [1,1,1,0],
-    genNote: "Pure content: any images linking anywhere. Albums, competitions, brands, campaigns.",
+  { id: "card-grid", name: "Card grid", group: "media", gen: 5,
+    desc: "Image cards with a title, subtitle, badge and link. Cards come from collections, categories or blog posts, or are made by hand. A card can show a product's live price or play a video.",
+    covers: [1, 6, 15, 16, 19], pages: [1,1,1,1],
+    genNote: "Any list of cards from any source. Replaces tile grid, article list, choice columns, video rail and the banner strip.",
     fields: [
       ["header", HEADER, 1, ""],
-      ["layout", T("enum","enum"), 1, "rail · grid · shelf"],
+      ["source", SOURCE, 1, "collections · categories · blogs · manual (products use Product showcase)"],
+      ["items", T("shared.media-item","cmp") + " ×1–24", 0, "Shown only for manual: image, alt, title, subtitle, badge, link, product, videoUrl"],
+      ["layout", T("enum","enum"), 1, "rail · grid · shelf · columns · full"],
       ["aspect", T("enum","enum"), 1, "portrait · square · landscape"],
-      ["textOverlay", T("boolean"), 0, "Text on the image (competitions) or under it (albums)"],
-      ["items", T("shared.media-item","cmp") + " ×1–24", 1, "image, alt, title, subtitle, badge, link"],
+      ["textOverlay", T("boolean"), 0, "Text on the image or under it"],
     ],
     uses: [
-      { t: "Pick your album", w: "Home · Category", d: { layout: "rail", aspect: "portrait", badge: "Missing list" } },
-      { t: "Pick your competition", w: "Home · Category: Football Cards", d: { layout: "grid", aspect: "portrait", textOverlay: "true" } },
-      { t: "Sibling albums", w: "Collection", d: { layout: "rail", aspect: "portrait" } },
-    ], limits: ["Tiles are picked by hand. Auto-filling from Medusa collections could come later."] },
+      { t: "Pick your album", w: "Home · Category", d: { source: "collections · newest", layout: "rail", aspect: "portrait" } },
+      { t: "Pick your competition", w: "Home · Category: Football Cards", d: { source: "categories · children of Football", layout: "grid", textOverlay: "true" } },
+      { t: "From the blog", w: "Every page", d: { source: "blogs · latest 3", layout: "grid", aspect: "landscape" } },
+      { t: "New to collecting?", w: "Home · Category", d: { source: "manual · 3 cards with products", layout: "columns" } },
+      { t: "Watch the openings", w: "Home · Product", d: { source: "manual · cards with videoUrl", layout: "rail", aspect: "portrait" } },
+      { t: "Full-width banner", w: "Any page", d: { source: "manual · 1 card", layout: "full" } },
+    ], limits: ["Video embeds load extra scripts; show the poster and load the video on tap."] },
 
-  { id: "spotlight", name: "Spotlight", group: "content", gen: 4,
-    desc: "A two-column story block: copy, bullet points, a quote, up to 2 buttons, and 1–4 images in a single, tilted, fan or shelf arrangement.",
+  { id: "spotlight", name: "Spotlight", group: "content", gen: 5,
+    desc: "A two-column story block: copy, bullet points, a quote, up to 2 buttons, and 1–4 images. The images can be live products instead.",
     covers: [5, 12, 18], pages: [1,1,1,1],
-    genNote: "Any story with images. Teasers, collector stories, sub-brand promos.",
+    genNote: "Any story, with fixed images or live products.",
     fields: [
       ["header", HEADER, 1, ""],
       ["badgeEn / badgeAr", T("string"), 0, "e.g. Coming soon"],
       ["bodyEn / bodyAr", T("text"), 0, ""],
       ["points", T("shared.text-item","cmp") + " ×4", 0, "Bullet points with a bold label"],
-      ["media", T("media ×4","med"), 0, ""],
+      ["media", T("shared.media-item","cmp") + " ×4", 0, "Images with EN + AR alt text"],
+      ["source", SOURCE, 0, "Optional, products. When set, live products replace the images"],
       ["mediaLayout", T("enum","enum"), 0, "single · tilted · fan · shelf"],
       ["mediaSide", T("enum","enum"), 0, "start · end"],
       ["quoteEn / quoteAr + attribution", T("text"), 0, "For collector stories"],
@@ -369,175 +393,118 @@ const SECTIONS = [
     uses: [
       { t: "Collector Disk teaser", w: "Home", d: { theme: "dark", mediaLayout: "fan", badge: "Coming soon" } },
       { t: "Pull of the week", w: "Home · Collection · Product", d: { mediaLayout: "tilted", quote: "yes" } },
-      { t: "Not just football", w: "Home", d: { theme: "accent", mediaLayout: "shelf" } },
+      { t: "Not just football", w: "Home", d: { theme: "accent", source: "category Entertainment · 3", mediaLayout: "shelf" } },
     ], limits: [] },
 
-  { id: "feature-strip", name: "Feature strip", group: "content", gen: 4,
-    desc: "A row of 2–6 short points, each with an icon, title and line of text. Inline with dividers, or as tiles.",
-    covers: [4], pages: [1,1,0,1],
-    genNote: "Any short list of points: trust promises, how-it-works, delivery info.",
+  { id: "feature-strip", name: "Feature strip", group: "content", gen: 5,
+    desc: "A row of 2–6 short points, each with an icon, title, line of text and link. Inline with dividers, or as tiles.",
+    covers: [4, 14], pages: [1,1,1,1],
+    genNote: "Any short list of points: trust promises, help and contact, how-it-works, delivery info.",
     fields: [
       ["header", HEADER, 0, "Optional; the trust strip has none"],
       ["layout", T("enum","enum"), 1, "inline · tiles"],
-      ["items", T("shared.text-item","cmp") + " ×2–6", 1, "icon, title, body, link"],
+      ["items", T("shared.text-item","cmp") + " ×2–6", 1, "icon or uploaded iconImage, title, body, link (incl. phone / email)"],
     ],
     uses: [
       { t: "Why Next Pull", w: "Home · Category", d: { layout: "inline", items: "4" } },
       { t: "Compact trust", w: "Product (under purchase panel)", d: { layout: "tiles", items: "3" } },
-    ], limits: ["Icons come from a fixed set in code, not uploaded."] },
+      { t: "Need a hand?", w: "Every page", d: { layout: "inline", items: "phone · email · policies" } },
+    ], limits: ["The help version overlaps the footer's order-help strip; place it where it adds something."] },
 
-  { id: "missing-list-finder", name: "Missing-list finder", group: "products", gen: 2,
-    desc: "Steps on the left, a tappable sticker-number board on the right, with a live count and total.",
-    covers: [2], pages: [1,1,1,0],
-    genNote: "Tied to missing-list products by design. Which missing list is configurable.",
+  { id: "link-index", name: "Link index", group: "content", gen: 5,
+    desc: "Big-type rows, each with small link chips. Filled from the main menu, any category tree, or by hand.",
+    covers: [8], pages: [1,1,1,1],
+    genNote: "Any navigation-style list. Automatic sources keep it in sync with the menu or the categories.",
     fields: [
       ["header", HEADER, 1, ""],
-      ["source", SOURCE, 1, "Locked to productKind = missing_list"],
-      ["steps", T("shared.text-item","cmp") + " ×4", 0, ""],
-      ["cta", LINK, 0, ""],
+      ["navigation", T("boolean"), 0, "true = mirror the main menu"],
+      ["source", SOURCE, 0, "categories (any parent, or this page's children) · manual"],
+      ["groups", T("navigation.group","cmp") + " ×n", 0, "Shown only for manual (existing component)"],
     ],
     uses: [
-      { t: "Home finder", w: "Home", d: { source: "manual · 3 albums" } },
-      { t: "This album's list", w: "Collection", d: { source: "this page" } },
-    ], limits: ["Sticker numbers need a data source (open decision).", "The product page already has its own selector."] },
-
-  { id: "article-list", name: "Article list", group: "content", gen: 3,
-    desc: "Blog posts: one big and two small, or a grid. Latest posts or hand-picked ones.",
-    covers: [6], pages: [1,1,1,1],
-    genNote: "Any blog posts, but only blog posts.",
-    fields: [
-      ["header", HEADER, 1, ""],
-      ["mode", T("enum","enum"), 1, "latest · manual"],
-      ["blogs", T("relation → Blog","rel"), 0, "manual mode"],
-      ["limit", T("integer"), 0, "1–6, default 3"],
-      ["layout", T("enum","enum"), 0, "feature_list · grid"],
-    ],
-    uses: [
-      { t: "From the blog", w: "Home", d: { mode: "latest", limit: "3" } },
-      { t: "Read before you buy", w: "Collection · Product", d: { mode: "manual", blogs: "2 guides" } },
+      { t: "Everything we stock", w: "Home", d: { navigation: "true" } },
+      { t: "Subcategories", w: "Category", d: { source: "categories · this page's children" } },
+      { t: "All competitions", w: "Home", d: { source: "categories · children of Football" } },
     ], limits: [] },
 
-  { id: "link-index", name: "Link index", group: "content", gen: 3,
-    desc: "Big-type rows, each with small link chips. Fill it from the main menu, the current category's children, or by hand.",
-    covers: [8], pages: [1,1,0,0],
-    genNote: "Any navigation-style list. Auto modes keep it in sync with the menu or category tree.",
-    fields: [
-      ["header", HEADER, 1, ""],
-      ["mode", T("enum","enum"), 1, "navigation · category_children · manual"],
-      ["groups", T("navigation.group","cmp") + " ×n", 0, "manual mode (existing component)"],
-    ],
-    uses: [
-      { t: "Everything we stock", w: "Home", d: { mode: "navigation" } },
-      { t: "Subcategories", w: "Category", d: { mode: "category_children" } },
-    ], limits: [] },
-
-  { id: "promo-band", name: "Promo band", group: "engage", gen: 3,
-    desc: "A full-width band with an offer, a copyable code and optional link. Hides itself outside its dates.",
+  { id: "band", name: "Band", group: "engage", gen: 5,
+    desc: "A full-width band with a message, an optional copyable code and an optional link. Hides itself outside its dates.",
     covers: [11], pages: [1,1,1,1],
-    genNote: "Any offer, with or without a code. Dates make it self-expiring.",
+    genNote: "Any offer or announcement, with or without a code.",
     fields: [
       ["titleEn / titleAr", T("string"), 1, ""],
       ["bodyEn / bodyAr", T("text"), 0, ""],
-      ["code", T("string"), 0, "Or a Medusa promotion picker (open decision)"],
+      ["code", T("string"), 0, "Optional. Or a Medusa promotion picker (open decision)"],
       ["startsAt / endsAt", T("datetime"), 0, "Hidden outside this window"],
       ["link", LINK, 0, ""],
       ["tone", T("enum","enum"), 0, "blue · navy · lime"],
     ],
     uses: [
       { t: "10% off", w: "Home · Category", d: { code: "PULL10", tone: "blue" } },
-      { t: "Free delivery weekend", w: "Home", d: { code: "—", endsAt: "Sunday" } },
-    ], limits: ["Doesn't check product eligibility unless linked to a Medusa promotion."] },
+      { t: "Eid delivery times", w: "Every page", d: { code: "—", endsAt: "after Eid", tone: "navy" } },
+    ], limits: ["A typed code isn't checked against Medusa unless the promotion picker is added."] },
 
-  { id: "choice-columns", name: "Choice columns", group: "products", gen: 4,
-    desc: "2–4 columns, each an image, title, text, optional product (live price) and link.",
-    covers: [16], pages: [1,1,1,0],
-    genNote: "Any 'pick a path' comparison: beginner routes, box vs pack, hobby vs retail.",
+  { id: "variant-board", name: "Variant board", group: "products", gen: 5,
+    desc: "Steps on the left, a tappable board of a product's variants on the right, with a live count and total. Sticker numbers are variants already.",
+    covers: [2], pages: [1,1,1,1],
+    genNote: "Any product with many variants: missing lists, sets of singles.",
     fields: [
       ["header", HEADER, 1, ""],
-      ["items", T("shared.choice","cmp") + " ×2–4", 1, "image, product (live price), title, body, link"],
-    ],
-    uses: [
-      { t: "New to collecting?", w: "Home · Category", d: { items: "album · blister · box" } },
-      { t: "Hobby or retail?", w: "Collection", d: { items: "2 boxes" } },
-    ], limits: [] },
-
-  { id: "video-rail", name: "Video rail", group: "media", gen: 4,
-    desc: "Vertical video tiles that play Instagram, TikTok or YouTube links.",
-    covers: [19], pages: [1,1,1,1],
-    genNote: "Any short videos on any page.",
-    fields: [
-      ["header", HEADER, 1, ""],
-      ["items", T("shared.video","cmp") + " ×1–12", 1, "url, poster, title"],
-    ],
-    uses: [
-      { t: "Watch the openings", w: "Home", d: { items: "5 reels" } },
-      { t: "This box opened", w: "Product", d: { items: "1" } },
-    ], limits: ["Third-party embeds load extra scripts; use a poster and load on tap."] },
-
-  { id: "ranked-list", name: "Ranked list", group: "engage", gen: 3,
-    desc: "A numbered top-N list with a bar per row. Filled automatically from missing-list demand, or by hand.",
-    covers: [20], pages: [1,1,1,0],
-    genNote: "Any top list. The automatic mode is specific to missing lists.",
-    fields: [
-      ["header", HEADER, 1, ""],
-      ["mode", T("enum","enum"), 1, "missing_list_demand · manual"],
-      ["source", SOURCE, 0, "Which album(s), for the automatic mode"],
-      ["items", T("shared.ranked-item","cmp") + " ×n", 0, "manual mode: label, title, subtitle, value"],
+      ["source", SOURCE, 1, "kind products, 1–6 products"],
+      ["steps", T("shared.text-item","cmp") + " ×4", 0, ""],
       ["cta", LINK, 0, ""],
     ],
     uses: [
-      { t: "Most wanted this week", w: "Home · Category: Missing Lists", d: { mode: "missing_list_demand" } },
-      { t: "Top 5 rookies", w: "Collection", d: { mode: "manual" } },
-    ], limits: ["The automatic mode needs demand data (phase 3)."] },
+      { t: "Missing a few?", w: "Home", d: { source: "manual · 3 missing lists" } },
+      { t: "This album's list", w: "Collection", d: { source: "this page · missing_list" } },
+      { t: "Pick your singles", w: "Category: Single Cards", d: { source: "manual · 1 set" } },
+    ], limits: ["Reuses the logic of the existing MissingListCardSelector on product pages."] },
 
-  { id: "signup", name: "Signup", group: "engage", gen: 2,
-    desc: "An email box that subscribes the visitor to a list.",
-    covers: ["7b"], pages: [1,0,1,0],
-    genNote: "Same form, three lists.",
+  { id: "form", name: "Form", group: "engage", gen: 5,
+    desc: "An email box that subscribes the visitor to any list. Remembers the page they signed up from.",
+    covers: ["7b"], pages: [1,1,1,1],
+    genNote: "One form, any list. Restock alerts use the same store.",
     fields: [
       ["header", HEADER, 1, ""],
       ["bodyEn / bodyAr", T("text"), 0, ""],
-      ["list", T("enum","enum"), 1, "drops · restocks · newsletter"],
+      ["listKey", T("string"), 1, "e.g. drops · restocks · newsletter"],
       ["buttonEn / buttonAr", T("string"), 0, ""],
     ],
     uses: [
-      { t: "Never miss a drop", w: "Home", d: { list: "drops" } },
-      { t: "Tell me when this set lands", w: "Collection", d: { list: "drops" } },
-    ], limits: ["Needs a subscription backend (phase 3)."] },
+      { t: "Never miss a drop", w: "Home", d: { listKey: "drops" } },
+      { t: "Tell me when this set lands", w: "Collection", d: { listKey: "drops", scope: "this collection" } },
+      { t: "Collector Disk waitlist", w: "Home", d: { listKey: "collector-disk" } },
+    ], limits: ["Needs the subscription backend (phase 3)."] },
 
-  { id: "faq", name: "FAQ", group: "existing", gen: 4, existing: "editorial.faq",
-    desc: "The existing blog FAQ component, now also allowed on pages. Adds Google FAQ rich results.",
+  { id: "faq", name: "FAQ", group: "existing", gen: 5, existing: "editorial.faq",
+    desc: "The existing FAQ component, now also allowed on pages. Questions can be picked from shared FAQ entries, so one answer is edited once. Adds Google FAQ rich results.",
     covers: [7], pages: [1,1,1,1],
-    genNote: "Any questions on any page. Already exists.",
+    genNote: "Any questions on any page, written once and reused.",
     fields: [
       ["headingEn / headingAr", T("string"), 1, ""],
-      ["items", T("editorial.faq-item","cmp") + " ×n", 1, "question, answer (EN/AR)"],
+      ["entries", T("relation → FAQ Entry","rel"), 0, "New: shared questions"],
+      ["items", T("editorial.faq-item","cmp") + " ×n", 0, "Typed questions, as today"],
     ],
     uses: [
-      { t: "Questions, answered", w: "Home", d: { items: "5" } },
+      { t: "Questions, answered", w: "Home", d: { entries: "5" } },
       { t: "What's in a box?", w: "Collection", d: { items: "3" } },
-      { t: "Shipping & pre-orders", w: "Product (all_products)", d: { items: "3" } },
+      { t: "Shipping & pre-orders", w: "Product (all_products)", d: { entries: "3 shared" } },
     ], limits: [] },
 
   { id: "hero-slider", name: "Hero slider", group: "existing", gen: 3, existing: "slider.hero-slider",
-    desc: "The existing homepage hero. Kept as-is and allowed in the new zones.", covers: ["hero"], pages: [1,1,1,0],
-    genNote: "Already exists.", fields: [["banners", T("relation → Banners","rel"), 1, "web + mobile image, title, url"]], uses: [], limits: [] },
-  { id: "banner-strip", name: "Banner strip", group: "existing", gen: 3, existing: "homepage.banner-strip",
-    desc: "The existing full-width image. Kept as-is.", covers: ["—"], pages: [1,1,1,1],
-    genNote: "Already exists.", fields: [["image", T("media","med"), 1, ""]], uses: [], limits: [] },
+    desc: "The existing homepage hero. Kept as it is on purpose.", covers: ["hero"], pages: [1,1,1,0],
+    genNote: "Uses the shared Banner content type. Could become a card-grid layout if Banner isn't used elsewhere (open decision).", fields: [["banners", T("relation → Banners","rel"), 1, "web + mobile image, title, url"]], uses: [], limits: [] },
 ];
 const byId = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
 const GEN_LABEL = ["", "Single-purpose", "Narrow", "Reusable", "Highly reusable", "Fully generic"];
 
 const SHARED = [
-  { n: "shared.section-header", d: "The top of every section.", f: [["headingEn / Ar","string, required"],["introEn / Ar","text"],["link","navigation.link"],["theme","light · dark · accent"]], u: "All 13" },
-  { n: "shared.product-source", d: "Which products a section shows. Read live from Medusa; nothing about products is stored in Strapi.", f: [["mode","manual · collection · category · context (this page) · recently_viewed · related"],["products","relation (manual)"],["collection / categoryId","existing Medusa pickers"],["filters","existing attribute filters"],["productKind","any · normal · missing_list"],["availability","any · in_stock · sold_out · pre_order · coming_soon"],["sort","manual · newest · price_asc · price_desc"],["limit / maxPrice","1–48 · EGP"]], u: "Product showcase, Missing-list finder, Ranked list" },
-  { n: "shared.media-item", d: "One image tile.", f: [["image","media, required"],["altEn / Ar","string"],["titleEn / Ar, subtitleEn / Ar","string"],["badgeEn / Ar","string"],["link","navigation.link"]], u: "Tile grid" },
-  { n: "shared.text-item", d: "One short point.", f: [["icon","fixed icon set"],["titleEn / Ar","string"],["bodyEn / Ar","text"],["link","navigation.link"]], u: "Feature strip, Spotlight, Missing-list finder" },
-  { n: "shared.choice", d: "One column in a comparison.", f: [["image","media"],["product","relation, live price"],["titleEn / Ar, bodyEn / Ar","string, text"],["link","navigation.link"]], u: "Choice columns" },
-  { n: "shared.video", d: "One video.", f: [["url","Instagram · TikTok · YouTube"],["poster","media"],["titleEn / Ar","string"]], u: "Video rail" },
-  { n: "shared.ranked-item", d: "One row in a top list.", f: [["label","e.g. 213"],["titleEn / Ar, subtitleEn / Ar","string"],["value","0–100"]], u: "Ranked list" },
-  { n: "navigation.link (existing)", d: "Reused for every link. Kinds: path, category, collection, page, blog, plus attribute filters.", f: [["kind","path · category · collection · page · blog"],["labelEn / Ar","string"],["filters","attribute filters"]], u: "Everywhere" },
+  { n: "shared.section-header", d: "The top of every section.", f: [["headingEn / Ar","string, required"],["introEn / Ar","text"],["link","navigation.link"],["theme","light · dark · accent"]], u: "All sections" },
+  { n: "shared.item-source", d: "Where a section's items come from. Read live at render time; nothing about products is stored in Strapi. Fields show only for the chosen kind.", f: [["kind","products · collections · categories · blogs · manual"],["mode (products)","manual · collection · category · context (this page) · recently_viewed · related"],["collection / categoryId / filters","existing Medusa pickers"],["productKind","any · normal · missing_list"],["stock","any · in_stock · sold_out"],["productType","any · pre_order · coming_soon"],["parentCategoryId / fromPage","which category tree"],["blogs","relation; empty = latest"],["sort","manual · newest · price_asc · price_desc · best_selling · most_wanted"],["limit / maxPrice","1–48 · EGP"]], u: "Product showcase, Card grid, Link index, Spotlight, Variant board" },
+  { n: "shared.media-item", d: "One card or image.", f: [["image","media"],["altEn / Ar","string"],["titleEn / Ar, subtitleEn / Ar","string"],["badgeEn / Ar","string"],["link","navigation.link"],["product","relation, optional, live price"],["videoUrl","Instagram · TikTok · YouTube, optional"]], u: "Card grid, Spotlight" },
+  { n: "shared.text-item", d: "One short point.", f: [["icon","fixed icon set"],["iconImage","media, optional, wins over icon"],["titleEn / Ar","string"],["bodyEn / Ar","text"],["link","navigation.link"]], u: "Feature strip, Spotlight, Variant board" },
+  { n: "navigation.link (existing)", d: "Reused for every link. Adds a contact kind for phone and email.", f: [["kind","path · category · collection · page · blog · contact (new)"],["labelEn / Ar","string"],["filters","attribute filters"]], u: "Everywhere" },
+  { n: "faq-entry (new collection type)", d: "One shared question, picked by any FAQ section.", f: [["questionEn / Ar","string"],["answerEn / Ar","rich text"]], u: "FAQ" },
 ];
 
 /* ---------- placement data ---------- */
@@ -558,13 +525,13 @@ const KIND_OF = { all_categories: "category", all_collections: "collection", all
 
 // sections already saved per target+slot: [id, summary]
 const state = {
-  home: { top: [["hero-slider","Hero · 3 banners"],["tile-grid","Pick your album · rail"],["missing-list-finder","Missing a few? · 3 albums"],["product-showcase","Next drops · pre_order · feature_list"],["spotlight","Collector Disk teaser · fan"],["article-list","From the blog · latest 3"],["faq","Questions, answered · 5"],["signup","Never miss a drop · drops"]], after_main: [], bottom: [] },
-  category: { top: [["link-index","Subcategories · category_children"]], after_main: [["product-showcase","Chase cards · this page · collectible"]], bottom: [] },
-  collection: { top: [["missing-list-finder","This album's list · this page"]], after_main: [["video-rail","Watch it opened · 3"],["spotlight","Pull of the week · tilted"]], bottom: [["faq","What's in a box? · 3"]] },
-  product: { top: [["feature-strip","Compact trust · tiles"]], after_main: [["video-rail","This box opened · 1"]], bottom: [] },
-  all_categories: { top: [], after_main: [["promo-band","10% off · PULL10"]], bottom: [["feature-strip","Why Next Pull · inline"]] },
-  all_collections: { top: [], after_main: [], bottom: [["article-list","Read before you buy · manual"]] },
-  all_products: { top: [], after_main: [], bottom: [["faq","Shipping & pre-orders · 3"],["product-showcase","Recently viewed · recently_viewed"]] },
+  home: { top: [["hero-slider","Hero · 3 banners"],["card-grid","Pick your album · collections"],["variant-board","Missing a few? · 3 lists"],["product-showcase","Next drops · pre_order · feature_list"],["spotlight","Collector Disk teaser · fan"],["card-grid","From the blog · latest 3"],["faq","Questions, answered · 5"],["form","Never miss a drop · drops"]], after_main: [], bottom: [] },
+  category: { top: [["link-index","Subcategories · this page's children"]], after_main: [["product-showcase","Chase cards · this page · collectible"]], bottom: [] },
+  collection: { top: [["variant-board","This album's list · this page"]], after_main: [["card-grid","Watch it opened · 3 videos"],["spotlight","Pull of the week · tilted"]], bottom: [["faq","What's in a box? · 3"]] },
+  product: { top: [["feature-strip","Compact trust · tiles"]], after_main: [["card-grid","This box opened · 1 video"]], bottom: [] },
+  all_categories: { top: [], after_main: [["band","10% off · PULL10"]], bottom: [["feature-strip","Why Next Pull · inline"]] },
+  all_collections: { top: [], after_main: [], bottom: [["card-grid","Read before you buy · 2 posts"]] },
+  all_products: { top: [], after_main: [], bottom: [["faq","Shipping & pre-orders · 3 shared"],["product-showcase","Recently viewed · recently_viewed"]] },
 };
 let target = "collection", slot = "top", inherit = true;
 
@@ -680,6 +647,61 @@ document.querySelector(".tabs").onclick = e => {
   const t = e.target.closest(".tab"); if (!t) return;
   document.querySelectorAll(".tab").forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); $(x.getAttribute("aria-controls")).hidden = !on; });
 };
+
+/* ---------- demo tour: each step sets the state it needs, so Back/Next work in any order ---------- */
+const setTarget = v => { if (target !== v) { $("target").value = v; $("target").onchange({ target: $("target") }); } };
+const setSlot = s => $("slot").querySelector(`[data-slot="${s}"]`).click();
+const setInherit = b => document.querySelector(`[data-inh="${b}"]`).click();
+const showTab = n => $("t-" + n).click();
+const openPicker = open => { $("picker").hidden = !open; $("add").setAttribute("aria-expanded", open); };
+let demoAdded = false;
+const home = () => { setTarget("home"); openPicker(false); };
+const TOUR = [
+  { el: "#target", act: home, t: "<b>Choose the page.</b> <code>target</code> says which page this entry fills. We start with the <b>Homepage</b>." },
+  { el: "#dz", act: home, t: "These are the homepage sections, top to bottom. Use the arrows to reorder and the bin to remove one." },
+  { el: "#add", act: home, t: "To add a section, click <b>+ Add a component</b>." },
+  { el: "#picker", act: () => { home(); openPicker(true); }, t: "The section library, grouped by kind. Greyed-out ones don't suit this page type." },
+  { el: "#wf", act: () => { home(); if (!demoAdded) { state.home.top.push(["product-showcase", "Gifts by budget · budget"]); demoAdded = true; renderPlace(); } }, t: "We picked <b>Product showcase</b>. It goes to the end of the list and shows in the page preview straight away." },
+  { el: "#pick-field", act: () => { setTarget("collection"); setSlot("top"); }, t: "Now switch <code>target</code> to <b>collection</b> and pick one with the Medusa picker. Category and product pages work the same way." },
+  { el: "#slot-field", act: () => { setTarget("collection"); setSlot("after_main"); }, t: "<code>slot</code> says where on the page: <b>after_main</b> means under the product grid. The slot you're editing is highlighted in the preview." },
+  { el: "#wf", act: () => { setTarget("collection"); setInherit(true); }, t: "The faded rows come from the <b>all_collections</b> entry: defaults that show on every collection page." },
+  { el: "#inh-field", act: () => { setTarget("collection"); setInherit(false); }, t: "Set <code>includeDefaults</code> to <b>FALSE</b> to hide those defaults on this one collection only." },
+  { el: ".d-head", tab: "lib", t: "<b>Tab 2</b> lists every section type with its fields, reusability score, example setups and limits. Click any name on the left." },
+  { el: ".tree", tab: "shared", t: "<b>Tab 3</b> shows the shared blocks every section is built from. That's the tour." },
+];
+const spot = Object.assign(document.createElement("div"), { className: "tour-spot", hidden: true });
+const pop = Object.assign(document.createElement("div"), { className: "tour", hidden: true });
+pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Demo tour");
+document.body.append(spot, pop);
+let step = -1;
+function place() {
+  if (step < 0) return;
+  const r = document.querySelector(TOUR[step].el).getBoundingClientRect(), pad = 6;
+  Object.assign(spot.style, { top: r.top - pad + "px", left: r.left - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+  const h = pop.offsetHeight, w = pop.offsetWidth, below = r.bottom + 16 + h < innerHeight, above = r.top - 16 - h > 12;
+  // tall targets: neither side fits, so park the popover in the bottom-right corner
+  pop.style.top = (below ? r.bottom + 16 : above ? r.top - 16 - h : innerHeight - h - 16) + "px";
+  pop.style.left = (below || above ? Math.min(Math.max(12, r.left), innerWidth - w - 12) : innerWidth - w - 24) + "px";
+}
+function go(i) {
+  if (i < 0 || i >= TOUR.length) return endTour();
+  step = i;
+  const s = TOUR[i];
+  showTab(s.tab || "place");
+  s.act?.();
+  pop.innerHTML = `<button class="icon-btn tour-x" type="button" aria-label="Close demo" data-t="x">✕</button><p>${s.t}</p>
+    <div class="tour-foot"><span>${i + 1} / ${TOUR.length}</span>${i ? '<button class="s-btn" type="button" data-t="-1">Back</button>' : ""}<button class="s-btn primary" type="button" data-t="1">${i === TOUR.length - 1 ? "Finish" : "Next"}</button></div>`;
+  spot.hidden = pop.hidden = false;
+  // scroll after the tab switch has laid out, or the position is stale
+  requestAnimationFrame(() => { document.querySelector(s.el).scrollIntoView({ block: "center" }); place(); });
+  pop.querySelector('[data-t="1"]').focus();
+}
+function endTour() { step = -1; spot.hidden = pop.hidden = true; $("demo").focus(); }
+pop.onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; b.dataset.t === "x" ? endTour() : go(step + +b.dataset.t); };
+$("demo").onclick = () => go(0);
+addEventListener("keydown", e => { if (step < 0) return; if (e.key === "Escape") endTour(); if (e.key === "ArrowRight") go(step + 1); if (e.key === "ArrowLeft" && step) go(step - 1); });
+addEventListener("resize", place); addEventListener("scroll", place, true);
+if (location.hash === "#demo") go(0);
 </script>
 </body>
 </html>

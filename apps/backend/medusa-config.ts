@@ -74,6 +74,7 @@ module.exports = defineConfig({
       connection: {
         ssl: localWithoutSsl ? false : { rejectUnauthorized: false },
       },
+      pool: { min: 1, max: Number(process.env.BACKEND_DATABASE_POOL_MAX ?? 5) },
     },
   },
   modules: [

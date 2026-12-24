@@ -2,7 +2,11 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { CommerceCustomerService } from '#services/commerce_customer_service'
 import { addressValidator } from '#validators/commerce_account'
 import { commerceCustomerValidator } from '#validators/commerce_customer'
-import { guestAvailabilityValidator, guestContactValidator } from '#validators/checkout_guest'
+import {
+  guestAvailabilityValidator,
+  guestContactValidator,
+  orderTrackLookupValidator,
+} from '#validators/checkout_guest'
 import { guestAccountValidator, guestMobileValidator } from '#validators/user'
 import {
   accountConflicts,
@@ -10,11 +14,14 @@ import {
   guestOrder,
   linkCheckoutGuest,
   moveGuestOrder,
+  trackOrder,
 } from '#services/checkout_guest_service'
 import { errorBody, sessionFingerprint } from '#services/identity_service'
 import { requestSignupEmail } from '#services/signup_email_service'
-import User from '#models/user'
+import User, { egyptMobileDigits } from '#models/user'
 import { errors as vineErrors } from '@vinejs/vine'
+import limiter from '@adonisjs/limiter/services/main'
+import { errors as limiterErrors } from '@adonisjs/limiter'
 
 const CLAIM_COOKIE = 'next_pull_order_claim'
 const CLAIM_COOKIE_OPTIONS = { maxAge: '1d', httpOnly: true, sameSite: 'lax' as const }
@@ -101,6 +108,47 @@ export default class CommerceController {
           error: 'An account already uses this email. Sign in to see your account.',
         })
       return response.status(503).json({ error: 'We couldn’t finish creating your account. Try again shortly.' })
+    }
+  }
+
+  /** Public order lookup: the order number plus its email or phone returns a signed view token. */
+  async trackLookup({ request, response }: HttpContext) {
+    response.header('Cache-Control', 'no-store')
+    const { order_number: orderNumber, contact } = await request.validateUsing(orderTrackLookupValidator)
+    const email = contact.includes('@') ? contact.toLowerCase() : undefined
+    const phoneDigits = email ? undefined : egyptMobileDigits(contact)
+    const notFound = { error: 'We couldn’t find an order with these details.' }
+    if (!email && !phoneDigits) return response.notFound(notFound)
+    // Only wrong guesses count, and a match clears them, so others can't use up a customer's tries.
+    const misses = limiter.use({ requests: 20, duration: '1 hour', blockDuration: '15 mins' })
+    const key = `track_order:${orderNumber.replace(/^#/, '')}`
+    try {
+      const [throttled, result] = await misses.penalize(key, async () => {
+        const found = await trackOrder({
+          operation: 'lookup',
+          order_number: orderNumber,
+          ...(email ? { email } : { phone_digits: phoneDigits }),
+        }).catch(() => 'unavailable' as const)
+        if (!found) throw new Error('Order not found')
+        return found
+      })
+      if (throttled) throw throttled
+      return result === 'unavailable'
+        ? response.status(503).json({ error: 'Order tracking is unavailable. Try again shortly.' })
+        : response.json({ data: result })
+    } catch (error) {
+      if (error instanceof limiterErrors.E_TOO_MANY_REQUESTS) throw error
+      return response.notFound(notFound)
+    }
+  }
+
+  async trackView({ params, request, response }: HttpContext) {
+    response.header('Cache-Control', 'no-store')
+    try {
+      const result = await trackOrder({ operation: 'view', order_id: params.orderId, token: String(request.qs().t ?? '') })
+      return result ? response.json(result) : response.notFound({ error: 'Order not found' })
+    } catch {
+      return response.status(503).json({ error: 'Order tracking is unavailable. Try again shortly.' })
     }
   }
 

@@ -121,7 +121,7 @@ function serializeOrder(order: OrderWithStatuses, customerOrderNumber: number) {
   return result;
 }
 
-function serializeOrderDetails(
+export function serializeOrderDetails(
   order: OrderDetailDTO,
   customerOrderNumber: number,
 ) {

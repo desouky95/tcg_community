@@ -40,8 +40,9 @@ const editorialRelation = z.union([
   z.object({ data: editorialReference.nullable() }),
 ]).nullish();
 const link = z.object({
-  kind: z.enum(["path", "category", "collection", "page", "blog"]),
+  kind: z.enum(["path", "category", "collection", "page", "blog", "contact"]),
   path: z.string().nullish(),
+  contact: z.string().nullish(),
   categoryId: z.string().nullish(),
   collection: z.string().nullish(),
   // A malformed value drops the filters, not the whole menu.
@@ -141,6 +142,102 @@ async function fetchCollections(id: string[]) {
   return collections;
 }
 
+type Category = Awaited<ReturnType<typeof fetchCategories>>[number];
+type Collection = Awaited<ReturnType<typeof fetchCollections>>[number];
+// Only phone and email: a contact link must never become a script or external URL.
+const contactHref = /^(tel:\+?[0-9][0-9 ()-]{2,20}|mailto:[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,})$/i;
+
+function createLinkResolver(locale: Locale, categories: Category[], collections: Collection[]) {
+  const arabic = locale === "ar";
+  const categoryById = new Map(categories.map((entry) => [entry.id, entry]));
+  const collectionById = new Map(collections.map((entry) => [entry.id, entry]));
+  const labelOf = ({
+    labelEn,
+    labelAr,
+  }: Pick<Destination, "labelEn" | "labelAr">) =>
+    (arabic ? labelAr?.trim() : labelEn?.trim()) || labelEn?.trim() || "";
+
+  function resolve(entry: Destination | null | undefined): Link | undefined {
+    if (!entry) return;
+    const label = labelOf(entry);
+    if (entry.kind === "contact") {
+      const href = entry.contact?.trim();
+      return href && contactHref.test(href) ? { href, label } : undefined;
+    }
+    if (entry.kind === "path") {
+      const href = entry.path?.trim();
+      if (href && storefrontPath.test(href)) return { href: withFilters(href, entry.filters), label, image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined };
+      return;
+    }
+    if (entry.kind === "page" || entry.kind === "blog") {
+      const value = entry[entry.kind];
+      const record = value && "data" in value ? value.data : value;
+      if (!record) return;
+      const slug = record?.slug?.trim();
+      if (!slug) return;
+      const title = arabic ? record.titleAr?.trim() : record.titleEn?.trim();
+      return {
+        href: entry.kind === "blog" ? blogPath(slug, locale) : `/pages/${encodeURIComponent(slug)}`,
+        label: label || title || record.titleEn?.trim() || "",
+        image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined,
+      };
+    }
+    const category =
+      entry.kind === "category"
+        ? categoryById.get(entry.categoryId?.trim() ?? "")
+        : undefined;
+    const collection =
+      entry.kind === "collection"
+        ? collectionById.get(entry.collection?.trim() ?? "")
+        : undefined;
+    const record = category ?? collection;
+    if (!record?.handle) return;
+    const translated = record.metadata?.name_ar ?? record.metadata?.title_ar;
+    return {
+      href: withFilters(
+        `/${entry.kind === "category" ? "categories" : "collections"}/${encodeURIComponent(record.handle)}`,
+        entry.filters,
+      ),
+      label:
+        label ||
+        (arabic && typeof translated === "string" && translated.trim()) ||
+        category?.name ||
+        collection?.title ||
+        "",
+      image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined,
+    };
+  }
+
+  return { labelOf, resolve };
+}
+
+export type ResolvedLink = Link;
+
+/** Resolves CMS links (any component that reuses navigation.link) for one render. */
+export async function getLinkResolver(locale: Locale, entries: unknown[]) {
+  const parsed = entries.flatMap((entry) => {
+    const result = link.safeParse(entry);
+    return result.success ? [result.data] : [];
+  });
+  const ids = (kind: "category" | "collection") => [
+    ...new Set(parsed.flatMap((entry) => {
+      const id = (kind === "category" ? entry.categoryId : entry.collection)?.trim();
+      return entry.kind === kind && id ? [id] : [];
+    })),
+  ].sort();
+  const [categoryIds, collectionIds] = [ids("category"), ids("collection")];
+  const [categories, collections] = await Promise.all([
+    categoryIds.length ? fetchCategories(categoryIds).catch(() => []) : [],
+    collectionIds.length ? fetchCollections(collectionIds).catch(() => []) : [],
+  ]);
+  const { resolve } = createLinkResolver(locale, categories, collections);
+  return (entry: unknown): Link | undefined => {
+    const result = link.safeParse(entry);
+    const resolved = result.success ? resolve(result.data) : undefined;
+    return resolved?.href ? resolved : undefined;
+  };
+}
+
 export async function getStorefrontNavigation(
   locale: Locale,
 ): Promise<StorefrontNavigation & { links: Link[] }> {
@@ -206,61 +303,7 @@ export async function getStorefrontNavigation(
     categoryIds.length ? fetchCategories(categoryIds).catch(() => []) : [],
     collectionIds.length ? fetchCollections(collectionIds).catch(() => []) : [],
   ]);
-  const categoryById = new Map(categories.map((entry) => [entry.id, entry]));
-  const collectionById = new Map(collections.map((entry) => [entry.id, entry]));
-  const labelOf = ({
-    labelEn,
-    labelAr,
-  }: Pick<Destination, "labelEn" | "labelAr">) =>
-    (arabic ? labelAr?.trim() : labelEn?.trim()) || labelEn?.trim() || "";
-
-  function resolve(entry: Destination | null | undefined): Link | undefined {
-    if (!entry) return;
-    const label = labelOf(entry);
-    if (entry.kind === "path") {
-      const href = entry.path?.trim();
-      if (href && storefrontPath.test(href)) return { href: withFilters(href, entry.filters), label, image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined };
-      return;
-    }
-    if (entry.kind === "page" || entry.kind === "blog") {
-      const value = entry[entry.kind];
-      const record = value && "data" in value ? value.data : value;
-      if (!record) return;
-      const slug = record?.slug?.trim();
-      if (!slug) return;
-      const title = arabic ? record.titleAr?.trim() : record.titleEn?.trim();
-      return {
-        href: entry.kind === "blog" ? blogPath(slug, locale) : `/pages/${encodeURIComponent(slug)}`,
-        label: label || title || record.titleEn?.trim() || "",
-        image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined,
-      };
-    }
-    const category =
-      entry.kind === "category"
-        ? categoryById.get(entry.categoryId?.trim() ?? "")
-        : undefined;
-    const collection =
-      entry.kind === "collection"
-        ? collectionById.get(entry.collection?.trim() ?? "")
-        : undefined;
-    const record = category ?? collection;
-    if (!record?.handle) return;
-    const translated = record.metadata?.name_ar ?? record.metadata?.title_ar;
-    return {
-      href: withFilters(
-        `/${entry.kind === "category" ? "categories" : "collections"}/${encodeURIComponent(record.handle)}`,
-        entry.filters,
-      ),
-      label:
-        label ||
-        (arabic && typeof translated === "string" && translated.trim()) ||
-        category?.name ||
-        collection?.title ||
-        "",
-      image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined,
-    };
-  }
-
+  const { labelOf, resolve } = createLinkResolver(locale, categories, collections);
   const resolveLinks = (entries: Destination[]) =>
     entries.flatMap((entry) => {
       const resolved = resolve(entry);

@@ -8,6 +8,7 @@ import { PreviewBanner } from "./_components/preview-banner";
 import { RelatedProducts } from "./_components/related-products";
 import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
+import { TrackRecentlyViewed } from "../../../../../src/components/sections/recently-viewed";
 import { getProductDetail as fetchProductDetail } from "#lib/catalog/product-detail.server";
 import { getPreviewProductDetail } from "#lib/catalog/product-preview.server";
 import { productJsonLd } from "#lib/catalog/product-json-ld";
@@ -102,6 +103,7 @@ export default async function ProductPage({
         />
       )}
       <CommerceCustomerLink />
+      {!preview && <TrackRecentlyViewed productId={product.id} />}
       {preview && <PreviewBanner status={product.status} />}
       <Breadcrumbs
         className="mb-5"

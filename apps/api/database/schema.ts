@@ -425,6 +425,17 @@ export class QueueScheduleSchema extends BaseModel {
   declare toDate: DateTime | null
 }
 
+export class RateLimitSchema extends BaseModel {
+  static $columns = ['expire', 'key', 'points'] as const
+  $columns = RateLimitSchema.$columns
+  @column()
+  declare expire: bigint | number | null
+  @column({ isPrimary: true })
+  declare key: string
+  @column()
+  declare points: number
+}
+
 export class ReviewSchema extends BaseModel {
   static $columns = ['comment', 'createdAt', 'id', 'reviewerId', 'targetUserId', 'type', 'updatedAt'] as const
   $columns = ReviewSchema.$columns
@@ -596,7 +607,7 @@ export class UsernameCheckLimitSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['anonymizedAt', 'blocked', 'communicationPreferences', 'createdAt', 'deactivatedAt', 'email', 'emailVerifiedAt', 'fullName', 'governorate', 'id', 'isVerified', 'lastLoginAt', 'locale', 'mobile', 'notReadyForSwap', 'otpCode', 'password', 'privacyPreferences', 'role', 'status', 'theme', 'updatedAt', 'username', 'version'] as const
+  static $columns = ['anonymizedAt', 'blocked', 'communicationPreferences', 'countryCode', 'createdAt', 'deactivatedAt', 'email', 'emailVerifiedAt', 'fullName', 'geoCheckedAt', 'governorate', 'id', 'isVerified', 'lastIp', 'lastLoginAt', 'locale', 'mobile', 'notReadyForSwap', 'otpCode', 'password', 'privacyPreferences', 'role', 'status', 'theme', 'updatedAt', 'username', 'version'] as const
   $columns = UserSchema.$columns
   @column.dateTime()
   declare anonymizedAt: DateTime | null
@@ -604,6 +615,8 @@ export class UserSchema extends BaseModel {
   declare blocked: boolean
   @column()
   declare communicationPreferences: string | null
+  @column()
+  declare countryCode: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column.dateTime()
@@ -614,12 +627,16 @@ export class UserSchema extends BaseModel {
   declare emailVerifiedAt: DateTime | null
   @column()
   declare fullName: string | null
+  @column.dateTime()
+  declare geoCheckedAt: DateTime | null
   @column()
   declare governorate: string | null
   @column({ isPrimary: true })
   declare id: number
   @column()
   declare isVerified: boolean
+  @column()
+  declare lastIp: string | null
   @column.dateTime()
   declare lastLoginAt: DateTime | null
   @column()

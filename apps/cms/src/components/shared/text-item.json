@@ -1,0 +1,50 @@
+{
+  "collectionName": "components_shared_text_items",
+  "info": {
+    "displayName": "Text Item",
+    "icon": "bulletList"
+  },
+  "options": {},
+  "attributes": {
+    "icon": {
+      "type": "enumeration",
+      "enum": [
+        "truck",
+        "shield",
+        "card",
+        "box",
+        "phone",
+        "mail",
+        "return",
+        "star",
+        "chat",
+        "clock"
+      ]
+    },
+    "iconImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "titleEn": {
+      "type": "string",
+      "required": true
+    },
+    "titleAr": {
+      "type": "string"
+    },
+    "bodyEn": {
+      "type": "text"
+    },
+    "bodyAr": {
+      "type": "text"
+    },
+    "link": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": false
+    }
+  }
+}

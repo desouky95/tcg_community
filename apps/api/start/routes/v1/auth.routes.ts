@@ -1,5 +1,6 @@
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
+import { trackLookupByIp, trackView } from '#start/limiter'
 
 export default () => {
   router
@@ -29,6 +30,12 @@ export default () => {
             () => import('#controllers/commerce_controller'),
             'guestAvailability',
           ])
+          router
+            .post('track', [() => import('#controllers/commerce_controller'), 'trackLookup'])
+            .use(trackLookupByIp)
+          router
+            .get('track/:orderId', [() => import('#controllers/commerce_controller'), 'trackView'])
+            .use(trackView)
         })
         .prefix('commerce')
       router.get('username-availability', [

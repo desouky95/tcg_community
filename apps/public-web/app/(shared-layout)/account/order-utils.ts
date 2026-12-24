@@ -12,7 +12,8 @@ export type OrderItem = {
 
 export type Order = {
   id: string;
-  customer_order_number: number;
+  /** Per-customer count on account orders; the store order number on tracked orders. */
+  customer_order_number: number | string;
   status: string;
   created_at: string;
   currency_code: string;

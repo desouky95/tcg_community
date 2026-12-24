@@ -37,6 +37,9 @@ export default class User extends compose(UserSchema, AuthFinder) {
   @column.dateTime({ serializeAs: null })
   declare emailVerifiedAt: DateTime | null
 
+  @column({ serializeAs: null })
+  declare lastIp: string | null
+
   @beforeSave()
   static normalizeIdentifiers(user: User) {
     if (user.$dirty.email && user.email) user.email = user.email.trim().toLowerCase()

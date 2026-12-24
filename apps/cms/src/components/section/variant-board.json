@@ -1,0 +1,38 @@
+{
+  "collectionName": "components_section_variant_boards",
+  "info": {
+    "displayName": "Variant Board",
+    "icon": "grid"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "pluginOptions": {}
+    },
+    "header": {
+      "type": "component",
+      "component": "shared.section-header",
+      "repeatable": false,
+      "required": true
+    },
+    "source": {
+      "type": "component",
+      "component": "shared.item-source",
+      "repeatable": false,
+      "required": true
+    },
+    "steps": {
+      "type": "component",
+      "component": "shared.text-item",
+      "repeatable": true,
+      "max": 4
+    },
+    "cta": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": false
+    }
+  }
+}

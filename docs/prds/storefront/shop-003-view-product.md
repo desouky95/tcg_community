@@ -23,6 +23,7 @@ A shopper can inspect a product before purchase.
 - The visible product title is the page's only `h1` (the missing-list selector's title on missing-list products). The storefront mega-menu group labels and the cookie notice title are labelled text, not headings.
 - Each product has a 1200×630 JPEG share card (`opengraph-image.tsx`, used for `og:image` and `twitter:image`): the product thumbnail (or first image) whole on the left, and on the right the Next Pull mark, first category, title, lowest price (`From` when variant prices differ; `Coming soon` for Coming Soon products) and the storefront host, set in Sora (400 and 600, fetched as TrueType from Google Fonts once per server process; the card falls back to next/og's default font and retries next time if that fails). `sharp` converts AVIF and WebP uploads, which next/og cannot draw, and re-encodes the card as JPEG to stay under WhatsApp's ~300 KB preview limit. The card is cached for one day because it shows the price. In dev, Medusa image URLs are read through `PUBLIC_WEB_MEDUSA_INTERNAL_URL`. A missing photo still yields a branded card; an unknown product returns 404.
 - When Medusa is unreachable, the "Product unavailable" page is `noindex, follow`.
+- Each product view (not previews) stores the product ID at the front of `localStorage` `np:recently-viewed`, keeping the last 10, for the "Recently viewed" section of [SHOP-012](shop-012-compose-page-sections.md). Private mode or full storage leaves the list empty.
 - `robots.txt` blocks only `/api/`. Product URLs with listing query parameters stay crawlable; their canonical points to the clean URL.
 - Request `+variants.metadata` with product details so Medusa Variant Images can read per-variant image metadata.
 - Present product images in a swipeable gallery with a selectable, horizontally scrollable thumbnail strip. Size the gallery to keep the image and thumbnails together in the initial viewport when space permits.
@@ -49,7 +50,7 @@ A shopper can inspect a product before purchase.
 - Medusa product and variant changes synchronize to Strapi by Medusa ID with unique product handles and retryable failures. Prices and inventory remain in Medusa.
 
 - The product page shows the shared `Breadcrumbs` (`@tcg/ui-web`): Home › Shop › the ancestors of the product's deepest enabled category › that category › product title, every ancestor linked and the title last with `aria-current="page"`. Opened from a collection page (`?collection=<handle>`, when the product belongs to it) the trail is Home › Shop › collection › title; opened from a category page (`?category=<handle>`) it uses the product's deepest category inside that category. Unknown or unrelated values fall back to the deepest category. Products without an enabled category show Home › Shop › title. Below `sm` the middle collapses to "…" and long names truncate. The page renders a schema.org `BreadcrumbList` JSON-LD with absolute URLs from `NEXT_PUBLIC_STOREFRONT_URL`. Product detail requests `*categories` (Medusa ignores `+categories.id`); the trail reuses the cached filter options.
-- The storefront caches the region lookup with the hours profile. Product detail price and stock remain request-time reads.
+- The storefront caches the region lookup with the hours profile. Product detail (including price and stock) is cached per product and region for 5 minutes (stale after 1 minute, expired after 1 hour) under the `medusa:products` tag, so Medusa product, variant, price-list and inventory events refresh it at once. Failed Medusa reads are not cached, and draft previews bypass the cache.
 
 - Below the product (and below the missing-list selector), a "You may also like" carousel shows up to 8 other products. One `/store/search` request runs ranked queries, each excluding the current product: same `player` attribute, then the same collection, then the same `team` attribute, then any shared category. The current product's attributes, collection and categories come from its search index document. Results keep that rank order, lose duplicates, and are loaded with regional price and stock through `GET /store/products`. Sold-out products show only when fewer than 4 in-stock products match. The row streams inside `<Suspense>` and is cached for 5 minutes per product. A search failure, a product missing from the index, or no matches hides the row, never the product. Draft previews have no row. Cards reuse the homepage collection carousel (`ProductRow`).
 
@@ -161,6 +162,7 @@ A shopper can inspect a product before purchase.
 - apps/public-web/src/lib/images.ts
 - apps/public-web/next.config.ts
 - apps/api/app/controllers/commerce_catalog_controller.ts
+- apps/public-web/src/components/sections/recently-viewed.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

@@ -100,7 +100,7 @@ An authorized editor publishes storefront content.
 
 - Shared storefront footer on every page using `apps/public-web/app/(shared-layout)/layout.tsx`.
 - Floating WhatsApp button on every shared-layout page, shown only when Store metadata `support_phone` is set; links to `https://wa.me/<digits>`.
-- `apps/public-web/app/(shared-layout)/legal/[legalSlug]/page.tsx` — bilingual business-approved policy documents.
+- `apps/public-web/app/(shared-layout)/legal/[legalSlug]/page.tsx` — bilingual business-approved policy documents. Policy files are read once and cached with the max profile, since they change only on deploy; the Clear cache button also expires them. Dev draft preview (`?preview=1`) reads the file fresh.
 
 - Strapi Content Manager → Storefront Navigation. Edit the order, English and Arabic labels, destinations, and optional promotional copy. Save a draft, then publish when ready to update the storefront header.
 - Medusa Admin product details — native product type selection under organization.
@@ -129,8 +129,8 @@ An authorized editor publishes storefront content.
 - Native Medusa Admin product type and product update APIs — maintain and assign availability types.
 - `POST /api/revalidate/strapi` — expires the published Strapi storefront content cache after an authenticated webhook. Configure the webhook URL in Strapi and subscribe to entry publish, unpublish, and delete. Set its Authorization header to `Bearer <secret>` and set the same value in the storefront runtime as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`. It responds with `{ event, revalidated }` so the Strapi delivery log shows whether the cache was expired.
 - `POST /api/revalidate` — expires every cached storefront page and `use cache` entry, including Medusa store data such as support contact. Use the same `Bearer <secret>` header; meant for manual operator use.
-- Medusa `POST /admin/storefront-cache` — admin-only proxy behind the Clear cache button on Settings > Store. Calls the storefront `POST /api/revalidate` with `BACKEND_STOREFRONT_REVALIDATE_SECRET` (same value as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`) against `BACKEND_STOREFRONT_URL`.
-- `POST /api/revalidate/medusa` — called by the Medusa `revalidate-storefront` subscriber with `{ event }` on product, variant, option, type, tag, category, collection, price-list, inventory and region events. Maps the event to cache tags (`medusa:products`, `medusa:categories`, `medusa:regions`) and expires them with `revalidateTag(tag, { expire: 0 })`, so the next visitor gets fresh catalog data. Same `Bearer <secret>` and `BACKEND_STOREFRONT_URL` as the admin proxy; without them the subscriber logs a warning and caches expire on their own lifetime. Promotions and store settings emit no Medusa events, so promotion badges and support contact still refresh on their lifetime or the Clear cache button. Responds with `{ event, tags }`.
+- Medusa `POST /admin/storefront-cache` — admin-only proxy behind the Clear cache button on Settings > Store. Calls the storefront `POST /api/revalidate` with `BACKEND_STOREFRONT_REVALIDATE_SECRET` (same value as `PUBLIC_WEB_STRAPI_WEBHOOK_SECRET`) against `BACKEND_STOREFRONT_INTERNAL_URL`, falling back to `BACKEND_STOREFRONT_URL`. Dev Compose sets the internal URL to `http://public-web:3000`, because `localhost` inside the backend container is not the storefront.
+- `POST /api/revalidate/medusa` — called by the Medusa `revalidate-storefront` subscriber with `{ event }` on product, variant, option, type, tag, category, collection, price-list, inventory and region events. Maps the event to cache tags (`medusa:products`, `medusa:categories`, `medusa:regions`) and expires them with `revalidateTag(tag, { expire: 0 })`, so the next visitor gets fresh catalog data. Same `Bearer <secret>` and storefront origin as the admin proxy; without them the subscriber logs a warning and caches expire on their own lifetime. Promotions and store settings emit no Medusa events, so promotion badges and support contact still refresh on their lifetime or the Clear cache button. Responds with `{ event, tags }`.
 - `GET /api/homepage` — retrieves published homepage sections.
 - `GET /api/seasonal-theme` — returns the published seasonal theme, or 404 when unpublished (theme off). Grant the storefront API token permission to find Seasonal Theme.
 - `POST /admin/products/:id/sync-cms` — synchronizes one product to Strapi.
@@ -214,6 +214,7 @@ An authorized editor publishes storefront content.
 - apps/public-web/app/api/revalidate/medusa/route.ts
 - apps/public-web/src/lib/catalog/medusa-cache-tags.ts
 - apps/backend/src/subscribers/revalidate-storefront.ts
+- infra/compose.dev.yaml
 - apps/public-web/src/lib/catalog/product-card-visuals.server.ts
 - .env.example
 - apps/public-web/src/lib/cms/homepage.server.ts

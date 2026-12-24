@@ -63,6 +63,8 @@ const dbConfig = defineConfig({
         database: env.get('API_DB_DATABASE'),
         ssl: env.get('API_DB_SSL', true) && { rejectUnauthorized: false },
       },
+      // Web server + 2 queue workers each open a pool (workers get smaller caps in start-app-platform.sh); keep the sum under the DB's connection limit.
+      pool: { min: 1, max: env.get('API_DB_POOL_MAX', 4) },
       migrations: {
         naturalSort: true,
         paths: ['database/migrations'],

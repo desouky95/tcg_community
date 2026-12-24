@@ -22,6 +22,8 @@ A traceable, expiring personal-data export is queued and delivered.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
 
+- The export includes the user's latest recorded IP (`last_ip`) and country (`country_code`); account anonymization clears both.
+
 ## Acceptance and verification
 
 - In Collector Disk, verify first request, queued refresh, ready download, failure retry, and expiry. Check that an expired or failed request has a new request action.

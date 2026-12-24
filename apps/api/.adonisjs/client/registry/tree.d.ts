@@ -72,6 +72,8 @@ export interface ApiDefinition {
     guestContact: typeof routes['commerce.guest_contact']
     guestAccount: typeof routes['commerce.guest_account']
     guestAvailability: typeof routes['commerce.guest_availability']
+    trackLookup: typeof routes['commerce.track_lookup']
+    trackView: typeof routes['commerce.track_view']
     orders: typeof routes['commerce.orders']
     order: typeof routes['commerce.order']
     addresses: typeof routes['commerce.addresses']

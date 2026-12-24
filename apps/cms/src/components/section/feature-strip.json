@@ -1,0 +1,38 @@
+{
+  "collectionName": "components_section_feature_strips",
+  "info": {
+    "displayName": "Feature Strip",
+    "icon": "bulletList"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "pluginOptions": {}
+    },
+    "header": {
+      "type": "component",
+      "component": "shared.section-header",
+      "repeatable": false,
+      "required": false
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": [
+        "inline",
+        "tiles"
+      ],
+      "default": "inline",
+      "required": true
+    },
+    "items": {
+      "type": "component",
+      "component": "shared.text-item",
+      "repeatable": true,
+      "max": 6,
+      "min": 2,
+      "required": true
+    }
+  }
+}

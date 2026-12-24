@@ -103,6 +103,14 @@ export async function moveGuestOrder({ email, cart_id: cartId }: Contact, custom
   if (!response.ok) throw new Error('Order move failed')
 }
 
+/** Order tracking bridge: lookup returns { order_id, token }, view returns { order }; null when not found. */
+export async function trackOrder(body: Record<string, unknown>) {
+  const response = await medusaPost('/store/community/order-track', body)
+  if (response.status === 404 || response.status === 400) return null
+  if (!response.ok) throw new Error('Order tracking failed')
+  return (await response.json()) as Record<string, unknown>
+}
+
 export function usernameFrom(name: string) {
   const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20)
   return `${base.length >= 3 ? base : 'collector'}_${randomBytes(4).toString('hex')}`

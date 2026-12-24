@@ -164,6 +164,18 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"guest"],[0,"availability"]],
     types: placeholder as Registry['commerce.guest_availability']['types'],
   },
+  'commerce.track_lookup': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/commerce/track',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"track"]],
+    types: placeholder as Registry['commerce.track_lookup']['types'],
+  },
+  'commerce.track_view': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/auth/commerce/track/:orderId',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"commerce"],[0,"track"],[1,"orderId"]],
+    types: placeholder as Registry['commerce.track_view']['types'],
+  },
   'auth.username_availability': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/auth/username-availability',

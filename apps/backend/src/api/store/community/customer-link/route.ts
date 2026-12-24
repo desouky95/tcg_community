@@ -13,6 +13,7 @@ const inputSchema = z
     first_name: z.string().trim().max(255).optional(),
     last_name: z.string().trim().max(255).optional(),
     locale: z.enum(["en", "ar"]).optional(),
+    country_code: z.string().trim().length(2).optional(),
     cart_id: z.string().trim().min(1).max(255).optional(),
   })
   .strict();
@@ -105,6 +106,7 @@ async function linkCustomer(
     ...existing?.metadata,
     next_pull_user_id: input.external_id,
     ...(input.locale ? { next_pull_order_locale: input.locale } : {}),
+    ...(input.country_code ? { country_code: input.country_code } : {}),
   };
   const customer = existing
     ? await customerService.updateCustomers(existing.id, {

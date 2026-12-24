@@ -67,14 +67,14 @@ export function createHomepageProductQueries(
       : { fields: "+variants.metadata,+variants.inventory_quantity,+metadata,*type" };
   }
   async function getProducts(
-    collection: string,
+    collection: string | string[],
     limit: number,
     isCaterogry: boolean = false,
   ): Promise<ProductSectionData> {
     try {
       const { products } = await sdk.store.product.list({
-        ...(!isCaterogry && { collection_id: [collection] }),
-        ...(isCaterogry && { category_id: [collection] }),
+        ...(!isCaterogry && { collection_id: [collection].flat() }),
+        ...(isCaterogry && { category_id: [collection].flat() }),
         order: "-created_at",
         limit: Math.min(48, Math.max(1, limit || 8)),
         ...(await priceOptions()),
@@ -131,10 +131,10 @@ export function createHomepageProductQueries(
       return getProducts(id, limit, false);
     },
     async getProductsByCategory(
-      collection: string,
+      categories: string[],
       limit: number,
     ): Promise<ProductSectionData> {
-      return getProducts(collection, limit, true);
+      return getProducts(categories, limit, true);
     },
   };
 }

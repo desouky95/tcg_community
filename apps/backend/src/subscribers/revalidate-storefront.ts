@@ -6,7 +6,8 @@ let warnedUnconfigured = false;
 /** Tells the storefront which catalog data changed; it maps the event to cache tags (`apps/public-web/src/lib/catalog/medusa-cache-tags.ts`). */
 export default async function revalidateStorefront({ event, container }: SubscriberArgs<unknown>) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
-  const url = process.env.BACKEND_STOREFRONT_URL;
+  // Server-to-server origin; in Docker the public origin is not reachable from this container.
+  const url = process.env.BACKEND_STOREFRONT_INTERNAL_URL || process.env.BACKEND_STOREFRONT_URL;
   const secret = process.env.BACKEND_STOREFRONT_REVALIDATE_SECRET;
   if (!url || !secret) {
     if (!warnedUnconfigured) logger.warn("Storefront revalidation is not configured; catalog changes wait for cache expiry");
