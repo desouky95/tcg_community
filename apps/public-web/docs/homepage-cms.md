@@ -7,9 +7,9 @@ The storefront reads Strapi's published homepage and retrieves selected products
 To add a section type, define a Strapi component, add it to the Homepage dynamic zone, restart Strapi, and regenerate the shared client with `pnpm --filter @tcg/strapi-client strapi:generate`. Extend the explicit populate query and section renderer in the storefront, then publish the new content. Strapi must be running and the generation command must be able to access its schema endpoint.
 
 
-## Latest products by collection
+## Latest products
 
-In the Homepage dynamic zone add **Latest products**, enter a heading, search for and select a Medusa collection, and set the limit (1–48; default 8). Add an optional description and shop link, then publish. The storefront displays the newest products available to its Medusa sales channel. A deleted collection or an empty collection shows the empty state; a Medusa outage shows an unavailable state. The manual Product section remains available.
+In the Homepage dynamic zone add **Product Showcase** and enter a heading. In **source**, set `kind` to `products` and `mode` to `all` for the whole store, or to `collection` or `category` to narrow it. Set the limit (1–48; default 8), choose a layout, then publish. Products available to the storefront's Medusa sales channel appear newest first; keep `sort` on `manual` or `newest`. The section is hidden when no product matches or Medusa is unavailable.
 
 Configure `MEDUSA_BACKEND_URL` and `MEDUSA_PUBLISHABLE_KEY` in the Strapi server environment. The key must be associated with the storefront sales channel. The collection lookup is a Strapi admin-authenticated endpoint; the key is not sent to the browser. Restart Strapi and rebuild its admin after changing the plugin or custom field.
 

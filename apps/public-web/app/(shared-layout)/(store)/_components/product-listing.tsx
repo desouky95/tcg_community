@@ -26,6 +26,8 @@ import { FilterPanel, ListingFilters, LoadMore, SortSelect } from "./listing-fil
 type Results = Awaited<ReturnType<typeof listProductResults>>;
 const sortLabels: Record<string, string> = {
   relevance: "Relevance",
+  "-season": "Season: new to old",
+  season: "Season: old to new",
   newest: "Newest",
   oldest: "Oldest",
   title: "A–Z",

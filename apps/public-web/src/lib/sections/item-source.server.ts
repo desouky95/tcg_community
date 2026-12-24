@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { medusaTag } from "#lib/catalog/medusa-cache-tags";
 import {
   getHomepageProducts,
+  getLatestProducts,
   getProductsByCategory,
   getProductsByCollection,
 } from "../catalog/homepage-product-data";
@@ -90,9 +91,10 @@ async function fetchProducts(source: Source, page: PageContext, limit: number): 
     const ids = (source.products ?? []).flatMap((p) => (p.medusaId?.trim() ? [p.medusaId.trim()] : []));
     return ids.length ? selectedProducts(ids) : [];
   }
-  const scope = scopeOf(source, page);
   // Filters run after the fetch, so read more than needed (max 48) and trim.
   const fetchLimit = Math.min(48, limit * 3);
+  if (source.mode === "all") return getLatestProducts(fetchLimit);
+  const scope = scopeOf(source, page);
   if (scope?.collection?.trim()) return getProductsByCollection(scope.collection.trim(), fetchLimit);
   if (scope?.category?.trim()) return getProductsByCategory(await withSubcategories(scope.category.trim()), fetchLimit);
   return [];

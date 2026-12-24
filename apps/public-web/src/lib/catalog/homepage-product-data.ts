@@ -16,13 +16,12 @@ export async function getHomepageProducts(ids: string[]) {
   return result.products;
 }
 
-export async function getLatestHomepageProducts(
-  collection: string,
-  limit: number,
-) {
-  // "use cache";
-  // cacheLife("hours");
-  const result = await queries.latest(collection, limit);
+/** Newest products across the whole store. */
+export async function getLatestProducts(limit: number) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 120, expire: 600 });
+  cacheTag(medusaTag.products);
+  const result = await queries.latest(undefined, limit);
   if (result.kind === "unavailable") throw new Error("Products unavailable");
   return result.products;
 }
