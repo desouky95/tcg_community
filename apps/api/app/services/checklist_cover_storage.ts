@@ -1,7 +1,6 @@
 import type { MultipartFile } from '@adonisjs/core/bodyparser'
-import app from '@adonisjs/core/services/app'
+import drive from '@adonisjs/drive/services/main'
 import { randomUUID } from 'node:crypto'
-import { mkdir, unlink } from 'node:fs/promises'
 import { basename, extname } from 'node:path'
 
 const coverMimeTypes = {
@@ -11,6 +10,8 @@ const coverMimeTypes = {
   '.webp': 'image/webp',
 } as const satisfies Record<string, string>
 
+// Covers live on the default drive disk (fs locally, Spaces when API_DRIVE_DISK=spaces). The DB keeps the bare
+// file name; the key adds the folder, which matches where fs covers were already stored.
 export class ChecklistCoverStorage {
   async store(checklistId: number, file: MultipartFile) {
     if (!file.isValid) {
@@ -22,18 +23,24 @@ export class ChecklistCoverStorage {
       throw new Error('Unsupported checklist cover image type')
     }
 
-    const directory = app.makePath('storage', 'checklist-covers')
     const fileName = `${checklistId}-${randomUUID()}${extension}`
-    await mkdir(directory, { recursive: true })
-    await file.move(directory, { name: fileName })
+    await file.moveToDisk(this.key(fileName))
     return fileName
   }
 
-  path(fileName: string) {
+  private key(fileName: string) {
     if (basename(fileName) !== fileName) {
       throw new Error('Invalid checklist cover image path')
     }
-    return app.makePath('storage', 'checklist-covers', fileName)
+    return `checklist-covers/${fileName}`
+  }
+
+  exists(fileName: string) {
+    return drive.use().exists(this.key(fileName))
+  }
+
+  stream(fileName: string) {
+    return drive.use().getStream(this.key(fileName))
   }
 
   contentType(fileName: string) {
@@ -42,12 +49,7 @@ export class ChecklistCoverStorage {
   }
 
   async remove(fileName: string | null | undefined) {
-    if (!fileName) return
-    try {
-      await unlink(this.path(fileName))
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-    }
+    if (fileName) await drive.use().delete(this.key(fileName))
   }
 }
 

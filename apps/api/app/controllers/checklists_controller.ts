@@ -12,8 +12,6 @@ import { slugService } from '#services/slug_service'
 import { inject } from '@adonisjs/core'
 import { ChecklistService, checklistExportContentType } from '#services/checklist_service'
 import { checklistCoverStorage } from '#services/checklist_cover_storage'
-import { createReadStream } from 'node:fs'
-import { access } from 'node:fs/promises'
 import env from '#start/env'
 import pagination from '#services/pagination_service'
 
@@ -104,20 +102,16 @@ export default class ChecklistsController {
 
   async cover({ params, response }: HttpContext) {
     const checklist = await Checklist.find(params.id)
-    if (!checklist?.coverImagePath) {
-      return response.notFound({ error: 'Checklist cover image not found.' })
-    }
-
-    const coverPath = checklistCoverStorage.path(checklist.coverImagePath)
-    try {
-      await access(coverPath)
-    } catch {
+    if (
+      !checklist?.coverImagePath ||
+      !(await checklistCoverStorage.exists(checklist.coverImagePath))
+    ) {
       return response.notFound({ error: 'Checklist cover image not found.' })
     }
 
     response.header('Content-Type', checklistCoverStorage.contentType(checklist.coverImagePath))
     response.header('Cache-Control', 'public, max-age=31536000, immutable')
-    return response.stream(createReadStream(coverPath))
+    return response.stream(await checklistCoverStorage.stream(checklist.coverImagePath))
   }
 
   async store(ctx: HttpContext) {
