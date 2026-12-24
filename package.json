@@ -31,9 +31,12 @@
     "test": "pnpm --recursive --if-present --filter './packages/*' --filter './apps/*' run test",
     "backend:dev": "pnpm --filter @tcg/medusa dev",
     "dev:all": "docker compose --env-file .env.dev -f infra/compose.dev.yaml up --build",
+    "dev:native": "node --env-file=.env.dev scripts/dev-native.mjs --parallel --no-bail --reporter=append-only --filter @tcg/medusa --filter @tcg/api --filter @tcg/strapi --filter @tcg/public-web --filter @tcg/web dev",
+    "migrate:native": "node --env-file=.env.dev scripts/dev-native.mjs --filter @tcg/medusa exec medusa db:migrate --skip-scripts && node --env-file=.env.dev scripts/dev-native.mjs --filter @tcg/api exec node ace migration:run",
     "dev:exec": "docker compose --env-file .env.dev -f infra/compose.dev.yaml exec",
     "migrate:dev": "docker compose --env-file .env.dev -f infra/compose.dev.yaml run --rm --no-deps -T backend npx medusa db:migrate --skip-scripts && docker compose --env-file .env.dev -f infra/compose.dev.yaml run --rm --no-deps -T api node ace migration:run",
     "seed:dev": "docker compose --env-file .env.dev -f infra/compose.dev.yaml run --rm --no-deps -T api node ace db:seed --files database/seeders/collection_seeder.ts",
+    "seed:native": "node --env-file=.env.dev scripts/dev-native.mjs --filter @tcg/api exec node ace db:seed --files database/seeders/collection_seeder.ts",
     "migrate:prod": "pnpm --filter @tcg/medusa exec env NODE_ENV=production node --env-file=\"$PWD/.env\" ./node_modules/@medusajs/cli/cli.js db:migrate --skip-scripts && pnpm --filter @tcg/api exec env NODE_ENV=production node ace migration:run --force"
   }
 }
