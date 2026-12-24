@@ -131,6 +131,7 @@ export interface EditorialFaq extends Struct.ComponentSchema {
     displayName: 'FAQ';
   };
   attributes: {
+    entries: Schema.Attribute.Relation<'oneToMany', 'api::faq-entry.faq-entry'>;
     headingAr: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{
@@ -141,14 +142,9 @@ export interface EditorialFaq extends Struct.ComponentSchema {
       Schema.Attribute.SetMinMaxLength<{
         minLength: 1;
       }>;
-    items: Schema.Attribute.Component<'editorial.faq-item', true> &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetMinMax<
-        {
-          min: 1;
-        },
-        number
-      >;
+    introAr: Schema.Attribute.Text;
+    introEn: Schema.Attribute.Text;
+    items: Schema.Attribute.Component<'editorial.faq-item', true>;
   };
 }
 
@@ -314,44 +310,6 @@ export interface HomepageCollectionSection extends Struct.ComponentSchema {
   };
 }
 
-export interface HomepageLatestProducts extends Struct.ComponentSchema {
-  collectionName: 'components_homepage_latest_products';
-  info: {
-    displayName: 'Latest products';
-  };
-  attributes: {
-    collection: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.CustomField<'global::medusa-collection'>;
-    description: Schema.Attribute.Text;
-    heading: Schema.Attribute.String & Schema.Attribute.Required;
-    limit: Schema.Attribute.Integer &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetMinMax<
-        {
-          max: 48;
-          min: 1;
-        },
-        number
-      > &
-      Schema.Attribute.DefaultTo<8>;
-    shop_link: Schema.Attribute.String;
-  };
-}
-
-export interface HomepageProductSection extends Struct.ComponentSchema {
-  collectionName: 'components_homepage_product_sections';
-  info: {
-    displayName: 'Product section';
-  };
-  attributes: {
-    description: Schema.Attribute.Text;
-    heading: Schema.Attribute.String & Schema.Attribute.Required;
-    products: Schema.Attribute.Relation<'oneToMany', 'api::product.product'>;
-    shop_link: Schema.Attribute.String;
-  };
-}
-
 export interface MissingListMissingList extends Struct.ComponentSchema {
   collectionName: 'components_missing_list_missing_lists';
   info: {
@@ -397,11 +355,12 @@ export interface NavigationLink extends Struct.ComponentSchema {
       Schema.Attribute.CustomField<'global::medusa-category'>;
     collection: Schema.Attribute.String &
       Schema.Attribute.CustomField<'global::medusa-collection'>;
+    contact: Schema.Attribute.String;
     filters: Schema.Attribute.JSON &
       Schema.Attribute.CustomField<'global::medusa-attribute-filters'>;
     image: Schema.Attribute.Media<'images'>;
     kind: Schema.Attribute.Enumeration<
-      ['path', 'category', 'collection', 'page', 'blog']
+      ['path', 'category', 'collection', 'page', 'blog', 'contact']
     > &
       Schema.Attribute.Required;
     labelAr: Schema.Attribute.String;
@@ -431,6 +390,398 @@ export interface NavigationSection extends Struct.ComponentSchema {
     promo: Schema.Attribute.Component<'navigation.link', false>;
     promoDescriptionAr: Schema.Attribute.Text;
     promoDescriptionEn: Schema.Attribute.Text;
+  };
+}
+
+export interface SectionBand extends Struct.ComponentSchema {
+  collectionName: 'components_section_bands';
+  info: {
+    displayName: 'Band';
+    icon: 'volumeUp';
+  };
+  attributes: {
+    bodyAr: Schema.Attribute.Text;
+    bodyEn: Schema.Attribute.Text;
+    code: Schema.Attribute.String;
+    endsAt: Schema.Attribute.DateTime;
+    link: Schema.Attribute.Component<'navigation.link', false>;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    startsAt: Schema.Attribute.DateTime;
+    titleAr: Schema.Attribute.String;
+    titleEn: Schema.Attribute.String & Schema.Attribute.Required;
+    tone: Schema.Attribute.Enumeration<['blue', 'navy', 'lime']> &
+      Schema.Attribute.DefaultTo<'blue'>;
+  };
+}
+
+export interface SectionCardGrid extends Struct.ComponentSchema {
+  collectionName: 'components_section_card_grids';
+  info: {
+    displayName: 'Card Grid';
+    icon: 'apps';
+  };
+  attributes: {
+    aspect: Schema.Attribute.Enumeration<['portrait', 'square', 'landscape']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'portrait'>;
+    header: Schema.Attribute.Component<'shared.section-header', false> &
+      Schema.Attribute.Required;
+    items: Schema.Attribute.Component<'shared.media-item', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 24;
+        },
+        number
+      >;
+    layout: Schema.Attribute.Enumeration<
+      ['rail', 'grid', 'shelf', 'columns', 'full']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'grid'>;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    source: Schema.Attribute.Component<'shared.item-source', false> &
+      Schema.Attribute.Required;
+    textOverlay: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+  };
+}
+
+export interface SectionFeatureStrip extends Struct.ComponentSchema {
+  collectionName: 'components_section_feature_strips';
+  info: {
+    displayName: 'Feature Strip';
+    icon: 'bulletList';
+  };
+  attributes: {
+    header: Schema.Attribute.Component<'shared.section-header', false>;
+    items: Schema.Attribute.Component<'shared.text-item', true> &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 6;
+          min: 2;
+        },
+        number
+      >;
+    layout: Schema.Attribute.Enumeration<['inline', 'tiles']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'inline'>;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+  };
+}
+
+export interface SectionForm extends Struct.ComponentSchema {
+  collectionName: 'components_section_forms';
+  info: {
+    displayName: 'Form';
+    icon: 'envelop';
+  };
+  attributes: {
+    bodyAr: Schema.Attribute.Text;
+    bodyEn: Schema.Attribute.Text;
+    buttonAr: Schema.Attribute.String;
+    buttonEn: Schema.Attribute.String;
+    header: Schema.Attribute.Component<'shared.section-header', false> &
+      Schema.Attribute.Required;
+    listKey: Schema.Attribute.String & Schema.Attribute.Required;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+  };
+}
+
+export interface SectionLinkIndex extends Struct.ComponentSchema {
+  collectionName: 'components_section_link_indexs';
+  info: {
+    displayName: 'Link Index';
+    icon: 'layer';
+  };
+  attributes: {
+    groups: Schema.Attribute.Component<'navigation.group', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 12;
+        },
+        number
+      >;
+    header: Schema.Attribute.Component<'shared.section-header', false> &
+      Schema.Attribute.Required;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    navigation: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    source: Schema.Attribute.Component<'shared.item-source', false>;
+  };
+}
+
+export interface SectionProductShowcase extends Struct.ComponentSchema {
+  collectionName: 'components_section_product_showcases';
+  info: {
+    displayName: 'Product Showcase';
+    icon: 'shoppingCart';
+  };
+  attributes: {
+    action: Schema.Attribute.Enumeration<['default', 'notify_restock']> &
+      Schema.Attribute.DefaultTo<'default'>;
+    budgetPresets: Schema.Attribute.JSON;
+    cardStyle: Schema.Attribute.Enumeration<
+      ['standard', 'collectible', 'muted']
+    > &
+      Schema.Attribute.DefaultTo<'standard'>;
+    chips: Schema.Attribute.Component<'navigation.link', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 8;
+        },
+        number
+      >;
+    controls: Schema.Attribute.Enumeration<['none', 'budget', 'chips']> &
+      Schema.Attribute.DefaultTo<'none'>;
+    featureImage: Schema.Attribute.Media<'images'>;
+    header: Schema.Attribute.Component<'shared.section-header', false> &
+      Schema.Attribute.Required;
+    layout: Schema.Attribute.Enumeration<
+      ['rail', 'grid', 'feature_list', 'ranked']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'rail'>;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    source: Schema.Attribute.Component<'shared.item-source', false> &
+      Schema.Attribute.Required;
+  };
+}
+
+export interface SectionSpotlight extends Struct.ComponentSchema {
+  collectionName: 'components_section_spotlights';
+  info: {
+    displayName: 'Spotlight';
+    icon: 'star';
+  };
+  attributes: {
+    attributionAr: Schema.Attribute.String;
+    attributionEn: Schema.Attribute.String;
+    badgeAr: Schema.Attribute.String;
+    badgeEn: Schema.Attribute.String;
+    bodyAr: Schema.Attribute.Text;
+    bodyEn: Schema.Attribute.Text;
+    ctas: Schema.Attribute.Component<'navigation.link', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 2;
+        },
+        number
+      >;
+    header: Schema.Attribute.Component<'shared.section-header', false> &
+      Schema.Attribute.Required;
+    media: Schema.Attribute.Component<'shared.media-item', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 4;
+        },
+        number
+      >;
+    mediaLayout: Schema.Attribute.Enumeration<
+      ['single', 'tilted', 'fan', 'shelf']
+    > &
+      Schema.Attribute.DefaultTo<'single'>;
+    mediaSide: Schema.Attribute.Enumeration<['start', 'end']> &
+      Schema.Attribute.DefaultTo<'end'>;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    points: Schema.Attribute.Component<'shared.text-item', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 4;
+        },
+        number
+      >;
+    quoteAr: Schema.Attribute.Text;
+    quoteEn: Schema.Attribute.Text;
+    source: Schema.Attribute.Component<'shared.item-source', false>;
+  };
+}
+
+export interface SectionVariantBoard extends Struct.ComponentSchema {
+  collectionName: 'components_section_variant_boards';
+  info: {
+    displayName: 'Variant Board';
+    icon: 'grid';
+  };
+  attributes: {
+    cta: Schema.Attribute.Component<'navigation.link', false>;
+    header: Schema.Attribute.Component<'shared.section-header', false> &
+      Schema.Attribute.Required;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    source: Schema.Attribute.Component<'shared.item-source', false> &
+      Schema.Attribute.Required;
+    steps: Schema.Attribute.Component<'shared.text-item', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 4;
+        },
+        number
+      >;
+  };
+}
+
+export interface SharedItemSource extends Struct.ComponentSchema {
+  collectionName: 'components_shared_item_sources';
+  info: {
+    displayName: 'Item Source';
+    icon: 'database';
+  };
+  attributes: {
+    blogs: Schema.Attribute.Relation<'oneToMany', 'api::blog.blog'>;
+    categoryId: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'global::medusa-category'>;
+    collection: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'global::medusa-collection'>;
+    filters: Schema.Attribute.JSON &
+      Schema.Attribute.CustomField<'global::medusa-attribute-filters'>;
+    fromPage: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    kind: Schema.Attribute.Enumeration<
+      ['products', 'collections', 'categories', 'blogs', 'manual']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'products'>;
+    limit: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 48;
+          min: 1;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<8>;
+    maxPrice: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    mode: Schema.Attribute.Enumeration<
+      [
+        'manual',
+        'collection',
+        'category',
+        'context',
+        'recently_viewed',
+        'related',
+      ]
+    > &
+      Schema.Attribute.DefaultTo<'manual'>;
+    parentCategoryId: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'global::medusa-category'>;
+    productKind: Schema.Attribute.Enumeration<
+      ['any', 'normal', 'missing_list']
+    > &
+      Schema.Attribute.DefaultTo<'any'>;
+    products: Schema.Attribute.Relation<'oneToMany', 'api::product.product'>;
+    productType: Schema.Attribute.Enumeration<
+      ['any', 'pre_order', 'coming_soon', 'upcoming']
+    > &
+      Schema.Attribute.DefaultTo<'any'>;
+    sort: Schema.Attribute.Enumeration<
+      [
+        'manual',
+        'newest',
+        'price_asc',
+        'price_desc',
+        'best_selling',
+        'most_wanted',
+      ]
+    > &
+      Schema.Attribute.DefaultTo<'manual'>;
+    stock: Schema.Attribute.Enumeration<['any', 'in_stock', 'sold_out']> &
+      Schema.Attribute.DefaultTo<'any'>;
+  };
+}
+
+export interface SharedMediaItem extends Struct.ComponentSchema {
+  collectionName: 'components_shared_media_items';
+  info: {
+    displayName: 'Media Item';
+    icon: 'picture';
+  };
+  attributes: {
+    altAr: Schema.Attribute.String;
+    altEn: Schema.Attribute.String;
+    badgeAr: Schema.Attribute.String;
+    badgeEn: Schema.Attribute.String;
+    image: Schema.Attribute.Media<'images'>;
+    link: Schema.Attribute.Component<'navigation.link', false>;
+    product: Schema.Attribute.Relation<'oneToOne', 'api::product.product'>;
+    subtitleAr: Schema.Attribute.String;
+    subtitleEn: Schema.Attribute.String;
+    titleAr: Schema.Attribute.String;
+    titleEn: Schema.Attribute.String;
+    videoUrl: Schema.Attribute.String;
+  };
+}
+
+export interface SharedSectionHeader extends Struct.ComponentSchema {
+  collectionName: 'components_shared_section_headers';
+  info: {
+    displayName: 'Section Header';
+    icon: 'heading';
+  };
+  attributes: {
+    headingAr: Schema.Attribute.String;
+    headingEn: Schema.Attribute.String & Schema.Attribute.Required;
+    introAr: Schema.Attribute.Text;
+    introEn: Schema.Attribute.Text;
+    link: Schema.Attribute.Component<'navigation.link', false>;
+    theme: Schema.Attribute.Enumeration<['light', 'dark', 'accent']> &
+      Schema.Attribute.DefaultTo<'light'>;
+  };
+}
+
+export interface SharedTextItem extends Struct.ComponentSchema {
+  collectionName: 'components_shared_text_items';
+  info: {
+    displayName: 'Text Item';
+    icon: 'bulletList';
+  };
+  attributes: {
+    bodyAr: Schema.Attribute.Text;
+    bodyEn: Schema.Attribute.Text;
+    icon: Schema.Attribute.Enumeration<
+      [
+        'truck',
+        'shield',
+        'card',
+        'box',
+        'phone',
+        'mail',
+        'return',
+        'star',
+        'chat',
+        'clock',
+      ]
+    >;
+    iconImage: Schema.Attribute.Media<'images'>;
+    link: Schema.Attribute.Component<'navigation.link', false>;
+    titleAr: Schema.Attribute.String;
+    titleEn: Schema.Attribute.String & Schema.Attribute.Required;
   };
 }
 
@@ -466,12 +817,22 @@ declare module '@strapi/strapi' {
       'general.page-transition': GeneralPageTransition;
       'homepage.banner-strip': HomepageBannerStrip;
       'homepage.collection-section': HomepageCollectionSection;
-      'homepage.latest-products': HomepageLatestProducts;
-      'homepage.product-section': HomepageProductSection;
       'missing-list.missing-list': MissingListMissingList;
       'navigation.group': NavigationGroup;
       'navigation.link': NavigationLink;
       'navigation.section': NavigationSection;
+      'section.band': SectionBand;
+      'section.card-grid': SectionCardGrid;
+      'section.feature-strip': SectionFeatureStrip;
+      'section.form': SectionForm;
+      'section.link-index': SectionLinkIndex;
+      'section.product-showcase': SectionProductShowcase;
+      'section.spotlight': SectionSpotlight;
+      'section.variant-board': SectionVariantBoard;
+      'shared.item-source': SharedItemSource;
+      'shared.media-item': SharedMediaItem;
+      'shared.section-header': SharedSectionHeader;
+      'shared.text-item': SharedTextItem;
       'slider.hero-slider': SliderHeroSlider;
     }
   }

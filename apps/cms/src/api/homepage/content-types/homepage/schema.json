@@ -16,7 +16,16 @@
       "components": [
         "slider.hero-slider",
         "homepage.banner-strip",
-        "homepage.collection-section"
+        "homepage.collection-section",
+        "section.product-showcase",
+        "section.card-grid",
+        "section.spotlight",
+        "section.feature-strip",
+        "section.link-index",
+        "section.band",
+        "section.variant-board",
+        "section.form",
+        "editorial.faq"
       ]
     },
     "missing_list": {

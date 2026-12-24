@@ -1,0 +1,51 @@
+{
+  "collectionName": "components_section_bands",
+  "info": {
+    "displayName": "Band",
+    "icon": "volumeUp"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "pluginOptions": {}
+    },
+    "titleEn": {
+      "type": "string",
+      "required": true
+    },
+    "titleAr": {
+      "type": "string"
+    },
+    "bodyEn": {
+      "type": "text"
+    },
+    "bodyAr": {
+      "type": "text"
+    },
+    "code": {
+      "type": "string"
+    },
+    "startsAt": {
+      "type": "datetime"
+    },
+    "endsAt": {
+      "type": "datetime"
+    },
+    "link": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": false
+    },
+    "tone": {
+      "type": "enumeration",
+      "enum": [
+        "blue",
+        "navy",
+        "lime"
+      ],
+      "default": "blue"
+    }
+  }
+}

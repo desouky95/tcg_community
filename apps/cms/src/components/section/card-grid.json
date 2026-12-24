@@ -1,0 +1,59 @@
+{
+  "collectionName": "components_section_card_grids",
+  "info": {
+    "displayName": "Card Grid",
+    "icon": "apps"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "pluginOptions": {}
+    },
+    "header": {
+      "type": "component",
+      "component": "shared.section-header",
+      "repeatable": false,
+      "required": true
+    },
+    "source": {
+      "type": "component",
+      "component": "shared.item-source",
+      "repeatable": false,
+      "required": true
+    },
+    "items": {
+      "type": "component",
+      "component": "shared.media-item",
+      "repeatable": true,
+      "max": 24
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": [
+        "rail",
+        "grid",
+        "shelf",
+        "columns",
+        "full"
+      ],
+      "default": "grid",
+      "required": true
+    },
+    "aspect": {
+      "type": "enumeration",
+      "enum": [
+        "portrait",
+        "square",
+        "landscape"
+      ],
+      "default": "portrait",
+      "required": true
+    },
+    "textOverlay": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

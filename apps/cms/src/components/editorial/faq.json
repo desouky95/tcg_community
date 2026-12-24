@@ -15,12 +15,21 @@
       "required": true,
       "minLength": 1
     },
+    "introEn": {
+      "type": "text"
+    },
+    "introAr": {
+      "type": "text"
+    },
     "items": {
       "type": "component",
       "component": "editorial.faq-item",
-      "repeatable": true,
-      "required": true,
-      "min": 1
+      "repeatable": true
+    },
+    "entries": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::faq-entry.faq-entry"
     }
   }
 }

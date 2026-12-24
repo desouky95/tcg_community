@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Auto-generated Strapi API client
 // Do not edit manually
-export const SCHEMA_HASH = '286964e66c8c5d25bd03b6459dd7da99e38ecced360b7c7f9436e1dd8e3d3871'
+export const SCHEMA_HASH = '7d3fcecfd3455c2ac50aec1e385ced956f49655ce0bc434f7f29a4d4f0abb8ef'
 export const GENERATOR_VERSION = '2.4.0'
 export const AUTH_MODE: 'legacy' | 'refresh' = 'refresh'
 export const VALIDATION = 'none'
@@ -16,6 +16,12 @@ import type {
   BlogPopulateParam,
   BlogCreateInput,
   BlogUpdateInput,
+  DropAlert,
+  DropAlertCreateInput,
+  DropAlertUpdateInput,
+  FaqEntry,
+  FaqEntryCreateInput,
+  FaqEntryUpdateInput,
   Homepage,
   HomepageGetPayload,
   HomepagePopulateParam,
@@ -86,6 +92,8 @@ import type {
 import type {
   BannerFilters,
   BlogFilters,
+  DropAlertFilters,
+  FaqEntryFilters,
   HomepageFilters,
   InteractiveBannerFilters,
   ListingBannerFilters,
@@ -2905,6 +2913,24 @@ export class StrapiClient {
     false,
     true
   >
+  dropAlerts: CollectionAPI<
+    DropAlert,
+    DropAlertCreateInput,
+    DropAlertUpdateInput,
+    DropAlertFilters,
+    Record<string, any>,
+    false,
+    false
+  >
+  faqEntries: CollectionAPI<
+    FaqEntry,
+    FaqEntryCreateInput,
+    FaqEntryUpdateInput,
+    FaqEntryFilters,
+    Record<string, any>,
+    false,
+    true
+  >
   homepage: SingleTypeAPI<
     Homepage,
     HomepageUpdateInput,
@@ -3039,6 +3065,8 @@ export class StrapiClient {
 
     this.banners = new CollectionAPI('banners', this.config)
     this.blogs = new CollectionAPI('blogs', this.config)
+    this.dropAlerts = new CollectionAPI('drop-alerts', this.config)
+    this.faqEntries = new CollectionAPI('faq-entries', this.config)
     this.homepage = new SingleTypeAPI('homepage', this.config)
     this.interactiveBanners = new CollectionAPI('interactive-banners', this.config)
     this.listingBanners = new CollectionAPI('listing-banners', this.config)

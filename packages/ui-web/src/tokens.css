@@ -116,6 +116,8 @@
   --color-deep-ink-950: #080808;
   --color-success-500: #278b55;
   --color-success-600: #196c3e;
+  /* Light red for error text on navy panels in either theme. */
+  --color-danger-300: #ffa3a0;
   --color-danger-500: #c83430;
   --color-danger-600: #a92a27;
   --color-warning-500: #efbd35;

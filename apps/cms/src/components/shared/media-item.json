@@ -1,0 +1,54 @@
+{
+  "collectionName": "components_shared_media_items",
+  "info": {
+    "displayName": "Media Item",
+    "icon": "picture"
+  },
+  "options": {},
+  "attributes": {
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "altEn": {
+      "type": "string"
+    },
+    "altAr": {
+      "type": "string"
+    },
+    "titleEn": {
+      "type": "string"
+    },
+    "titleAr": {
+      "type": "string"
+    },
+    "subtitleEn": {
+      "type": "string"
+    },
+    "subtitleAr": {
+      "type": "string"
+    },
+    "badgeEn": {
+      "type": "string"
+    },
+    "badgeAr": {
+      "type": "string"
+    },
+    "link": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": false
+    },
+    "product": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::product.product"
+    },
+    "videoUrl": {
+      "type": "string"
+    }
+  }
+}

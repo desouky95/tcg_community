@@ -1,0 +1,270 @@
+{
+  "collectionName": "components_shared_item_sources",
+  "info": {
+    "displayName": "Item Source",
+    "icon": "database"
+  },
+  "options": {},
+  "attributes": {
+    "kind": {
+      "type": "enumeration",
+      "enum": [
+        "products",
+        "collections",
+        "categories",
+        "blogs",
+        "manual"
+      ],
+      "default": "products",
+      "required": true
+    },
+    "mode": {
+      "type": "enumeration",
+      "enum": [
+        "manual",
+        "collection",
+        "category",
+        "context",
+        "recently_viewed",
+        "related"
+      ],
+      "default": "manual",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "products"
+          ]
+        }
+      }
+    },
+    "products": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::product.product",
+      "conditions": {
+        "visible": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "kind"
+                },
+                "products"
+              ]
+            },
+            {
+              "==": [
+                {
+                  "var": "mode"
+                },
+                "manual"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "collection": {
+      "type": "customField",
+      "customField": "global::medusa-collection",
+      "conditions": {
+        "visible": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "kind"
+                },
+                "products"
+              ]
+            },
+            {
+              "==": [
+                {
+                  "var": "mode"
+                },
+                "collection"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "categoryId": {
+      "type": "customField",
+      "customField": "global::medusa-category",
+      "conditions": {
+        "visible": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "kind"
+                },
+                "products"
+              ]
+            },
+            {
+              "==": [
+                {
+                  "var": "mode"
+                },
+                "category"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "filters": {
+      "type": "customField",
+      "customField": "global::medusa-attribute-filters",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "products"
+          ]
+        }
+      }
+    },
+    "productKind": {
+      "type": "enumeration",
+      "enum": [
+        "any",
+        "normal",
+        "missing_list"
+      ],
+      "default": "any",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "products"
+          ]
+        }
+      }
+    },
+    "stock": {
+      "type": "enumeration",
+      "enum": [
+        "any",
+        "in_stock",
+        "sold_out"
+      ],
+      "default": "any",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "products"
+          ]
+        }
+      }
+    },
+    "productType": {
+      "type": "enumeration",
+      "enum": [
+        "any",
+        "pre_order",
+        "coming_soon",
+        "upcoming"
+      ],
+      "default": "any",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "products"
+          ]
+        }
+      }
+    },
+    "maxPrice": {
+      "type": "integer",
+      "min": 0,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "products"
+          ]
+        }
+      }
+    },
+    "parentCategoryId": {
+      "type": "customField",
+      "customField": "global::medusa-category",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "categories"
+          ]
+        }
+      }
+    },
+    "fromPage": {
+      "type": "boolean",
+      "default": false,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "categories"
+          ]
+        }
+      }
+    },
+    "blogs": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::blog.blog",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "blogs"
+          ]
+        }
+      }
+    },
+    "sort": {
+      "type": "enumeration",
+      "enum": [
+        "manual",
+        "newest",
+        "price_asc",
+        "price_desc",
+        "best_selling",
+        "most_wanted"
+      ],
+      "default": "manual"
+    },
+    "limit": {
+      "type": "integer",
+      "min": 1,
+      "max": 48,
+      "default": 8
+    }
+  }
+}

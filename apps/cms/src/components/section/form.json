@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_section_forms",
+  "info": {
+    "displayName": "Form",
+    "icon": "envelop"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "pluginOptions": {}
+    },
+    "header": {
+      "type": "component",
+      "component": "shared.section-header",
+      "repeatable": false,
+      "required": true
+    },
+    "bodyEn": {
+      "type": "text"
+    },
+    "bodyAr": {
+      "type": "text"
+    },
+    "listKey": {
+      "type": "string",
+      "required": true
+    },
+    "buttonEn": {
+      "type": "string"
+    },
+    "buttonAr": {
+      "type": "string"
+    }
+  }
+}

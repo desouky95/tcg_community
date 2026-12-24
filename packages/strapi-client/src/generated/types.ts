@@ -346,6 +346,8 @@ export interface EditorialFaq {
   headingEn: string
   /** @minLength 1 */
   headingAr: string
+  introEn: string | null
+  introAr: string | null
 }
 
 export interface EditorialFaqItem {
@@ -420,27 +422,6 @@ export interface HomepageCollectionSection {
   variant: 'dark' | 'default' | null
 }
 
-export interface HomepageLatestProducts {
-  id: number
-  heading: string
-  description: string | null
-  shop_link: string | null
-  collection: string
-  /**
-   * @minimum 1
-   * @maximum 48
-   * @default 8
-   */
-  limit: number
-}
-
-export interface HomepageProductSection {
-  id: number
-  heading: string
-  description: string | null
-  shop_link: string | null
-}
-
 export interface MissingListMissingList {
   id: number
 }
@@ -455,11 +436,12 @@ export interface NavigationLink {
   id: number
   labelEn: string | null
   labelAr: string | null
-  kind: 'path' | 'category' | 'collection' | 'page' | 'blog'
+  kind: 'path' | 'category' | 'collection' | 'page' | 'blog' | 'contact'
   path: string | null
   categoryId: string | null
   collection: string | null
   filters: unknown | null
+  contact: string | null
 }
 
 export interface NavigationSection {
@@ -470,6 +452,172 @@ export interface NavigationSection {
   labelAr: string
   promoDescriptionEn: string | null
   promoDescriptionAr: string | null
+}
+
+export interface SectionBand {
+  id: number
+  /** @maxLength 80 */
+  name: string | null
+  titleEn: string
+  titleAr: string | null
+  bodyEn: string | null
+  bodyAr: string | null
+  code: string | null
+  startsAt: string | null
+  endsAt: string | null
+  /** @default "blue" */
+  tone: 'blue' | 'navy' | 'lime' | null
+}
+
+export interface SectionCardGrid {
+  id: number
+  /** @maxLength 80 */
+  name: string | null
+  /** @default "grid" */
+  layout: 'rail' | 'grid' | 'shelf' | 'columns' | 'full'
+  /** @default "portrait" */
+  aspect: 'portrait' | 'square' | 'landscape'
+  /** @default false */
+  textOverlay: boolean | null
+}
+
+export interface SectionFeatureStrip {
+  id: number
+  /** @maxLength 80 */
+  name: string | null
+  /** @default "inline" */
+  layout: 'inline' | 'tiles'
+}
+
+export interface SectionForm {
+  id: number
+  /** @maxLength 80 */
+  name: string | null
+  bodyEn: string | null
+  bodyAr: string | null
+  listKey: string
+  buttonEn: string | null
+  buttonAr: string | null
+}
+
+export interface SectionLinkIndex {
+  id: number
+  /** @maxLength 80 */
+  name: string | null
+  /** @default false */
+  navigation: boolean | null
+}
+
+export interface SectionProductShowcase {
+  id: number
+  /** @maxLength 80 */
+  name: string | null
+  /** @default "rail" */
+  layout: 'rail' | 'grid' | 'feature_list' | 'ranked'
+  /** @default "standard" */
+  cardStyle: 'standard' | 'collectible' | 'muted' | null
+  /** @default "none" */
+  controls: 'none' | 'budget' | 'chips' | null
+  budgetPresets: unknown | null
+  /** @default "default" */
+  action: 'default' | 'notify_restock' | null
+}
+
+export interface SectionSpotlight {
+  id: number
+  /** @maxLength 80 */
+  name: string | null
+  badgeEn: string | null
+  badgeAr: string | null
+  bodyEn: string | null
+  bodyAr: string | null
+  /** @default "single" */
+  mediaLayout: 'single' | 'tilted' | 'fan' | 'shelf' | null
+  /** @default "end" */
+  mediaSide: 'start' | 'end' | null
+  quoteEn: string | null
+  quoteAr: string | null
+  attributionEn: string | null
+  attributionAr: string | null
+}
+
+export interface SectionVariantBoard {
+  id: number
+  /** @maxLength 80 */
+  name: string | null
+}
+
+export interface SharedItemSource {
+  id: number
+  /** @default "products" */
+  kind: 'products' | 'collections' | 'categories' | 'blogs' | 'manual'
+  /** @default "manual" */
+  mode: 'manual' | 'collection' | 'category' | 'context' | 'recently_viewed' | 'related' | null
+  collection: string | null
+  categoryId: string | null
+  filters: unknown | null
+  /** @default "any" */
+  productKind: 'any' | 'normal' | 'missing_list' | null
+  /** @default "any" */
+  stock: 'any' | 'in_stock' | 'sold_out' | null
+  /** @default "any" */
+  productType: 'any' | 'pre_order' | 'coming_soon' | 'upcoming' | null
+  /** @minimum 0 */
+  maxPrice: number | null
+  parentCategoryId: string | null
+  /** @default false */
+  fromPage: boolean | null
+  /** @default "manual" */
+  sort: 'manual' | 'newest' | 'price_asc' | 'price_desc' | 'best_selling' | 'most_wanted' | null
+  /**
+   * @minimum 1
+   * @maximum 48
+   * @default 8
+   */
+  limit: number | null
+}
+
+export interface SharedMediaItem {
+  id: number
+  altEn: string | null
+  altAr: string | null
+  titleEn: string | null
+  titleAr: string | null
+  subtitleEn: string | null
+  subtitleAr: string | null
+  badgeEn: string | null
+  badgeAr: string | null
+  videoUrl: string | null
+}
+
+export interface SharedSectionHeader {
+  id: number
+  headingEn: string
+  headingAr: string | null
+  introEn: string | null
+  introAr: string | null
+  /** @default "light" */
+  theme: 'light' | 'dark' | 'accent' | null
+}
+
+export interface SharedTextItem {
+  id: number
+  icon:
+    | 'truck'
+    | 'shield'
+    | 'card'
+    | 'box'
+    | 'phone'
+    | 'mail'
+    | 'return'
+    | 'star'
+    | 'chat'
+    | 'clock'
+    | null
+  titleEn: string
+  titleAr: string | null
+  bodyEn: string | null
+  bodyAr: string | null
 }
 
 export interface SliderHeroSlider {
@@ -487,6 +635,16 @@ export type HomepageBannerStripDz = HomepageBannerStrip & { __component: 'homepa
 export type HomepageCollectionSectionDz = HomepageCollectionSection & {
   __component: 'homepage.collection-section'
 }
+export type SectionBandDz = SectionBand & { __component: 'section.band' }
+export type SectionCardGridDz = SectionCardGrid & { __component: 'section.card-grid' }
+export type SectionFeatureStripDz = SectionFeatureStrip & { __component: 'section.feature-strip' }
+export type SectionFormDz = SectionForm & { __component: 'section.form' }
+export type SectionLinkIndexDz = SectionLinkIndex & { __component: 'section.link-index' }
+export type SectionProductShowcaseDz = SectionProductShowcase & {
+  __component: 'section.product-showcase'
+}
+export type SectionSpotlightDz = SectionSpotlight & { __component: 'section.spotlight' }
+export type SectionVariantBoardDz = SectionVariantBoard & { __component: 'section.variant-board' }
 export type SliderHeroSliderDz = SliderHeroSlider & { __component: 'slider.hero-slider' }
 
 /** Create input for EditorialCallout */
@@ -614,6 +772,9 @@ export interface EditorialFaqCreateInput {
   headingEn: string
   /** @minLength 1 */
   headingAr: string
+  introEn?: string | null | undefined
+  introAr?: string | null | undefined
+  entries?: RelationInput<'oneToMany'> | undefined
   items?: EditorialFaqItemCreateInput[] | undefined
 }
 
@@ -624,6 +785,9 @@ export interface EditorialFaqUpdateInput {
   headingEn?: string | undefined
   /** @minLength 1 */
   headingAr?: string | undefined
+  introEn?: string | null | undefined
+  introAr?: string | null | undefined
+  entries?: RelationInput<'oneToMany'> | undefined
   items?: EditorialFaqItemUpdateInput[] | undefined
 }
 
@@ -799,54 +963,6 @@ export interface HomepageCollectionSectionUpdateInput {
   banner?: MediaInput | undefined
 }
 
-/** Create input for HomepageLatestProducts */
-export interface HomepageLatestProductsCreateInput {
-  id?: number | undefined
-  heading: string
-  description?: string | null | undefined
-  shop_link?: string | null | undefined
-  collection: string
-  /**
-   * @minimum 1
-   * @maximum 48
-   * @default 8
-   */
-  limit?: number | undefined
-}
-
-/** Update input for HomepageLatestProducts */
-export interface HomepageLatestProductsUpdateInput {
-  id?: number | undefined
-  heading?: string | undefined
-  description?: string | null | undefined
-  shop_link?: string | null | undefined
-  collection?: string | undefined
-  /**
-   * @minimum 1
-   * @maximum 48
-   * @default 8
-   */
-  limit?: number | undefined
-}
-
-/** Create input for HomepageProductSection */
-export interface HomepageProductSectionCreateInput {
-  id?: number | undefined
-  heading: string
-  description?: string | null | undefined
-  shop_link?: string | null | undefined
-  products?: RelationInput<'oneToMany'> | undefined
-}
-
-/** Update input for HomepageProductSection */
-export interface HomepageProductSectionUpdateInput {
-  id?: number | undefined
-  heading?: string | undefined
-  description?: string | null | undefined
-  shop_link?: string | null | undefined
-  products?: RelationInput<'oneToMany'> | undefined
-}
-
 /** Create input for MissingListMissingList */
 export interface MissingListMissingListCreateInput {
   id?: number | undefined
@@ -886,11 +1002,12 @@ export interface NavigationLinkCreateInput {
   id?: number | undefined
   labelEn?: string | null | undefined
   labelAr?: string | null | undefined
-  kind: 'path' | 'category' | 'collection' | 'page' | 'blog'
+  kind: 'path' | 'category' | 'collection' | 'page' | 'blog' | 'contact'
   path?: string | null | undefined
   categoryId?: string | null | undefined
   collection?: string | null | undefined
   filters?: unknown | null | undefined
+  contact?: string | null | undefined
   image?: MediaInput | undefined
   page?: RelationInput<'manyToOne'> | undefined
   blog?: RelationInput<'manyToOne'> | undefined
@@ -901,11 +1018,12 @@ export interface NavigationLinkUpdateInput {
   id?: number | undefined
   labelEn?: string | null | undefined
   labelAr?: string | null | undefined
-  kind?: 'path' | 'category' | 'collection' | 'page' | 'blog' | undefined
+  kind?: 'path' | 'category' | 'collection' | 'page' | 'blog' | 'contact' | undefined
   path?: string | null | undefined
   categoryId?: string | null | undefined
   collection?: string | null | undefined
   filters?: unknown | null | undefined
+  contact?: string | null | undefined
   image?: MediaInput | undefined
   page?: RelationInput<'manyToOne'> | undefined
   blog?: RelationInput<'manyToOne'> | undefined
@@ -937,6 +1055,458 @@ export interface NavigationSectionUpdateInput {
   destination?: NavigationLinkUpdateInput | null | undefined
   groups?: NavigationGroupUpdateInput[] | undefined
   promo?: NavigationLinkUpdateInput | null | undefined
+}
+
+/** Create input for SectionBand */
+export interface SectionBandCreateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  titleEn: string
+  titleAr?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+  code?: string | null | undefined
+  startsAt?: string | null | undefined
+  endsAt?: string | null | undefined
+  /** @default "blue" */
+  tone?: 'blue' | 'navy' | 'lime' | null | undefined
+  link?: NavigationLinkCreateInput | null | undefined
+}
+
+/** Update input for SectionBand */
+export interface SectionBandUpdateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  titleEn?: string | undefined
+  titleAr?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+  code?: string | null | undefined
+  startsAt?: string | null | undefined
+  endsAt?: string | null | undefined
+  /** @default "blue" */
+  tone?: 'blue' | 'navy' | 'lime' | null | undefined
+  link?: NavigationLinkUpdateInput | null | undefined
+}
+
+/** Create input for SectionCardGrid */
+export interface SectionCardGridCreateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  /** @default "grid" */
+  layout?: 'rail' | 'grid' | 'shelf' | 'columns' | 'full' | undefined
+  /** @default "portrait" */
+  aspect?: 'portrait' | 'square' | 'landscape' | undefined
+  /** @default false */
+  textOverlay?: boolean | null | undefined
+  header: SharedSectionHeaderCreateInput
+  source: SharedItemSourceCreateInput
+  items?: SharedMediaItemCreateInput[] | undefined
+}
+
+/** Update input for SectionCardGrid */
+export interface SectionCardGridUpdateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  /** @default "grid" */
+  layout?: 'rail' | 'grid' | 'shelf' | 'columns' | 'full' | undefined
+  /** @default "portrait" */
+  aspect?: 'portrait' | 'square' | 'landscape' | undefined
+  /** @default false */
+  textOverlay?: boolean | null | undefined
+  header?: SharedSectionHeaderUpdateInput | undefined
+  source?: SharedItemSourceUpdateInput | undefined
+  items?: SharedMediaItemUpdateInput[] | undefined
+}
+
+/** Create input for SectionFeatureStrip */
+export interface SectionFeatureStripCreateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  /** @default "inline" */
+  layout?: 'inline' | 'tiles' | undefined
+  header?: SharedSectionHeaderCreateInput | null | undefined
+  items?: SharedTextItemCreateInput[] | undefined
+}
+
+/** Update input for SectionFeatureStrip */
+export interface SectionFeatureStripUpdateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  /** @default "inline" */
+  layout?: 'inline' | 'tiles' | undefined
+  header?: SharedSectionHeaderUpdateInput | null | undefined
+  items?: SharedTextItemUpdateInput[] | undefined
+}
+
+/** Create input for SectionForm */
+export interface SectionFormCreateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+  listKey: string
+  buttonEn?: string | null | undefined
+  buttonAr?: string | null | undefined
+  header: SharedSectionHeaderCreateInput
+}
+
+/** Update input for SectionForm */
+export interface SectionFormUpdateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+  listKey?: string | undefined
+  buttonEn?: string | null | undefined
+  buttonAr?: string | null | undefined
+  header?: SharedSectionHeaderUpdateInput | undefined
+}
+
+/** Create input for SectionLinkIndex */
+export interface SectionLinkIndexCreateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  /** @default false */
+  navigation?: boolean | null | undefined
+  header: SharedSectionHeaderCreateInput
+  source?: SharedItemSourceCreateInput | null | undefined
+  groups?: NavigationGroupCreateInput[] | undefined
+}
+
+/** Update input for SectionLinkIndex */
+export interface SectionLinkIndexUpdateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  /** @default false */
+  navigation?: boolean | null | undefined
+  header?: SharedSectionHeaderUpdateInput | undefined
+  source?: SharedItemSourceUpdateInput | null | undefined
+  groups?: NavigationGroupUpdateInput[] | undefined
+}
+
+/** Create input for SectionProductShowcase */
+export interface SectionProductShowcaseCreateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  /** @default "rail" */
+  layout?: 'rail' | 'grid' | 'feature_list' | 'ranked' | undefined
+  /** @default "standard" */
+  cardStyle?: 'standard' | 'collectible' | 'muted' | null | undefined
+  /** @default "none" */
+  controls?: 'none' | 'budget' | 'chips' | null | undefined
+  budgetPresets?: unknown | null | undefined
+  /** @default "default" */
+  action?: 'default' | 'notify_restock' | null | undefined
+  featureImage?: MediaInput | undefined
+  header: SharedSectionHeaderCreateInput
+  source: SharedItemSourceCreateInput
+  chips?: NavigationLinkCreateInput[] | undefined
+}
+
+/** Update input for SectionProductShowcase */
+export interface SectionProductShowcaseUpdateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  /** @default "rail" */
+  layout?: 'rail' | 'grid' | 'feature_list' | 'ranked' | undefined
+  /** @default "standard" */
+  cardStyle?: 'standard' | 'collectible' | 'muted' | null | undefined
+  /** @default "none" */
+  controls?: 'none' | 'budget' | 'chips' | null | undefined
+  budgetPresets?: unknown | null | undefined
+  /** @default "default" */
+  action?: 'default' | 'notify_restock' | null | undefined
+  featureImage?: MediaInput | undefined
+  header?: SharedSectionHeaderUpdateInput | undefined
+  source?: SharedItemSourceUpdateInput | undefined
+  chips?: NavigationLinkUpdateInput[] | undefined
+}
+
+/** Create input for SectionSpotlight */
+export interface SectionSpotlightCreateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  badgeEn?: string | null | undefined
+  badgeAr?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+  /** @default "single" */
+  mediaLayout?: 'single' | 'tilted' | 'fan' | 'shelf' | null | undefined
+  /** @default "end" */
+  mediaSide?: 'start' | 'end' | null | undefined
+  quoteEn?: string | null | undefined
+  quoteAr?: string | null | undefined
+  attributionEn?: string | null | undefined
+  attributionAr?: string | null | undefined
+  header: SharedSectionHeaderCreateInput
+  points?: SharedTextItemCreateInput[] | undefined
+  media?: SharedMediaItemCreateInput[] | undefined
+  source?: SharedItemSourceCreateInput | null | undefined
+  ctas?: NavigationLinkCreateInput[] | undefined
+}
+
+/** Update input for SectionSpotlight */
+export interface SectionSpotlightUpdateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  badgeEn?: string | null | undefined
+  badgeAr?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+  /** @default "single" */
+  mediaLayout?: 'single' | 'tilted' | 'fan' | 'shelf' | null | undefined
+  /** @default "end" */
+  mediaSide?: 'start' | 'end' | null | undefined
+  quoteEn?: string | null | undefined
+  quoteAr?: string | null | undefined
+  attributionEn?: string | null | undefined
+  attributionAr?: string | null | undefined
+  header?: SharedSectionHeaderUpdateInput | undefined
+  points?: SharedTextItemUpdateInput[] | undefined
+  media?: SharedMediaItemUpdateInput[] | undefined
+  source?: SharedItemSourceUpdateInput | null | undefined
+  ctas?: NavigationLinkUpdateInput[] | undefined
+}
+
+/** Create input for SectionVariantBoard */
+export interface SectionVariantBoardCreateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  header: SharedSectionHeaderCreateInput
+  source: SharedItemSourceCreateInput
+  steps?: SharedTextItemCreateInput[] | undefined
+  cta?: NavigationLinkCreateInput | null | undefined
+}
+
+/** Update input for SectionVariantBoard */
+export interface SectionVariantBoardUpdateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  header?: SharedSectionHeaderUpdateInput | undefined
+  source?: SharedItemSourceUpdateInput | undefined
+  steps?: SharedTextItemUpdateInput[] | undefined
+  cta?: NavigationLinkUpdateInput | null | undefined
+}
+
+/** Create input for SharedItemSource */
+export interface SharedItemSourceCreateInput {
+  id?: number | undefined
+  /** @default "products" */
+  kind?: 'products' | 'collections' | 'categories' | 'blogs' | 'manual' | undefined
+  /** @default "manual" */
+  mode?:
+    | 'manual'
+    | 'collection'
+    | 'category'
+    | 'context'
+    | 'recently_viewed'
+    | 'related'
+    | null
+    | undefined
+  collection?: string | null | undefined
+  categoryId?: string | null | undefined
+  filters?: unknown | null | undefined
+  /** @default "any" */
+  productKind?: 'any' | 'normal' | 'missing_list' | null | undefined
+  /** @default "any" */
+  stock?: 'any' | 'in_stock' | 'sold_out' | null | undefined
+  /** @default "any" */
+  productType?: 'any' | 'pre_order' | 'coming_soon' | 'upcoming' | null | undefined
+  /** @minimum 0 */
+  maxPrice?: number | null | undefined
+  parentCategoryId?: string | null | undefined
+  /** @default false */
+  fromPage?: boolean | null | undefined
+  /** @default "manual" */
+  sort?:
+    | 'manual'
+    | 'newest'
+    | 'price_asc'
+    | 'price_desc'
+    | 'best_selling'
+    | 'most_wanted'
+    | null
+    | undefined
+  /**
+   * @minimum 1
+   * @maximum 48
+   * @default 8
+   */
+  limit?: number | null | undefined
+  products?: RelationInput<'oneToMany'> | undefined
+  blogs?: RelationInput<'oneToMany'> | undefined
+}
+
+/** Update input for SharedItemSource */
+export interface SharedItemSourceUpdateInput {
+  id?: number | undefined
+  /** @default "products" */
+  kind?: 'products' | 'collections' | 'categories' | 'blogs' | 'manual' | undefined
+  /** @default "manual" */
+  mode?:
+    | 'manual'
+    | 'collection'
+    | 'category'
+    | 'context'
+    | 'recently_viewed'
+    | 'related'
+    | null
+    | undefined
+  collection?: string | null | undefined
+  categoryId?: string | null | undefined
+  filters?: unknown | null | undefined
+  /** @default "any" */
+  productKind?: 'any' | 'normal' | 'missing_list' | null | undefined
+  /** @default "any" */
+  stock?: 'any' | 'in_stock' | 'sold_out' | null | undefined
+  /** @default "any" */
+  productType?: 'any' | 'pre_order' | 'coming_soon' | 'upcoming' | null | undefined
+  /** @minimum 0 */
+  maxPrice?: number | null | undefined
+  parentCategoryId?: string | null | undefined
+  /** @default false */
+  fromPage?: boolean | null | undefined
+  /** @default "manual" */
+  sort?:
+    | 'manual'
+    | 'newest'
+    | 'price_asc'
+    | 'price_desc'
+    | 'best_selling'
+    | 'most_wanted'
+    | null
+    | undefined
+  /**
+   * @minimum 1
+   * @maximum 48
+   * @default 8
+   */
+  limit?: number | null | undefined
+  products?: RelationInput<'oneToMany'> | undefined
+  blogs?: RelationInput<'oneToMany'> | undefined
+}
+
+/** Create input for SharedMediaItem */
+export interface SharedMediaItemCreateInput {
+  id?: number | undefined
+  altEn?: string | null | undefined
+  altAr?: string | null | undefined
+  titleEn?: string | null | undefined
+  titleAr?: string | null | undefined
+  subtitleEn?: string | null | undefined
+  subtitleAr?: string | null | undefined
+  badgeEn?: string | null | undefined
+  badgeAr?: string | null | undefined
+  videoUrl?: string | null | undefined
+  image?: MediaInput | undefined
+  product?: RelationInput<'oneToOne'> | undefined
+  link?: NavigationLinkCreateInput | null | undefined
+}
+
+/** Update input for SharedMediaItem */
+export interface SharedMediaItemUpdateInput {
+  id?: number | undefined
+  altEn?: string | null | undefined
+  altAr?: string | null | undefined
+  titleEn?: string | null | undefined
+  titleAr?: string | null | undefined
+  subtitleEn?: string | null | undefined
+  subtitleAr?: string | null | undefined
+  badgeEn?: string | null | undefined
+  badgeAr?: string | null | undefined
+  videoUrl?: string | null | undefined
+  image?: MediaInput | undefined
+  product?: RelationInput<'oneToOne'> | undefined
+  link?: NavigationLinkUpdateInput | null | undefined
+}
+
+/** Create input for SharedSectionHeader */
+export interface SharedSectionHeaderCreateInput {
+  id?: number | undefined
+  headingEn: string
+  headingAr?: string | null | undefined
+  introEn?: string | null | undefined
+  introAr?: string | null | undefined
+  /** @default "light" */
+  theme?: 'light' | 'dark' | 'accent' | null | undefined
+  link?: NavigationLinkCreateInput | null | undefined
+}
+
+/** Update input for SharedSectionHeader */
+export interface SharedSectionHeaderUpdateInput {
+  id?: number | undefined
+  headingEn?: string | undefined
+  headingAr?: string | null | undefined
+  introEn?: string | null | undefined
+  introAr?: string | null | undefined
+  /** @default "light" */
+  theme?: 'light' | 'dark' | 'accent' | null | undefined
+  link?: NavigationLinkUpdateInput | null | undefined
+}
+
+/** Create input for SharedTextItem */
+export interface SharedTextItemCreateInput {
+  id?: number | undefined
+  icon?:
+    | 'truck'
+    | 'shield'
+    | 'card'
+    | 'box'
+    | 'phone'
+    | 'mail'
+    | 'return'
+    | 'star'
+    | 'chat'
+    | 'clock'
+    | null
+    | undefined
+  titleEn: string
+  titleAr?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+  iconImage?: MediaInput | undefined
+  link?: NavigationLinkCreateInput | null | undefined
+}
+
+/** Update input for SharedTextItem */
+export interface SharedTextItemUpdateInput {
+  id?: number | undefined
+  icon?:
+    | 'truck'
+    | 'shield'
+    | 'card'
+    | 'box'
+    | 'phone'
+    | 'mail'
+    | 'return'
+    | 'star'
+    | 'chat'
+    | 'clock'
+    | null
+    | undefined
+  titleEn?: string | undefined
+  titleAr?: string | null | undefined
+  bodyEn?: string | null | undefined
+  bodyAr?: string | null | undefined
+  iconImage?: MediaInput | undefined
+  link?: NavigationLinkUpdateInput | null | undefined
 }
 
 /** Create input for SliderHeroSlider */
@@ -999,6 +1569,46 @@ export type HomepageCollectionSectionDzCreateInput = HomepageCollectionSectionCr
 export type HomepageCollectionSectionDzUpdateInput = HomepageCollectionSectionUpdateInput & {
   __component: 'homepage.collection-section'
 }
+export type SectionBandDzCreateInput = SectionBandCreateInput & { __component: 'section.band' }
+export type SectionBandDzUpdateInput = SectionBandUpdateInput & { __component: 'section.band' }
+export type SectionCardGridDzCreateInput = SectionCardGridCreateInput & {
+  __component: 'section.card-grid'
+}
+export type SectionCardGridDzUpdateInput = SectionCardGridUpdateInput & {
+  __component: 'section.card-grid'
+}
+export type SectionFeatureStripDzCreateInput = SectionFeatureStripCreateInput & {
+  __component: 'section.feature-strip'
+}
+export type SectionFeatureStripDzUpdateInput = SectionFeatureStripUpdateInput & {
+  __component: 'section.feature-strip'
+}
+export type SectionFormDzCreateInput = SectionFormCreateInput & { __component: 'section.form' }
+export type SectionFormDzUpdateInput = SectionFormUpdateInput & { __component: 'section.form' }
+export type SectionLinkIndexDzCreateInput = SectionLinkIndexCreateInput & {
+  __component: 'section.link-index'
+}
+export type SectionLinkIndexDzUpdateInput = SectionLinkIndexUpdateInput & {
+  __component: 'section.link-index'
+}
+export type SectionProductShowcaseDzCreateInput = SectionProductShowcaseCreateInput & {
+  __component: 'section.product-showcase'
+}
+export type SectionProductShowcaseDzUpdateInput = SectionProductShowcaseUpdateInput & {
+  __component: 'section.product-showcase'
+}
+export type SectionSpotlightDzCreateInput = SectionSpotlightCreateInput & {
+  __component: 'section.spotlight'
+}
+export type SectionSpotlightDzUpdateInput = SectionSpotlightUpdateInput & {
+  __component: 'section.spotlight'
+}
+export type SectionVariantBoardDzCreateInput = SectionVariantBoardCreateInput & {
+  __component: 'section.variant-board'
+}
+export type SectionVariantBoardDzUpdateInput = SectionVariantBoardUpdateInput & {
+  __component: 'section.variant-board'
+}
 export type SliderHeroSliderDzCreateInput = SliderHeroSliderCreateInput & {
   __component: 'slider.hero-slider'
 }
@@ -1043,6 +1653,39 @@ export interface Blog {
   markdownAr: string | null
   contentEn: BlocksContent | null
   contentAr: BlocksContent | null
+}
+
+export interface DropAlert {
+  readonly __typename?: 'DropAlert'
+  id: number
+  documentId: string
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+  /** @maxLength 254 */
+  email: string
+  /**
+   * @maxLength 40
+   * @pattern ^[a-z0-9-]+$
+   */
+  listKey: string
+  /** @default "none" */
+  scopeKind: 'none' | 'collection' | 'product'
+  /** @maxLength 64 */
+  scopeId: string | null
+}
+
+export interface FaqEntry {
+  readonly __typename?: 'FaqEntry'
+  id: number
+  documentId: string
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+  questionEn: string
+  questionAr: string
+  answerEn: string
+  answerAr: string
 }
 
 export interface Homepage {
@@ -1306,6 +1949,52 @@ export interface BlogUpdateInput {
     | undefined
 }
 
+/** Create input for DropAlert */
+export interface DropAlertCreateInput {
+  /** @maxLength 254 */
+  email: string
+  /**
+   * @maxLength 40
+   * @pattern ^[a-z0-9-]+$
+   */
+  listKey: string
+  /** @default "none" */
+  scopeKind?: 'none' | 'collection' | 'product' | undefined
+  /** @maxLength 64 */
+  scopeId?: string | null | undefined
+}
+
+/** Update input for DropAlert */
+export interface DropAlertUpdateInput {
+  /** @maxLength 254 */
+  email?: string | undefined
+  /**
+   * @maxLength 40
+   * @pattern ^[a-z0-9-]+$
+   */
+  listKey?: string | undefined
+  /** @default "none" */
+  scopeKind?: 'none' | 'collection' | 'product' | undefined
+  /** @maxLength 64 */
+  scopeId?: string | null | undefined
+}
+
+/** Create input for FaqEntry */
+export interface FaqEntryCreateInput {
+  questionEn: string
+  questionAr: string
+  answerEn: string
+  answerAr: string
+}
+
+/** Update input for FaqEntry */
+export interface FaqEntryUpdateInput {
+  questionEn?: string | undefined
+  questionAr?: string | undefined
+  answerEn?: string | undefined
+  answerAr?: string | undefined
+}
+
 /** Create input for Homepage */
 export interface HomepageCreateInput {
   missing_list?: MissingListMissingListCreateInput[] | undefined
@@ -1314,6 +2003,15 @@ export interface HomepageCreateInput {
         | SliderHeroSliderDzCreateInput
         | HomepageBannerStripDzCreateInput
         | HomepageCollectionSectionDzCreateInput
+        | SectionProductShowcaseDzCreateInput
+        | SectionCardGridDzCreateInput
+        | SectionSpotlightDzCreateInput
+        | SectionFeatureStripDzCreateInput
+        | SectionLinkIndexDzCreateInput
+        | SectionBandDzCreateInput
+        | SectionVariantBoardDzCreateInput
+        | SectionFormDzCreateInput
+        | EditorialFaqDzCreateInput
       )[]
     | undefined
 }
@@ -1326,6 +2024,15 @@ export interface HomepageUpdateInput {
         | SliderHeroSliderDzUpdateInput
         | HomepageBannerStripDzUpdateInput
         | HomepageCollectionSectionDzUpdateInput
+        | SectionProductShowcaseDzUpdateInput
+        | SectionCardGridDzUpdateInput
+        | SectionSpotlightDzUpdateInput
+        | SectionFeatureStripDzUpdateInput
+        | SectionLinkIndexDzUpdateInput
+        | SectionBandDzUpdateInput
+        | SectionVariantBoardDzUpdateInput
+        | SectionFormDzUpdateInput
+        | EditorialFaqDzUpdateInput
       )[]
     | undefined
 }
@@ -1596,6 +2303,9 @@ export const BannerDefaults = {
 export const BlogDefaults = {
   showTableOfContents: false,
 } as const satisfies Partial<BlogCreateInput>
+export const DropAlertDefaults = {
+  scopeKind: 'none',
+} as const satisfies Partial<DropAlertCreateInput>
 export const InteractiveBannerDefaults = {
   url: 'url',
 } as const satisfies Partial<InteractiveBannerCreateInput>
@@ -1613,9 +2323,43 @@ export const UserDefaults = {
 export const HomepageCollectionSectionDefaults = {
   limit: 4,
 } as const satisfies Partial<HomepageCollectionSectionCreateInput>
-export const HomepageLatestProductsDefaults = {
+export const SectionBandDefaults = {
+  tone: 'blue',
+} as const satisfies Partial<SectionBandCreateInput>
+export const SectionCardGridDefaults = {
+  layout: 'grid',
+  aspect: 'portrait',
+  textOverlay: false,
+} as const satisfies Partial<SectionCardGridCreateInput>
+export const SectionFeatureStripDefaults = {
+  layout: 'inline',
+} as const satisfies Partial<SectionFeatureStripCreateInput>
+export const SectionLinkIndexDefaults = {
+  navigation: false,
+} as const satisfies Partial<SectionLinkIndexCreateInput>
+export const SectionProductShowcaseDefaults = {
+  layout: 'rail',
+  cardStyle: 'standard',
+  controls: 'none',
+  action: 'default',
+} as const satisfies Partial<SectionProductShowcaseCreateInput>
+export const SectionSpotlightDefaults = {
+  mediaLayout: 'single',
+  mediaSide: 'end',
+} as const satisfies Partial<SectionSpotlightCreateInput>
+export const SharedItemSourceDefaults = {
+  kind: 'products',
+  mode: 'manual',
+  productKind: 'any',
+  stock: 'any',
+  productType: 'any',
+  fromPage: false,
+  sort: 'manual',
   limit: 8,
-} as const satisfies Partial<HomepageLatestProductsCreateInput>
+} as const satisfies Partial<SharedItemSourceCreateInput>
+export const SharedSectionHeaderDefaults = {
+  theme: 'light',
+} as const satisfies Partial<SharedSectionHeaderCreateInput>
 export const EditorialCalloutDzDefaults = {
   __component: 'editorial.callout',
 } as const satisfies Partial<EditorialCalloutDzCreateInput>
@@ -1644,6 +2388,42 @@ export const HomepageCollectionSectionDzDefaults = {
   __component: 'homepage.collection-section',
   limit: 4,
 } as const satisfies Partial<HomepageCollectionSectionDzCreateInput>
+export const SectionBandDzDefaults = {
+  __component: 'section.band',
+  tone: 'blue',
+} as const satisfies Partial<SectionBandDzCreateInput>
+export const SectionCardGridDzDefaults = {
+  __component: 'section.card-grid',
+  layout: 'grid',
+  aspect: 'portrait',
+  textOverlay: false,
+} as const satisfies Partial<SectionCardGridDzCreateInput>
+export const SectionFeatureStripDzDefaults = {
+  __component: 'section.feature-strip',
+  layout: 'inline',
+} as const satisfies Partial<SectionFeatureStripDzCreateInput>
+export const SectionFormDzDefaults = {
+  __component: 'section.form',
+} as const satisfies Partial<SectionFormDzCreateInput>
+export const SectionLinkIndexDzDefaults = {
+  __component: 'section.link-index',
+  navigation: false,
+} as const satisfies Partial<SectionLinkIndexDzCreateInput>
+export const SectionProductShowcaseDzDefaults = {
+  __component: 'section.product-showcase',
+  layout: 'rail',
+  cardStyle: 'standard',
+  controls: 'none',
+  action: 'default',
+} as const satisfies Partial<SectionProductShowcaseDzCreateInput>
+export const SectionSpotlightDzDefaults = {
+  __component: 'section.spotlight',
+  mediaLayout: 'single',
+  mediaSide: 'end',
+} as const satisfies Partial<SectionSpotlightDzCreateInput>
+export const SectionVariantBoardDzDefaults = {
+  __component: 'section.variant-board',
+} as const satisfies Partial<SectionVariantBoardDzCreateInput>
 export const SliderHeroSliderDzDefaults = {
   __component: 'slider.hero-slider',
 } as const satisfies Partial<SliderHeroSliderDzCreateInput>
@@ -1667,6 +2447,25 @@ export type EditorialCtaPopulateParam = {
   link?: true | { fields?: (keyof EditorialLink & string)[]; count?: never }
 }
 export type EditorialFaqPopulateParam = {
+  entries?:
+    | true
+    | {
+        count: true
+        filters?: FaqEntryFilters
+        fields?: never
+        populate?: never
+        sort?: never
+        limit?: never
+        start?: never
+      }
+    | {
+        count?: false
+        fields?: _EntityField<FaqEntry>[]
+        filters?: FaqEntryFilters
+        sort?: _SortValue<FaqEntry> | _SortValue<FaqEntry>[]
+        limit?: number
+        start?: number
+      }
   items?: true | { fields?: (keyof EditorialFaqItem & string)[]; count?: never }
 }
 export type EditorialGalleryPopulateParam = {
@@ -1711,28 +2510,6 @@ export type HomepageBannerStripPopulateParam = {
 }
 export type HomepageCollectionSectionPopulateParam = {
   banner?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
-}
-export type HomepageProductSectionPopulateParam = {
-  products?:
-    | true
-    | {
-        count: true
-        filters?: ProductFilters
-        fields?: never
-        populate?: never
-        sort?: never
-        limit?: never
-        start?: never
-      }
-    | {
-        count?: false
-        fields?: _EntityField<Product>[]
-        populate?: ProductPopulateParam | (keyof ProductPopulateParam & string)[] | '*'
-        filters?: ProductFilters
-        sort?: _SortValue<Product> | _SortValue<Product>[]
-        limit?: number
-        start?: number
-      }
 }
 export type MissingListMissingListPopulateParam = {
   product?:
@@ -1837,6 +2614,307 @@ export type NavigationSectionPopulateParam = {
         count?: never
       }
   promo?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SectionBandPopulateParam = {
+  link?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SectionCardGridPopulateParam = {
+  header?:
+    | true
+    | {
+        fields?: (keyof SharedSectionHeader & string)[]
+        populate?:
+          | SharedSectionHeaderPopulateParam
+          | (keyof SharedSectionHeaderPopulateParam & string)[]
+          | '*'
+        count?: never
+      }
+  source?:
+    | true
+    | {
+        fields?: (keyof SharedItemSource & string)[]
+        populate?:
+          SharedItemSourcePopulateParam | (keyof SharedItemSourcePopulateParam & string)[] | '*'
+        count?: never
+      }
+  items?:
+    | true
+    | {
+        fields?: (keyof SharedMediaItem & string)[]
+        populate?:
+          SharedMediaItemPopulateParam | (keyof SharedMediaItemPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SectionFeatureStripPopulateParam = {
+  header?:
+    | true
+    | {
+        fields?: (keyof SharedSectionHeader & string)[]
+        populate?:
+          | SharedSectionHeaderPopulateParam
+          | (keyof SharedSectionHeaderPopulateParam & string)[]
+          | '*'
+        count?: never
+      }
+  items?:
+    | true
+    | {
+        fields?: (keyof SharedTextItem & string)[]
+        populate?:
+          SharedTextItemPopulateParam | (keyof SharedTextItemPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SectionFormPopulateParam = {
+  header?:
+    | true
+    | {
+        fields?: (keyof SharedSectionHeader & string)[]
+        populate?:
+          | SharedSectionHeaderPopulateParam
+          | (keyof SharedSectionHeaderPopulateParam & string)[]
+          | '*'
+        count?: never
+      }
+}
+export type SectionLinkIndexPopulateParam = {
+  header?:
+    | true
+    | {
+        fields?: (keyof SharedSectionHeader & string)[]
+        populate?:
+          | SharedSectionHeaderPopulateParam
+          | (keyof SharedSectionHeaderPopulateParam & string)[]
+          | '*'
+        count?: never
+      }
+  source?:
+    | true
+    | {
+        fields?: (keyof SharedItemSource & string)[]
+        populate?:
+          SharedItemSourcePopulateParam | (keyof SharedItemSourcePopulateParam & string)[] | '*'
+        count?: never
+      }
+  groups?:
+    | true
+    | {
+        fields?: (keyof NavigationGroup & string)[]
+        populate?:
+          NavigationGroupPopulateParam | (keyof NavigationGroupPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SectionProductShowcasePopulateParam = {
+  featureImage?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+  header?:
+    | true
+    | {
+        fields?: (keyof SharedSectionHeader & string)[]
+        populate?:
+          | SharedSectionHeaderPopulateParam
+          | (keyof SharedSectionHeaderPopulateParam & string)[]
+          | '*'
+        count?: never
+      }
+  source?:
+    | true
+    | {
+        fields?: (keyof SharedItemSource & string)[]
+        populate?:
+          SharedItemSourcePopulateParam | (keyof SharedItemSourcePopulateParam & string)[] | '*'
+        count?: never
+      }
+  chips?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SectionSpotlightPopulateParam = {
+  header?:
+    | true
+    | {
+        fields?: (keyof SharedSectionHeader & string)[]
+        populate?:
+          | SharedSectionHeaderPopulateParam
+          | (keyof SharedSectionHeaderPopulateParam & string)[]
+          | '*'
+        count?: never
+      }
+  points?:
+    | true
+    | {
+        fields?: (keyof SharedTextItem & string)[]
+        populate?:
+          SharedTextItemPopulateParam | (keyof SharedTextItemPopulateParam & string)[] | '*'
+        count?: never
+      }
+  media?:
+    | true
+    | {
+        fields?: (keyof SharedMediaItem & string)[]
+        populate?:
+          SharedMediaItemPopulateParam | (keyof SharedMediaItemPopulateParam & string)[] | '*'
+        count?: never
+      }
+  source?:
+    | true
+    | {
+        fields?: (keyof SharedItemSource & string)[]
+        populate?:
+          SharedItemSourcePopulateParam | (keyof SharedItemSourcePopulateParam & string)[] | '*'
+        count?: never
+      }
+  ctas?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SectionVariantBoardPopulateParam = {
+  header?:
+    | true
+    | {
+        fields?: (keyof SharedSectionHeader & string)[]
+        populate?:
+          | SharedSectionHeaderPopulateParam
+          | (keyof SharedSectionHeaderPopulateParam & string)[]
+          | '*'
+        count?: never
+      }
+  source?:
+    | true
+    | {
+        fields?: (keyof SharedItemSource & string)[]
+        populate?:
+          SharedItemSourcePopulateParam | (keyof SharedItemSourcePopulateParam & string)[] | '*'
+        count?: never
+      }
+  steps?:
+    | true
+    | {
+        fields?: (keyof SharedTextItem & string)[]
+        populate?:
+          SharedTextItemPopulateParam | (keyof SharedTextItemPopulateParam & string)[] | '*'
+        count?: never
+      }
+  cta?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SharedItemSourcePopulateParam = {
+  products?:
+    | true
+    | {
+        count: true
+        filters?: ProductFilters
+        fields?: never
+        populate?: never
+        sort?: never
+        limit?: never
+        start?: never
+      }
+    | {
+        count?: false
+        fields?: _EntityField<Product>[]
+        populate?: ProductPopulateParam | (keyof ProductPopulateParam & string)[] | '*'
+        filters?: ProductFilters
+        sort?: _SortValue<Product> | _SortValue<Product>[]
+        limit?: number
+        start?: number
+      }
+  blogs?:
+    | true
+    | {
+        count: true
+        filters?: BlogFilters
+        fields?: never
+        populate?: never
+        sort?: never
+        limit?: never
+        start?: never
+      }
+    | {
+        count?: false
+        fields?: _EntityField<Blog>[]
+        populate?: BlogPopulateParam | (keyof BlogPopulateParam & string)[] | '*'
+        filters?: BlogFilters
+        sort?: _SortValue<Blog> | _SortValue<Blog>[]
+        limit?: number
+        start?: number
+      }
+}
+export type SharedMediaItemPopulateParam = {
+  product?:
+    | true
+    | {
+        count: true
+        filters?: ProductFilters
+        fields?: never
+        populate?: never
+        sort?: never
+        limit?: never
+        start?: never
+      }
+    | {
+        count?: false
+        fields?: _EntityField<Product>[]
+        populate?: ProductPopulateParam | (keyof ProductPopulateParam & string)[] | '*'
+        filters?: ProductFilters
+        sort?: _SortValue<Product> | _SortValue<Product>[]
+        limit?: number
+        start?: number
+      }
+  image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+  link?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SharedSectionHeaderPopulateParam = {
+  link?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SharedTextItemPopulateParam = {
+  iconImage?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+  link?:
     | true
     | {
         fields?: (keyof NavigationLink & string)[]
@@ -2011,6 +3089,90 @@ export type HomepagePopulateParam = {
                   | HomepageCollectionSectionPopulateParam
                   | (keyof HomepageCollectionSectionPopulateParam & string)[]
                   | '*'
+                count?: never
+              }
+          'section.product-showcase'?:
+            | true
+            | {
+                fields?: (keyof SectionProductShowcase & string)[]
+                populate?:
+                  | SectionProductShowcasePopulateParam
+                  | (keyof SectionProductShowcasePopulateParam & string)[]
+                  | '*'
+                count?: never
+              }
+          'section.card-grid'?:
+            | true
+            | {
+                fields?: (keyof SectionCardGrid & string)[]
+                populate?:
+                  | SectionCardGridPopulateParam
+                  | (keyof SectionCardGridPopulateParam & string)[]
+                  | '*'
+                count?: never
+              }
+          'section.spotlight'?:
+            | true
+            | {
+                fields?: (keyof SectionSpotlight & string)[]
+                populate?:
+                  | SectionSpotlightPopulateParam
+                  | (keyof SectionSpotlightPopulateParam & string)[]
+                  | '*'
+                count?: never
+              }
+          'section.feature-strip'?:
+            | true
+            | {
+                fields?: (keyof SectionFeatureStrip & string)[]
+                populate?:
+                  | SectionFeatureStripPopulateParam
+                  | (keyof SectionFeatureStripPopulateParam & string)[]
+                  | '*'
+                count?: never
+              }
+          'section.link-index'?:
+            | true
+            | {
+                fields?: (keyof SectionLinkIndex & string)[]
+                populate?:
+                  | SectionLinkIndexPopulateParam
+                  | (keyof SectionLinkIndexPopulateParam & string)[]
+                  | '*'
+                count?: never
+              }
+          'section.band'?:
+            | true
+            | {
+                fields?: (keyof SectionBand & string)[]
+                populate?:
+                  SectionBandPopulateParam | (keyof SectionBandPopulateParam & string)[] | '*'
+                count?: never
+              }
+          'section.variant-board'?:
+            | true
+            | {
+                fields?: (keyof SectionVariantBoard & string)[]
+                populate?:
+                  | SectionVariantBoardPopulateParam
+                  | (keyof SectionVariantBoardPopulateParam & string)[]
+                  | '*'
+                count?: never
+              }
+          'section.form'?:
+            | true
+            | {
+                fields?: (keyof SectionForm & string)[]
+                populate?:
+                  SectionFormPopulateParam | (keyof SectionFormPopulateParam & string)[] | '*'
+                count?: never
+              }
+          'editorial.faq'?:
+            | true
+            | {
+                fields?: (keyof EditorialFaq & string)[]
+                populate?:
+                  EditorialFaqPopulateParam | (keyof EditorialFaqPopulateParam & string)[] | '*'
                 count?: never
               }
         }
@@ -2403,13 +3565,20 @@ export type EditorialFaqGetPayload<P extends { populate?: unknown } = {}> = Edit
   (P extends { populate: infer Pop }
     ? Pop extends '*' | true
       ? {
+          entries?: FaqEntry[]
           items?: EditorialFaqItem[]
         }
       : Pop extends readonly (infer _)[]
         ? {
+            entries?: 'entries' extends Pop[number] ? FaqEntry[] : never
             items?: 'items' extends Pop[number] ? EditorialFaqItem[] : never
           }
         : {
+            entries?: 'entries' extends keyof Pop
+              ? Pop['entries'] extends { count: true }
+                ? { count: number }
+                : _ApplyFields<FaqEntry, FaqEntry, Pop['entries']>[]
+              : never
             items?: 'items' extends keyof Pop
               ? _ApplyFields<EditorialFaqItem, EditorialFaqItem, Pop['items']>[]
               : never
@@ -2514,32 +3683,6 @@ export type HomepageCollectionSectionGetPayload<P extends { populate?: unknown }
           : {
               banner?: 'banner' extends keyof Pop
                 ? _ApplyFields<MediaFile, MediaFile, Pop['banner']> | null
-                : never
-            }
-      : {})
-// Payload type for HomepageProductSection with populate support
-export type HomepageProductSectionGetPayload<P extends { populate?: unknown } = {}> =
-  HomepageProductSection &
-    (P extends { populate: infer Pop }
-      ? Pop extends '*' | true
-        ? {
-            products?: Product[]
-          }
-        : Pop extends readonly (infer _)[]
-          ? {
-              products?: 'products' extends Pop[number] ? Product[] : never
-            }
-          : {
-              products?: 'products' extends keyof Pop
-                ? Pop['products'] extends { count: true }
-                  ? { count: number }
-                  : _ApplyFields<
-                      Pop['products'] extends { populate: infer NestedPop }
-                        ? ProductGetPayload<{ populate: NestedPop }>
-                        : Product,
-                      Product,
-                      Pop['products']
-                    >[]
                 : never
             }
       : {})
@@ -2697,6 +3840,483 @@ export type NavigationSectionGetPayload<P extends { populate?: unknown } = {}> =
                     : NavigationLink,
                   NavigationLink,
                   Pop['promo']
+                > | null
+              : never
+          }
+    : {})
+// Payload type for SectionBand with populate support
+export type SectionBandGetPayload<P extends { populate?: unknown } = {}> = SectionBand &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          link?: NavigationLink | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            link?: 'link' extends Pop[number] ? NavigationLink | null : never
+          }
+        : {
+            link?: 'link' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['link'] extends { populate: infer NestedPop }
+                    ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                    : NavigationLink,
+                  NavigationLink,
+                  Pop['link']
+                > | null
+              : never
+          }
+    : {})
+// Payload type for SectionCardGrid with populate support
+export type SectionCardGridGetPayload<P extends { populate?: unknown } = {}> = SectionCardGrid &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          header?: SharedSectionHeader | null
+          source?: SharedItemSource | null
+          items?: SharedMediaItem[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            header?: 'header' extends Pop[number] ? SharedSectionHeader | null : never
+            source?: 'source' extends Pop[number] ? SharedItemSource | null : never
+            items?: 'items' extends Pop[number] ? SharedMediaItem[] : never
+          }
+        : {
+            header?: 'header' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['header'] extends { populate: infer NestedPop }
+                    ? SharedSectionHeaderGetPayload<{ populate: NestedPop }>
+                    : SharedSectionHeader,
+                  SharedSectionHeader,
+                  Pop['header']
+                > | null
+              : never
+            source?: 'source' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['source'] extends { populate: infer NestedPop }
+                    ? SharedItemSourceGetPayload<{ populate: NestedPop }>
+                    : SharedItemSource,
+                  SharedItemSource,
+                  Pop['source']
+                > | null
+              : never
+            items?: 'items' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['items'] extends { populate: infer NestedPop }
+                    ? SharedMediaItemGetPayload<{ populate: NestedPop }>
+                    : SharedMediaItem,
+                  SharedMediaItem,
+                  Pop['items']
+                >[]
+              : never
+          }
+    : {})
+// Payload type for SectionFeatureStrip with populate support
+export type SectionFeatureStripGetPayload<P extends { populate?: unknown } = {}> =
+  SectionFeatureStrip &
+    (P extends { populate: infer Pop }
+      ? Pop extends '*' | true
+        ? {
+            header?: SharedSectionHeader | null
+            items?: SharedTextItem[]
+          }
+        : Pop extends readonly (infer _)[]
+          ? {
+              header?: 'header' extends Pop[number] ? SharedSectionHeader | null : never
+              items?: 'items' extends Pop[number] ? SharedTextItem[] : never
+            }
+          : {
+              header?: 'header' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['header'] extends { populate: infer NestedPop }
+                      ? SharedSectionHeaderGetPayload<{ populate: NestedPop }>
+                      : SharedSectionHeader,
+                    SharedSectionHeader,
+                    Pop['header']
+                  > | null
+                : never
+              items?: 'items' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['items'] extends { populate: infer NestedPop }
+                      ? SharedTextItemGetPayload<{ populate: NestedPop }>
+                      : SharedTextItem,
+                    SharedTextItem,
+                    Pop['items']
+                  >[]
+                : never
+            }
+      : {})
+// Payload type for SectionForm with populate support
+export type SectionFormGetPayload<P extends { populate?: unknown } = {}> = SectionForm &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          header?: SharedSectionHeader | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            header?: 'header' extends Pop[number] ? SharedSectionHeader | null : never
+          }
+        : {
+            header?: 'header' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['header'] extends { populate: infer NestedPop }
+                    ? SharedSectionHeaderGetPayload<{ populate: NestedPop }>
+                    : SharedSectionHeader,
+                  SharedSectionHeader,
+                  Pop['header']
+                > | null
+              : never
+          }
+    : {})
+// Payload type for SectionLinkIndex with populate support
+export type SectionLinkIndexGetPayload<P extends { populate?: unknown } = {}> = SectionLinkIndex &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          header?: SharedSectionHeader | null
+          source?: SharedItemSource | null
+          groups?: NavigationGroup[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            header?: 'header' extends Pop[number] ? SharedSectionHeader | null : never
+            source?: 'source' extends Pop[number] ? SharedItemSource | null : never
+            groups?: 'groups' extends Pop[number] ? NavigationGroup[] : never
+          }
+        : {
+            header?: 'header' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['header'] extends { populate: infer NestedPop }
+                    ? SharedSectionHeaderGetPayload<{ populate: NestedPop }>
+                    : SharedSectionHeader,
+                  SharedSectionHeader,
+                  Pop['header']
+                > | null
+              : never
+            source?: 'source' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['source'] extends { populate: infer NestedPop }
+                    ? SharedItemSourceGetPayload<{ populate: NestedPop }>
+                    : SharedItemSource,
+                  SharedItemSource,
+                  Pop['source']
+                > | null
+              : never
+            groups?: 'groups' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['groups'] extends { populate: infer NestedPop }
+                    ? NavigationGroupGetPayload<{ populate: NestedPop }>
+                    : NavigationGroup,
+                  NavigationGroup,
+                  Pop['groups']
+                >[]
+              : never
+          }
+    : {})
+// Payload type for SectionProductShowcase with populate support
+export type SectionProductShowcaseGetPayload<P extends { populate?: unknown } = {}> =
+  SectionProductShowcase &
+    (P extends { populate: infer Pop }
+      ? Pop extends '*' | true
+        ? {
+            featureImage?: MediaFile | null
+            header?: SharedSectionHeader | null
+            source?: SharedItemSource | null
+            chips?: NavigationLink[]
+          }
+        : Pop extends readonly (infer _)[]
+          ? {
+              featureImage?: 'featureImage' extends Pop[number] ? MediaFile | null : never
+              header?: 'header' extends Pop[number] ? SharedSectionHeader | null : never
+              source?: 'source' extends Pop[number] ? SharedItemSource | null : never
+              chips?: 'chips' extends Pop[number] ? NavigationLink[] : never
+            }
+          : {
+              featureImage?: 'featureImage' extends keyof Pop
+                ? _ApplyFields<MediaFile, MediaFile, Pop['featureImage']> | null
+                : never
+              header?: 'header' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['header'] extends { populate: infer NestedPop }
+                      ? SharedSectionHeaderGetPayload<{ populate: NestedPop }>
+                      : SharedSectionHeader,
+                    SharedSectionHeader,
+                    Pop['header']
+                  > | null
+                : never
+              source?: 'source' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['source'] extends { populate: infer NestedPop }
+                      ? SharedItemSourceGetPayload<{ populate: NestedPop }>
+                      : SharedItemSource,
+                    SharedItemSource,
+                    Pop['source']
+                  > | null
+                : never
+              chips?: 'chips' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['chips'] extends { populate: infer NestedPop }
+                      ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                      : NavigationLink,
+                    NavigationLink,
+                    Pop['chips']
+                  >[]
+                : never
+            }
+      : {})
+// Payload type for SectionSpotlight with populate support
+export type SectionSpotlightGetPayload<P extends { populate?: unknown } = {}> = SectionSpotlight &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          header?: SharedSectionHeader | null
+          points?: SharedTextItem[]
+          media?: SharedMediaItem[]
+          source?: SharedItemSource | null
+          ctas?: NavigationLink[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            header?: 'header' extends Pop[number] ? SharedSectionHeader | null : never
+            points?: 'points' extends Pop[number] ? SharedTextItem[] : never
+            media?: 'media' extends Pop[number] ? SharedMediaItem[] : never
+            source?: 'source' extends Pop[number] ? SharedItemSource | null : never
+            ctas?: 'ctas' extends Pop[number] ? NavigationLink[] : never
+          }
+        : {
+            header?: 'header' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['header'] extends { populate: infer NestedPop }
+                    ? SharedSectionHeaderGetPayload<{ populate: NestedPop }>
+                    : SharedSectionHeader,
+                  SharedSectionHeader,
+                  Pop['header']
+                > | null
+              : never
+            points?: 'points' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['points'] extends { populate: infer NestedPop }
+                    ? SharedTextItemGetPayload<{ populate: NestedPop }>
+                    : SharedTextItem,
+                  SharedTextItem,
+                  Pop['points']
+                >[]
+              : never
+            media?: 'media' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['media'] extends { populate: infer NestedPop }
+                    ? SharedMediaItemGetPayload<{ populate: NestedPop }>
+                    : SharedMediaItem,
+                  SharedMediaItem,
+                  Pop['media']
+                >[]
+              : never
+            source?: 'source' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['source'] extends { populate: infer NestedPop }
+                    ? SharedItemSourceGetPayload<{ populate: NestedPop }>
+                    : SharedItemSource,
+                  SharedItemSource,
+                  Pop['source']
+                > | null
+              : never
+            ctas?: 'ctas' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['ctas'] extends { populate: infer NestedPop }
+                    ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                    : NavigationLink,
+                  NavigationLink,
+                  Pop['ctas']
+                >[]
+              : never
+          }
+    : {})
+// Payload type for SectionVariantBoard with populate support
+export type SectionVariantBoardGetPayload<P extends { populate?: unknown } = {}> =
+  SectionVariantBoard &
+    (P extends { populate: infer Pop }
+      ? Pop extends '*' | true
+        ? {
+            header?: SharedSectionHeader | null
+            source?: SharedItemSource | null
+            steps?: SharedTextItem[]
+            cta?: NavigationLink | null
+          }
+        : Pop extends readonly (infer _)[]
+          ? {
+              header?: 'header' extends Pop[number] ? SharedSectionHeader | null : never
+              source?: 'source' extends Pop[number] ? SharedItemSource | null : never
+              steps?: 'steps' extends Pop[number] ? SharedTextItem[] : never
+              cta?: 'cta' extends Pop[number] ? NavigationLink | null : never
+            }
+          : {
+              header?: 'header' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['header'] extends { populate: infer NestedPop }
+                      ? SharedSectionHeaderGetPayload<{ populate: NestedPop }>
+                      : SharedSectionHeader,
+                    SharedSectionHeader,
+                    Pop['header']
+                  > | null
+                : never
+              source?: 'source' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['source'] extends { populate: infer NestedPop }
+                      ? SharedItemSourceGetPayload<{ populate: NestedPop }>
+                      : SharedItemSource,
+                    SharedItemSource,
+                    Pop['source']
+                  > | null
+                : never
+              steps?: 'steps' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['steps'] extends { populate: infer NestedPop }
+                      ? SharedTextItemGetPayload<{ populate: NestedPop }>
+                      : SharedTextItem,
+                    SharedTextItem,
+                    Pop['steps']
+                  >[]
+                : never
+              cta?: 'cta' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['cta'] extends { populate: infer NestedPop }
+                      ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                      : NavigationLink,
+                    NavigationLink,
+                    Pop['cta']
+                  > | null
+                : never
+            }
+      : {})
+// Payload type for SharedItemSource with populate support
+export type SharedItemSourceGetPayload<P extends { populate?: unknown } = {}> = SharedItemSource &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          products?: Product[]
+          blogs?: Blog[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            products?: 'products' extends Pop[number] ? Product[] : never
+            blogs?: 'blogs' extends Pop[number] ? Blog[] : never
+          }
+        : {
+            products?: 'products' extends keyof Pop
+              ? Pop['products'] extends { count: true }
+                ? { count: number }
+                : _ApplyFields<
+                    Pop['products'] extends { populate: infer NestedPop }
+                      ? ProductGetPayload<{ populate: NestedPop }>
+                      : Product,
+                    Product,
+                    Pop['products']
+                  >[]
+              : never
+            blogs?: 'blogs' extends keyof Pop
+              ? Pop['blogs'] extends { count: true }
+                ? { count: number }
+                : _ApplyFields<
+                    Pop['blogs'] extends { populate: infer NestedPop }
+                      ? BlogGetPayload<{ populate: NestedPop }>
+                      : Blog,
+                    Blog,
+                    Pop['blogs']
+                  >[]
+              : never
+          }
+    : {})
+// Payload type for SharedMediaItem with populate support
+export type SharedMediaItemGetPayload<P extends { populate?: unknown } = {}> = SharedMediaItem &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          product?: Product | null
+          image?: MediaFile | null
+          link?: NavigationLink | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            product?: 'product' extends Pop[number] ? Product | null : never
+            image?: 'image' extends Pop[number] ? MediaFile | null : never
+            link?: 'link' extends Pop[number] ? NavigationLink | null : never
+          }
+        : {
+            product?: 'product' extends keyof Pop
+              ? Pop['product'] extends { count: true }
+                ? { count: number }
+                : _ApplyFields<
+                    Pop['product'] extends { populate: infer NestedPop }
+                      ? ProductGetPayload<{ populate: NestedPop }>
+                      : Product,
+                    Product,
+                    Pop['product']
+                  > | null
+              : never
+            image?: 'image' extends keyof Pop
+              ? _ApplyFields<MediaFile, MediaFile, Pop['image']> | null
+              : never
+            link?: 'link' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['link'] extends { populate: infer NestedPop }
+                    ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                    : NavigationLink,
+                  NavigationLink,
+                  Pop['link']
+                > | null
+              : never
+          }
+    : {})
+// Payload type for SharedSectionHeader with populate support
+export type SharedSectionHeaderGetPayload<P extends { populate?: unknown } = {}> =
+  SharedSectionHeader &
+    (P extends { populate: infer Pop }
+      ? Pop extends '*' | true
+        ? {
+            link?: NavigationLink | null
+          }
+        : Pop extends readonly (infer _)[]
+          ? {
+              link?: 'link' extends Pop[number] ? NavigationLink | null : never
+            }
+          : {
+              link?: 'link' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['link'] extends { populate: infer NestedPop }
+                      ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                      : NavigationLink,
+                    NavigationLink,
+                    Pop['link']
+                  > | null
+                : never
+            }
+      : {})
+// Payload type for SharedTextItem with populate support
+export type SharedTextItemGetPayload<P extends { populate?: unknown } = {}> = SharedTextItem &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          iconImage?: MediaFile | null
+          link?: NavigationLink | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            iconImage?: 'iconImage' extends Pop[number] ? MediaFile | null : never
+            link?: 'link' extends Pop[number] ? NavigationLink | null : never
+          }
+        : {
+            iconImage?: 'iconImage' extends keyof Pop
+              ? _ApplyFields<MediaFile, MediaFile, Pop['iconImage']> | null
+              : never
+            link?: 'link' extends keyof Pop
+              ? _ApplyFields<
+                  Pop['link'] extends { populate: infer NestedPop }
+                    ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                    : NavigationLink,
+                  NavigationLink,
+                  Pop['link']
                 > | null
               : never
           }
@@ -2864,13 +4484,39 @@ export type HomepageGetPayload<P extends { populate?: unknown } = {}> = Homepage
     ? Pop extends '*' | true
       ? {
           missing_list?: MissingListMissingList[]
-          sections?: (SliderHeroSliderDz | HomepageBannerStripDz | HomepageCollectionSectionDz)[]
+          sections?: (
+            | SliderHeroSliderDz
+            | HomepageBannerStripDz
+            | HomepageCollectionSectionDz
+            | SectionProductShowcaseDz
+            | SectionCardGridDz
+            | SectionSpotlightDz
+            | SectionFeatureStripDz
+            | SectionLinkIndexDz
+            | SectionBandDz
+            | SectionVariantBoardDz
+            | SectionFormDz
+            | EditorialFaqDz
+          )[]
         }
       : Pop extends readonly (infer _)[]
         ? {
             missing_list?: 'missing_list' extends Pop[number] ? MissingListMissingList[] : never
             sections?: 'sections' extends Pop[number]
-              ? (SliderHeroSliderDz | HomepageBannerStripDz | HomepageCollectionSectionDz)[]
+              ? (
+                  | SliderHeroSliderDz
+                  | HomepageBannerStripDz
+                  | HomepageCollectionSectionDz
+                  | SectionProductShowcaseDz
+                  | SectionCardGridDz
+                  | SectionSpotlightDz
+                  | SectionFeatureStripDz
+                  | SectionLinkIndexDz
+                  | SectionBandDz
+                  | SectionVariantBoardDz
+                  | SectionFormDz
+                  | EditorialFaqDz
+                )[]
               : never
           }
         : {
@@ -2912,6 +4558,87 @@ export type HomepageGetPayload<P extends { populate?: unknown } = {}> = Homepage
                           : HomepageCollectionSectionDz
                         : HomepageCollectionSectionDz
                       : HomepageCollectionSectionDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'section.product-showcase' extends keyof On
+                        ? On['section.product-showcase'] extends { populate: infer NestedPop }
+                          ? SectionProductShowcaseGetPayload<{ populate: NestedPop }> & {
+                              __component: 'section.product-showcase'
+                            }
+                          : SectionProductShowcaseDz
+                        : SectionProductShowcaseDz
+                      : SectionProductShowcaseDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'section.card-grid' extends keyof On
+                        ? On['section.card-grid'] extends { populate: infer NestedPop }
+                          ? SectionCardGridGetPayload<{ populate: NestedPop }> & {
+                              __component: 'section.card-grid'
+                            }
+                          : SectionCardGridDz
+                        : SectionCardGridDz
+                      : SectionCardGridDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'section.spotlight' extends keyof On
+                        ? On['section.spotlight'] extends { populate: infer NestedPop }
+                          ? SectionSpotlightGetPayload<{ populate: NestedPop }> & {
+                              __component: 'section.spotlight'
+                            }
+                          : SectionSpotlightDz
+                        : SectionSpotlightDz
+                      : SectionSpotlightDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'section.feature-strip' extends keyof On
+                        ? On['section.feature-strip'] extends { populate: infer NestedPop }
+                          ? SectionFeatureStripGetPayload<{ populate: NestedPop }> & {
+                              __component: 'section.feature-strip'
+                            }
+                          : SectionFeatureStripDz
+                        : SectionFeatureStripDz
+                      : SectionFeatureStripDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'section.link-index' extends keyof On
+                        ? On['section.link-index'] extends { populate: infer NestedPop }
+                          ? SectionLinkIndexGetPayload<{ populate: NestedPop }> & {
+                              __component: 'section.link-index'
+                            }
+                          : SectionLinkIndexDz
+                        : SectionLinkIndexDz
+                      : SectionLinkIndexDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'section.band' extends keyof On
+                        ? On['section.band'] extends { populate: infer NestedPop }
+                          ? SectionBandGetPayload<{ populate: NestedPop }> & {
+                              __component: 'section.band'
+                            }
+                          : SectionBandDz
+                        : SectionBandDz
+                      : SectionBandDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'section.variant-board' extends keyof On
+                        ? On['section.variant-board'] extends { populate: infer NestedPop }
+                          ? SectionVariantBoardGetPayload<{ populate: NestedPop }> & {
+                              __component: 'section.variant-board'
+                            }
+                          : SectionVariantBoardDz
+                        : SectionVariantBoardDz
+                      : SectionVariantBoardDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'section.form' extends keyof On
+                        ? On['section.form'] extends { populate: infer NestedPop }
+                          ? SectionFormGetPayload<{ populate: NestedPop }> & {
+                              __component: 'section.form'
+                            }
+                          : SectionFormDz
+                        : SectionFormDz
+                      : SectionFormDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'editorial.faq' extends keyof On
+                        ? On['editorial.faq'] extends { populate: infer NestedPop }
+                          ? EditorialFaqGetPayload<{ populate: NestedPop }> & {
+                              __component: 'editorial.faq'
+                            }
+                          : EditorialFaqDz
+                        : EditorialFaqDz
+                      : EditorialFaqDz)
                 )[]
               : never
           }
@@ -3496,6 +5223,13 @@ export interface EditorialFaqFilters extends LogicalOperators<EditorialFaqFilter
   id?: number | IdFilterOperators
   headingEn?: string | StringFilterOperators
   headingAr?: string | StringFilterOperators
+  introEn?: string | StringFilterOperators
+  introAr?: string | StringFilterOperators
+  entries?: {
+    id?: number | IdFilterOperators
+    documentId?: string | StringFilterOperators
+    [key: string]: any
+  }
   items?: EditorialFaqItemFilters
 }
 /** Type-safe filters for the EditorialFaqItem component */
@@ -3568,27 +5302,6 @@ export interface HomepageCollectionSectionFilters extends LogicalOperators<Homep
   variant?: ('dark' | 'default') | StringFilterOperators
   banner?: { id?: number | IdFilterOperators; [key: string]: any }
 }
-/** Type-safe filters for the HomepageLatestProducts component */
-export interface HomepageLatestProductsFilters extends LogicalOperators<HomepageLatestProductsFilters> {
-  id?: number | IdFilterOperators
-  heading?: string | StringFilterOperators
-  description?: string | StringFilterOperators
-  shop_link?: string | StringFilterOperators
-  collection?: string | StringFilterOperators
-  limit?: number | NumberFilterOperators
-}
-/** Type-safe filters for the HomepageProductSection component */
-export interface HomepageProductSectionFilters extends LogicalOperators<HomepageProductSectionFilters> {
-  id?: number | IdFilterOperators
-  heading?: string | StringFilterOperators
-  description?: string | StringFilterOperators
-  shop_link?: string | StringFilterOperators
-  products?: {
-    id?: number | IdFilterOperators
-    documentId?: string | StringFilterOperators
-    [key: string]: any
-  }
-}
 /** Type-safe filters for the MissingListMissingList component */
 export interface MissingListMissingListFilters extends LogicalOperators<MissingListMissingListFilters> {
   id?: number | IdFilterOperators
@@ -3613,11 +5326,12 @@ export interface NavigationLinkFilters extends LogicalOperators<NavigationLinkFi
   id?: number | IdFilterOperators
   labelEn?: string | StringFilterOperators
   labelAr?: string | StringFilterOperators
-  kind?: ('path' | 'category' | 'collection' | 'page' | 'blog') | StringFilterOperators
+  kind?: ('path' | 'category' | 'collection' | 'page' | 'blog' | 'contact') | StringFilterOperators
   path?: string | StringFilterOperators
   categoryId?: string | StringFilterOperators
   collection?: string | StringFilterOperators
   filters?: any
+  contact?: string | StringFilterOperators
   page?: {
     id?: number | IdFilterOperators
     documentId?: string | StringFilterOperators
@@ -3641,6 +5355,187 @@ export interface NavigationSectionFilters extends LogicalOperators<NavigationSec
   destination?: NavigationLinkFilters
   groups?: NavigationGroupFilters
   promo?: NavigationLinkFilters
+}
+/** Type-safe filters for the SectionBand component */
+export interface SectionBandFilters extends LogicalOperators<SectionBandFilters> {
+  id?: number | IdFilterOperators
+  name?: string | StringFilterOperators
+  titleEn?: string | StringFilterOperators
+  titleAr?: string | StringFilterOperators
+  bodyEn?: string | StringFilterOperators
+  bodyAr?: string | StringFilterOperators
+  code?: string | StringFilterOperators
+  startsAt?: string | DateFilterOperators
+  endsAt?: string | DateFilterOperators
+  tone?: ('blue' | 'navy' | 'lime') | StringFilterOperators
+  link?: NavigationLinkFilters
+}
+/** Type-safe filters for the SectionCardGrid component */
+export interface SectionCardGridFilters extends LogicalOperators<SectionCardGridFilters> {
+  id?: number | IdFilterOperators
+  name?: string | StringFilterOperators
+  layout?: ('rail' | 'grid' | 'shelf' | 'columns' | 'full') | StringFilterOperators
+  aspect?: ('portrait' | 'square' | 'landscape') | StringFilterOperators
+  textOverlay?: boolean | BooleanFilterOperators
+  header?: SharedSectionHeaderFilters
+  source?: SharedItemSourceFilters
+  items?: SharedMediaItemFilters
+}
+/** Type-safe filters for the SectionFeatureStrip component */
+export interface SectionFeatureStripFilters extends LogicalOperators<SectionFeatureStripFilters> {
+  id?: number | IdFilterOperators
+  name?: string | StringFilterOperators
+  layout?: ('inline' | 'tiles') | StringFilterOperators
+  header?: SharedSectionHeaderFilters
+  items?: SharedTextItemFilters
+}
+/** Type-safe filters for the SectionForm component */
+export interface SectionFormFilters extends LogicalOperators<SectionFormFilters> {
+  id?: number | IdFilterOperators
+  name?: string | StringFilterOperators
+  bodyEn?: string | StringFilterOperators
+  bodyAr?: string | StringFilterOperators
+  listKey?: string | StringFilterOperators
+  buttonEn?: string | StringFilterOperators
+  buttonAr?: string | StringFilterOperators
+  header?: SharedSectionHeaderFilters
+}
+/** Type-safe filters for the SectionLinkIndex component */
+export interface SectionLinkIndexFilters extends LogicalOperators<SectionLinkIndexFilters> {
+  id?: number | IdFilterOperators
+  name?: string | StringFilterOperators
+  navigation?: boolean | BooleanFilterOperators
+  header?: SharedSectionHeaderFilters
+  source?: SharedItemSourceFilters
+  groups?: NavigationGroupFilters
+}
+/** Type-safe filters for the SectionProductShowcase component */
+export interface SectionProductShowcaseFilters extends LogicalOperators<SectionProductShowcaseFilters> {
+  id?: number | IdFilterOperators
+  name?: string | StringFilterOperators
+  layout?: ('rail' | 'grid' | 'feature_list' | 'ranked') | StringFilterOperators
+  cardStyle?: ('standard' | 'collectible' | 'muted') | StringFilterOperators
+  controls?: ('none' | 'budget' | 'chips') | StringFilterOperators
+  budgetPresets?: any
+  action?: ('default' | 'notify_restock') | StringFilterOperators
+  featureImage?: { id?: number | IdFilterOperators; [key: string]: any }
+  header?: SharedSectionHeaderFilters
+  source?: SharedItemSourceFilters
+  chips?: NavigationLinkFilters
+}
+/** Type-safe filters for the SectionSpotlight component */
+export interface SectionSpotlightFilters extends LogicalOperators<SectionSpotlightFilters> {
+  id?: number | IdFilterOperators
+  name?: string | StringFilterOperators
+  badgeEn?: string | StringFilterOperators
+  badgeAr?: string | StringFilterOperators
+  bodyEn?: string | StringFilterOperators
+  bodyAr?: string | StringFilterOperators
+  mediaLayout?: ('single' | 'tilted' | 'fan' | 'shelf') | StringFilterOperators
+  mediaSide?: ('start' | 'end') | StringFilterOperators
+  quoteEn?: string | StringFilterOperators
+  quoteAr?: string | StringFilterOperators
+  attributionEn?: string | StringFilterOperators
+  attributionAr?: string | StringFilterOperators
+  header?: SharedSectionHeaderFilters
+  points?: SharedTextItemFilters
+  media?: SharedMediaItemFilters
+  source?: SharedItemSourceFilters
+  ctas?: NavigationLinkFilters
+}
+/** Type-safe filters for the SectionVariantBoard component */
+export interface SectionVariantBoardFilters extends LogicalOperators<SectionVariantBoardFilters> {
+  id?: number | IdFilterOperators
+  name?: string | StringFilterOperators
+  header?: SharedSectionHeaderFilters
+  source?: SharedItemSourceFilters
+  steps?: SharedTextItemFilters
+  cta?: NavigationLinkFilters
+}
+/** Type-safe filters for the SharedItemSource component */
+export interface SharedItemSourceFilters extends LogicalOperators<SharedItemSourceFilters> {
+  id?: number | IdFilterOperators
+  kind?: ('products' | 'collections' | 'categories' | 'blogs' | 'manual') | StringFilterOperators
+  mode?:
+    | ('manual' | 'collection' | 'category' | 'context' | 'recently_viewed' | 'related')
+    | StringFilterOperators
+  collection?: string | StringFilterOperators
+  categoryId?: string | StringFilterOperators
+  filters?: any
+  productKind?: ('any' | 'normal' | 'missing_list') | StringFilterOperators
+  stock?: ('any' | 'in_stock' | 'sold_out') | StringFilterOperators
+  productType?: ('any' | 'pre_order' | 'coming_soon' | 'upcoming') | StringFilterOperators
+  maxPrice?: number | NumberFilterOperators
+  parentCategoryId?: string | StringFilterOperators
+  fromPage?: boolean | BooleanFilterOperators
+  sort?:
+    | ('manual' | 'newest' | 'price_asc' | 'price_desc' | 'best_selling' | 'most_wanted')
+    | StringFilterOperators
+  limit?: number | NumberFilterOperators
+  products?: {
+    id?: number | IdFilterOperators
+    documentId?: string | StringFilterOperators
+    [key: string]: any
+  }
+  blogs?: {
+    id?: number | IdFilterOperators
+    documentId?: string | StringFilterOperators
+    [key: string]: any
+  }
+}
+/** Type-safe filters for the SharedMediaItem component */
+export interface SharedMediaItemFilters extends LogicalOperators<SharedMediaItemFilters> {
+  id?: number | IdFilterOperators
+  altEn?: string | StringFilterOperators
+  altAr?: string | StringFilterOperators
+  titleEn?: string | StringFilterOperators
+  titleAr?: string | StringFilterOperators
+  subtitleEn?: string | StringFilterOperators
+  subtitleAr?: string | StringFilterOperators
+  badgeEn?: string | StringFilterOperators
+  badgeAr?: string | StringFilterOperators
+  videoUrl?: string | StringFilterOperators
+  product?: {
+    id?: number | IdFilterOperators
+    documentId?: string | StringFilterOperators
+    [key: string]: any
+  }
+  image?: { id?: number | IdFilterOperators; [key: string]: any }
+  link?: NavigationLinkFilters
+}
+/** Type-safe filters for the SharedSectionHeader component */
+export interface SharedSectionHeaderFilters extends LogicalOperators<SharedSectionHeaderFilters> {
+  id?: number | IdFilterOperators
+  headingEn?: string | StringFilterOperators
+  headingAr?: string | StringFilterOperators
+  introEn?: string | StringFilterOperators
+  introAr?: string | StringFilterOperators
+  theme?: ('light' | 'dark' | 'accent') | StringFilterOperators
+  link?: NavigationLinkFilters
+}
+/** Type-safe filters for the SharedTextItem component */
+export interface SharedTextItemFilters extends LogicalOperators<SharedTextItemFilters> {
+  id?: number | IdFilterOperators
+  icon?:
+    | (
+        | 'truck'
+        | 'shield'
+        | 'card'
+        | 'box'
+        | 'phone'
+        | 'mail'
+        | 'return'
+        | 'star'
+        | 'chat'
+        | 'clock'
+      )
+    | StringFilterOperators
+  titleEn?: string | StringFilterOperators
+  titleAr?: string | StringFilterOperators
+  bodyEn?: string | StringFilterOperators
+  bodyAr?: string | StringFilterOperators
+  iconImage?: { id?: number | IdFilterOperators; [key: string]: any }
+  link?: NavigationLinkFilters
 }
 /** Type-safe filters for the SliderHeroSlider component */
 export interface SliderHeroSliderFilters extends LogicalOperators<SliderHeroSliderFilters> {
@@ -3695,6 +5590,30 @@ export interface BlogFilters extends LogicalOperators<BlogFilters> {
   contentEn?: any
   contentAr?: any
   cover?: { id?: number | IdFilterOperators; [key: string]: any }
+}
+/** Type-safe filters for DropAlert */
+export interface DropAlertFilters extends LogicalOperators<DropAlertFilters> {
+  id?: number | IdFilterOperators
+  documentId?: string | StringFilterOperators
+  createdAt?: string | DateFilterOperators
+  updatedAt?: string | DateFilterOperators
+  publishedAt?: string | DateFilterOperators
+  email?: string | StringFilterOperators
+  listKey?: string | StringFilterOperators
+  scopeKind?: ('none' | 'collection' | 'product') | StringFilterOperators
+  scopeId?: string | StringFilterOperators
+}
+/** Type-safe filters for FaqEntry */
+export interface FaqEntryFilters extends LogicalOperators<FaqEntryFilters> {
+  id?: number | IdFilterOperators
+  documentId?: string | StringFilterOperators
+  createdAt?: string | DateFilterOperators
+  updatedAt?: string | DateFilterOperators
+  publishedAt?: string | DateFilterOperators
+  questionEn?: string | StringFilterOperators
+  questionAr?: string | StringFilterOperators
+  answerEn?: string | StringFilterOperators
+  answerAr?: string | StringFilterOperators
 }
 /** Type-safe filters for Homepage */
 export interface HomepageFilters extends LogicalOperators<HomepageFilters> {

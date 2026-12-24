@@ -1,0 +1,110 @@
+{
+  "collectionName": "components_section_product_showcases",
+  "info": {
+    "displayName": "Product Showcase",
+    "icon": "shoppingCart"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "pluginOptions": {}
+    },
+    "header": {
+      "type": "component",
+      "component": "shared.section-header",
+      "repeatable": false,
+      "required": true
+    },
+    "source": {
+      "type": "component",
+      "component": "shared.item-source",
+      "repeatable": false,
+      "required": true
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": [
+        "rail",
+        "grid",
+        "feature_list",
+        "ranked"
+      ],
+      "default": "rail",
+      "required": true
+    },
+    "cardStyle": {
+      "type": "enumeration",
+      "enum": [
+        "standard",
+        "collectible",
+        "muted"
+      ],
+      "default": "standard"
+    },
+    "featureImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "layout"
+            },
+            "feature_list"
+          ]
+        }
+      }
+    },
+    "controls": {
+      "type": "enumeration",
+      "enum": [
+        "none",
+        "budget",
+        "chips"
+      ],
+      "default": "none"
+    },
+    "chips": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": true,
+      "max": 8,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "controls"
+            },
+            "chips"
+          ]
+        }
+      }
+    },
+    "budgetPresets": {
+      "type": "json",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "controls"
+            },
+            "budget"
+          ]
+        }
+      }
+    },
+    "action": {
+      "type": "enumeration",
+      "enum": [
+        "default",
+        "notify_restock"
+      ],
+      "default": "default"
+    }
+  }
+}

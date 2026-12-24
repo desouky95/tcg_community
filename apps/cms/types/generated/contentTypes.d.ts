@@ -574,6 +574,82 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiDropAlertDropAlert extends Struct.CollectionTypeSchema {
+  collectionName: 'drop_alerts';
+  info: {
+    description: "Emails collected by the storefront signup form. Private: only the storefront's alerts token may create them.";
+    displayName: 'Drop Alert';
+    pluralName: 'drop-alerts';
+    singularName: 'drop-alert';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    email: Schema.Attribute.Email &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 254;
+      }>;
+    listKey: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::drop-alert.drop-alert'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    scopeId: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 64;
+      }>;
+    scopeKind: Schema.Attribute.Enumeration<['none', 'collection', 'product']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'none'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiFaqEntryFaqEntry extends Struct.CollectionTypeSchema {
+  collectionName: 'faq_entries';
+  info: {
+    displayName: 'FAQ Entry';
+    pluralName: 'faq-entries';
+    singularName: 'faq-entry';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    answerAr: Schema.Attribute.RichText & Schema.Attribute.Required;
+    answerEn: Schema.Attribute.RichText & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::faq-entry.faq-entry'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    questionAr: Schema.Attribute.String & Schema.Attribute.Required;
+    questionEn: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
   collectionName: 'homepages';
   info: {
@@ -601,6 +677,15 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
         'slider.hero-slider',
         'homepage.banner-strip',
         'homepage.collection-section',
+        'section.product-showcase',
+        'section.card-grid',
+        'section.spotlight',
+        'section.feature-strip',
+        'section.link-index',
+        'section.band',
+        'section.variant-board',
+        'section.form',
+        'editorial.faq',
       ]
     >;
     updatedAt: Schema.Attribute.DateTime;
@@ -1618,6 +1703,8 @@ declare module '@strapi/strapi' {
       'admin::user': AdminUser;
       'api::banner.banner': ApiBannerBanner;
       'api::blog.blog': ApiBlogBlog;
+      'api::drop-alert.drop-alert': ApiDropAlertDropAlert;
+      'api::faq-entry.faq-entry': ApiFaqEntryFaqEntry;
       'api::homepage.homepage': ApiHomepageHomepage;
       'api::interactive-banner.interactive-banner': ApiInteractiveBannerInteractiveBanner;
       'api::listing-banner.listing-banner': ApiListingBannerListingBanner;

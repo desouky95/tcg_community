@@ -1,0 +1,87 @@
+{
+  "collectionName": "components_section_spotlights",
+  "info": {
+    "displayName": "Spotlight",
+    "icon": "star"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "pluginOptions": {}
+    },
+    "header": {
+      "type": "component",
+      "component": "shared.section-header",
+      "repeatable": false,
+      "required": true
+    },
+    "badgeEn": {
+      "type": "string"
+    },
+    "badgeAr": {
+      "type": "string"
+    },
+    "bodyEn": {
+      "type": "text"
+    },
+    "bodyAr": {
+      "type": "text"
+    },
+    "points": {
+      "type": "component",
+      "component": "shared.text-item",
+      "repeatable": true,
+      "max": 4
+    },
+    "media": {
+      "type": "component",
+      "component": "shared.media-item",
+      "repeatable": true,
+      "max": 4
+    },
+    "source": {
+      "type": "component",
+      "component": "shared.item-source",
+      "repeatable": false,
+      "required": false
+    },
+    "mediaLayout": {
+      "type": "enumeration",
+      "enum": [
+        "single",
+        "tilted",
+        "fan",
+        "shelf"
+      ],
+      "default": "single"
+    },
+    "mediaSide": {
+      "type": "enumeration",
+      "enum": [
+        "start",
+        "end"
+      ],
+      "default": "end"
+    },
+    "quoteEn": {
+      "type": "text"
+    },
+    "quoteAr": {
+      "type": "text"
+    },
+    "attributionEn": {
+      "type": "string"
+    },
+    "attributionAr": {
+      "type": "string"
+    },
+    "ctas": {
+      "type": "component",
+      "component": "navigation.link",
+      "repeatable": true,
+      "max": 2
+    }
+  }
+}

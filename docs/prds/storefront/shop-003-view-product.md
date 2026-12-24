@@ -23,6 +23,7 @@ A shopper can inspect a product before purchase.
 - The visible product title is the page's only `h1` (the missing-list selector's title on missing-list products). The storefront mega-menu group labels and the cookie notice title are labelled text, not headings.
 - Each product has a 1200×630 JPEG share card (`opengraph-image.tsx`, used for `og:image` and `twitter:image`): the product thumbnail (or first image) whole on the left, and on the right the Next Pull mark, first category, title, lowest price (`From` when variant prices differ; `Coming soon` for Coming Soon products) and the storefront host, set in Sora (400 and 600, fetched as TrueType from Google Fonts once per server process; the card falls back to next/og's default font and retries next time if that fails). `sharp` converts AVIF and WebP uploads, which next/og cannot draw, and re-encodes the card as JPEG to stay under WhatsApp's ~300 KB preview limit. The card is cached for one day because it shows the price. In dev, Medusa image URLs are read through `PUBLIC_WEB_MEDUSA_INTERNAL_URL`. A missing photo still yields a branded card; an unknown product returns 404.
 - When Medusa is unreachable, the "Product unavailable" page is `noindex, follow`.
+- Each product view (not previews) stores the product ID at the front of `localStorage` `np:recently-viewed`, keeping the last 10, for the "Recently viewed" section of [SHOP-012](shop-012-compose-page-sections.md). Private mode or full storage leaves the list empty.
 - `robots.txt` blocks only `/api/`. Product URLs with listing query parameters stay crawlable; their canonical points to the clean URL.
 - Request `+variants.metadata` with product details so Medusa Variant Images can read per-variant image metadata.
 - Present product images in a swipeable gallery with a selectable, horizontally scrollable thumbnail strip. Size the gallery to keep the image and thumbnails together in the initial viewport when space permits.
@@ -161,6 +162,7 @@ A shopper can inspect a product before purchase.
 - apps/public-web/src/lib/images.ts
 - apps/public-web/next.config.ts
 - apps/api/app/controllers/commerce_catalog_controller.ts
+- apps/public-web/src/components/sections/recently-viewed.tsx
 
 ## After Implementation
 - Update this PRD’s UI page, API route, and related-files entries to match the implementation.

@@ -19,7 +19,9 @@
     "apps/backend/src/search/*.ts",
     "apps/backend/src/scripts/*.ts",
     // Strapi loads content-type APIs by folder convention.
-    "apps/cms/src/api/*/{controllers,routes,services}/*.{ts,js}"
+    "apps/cms/src/api/*/{controllers,routes,services}/*.{ts,js}",
+    // Run by hand with node, not imported.
+    "apps/cms/scripts/*.mjs"
   ],
   // @adonisjs/queue reads `options` and calls `execute()` on every Job.
   "usedClassMembers": [{ "extends": "Job", "members": ["options", "execute"] }],

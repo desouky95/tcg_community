@@ -1,20 +1,37 @@
 {
   "collectionName": "components_navigation_links",
-  "info": { "displayName": "Navigation Link" },
+  "info": {
+    "displayName": "Navigation Link"
+  },
   "attributes": {
-    "labelEn": { "type": "string" },
-    "labelAr": { "type": "string" },
+    "labelEn": {
+      "type": "string"
+    },
+    "labelAr": {
+      "type": "string"
+    },
     "image": {
       "type": "media",
       "multiple": false,
-      "allowedTypes": ["images"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "kind": {
       "type": "enumeration",
-      "enum": ["path", "category", "collection", "page", "blog"],
+      "enum": [
+        "path",
+        "category",
+        "collection",
+        "page",
+        "blog",
+        "contact"
+      ],
       "required": true
     },
-    "path": { "type": "string" },
+    "path": {
+      "type": "string"
+    },
     "categoryId": {
       "type": "customField",
       "customField": "global::medusa-category"
@@ -27,7 +44,18 @@
       "type": "customField",
       "customField": "global::medusa-attribute-filters",
       "conditions": {
-        "visible": { "in": [{ "var": "kind" }, ["path", "category", "collection"]] }
+        "visible": {
+          "in": [
+            {
+              "var": "kind"
+            },
+            [
+              "path",
+              "category",
+              "collection"
+            ]
+          ]
+        }
       }
     },
     "page": {
@@ -35,7 +63,14 @@
       "relation": "manyToOne",
       "target": "api::page.page",
       "conditions": {
-        "visible": { "==": [{ "var": "kind" }, "page"] }
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "page"
+          ]
+        }
       }
     },
     "blog": {
@@ -43,7 +78,27 @@
       "relation": "manyToOne",
       "target": "api::blog.blog",
       "conditions": {
-        "visible": { "==": [{ "var": "kind" }, "blog"] }
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "blog"
+          ]
+        }
+      }
+    },
+    "contact": {
+      "type": "string",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "contact"
+          ]
+        }
       }
     }
   }

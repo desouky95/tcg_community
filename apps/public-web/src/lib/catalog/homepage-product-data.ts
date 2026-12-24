@@ -38,3 +38,13 @@ export async function getProductsByCollection(
   if (result.kind === "unavailable") throw new Error("Products unavailable");
   return result.products;
 }
+
+/** Products filed in any of these categories (pass a category plus its sub-categories). */
+export async function getProductsByCategory(categories: string[], limit: number) {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 120, expire: 600 });
+  cacheTag(medusaTag.products);
+  const result = await queries.getProductsByCategory(categories, limit);
+  if (result.kind === "unavailable") throw new Error("Products unavailable");
+  return result.products;
+}

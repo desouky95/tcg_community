@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_section_link_indexs",
+  "info": {
+    "displayName": "Link Index",
+    "icon": "layer"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "pluginOptions": {}
+    },
+    "header": {
+      "type": "component",
+      "component": "shared.section-header",
+      "repeatable": false,
+      "required": true
+    },
+    "navigation": {
+      "type": "boolean",
+      "default": false
+    },
+    "source": {
+      "type": "component",
+      "component": "shared.item-source",
+      "repeatable": false,
+      "required": false
+    },
+    "groups": {
+      "type": "component",
+      "component": "navigation.group",
+      "repeatable": true,
+      "max": 12
+    }
+  }
+}
