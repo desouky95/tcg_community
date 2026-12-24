@@ -596,7 +596,7 @@ export class UsernameCheckLimitSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['anonymizedAt', 'blocked', 'communicationPreferences', 'createdAt', 'deactivatedAt', 'email', 'emailVerifiedAt', 'fullName', 'governorate', 'id', 'isVerified', 'lastLoginAt', 'locale', 'mobile', 'notReadyForSwap', 'otpCode', 'password', 'privacyPreferences', 'role', 'status', 'theme', 'updatedAt', 'username', 'version'] as const
+  static $columns = ['anonymizedAt', 'blocked', 'communicationPreferences', 'countryCode', 'createdAt', 'deactivatedAt', 'email', 'emailVerifiedAt', 'fullName', 'geoCheckedAt', 'governorate', 'id', 'isVerified', 'lastIp', 'lastLoginAt', 'locale', 'mobile', 'notReadyForSwap', 'otpCode', 'password', 'privacyPreferences', 'role', 'status', 'theme', 'updatedAt', 'username', 'version'] as const
   $columns = UserSchema.$columns
   @column.dateTime()
   declare anonymizedAt: DateTime | null
@@ -615,6 +615,8 @@ export class UserSchema extends BaseModel {
   @column()
   declare fullName: string | null
   @column()
+  @column()
+  declare countryCode: string | null
   declare governorate: string | null
   @column({ isPrimary: true })
   declare id: number
@@ -625,12 +627,16 @@ export class UserSchema extends BaseModel {
   @column()
   declare locale: string
   @column()
+  @column.dateTime()
+  declare geoCheckedAt: DateTime | null
   declare mobile: string | null
   @column()
   declare notReadyForSwap: boolean
   @column()
   declare otpCode: string | null
   @column({ serializeAs: null })
+  @column()
+  declare lastIp: string | null
   declare password: string | null
   @column()
   declare privacyPreferences: string | null

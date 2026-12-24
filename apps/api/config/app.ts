@@ -1,5 +1,15 @@
 import env from '#start/env'
 import { defineConfig } from '@adonisjs/core/http'
+import { BlockList } from 'node:net'
+
+// Proxies on loopback or private networks (nginx, Next, Docker) may set X-Forwarded-For.
+const internal = new BlockList()
+internal.addSubnet('127.0.0.0', 8)
+internal.addSubnet('10.0.0.0', 8)
+internal.addSubnet('172.16.0.0', 12)
+internal.addSubnet('192.168.0.0', 16)
+internal.addAddress('::1', 'ipv6')
+internal.addSubnet('fc00::', 7, 'ipv6')
 
 /**
  * The app key is used for encrypting cookies, generating signed URLs,
@@ -33,6 +43,10 @@ export const http = defineConfig({
    * submitting with POST.
    */
   allowMethodSpoofing: false,
+
+  /** Read the client IP from X-Forwarded-For only when the hop is internal. */
+  trustProxy: (address: string) =>
+    internal.check(address.replace(/^::ffff:/, ''), address.includes('.') ? 'ipv4' : 'ipv6'),
 
   /**
    * Enabling async local storage will let you access HTTP context

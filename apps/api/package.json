@@ -76,6 +76,7 @@
     "cheerio": "catalog:",
     "exceljs": "catalog:",
     "jose": "^6.2.19",
+    "ip-location-api": "^5.0.2",
     "luxon": "catalog:",
     "pg": "^8.20.0",
     "reflect-metadata": "catalog:",

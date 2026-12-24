@@ -256,6 +256,8 @@ export default class IdentityController {
       user.governorate = null
       user.privacyPreferences = null
       user.communicationPreferences = null
+      user.lastIp = null
+      user.countryCode = null
       user.status = 'anonymized'
       user.isVerified = false
       user.anonymizedAt = DateTime.now()

@@ -15,6 +15,7 @@ A user can authenticate with their AdonisJS account across the storefront and Co
 - Authorize each action against its resource and actor; reject invalid or stale operations without partial effects.
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
+- Silent auth records a signed-in user's request IP and its country (`ip-location-api`, GeoLite2 data, auto-updated twice weekly, baked into the API Docker image) at most once per UTC day (`users.last_ip`, `country_code`, `geo_checked_at`), after the response path, never failing the request. A changed country is pushed to the linked Medusa customer as `metadata.country_code`. Private or unknown IPs are skipped. Enabled only when `API_GEOIP_ENABLED=true`. The site must credit MaxMind for GeoLite2 data. Adonis trusts `X-Forwarded-For` only from loopback and private-network proxies. Only the latest IP is kept; guests are not tracked. Medusa admin shows it on the customer page (flag, name, code, or "Not recorded yet").
 
 ## Acceptance and verification
 
@@ -28,10 +29,12 @@ A user can authenticate with their AdonisJS account across the storefront and Co
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
 - Verify the main flow, validation and failure handling, including retries and concurrent changes where applicable.
 - Verify integration with the owning service and its persisted state.
+- Sign in from a public IP with `API_GEOIP_ENABLED=true`: the user row gets `last_ip`, `country_code` and today's `geo_checked_at` once; later requests the same day write nothing; the linked Medusa customer shows `metadata.country_code`. Not verified in a running stack.
 
 ## UI Page Used
 
 - `/login` and `/login/facebook` (public storefront)
+- Medusa admin `/app/customers/:id` (country widget)
 - N/A — no dedicated UI page
 
 ## Backend API Route Used
@@ -50,6 +53,12 @@ A user can authenticate with their AdonisJS account across the storefront and Co
 - apps/api/app/services/commerce_customer_service.ts
 - apps/api/app/validators/commerce_customer.ts
 - apps/backend/src/api/store/community/customer-link/route.ts
+- apps/api/app/services/user_geo_service.ts
+- apps/backend/src/admin/widgets/customer-country.tsx
+- apps/api/app/middleware/silent_auth_middleware.ts
+- apps/api/config/app.ts
+- Dockerfile
+- apps/api/database/migrations/1798200000000_add_user_geo.ts
 - apps/cms/config
 
 An existing account whose email is verified is linked automatically when Google reports the same verified email (case-insensitive); any other existing account must sign in with its password and explicitly confirm linking; a new account is created and linked only after mobile verification. Pending identities expire after 20 minutes and no identity is linked to an account with an unverified email. Provider access tokens are not stored. Production signup remains blocked until OTP delivery is configured.

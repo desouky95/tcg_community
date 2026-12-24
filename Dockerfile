@@ -71,6 +71,8 @@ FROM source AS api-build
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --offline --frozen-lockfile --filter @tcg/api...
 RUN pnpm --filter @tcg/api... --if-present run build
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm --filter @tcg/api --prod deploy --legacy /prod/api
+# Bake the IP-to-country data into the image so new containers never download it at startup.
+RUN cd /prod/api && node node_modules/ip-location-api/script/updatedb.mjs
 
 FROM node:24-bookworm-slim AS api
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3333

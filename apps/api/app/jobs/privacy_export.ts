@@ -45,6 +45,8 @@ export default class PrivacyExport extends Job<{ exportId: number; userId: numbe
           'theme',
           'privacy_preferences',
           'communication_preferences',
+          'last_ip',
+          'country_code',
           'created_at'
         )
         .first()
