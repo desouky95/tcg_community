@@ -34,6 +34,9 @@ export type StorefrontNavigation = {
     shop: string;
     viewAll: string;
     explore: string;
+    /** Phone tab bar landmark label; English fallback when absent. */
+    tabs?: string;
+    search?: string;
   };
 };
 
@@ -63,8 +66,10 @@ function DestinationList({
   hoverStyle?: string;
 }) {
   const pathname = usePathname();
-  const current = (href: string) =>
-    typeof window !== "undefined" && href === pathname + window.location.search;
+  // Query string read after mount so server and first client render match (no hydration mismatch).
+  const [search, setSearch] = useState<string | null>(null);
+  useEffect(() => setSearch(window.location.search), [pathname]);
+  const current = (href: string) => search !== null && href === pathname + search;
   return (
     <ul>
       {group.items.map(({ href, label, image }) => (
@@ -89,7 +94,7 @@ function DestinationList({
             prefetch={false}
             onNavigate={onNavigate}
             aria-label={`${viewAll} · ${group.label}`}
-            className="focus-ring mt-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-primary-500 hover:underline"
+            className="focus-ring mt-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-brand-ink hover:underline"
           >
             {viewAll}
             <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />

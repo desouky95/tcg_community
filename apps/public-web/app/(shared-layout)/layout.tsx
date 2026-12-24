@@ -11,6 +11,7 @@ import { createServerApiClient } from "../../src/lib/clients/adonis.server";
 import { getPageTransition, getSeasonalTheme, getStrapiURL, mediaURL } from "#lib/cms/homepage.server";
 import { CartButton } from "../../src/providers/CartProvider";
 import { WishlistLink } from "../../src/components/wishlist";
+import { StorefrontTabs } from "../../src/components/storefront-tabs";
 import { getStorefrontNavigation } from "../../src/lib/catalog/storefront-navigation.server";
 import type { APIResponse, User } from "@tcg/api-contracts";
 import { StorefrontAccountMenu } from "../../src/components/storefront-account-menu";
@@ -100,11 +101,15 @@ function SharedShell({
             darkLabel={ar ? "التبديل إلى الوضع الداكن" : undefined}
             lightLabel={ar ? "التبديل إلى الوضع الفاتح" : undefined}
           />
-          <WishlistLink />
+          {/* Phones reach the wishlist from its tab. */}
+          <span className="contents max-md:hidden">
+            <WishlistLink />
+          </span>
           <CartButton />
         </>
       }
       search={<StorefrontSearch arabic={navigation.dir === "rtl"} />}
+      tabs={<StorefrontTabs arabic={ar} authenticated={authenticated} />}
       logo={logo}
       accountAction={
         authenticated ? (
@@ -127,8 +132,8 @@ function SharedShell({
         <WhatsAppButton
           phone={support.phone}
           title="Next Pull"
-          // Keep mobile blog content clear; lift above the checkout dock on collection pages.
-          className="max-sm:[body:has([data-blog-article])_&]:hidden max-lg:[body:has([data-selection-dock])_&]:bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"
+          // Keep mobile blog content clear; lift above the phone tab bar and the checkout dock.
+          className="max-sm:[body:has([data-blog-article])_&]:hidden max-lg:[body:has([data-selection-dock])_&]:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:[body:has([data-tab-bar])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))]"
           {...(locale === "ar" && {
             greeting: "أهلاً 👋 كيف نقدر نساعدك؟",
             placeholder: "اكتب رسالتك…",
