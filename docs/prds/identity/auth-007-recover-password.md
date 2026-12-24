@@ -23,7 +23,7 @@ An active, unblocked user can request a password reset email and set a new passw
 
 ## UI Page Used
 
-- Collector Disk `/forgot-password` requests a reset email and links back to sign-in.
+- Collector Disk `/forgot-password` redirects to storefront `/forgot-password`, keeping the query string.
 - Storefront `/login` and `/account` link to `/forgot-password`. The email opens storefront `/reset-password?lang=<locale>`, which returns to storefront `/login` after success.
 
 ## Backend API Route Used
@@ -39,7 +39,7 @@ An active, unblocked user can request a password reset email and set a new passw
 - `apps/api/app/services/password_reset_service.ts`, `identity_service.ts`, `signup_email_service.ts`, and `verification_mail_service.ts` in the same services directory
 - `apps/api/app/middleware/auth_middleware.ts` and `admin_middleware.ts` in the same middleware directory
 - `apps/api/.adonisjs/client/registry/`, `packages/api-contracts/src/client.ts`, and `packages/emails/src/account.tsx`
-- `apps/web/src/pages/Recovery.tsx`
+- `apps/web/src/App.tsx`
 - `apps/public-web/app/(auth)/forgot-password/page.tsx` and `apps/public-web/app/(auth)/reset-password/page.tsx`
 - `apps/public-web/src/components/PasswordRecoveryPage.tsx`, `PasswordRecoveryForms.tsx`, and `LoginForm.tsx` in the same components directory
 - `apps/public-web/app/(shared-layout)/account/account-hub.tsx`

@@ -20,7 +20,6 @@ import { Dashboard } from "./pages/Dashboard";
 import CollectionEdit from "./pages/CollectionEdit";
 import Profile from "./pages/Profile";
 import ProfileEdit from "./pages/ProfileEdit";
-import Recovery from "./pages/Recovery";
 import AccountSettings from "./pages/AccountSettings";
 import DeleteDeactivated from "./pages/DeleteDeactivated";
 import SharedCollection from "./pages/SharedCollection";
@@ -41,7 +40,7 @@ function RedirectToLogin() {
 
   return <BrandLoader fullScreen label="Redirecting to sign in…" />;
 }
-function RedirectPublicAuth({ page }: { page: "login" | "signup" | "verify-otp" | "login/otp" }) {
+function RedirectPublicAuth({ page }: { page: "login" | "signup" | "verify-otp" | "login/otp" | "forgot-password" }) {
   const location = useLocation();
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -176,7 +175,7 @@ const routes = createRoutesFromElements(
       handle="Delete Deactivated Account"
       element={<DeleteDeactivated />}
     />
-    <Route path="/forgot-password" handle="Reset Password" element={<Recovery />} />
+    <Route path="/forgot-password" handle="Reset Password" element={<RedirectPublicAuth page="forgot-password" />} />
     {/* Public browsing: guests read, signing in unlocks tracking. */}
     <Route path="/" handle="Dashboard" element={<Dashboard />} />
     <Route path="/dashboard" handle="Dashboard" element={<Dashboard />} />
