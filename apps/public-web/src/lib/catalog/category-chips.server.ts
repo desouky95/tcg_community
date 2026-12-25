@@ -6,10 +6,12 @@ import type { FilterOption } from "./shop-data.server";
 
 const chipRow = z.object({
   chips: z.array(z.object({ categoryId: z.string().nullish(), label: z.string().nullish() })),
+  // A malformed value never hides the chips.
+  hideForFilters: z.array(z.string()).nullish().catch(null),
 });
 
-/** The published Strapi chips for the shop page, or for one category page. Empty when not configured. */
-async function fetchConfiguredChips(categoryId?: string) {
+/** The published Strapi entry for the shop page, or for one category page. */
+async function fetchChipRow(categoryId?: string) {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
   cacheTag("strapi:storefront-content");
@@ -30,23 +32,25 @@ async function fetchConfiguredChips(categoryId?: string) {
   });
   if (!response.ok)
     throw new Error(`Strapi category chips request failed (${response.status})`);
-  return z.array(chipRow).parse((await response.json()).data)[0]?.chips ?? [];
+  return z.array(chipRow).parse((await response.json()).data)[0] ?? null;
 }
 
 /**
  * Category links for the shop page, or for `current`'s category page. Strapi picks, orders and renames them;
  * without usable Strapi chips they are the Medusa top-level categories, or `current`'s direct children.
+ * Empty when Strapi hides them for one of the active `attr` filters.
  */
-export async function getCategoryChips(categories: FilterOption[], current?: FilterOption) {
+export async function getCategoryChips(categories: FilterOption[], current?: FilterOption, attr: string[] = []) {
   // Throws inside the cache so failures are not cached.
-  const configured = await fetchConfiguredChips(current?.id).catch((error) => {
+  const row = await fetchChipRow(current?.id).catch((error) => {
     console.error("Category chips from Strapi are unavailable; showing Medusa categories", error);
-    return [];
+    return null;
   });
+  if (row?.hideForFilters?.some((item) => attr.includes(item))) return [];
   const byId = new Map(categories.map((category) => [category.id, category]));
   // Keyed by category, so one picked twice shows once. Disabled and deleted categories are not in `categories`.
   const picked = new Map(
-    configured.flatMap(({ categoryId, label }) => {
+    (row?.chips ?? []).flatMap(({ categoryId, label }) => {
       const category = byId.get(categoryId ?? "");
       return category ? [[category.id, { ...category, name: label?.trim() || category.name }] as const] : [];
     }),

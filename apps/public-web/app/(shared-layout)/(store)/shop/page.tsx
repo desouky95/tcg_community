@@ -52,12 +52,15 @@ async function ShopProducts({
   // Category chips, and category and collection filters, are hidden when their options fail to load.
   const facets = await listFilterOptions().catch(() => undefined);
   // Chips leave the page and drop the search, so a search or an existing category selection gets the filter instead.
-  const filterByCategory = !!filters.q || filters.category.length > 0;
-  const chips = facets && !filterByCategory ? await getCategoryChips(facets.categories) : [];
+  // So do the attribute filters the CMS hides the chips for.
+  const chips =
+    facets && !filters.q && !filters.category.length
+      ? await getCategoryChips(facets.categories, undefined, filters.attr)
+      : [];
   return (
     <>
       <LinkChips label="Shop by category" items={chips} Link={Link} className="mt-5" />
-      <ListingProducts filters={filters} facets={filterByCategory ? (facets ?? {}) : { collections: facets?.collections }} />
+      <ListingProducts filters={filters} facets={chips.length ? { collections: facets?.collections } : (facets ?? {})} />
     </>
   );
 }

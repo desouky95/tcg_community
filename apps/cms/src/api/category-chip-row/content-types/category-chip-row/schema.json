@@ -5,7 +5,7 @@
     "singularName": "category-chip-row",
     "pluralName": "category-chip-rows",
     "displayName": "Category Chips",
-    "description": "Optional. Chooses, orders and renames the category chips on the shop page or one category page. Pages without an entry show their Medusa categories."
+    "description": "Optional. Chooses, orders and renames the category chips on the shop page or one category page. Pages without an entry show their Medusa categories. On the shop page, hideForFilters hides the chips while any of the picked filters is active, such as release: Pre-order."
   },
   "options": { "draftAndPublish": true },
   "attributes": {
@@ -26,6 +26,13 @@
       "type": "component",
       "component": "navigation.category-chip",
       "repeatable": true
+    },
+    "hideForFilters": {
+      "type": "customField",
+      "customField": "global::medusa-attribute-filters",
+      "conditions": {
+        "visible": { "==": [{ "var": "page" }, "shop"] }
+      }
     }
   }
 }

@@ -578,7 +578,7 @@ export interface ApiCategoryChipRowCategoryChipRow
   extends Struct.CollectionTypeSchema {
   collectionName: 'category_chip_rows';
   info: {
-    description: 'Optional. Chooses, orders and renames the category chips on the shop page or one category page. Pages without an entry show their Medusa categories.';
+    description: 'Optional. Chooses, orders and renames the category chips on the shop page or one category page. Pages without an entry show their Medusa categories. On the shop page, hideForFilters hides the chips while any of the picked filters is active, such as release: Pre-order.';
     displayName: 'Category Chips';
     pluralName: 'category-chip-rows';
     singularName: 'category-chip-row';
@@ -593,6 +593,8 @@ export interface ApiCategoryChipRowCategoryChipRow
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    hideForFilters: Schema.Attribute.JSON &
+      Schema.Attribute.CustomField<'global::medusa-attribute-filters'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',

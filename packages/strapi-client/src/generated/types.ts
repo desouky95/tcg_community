@@ -1698,6 +1698,7 @@ export interface CategoryChipRow {
   /** @default "shop" */
   page: 'shop' | 'category'
   categoryId: string | null
+  hideForFilters: unknown | null
 }
 
 export interface DropAlert {
@@ -1999,6 +2000,7 @@ export interface CategoryChipRowCreateInput {
   /** @default "shop" */
   page?: 'shop' | 'category' | undefined
   categoryId?: string | null | undefined
+  hideForFilters?: unknown | null | undefined
   chips?: NavigationCategoryChipCreateInput[] | undefined
 }
 
@@ -2007,6 +2009,7 @@ export interface CategoryChipRowUpdateInput {
   /** @default "shop" */
   page?: 'shop' | 'category' | undefined
   categoryId?: string | null | undefined
+  hideForFilters?: unknown | null | undefined
   chips?: NavigationCategoryChipUpdateInput[] | undefined
 }
 
@@ -5719,6 +5722,7 @@ export interface CategoryChipRowFilters extends LogicalOperators<CategoryChipRow
   publishedAt?: string | DateFilterOperators
   page?: ('shop' | 'category') | StringFilterOperators
   categoryId?: string | StringFilterOperators
+  hideForFilters?: any
   chips?: NavigationCategoryChipFilters
 }
 /** Type-safe filters for DropAlert */
