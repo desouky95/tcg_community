@@ -55,16 +55,6 @@ export function keepSearchFromSubmitting(event: React.KeyboardEvent<HTMLFormElem
   }
 }
 
-export function activeCount(filters: CollectionFilters) {
-  return (
-    filters.category.length +
-    filters.collection.length +
-    filters.attr.length +
-    Number(Boolean(filters.min || filters.max)) +
-    Number(Boolean(filters.availability))
-  );
-}
-
 const MARKS = /\p{Diacritic}/gu;
 /** Case- and accent-insensitive, so "mbappe" finds "Mbappé". */
 const fold = (text: string) => text.normalize("NFD").replace(MARKS, "").toLocaleLowerCase();

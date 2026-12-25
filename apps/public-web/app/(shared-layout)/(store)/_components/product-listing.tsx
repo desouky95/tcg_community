@@ -1,23 +1,21 @@
-import { Button } from "@tcg/ui-web/components/primitives/button";
 import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { EmptyStatePanel } from "@tcg/ui-web/components/patterns/empty-state-panel";
-import { X } from "lucide-react";
 import Link from "next/link";
 import { ShopProductCard } from "../../../../src/components/shop-product-card";
 import {
+  activeCount,
   filterQuery,
   PAGE_SIZE,
   quickAddVariant,
   stockStatus,
+  withoutFilters,
   type CollectionFilters,
 } from "../../../../src/lib/catalog/collection-queries";
 import { productCardPriceView } from "../../../../src/components/product-card-price";
 import { getPromotionBadges } from "../../../../src/lib/catalog/promotion-badges.server";
 import { getMissingListVisuals } from "../../../../src/lib/catalog/product-card-visuals.server";
-import type {
-  FilterOption,
-  listProductResults,
-} from "../../../../src/lib/catalog/shop-data.server";
+import type { listProductResults } from "../../../../src/lib/catalog/shop-data.server";
+import { ActiveFilters } from "./active-filters";
 import { FilterDrawer } from "./filter-drawer";
 import type { Facets } from "./filter-fields";
 import { ListingProductLink } from "./listing-product-link";
@@ -35,64 +33,6 @@ const sortLabels: Record<string, string> = {
   price: "Price: low to high",
   "-price": "Price: high to low",
 };
-/** Removable chips for every active filter, each linking to the listing without it. */
-function activeChips(filters: CollectionFilters, facets: Facets, currency?: string) {
-  const url = (overrides: Partial<CollectionFilters>) =>
-    filterQuery({ ...filters, ...overrides });
-  const selectionChips = (
-    key: "category" | "collection",
-    options: FilterOption[] = [],
-  ) =>
-    options
-      .filter(({ handle }) => filters[key].includes(handle))
-      .map(({ handle, name }) => ({
-        label: name,
-        href: url({
-          [key]: filters[key].filter((item) => item !== handle),
-          page: 1,
-        }),
-      }));
-  return [
-    ...(filters.q
-      ? [{ label: `Search: ${filters.q}`, href: url({ q: "", page: 1 }) }]
-      : []),
-    ...selectionChips("category", facets.categories),
-    ...selectionChips("collection", facets.collections),
-    ...filters.attr.map((item) => {
-      const handle = item.slice(0, item.indexOf(":"));
-      const label = facets.attributes?.find((group) => group.handle === handle)?.label ?? handle;
-      return {
-        label: `${label}: ${item.slice(handle.length + 1)}`,
-        href: url({ attr: filters.attr.filter((other) => other !== item), page: 1 }),
-      };
-    }),
-    ...(filters.min
-      ? [
-          {
-            label: `Min ${currency?.toUpperCase() ?? ""} ${filters.min}`,
-            href: url({ min: "", page: 1 }),
-          },
-        ]
-      : []),
-    ...(filters.max
-      ? [
-          {
-            label: `Max ${currency?.toUpperCase() ?? ""} ${filters.max}`,
-            href: url({ max: "", page: 1 }),
-          },
-        ]
-      : []),
-    ...(filters.availability
-      ? [
-          {
-            label:
-              filters.availability === "in-stock" ? "In stock" : "Out of stock",
-            href: url({ availability: "", page: 1 }),
-          },
-        ]
-      : []),
-  ];
-}
 export async function ProductListing({
   result,
   filters,
@@ -118,7 +58,7 @@ export async function ProductListing({
   const [visuals, badges] = await Promise.all([getMissingListVisuals(products), getPromotionBadges()]);
   const url = (overrides: Partial<CollectionFilters>) =>
     filterQuery({ ...filters, ...overrides });
-  const chips = activeChips(filters, facets, currency);
+  const filtered = activeCount(filters) > 0;
   const priceAvailable = !pricingUnavailable;
   const stock = stockAvailable || !!filters.availability;
   return (
@@ -155,7 +95,7 @@ export async function ProductListing({
               : sortLabels[filters.sort]}
           </span>
         </div>
-        <p className="text-sm text-wax-muted lg:order-first" aria-live="polite">
+        <p id="listing-count" tabIndex={-1} className="focus-ring text-sm text-wax-muted lg:order-first" aria-live="polite">
           {count} {count === 1 ? "product" : "products"}
         </p>
         <SortSelect
@@ -164,31 +104,7 @@ export async function ProductListing({
           className="hidden items-center gap-3 lg:flex"
         />
       </div>
-      {chips.length > 0 && (
-        <div
-          aria-label="Active filters"
-          className="mb-6 flex flex-wrap items-center gap-2"
-        >
-          {chips.map((chip) => (
-            <Button
-              key={chip.href}
-              asChild
-              variant="outline"
-              size="sm"
-              className="wrap-anywhere font-semibold"
-            >
-              <Link href={chip.href}>
-                {chip.label}
-                <X size={14} aria-hidden="true" />
-                <span className="sr-only">(remove filter)</span>
-              </Link>
-            </Button>
-          ))}
-          <TextLink asChild className="px-2 text-sm">
-            <Link href="?">Clear all</Link>
-          </TextLink>
-        </div>
-      )}
+      <ActiveFilters facets={facets} currency={currency} emptyFocusId="listing-count" />
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10 xl:grid-cols-[17rem_minmax(0,1fr)]">
       <aside className="hidden lg:sticky lg:top-8 lg:block">
         <FilterPanel
@@ -232,21 +148,21 @@ export async function ProductListing({
           title={
             filters.q
               ? "No products match your search"
-              : chips.length
+              : filtered
                 ? "No products match your filters"
                 : "No products here yet"
           }
           description={
             filters.q
               ? "Try a different search or clear your filters."
-              : chips.length
+              : filtered
                 ? "Try adjusting or clearing your filters."
                 : "Check back soon for new releases."
           }
           action={
-            chips.length > 0 && (
+            (filters.q || filtered) && (
               <TextLink asChild>
-                <Link href="?">
+                <Link href={filters.q ? "?" : url(withoutFilters(filters))}>
                   {filters.q ? "Clear search and filters" : "Clear filters"}
                 </Link>
               </TextLink>

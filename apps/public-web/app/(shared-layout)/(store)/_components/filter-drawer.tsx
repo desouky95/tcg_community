@@ -5,7 +5,8 @@ import { IconButton } from "@tcg/ui-web/components/primitives/icon-button";
 import { Dialog } from "@tcg/ui-web/components/radix/dialog";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
-import { activeCount, FilterFields, formFilters, keepSearchFromSubmitting, PriceRange, type Facets } from "./filter-fields";
+import { activeCount, filterQuery, withoutFilters } from "../../../../src/lib/catalog/collection-queries";
+import { FilterFields, formFilters, keepSearchFromSubmitting, PriceRange, type Facets } from "./filter-fields";
 import { SortSelect, useListing } from "./listing-filters";
 
 /** Below the desktop breakpoint: Sort and filters in one drawer, applied together. */
@@ -58,7 +59,7 @@ export function FilterDrawer({ facets, priceAvailable, stockAvailable, currency 
           </div>
           <div className="flex shrink-0 gap-3 border-t border-wax-line p-6 [&>*]:flex-1">
             <Button asChild variant="outline" tone="primary">
-              <a href={filters.q ? `?${new URLSearchParams({ q: filters.q })}` : "?"}>Clear all</a>
+              <a href={filterQuery(withoutFilters(filters))}>Clear all</a>
             </Button>
             <Button type="submit" tone="primary" disabled={invalid}>
               Apply

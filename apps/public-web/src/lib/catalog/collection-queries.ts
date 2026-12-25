@@ -74,6 +74,19 @@ export function filterQuery(filters: CollectionFilters) {
   if (filters.page > 1) query.set("page", String(filters.page));
   return `?${query}`;
 }
+export function activeCount(filters: CollectionFilters) {
+  return (
+    filters.category.length +
+    filters.collection.length +
+    filters.attr.length +
+    Number(Boolean(filters.min || filters.max)) +
+    Number(Boolean(filters.availability))
+  );
+}
+/** What every "Clear all" does: drops the filters, keeps the search and sort. */
+export function withoutFilters(filters: CollectionFilters): CollectionFilters {
+  return { ...filters, category: [], collection: [], attr: [], min: "", max: "", availability: "", page: 1 };
+}
 /** Values of one attribute widen results; different attributes narrow them. */
 export function attributeFilter(attr: string[], skipHandle?: string) {
   const groups = Map.groupBy(attr, (item) => item.slice(0, item.indexOf(":")));

@@ -14,11 +14,12 @@ import {
 } from "react";
 import Link from "next/link";
 import {
+  activeCount,
   filterQuery,
+  withoutFilters,
   type CollectionFilters,
 } from "../../../../src/lib/catalog/collection-queries";
 import {
-  activeCount,
   FilterFields,
   formFilters,
   keepSearchFromSubmitting,
@@ -89,6 +90,7 @@ export function SortSelect({
   className?: string;
 }) {
   const { filters, apply } = useListing();
+  const options = sortOptions(!!filters.q, priceAvailable);
   return (
     <div className={className}>
       <Label htmlFor={id} className="shrink-0 whitespace-nowrap font-display text-sm font-semibold">
@@ -100,10 +102,11 @@ export function SortSelect({
           : { value: filters.sort, onValueChange: (sort: string) => apply({ ...filters, sort }) })}
       >
         <Select.Trigger id={id} className="font-body">
-          <Select.Value />
+          {/* Radix left the streamed trigger blank until opened; the drawer form is uncontrolled, so it keeps Radix's own label. */}
+          <Select.Value>{inForm ? undefined : options.find(([value]) => value === filters.sort)?.[1]}</Select.Value>
         </Select.Trigger>
         <Select.Content side="bottom">
-          {sortOptions(!!filters.q, priceAvailable).map(([value, label]) => (
+          {options.map(([value, label]) => (
             <Select.Item key={value} value={value}>
               {label}
             </Select.Item>
@@ -154,7 +157,7 @@ export function FilterPanel({
             onClick={() => {
               setMin("");
               setMax("");
-              apply({ ...filters, category: [], collection: [], attr: [], min: "", max: "", availability: "" });
+              apply(withoutFilters(filters));
             }}
           >
             Clear all ({count})
