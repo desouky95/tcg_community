@@ -17,6 +17,7 @@ Collection progress summaries are shown. This is an established capability; pres
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- The workspace account drawer shows all its labels in English and Arabic.
 - The workspace account drawer links signed-in users and guests to the Next Pull store at `VITE_PUBLIC_WEB_URL`.
 
 ## Acceptance and verification

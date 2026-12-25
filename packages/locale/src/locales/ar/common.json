@@ -1,4 +1,28 @@
 {
+  "account_menu": {
+    "title_guest": "دخول المقتنين",
+    "guest": "حساب زائر",
+    "close": "إغلاق قائمة الحساب",
+    "points": "نقاط المقتني",
+    "links": "روابط الحساب",
+    "guest_actions": "خيارات الزائر",
+    "sign_in": "تسجيل الدخول",
+    "create_account": "إنشاء حساب",
+    "store": "متجر نيكست بول",
+    "preferences": "التفضيلات",
+    "language": "اللغة",
+    "appearance": "المظهر",
+    "theme": "السمة",
+    "theme_light": "السمة الفاتحة",
+    "theme_dark": "السمة الداكنة",
+    "theme_auto": "تلقائي",
+    "sign_out": "تسجيل الخروج",
+    "sign_out_error": "تعذّر تسجيل الخروج. حاول مرة أخرى.",
+    "profile": "الملف الشخصي",
+    "settings": "إعدادات الحساب",
+    "admin": "الإدارة",
+    "seller": "البائع"
+  },
   "nav": {
     "checklists": "قوائم المراجعة",
     "login": "تسجيل الدخول",
