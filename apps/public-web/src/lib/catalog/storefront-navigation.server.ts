@@ -55,6 +55,9 @@ const group = z.object({
   ...copy,
   links: z.array(link),
   viewAll: link.nullish(),
+  // Groups saved before these fields existed return null, which means off.
+  showLinksOnlyDesktop: z.boolean().optional().catch(undefined),
+  showLinksOnlyMobile: z.boolean().optional().catch(undefined),
 });
 const section = z.object({
   ...copy,
@@ -309,8 +312,9 @@ export async function getStorefrontNavigation(
     const groups = section.groups.flatMap((group) => {
       const href = resolve(group.viewAll)?.href;
       const items = resolveLinks(group.links);
+      const { showLinksOnlyDesktop, showLinksOnlyMobile } = group;
       return items.length || href
-        ? [{ label: labelOf(group), href, items }]
+        ? [{ label: labelOf(group), href, items, showLinksOnlyDesktop, showLinksOnlyMobile }]
         : [];
     });
     const promotion = resolve(section.promo);

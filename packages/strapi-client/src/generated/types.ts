@@ -436,6 +436,10 @@ export interface NavigationGroup {
   id: number
   labelEn: string
   labelAr: string
+  /** @default false */
+  showLinksOnlyDesktop: boolean | null
+  /** @default false */
+  showLinksOnlyMobile: boolean | null
 }
 
 export interface NavigationLink {
@@ -1011,6 +1015,10 @@ export interface NavigationGroupCreateInput {
   id?: number | undefined
   labelEn: string
   labelAr: string
+  /** @default false */
+  showLinksOnlyDesktop?: boolean | null | undefined
+  /** @default false */
+  showLinksOnlyMobile?: boolean | null | undefined
   links?: NavigationLinkCreateInput[] | undefined
   viewAll?: NavigationLinkCreateInput | null | undefined
 }
@@ -1020,6 +1028,10 @@ export interface NavigationGroupUpdateInput {
   id?: number | undefined
   labelEn?: string | undefined
   labelAr?: string | undefined
+  /** @default false */
+  showLinksOnlyDesktop?: boolean | null | undefined
+  /** @default false */
+  showLinksOnlyMobile?: boolean | null | undefined
   links?: NavigationLinkUpdateInput[] | undefined
   viewAll?: NavigationLinkUpdateInput | null | undefined
 }
@@ -2390,6 +2402,10 @@ export const UserDefaults = {
 export const HomepageCollectionSectionDefaults = {
   limit: 4,
 } as const satisfies Partial<HomepageCollectionSectionCreateInput>
+export const NavigationGroupDefaults = {
+  showLinksOnlyDesktop: false,
+  showLinksOnlyMobile: false,
+} as const satisfies Partial<NavigationGroupCreateInput>
 export const SectionBandDefaults = {
   tone: 'blue',
 } as const satisfies Partial<SectionBandCreateInput>
@@ -5439,6 +5455,8 @@ export interface NavigationGroupFilters extends LogicalOperators<NavigationGroup
   id?: number | IdFilterOperators
   labelEn?: string | StringFilterOperators
   labelAr?: string | StringFilterOperators
+  showLinksOnlyDesktop?: boolean | BooleanFilterOperators
+  showLinksOnlyMobile?: boolean | BooleanFilterOperators
   links?: NavigationLinkFilters
   viewAll?: NavigationLinkFilters
 }

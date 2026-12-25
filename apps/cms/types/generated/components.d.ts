@@ -355,6 +355,10 @@ export interface NavigationGroup extends Struct.ComponentSchema {
         },
         number
       >;
+    showLinksOnlyDesktop: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
+    showLinksOnlyMobile: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
     viewAll: Schema.Attribute.Component<'navigation.link', false>;
   };
 }
