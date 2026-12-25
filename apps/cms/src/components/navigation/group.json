@@ -4,6 +4,8 @@
   "attributes": {
     "labelEn": { "type": "string", "required": true },
     "labelAr": { "type": "string", "required": true },
+    "showLinksOnlyDesktop": { "type": "boolean", "default": false },
+    "showLinksOnlyMobile": { "type": "boolean", "default": false },
     "links": {
       "type": "component",
       "component": "navigation.link",

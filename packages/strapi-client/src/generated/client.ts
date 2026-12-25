@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Auto-generated Strapi API client
 // Do not edit manually
-export const SCHEMA_HASH = 'd86f1060930a07e19451a7657c4cc106441e87bf84a308da0a3abb2724b0f5f1'
+export const SCHEMA_HASH = '1fffe02a3cf87fea6cb6021e011250c58b9294bc27ec4bc4234b139e91dbaea6'
 export const GENERATOR_VERSION = '2.4.0'
 export const AUTH_MODE: 'legacy' | 'refresh' = 'refresh'
 export const VALIDATION = 'none'

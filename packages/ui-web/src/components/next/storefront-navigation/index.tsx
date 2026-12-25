@@ -9,7 +9,14 @@ import { Button } from "../../primitives/button";
 import { cn } from "../../../lib/cn";
 
 type Destination = { label: string; href: string };
-type Group = { label: string; href?: string; items: Destination[] };
+type Group = {
+  label: string;
+  href?: string;
+  items: Destination[];
+  /** Show the links without the group's title (desktop) or its accordion (mobile). */
+  showLinksOnlyDesktop?: boolean;
+  showLinksOnlyMobile?: boolean;
+};
 type Section = {
   id: string;
   label: string;
@@ -279,9 +286,11 @@ export function DesktopStorefrontNavigation({
                 {section.groups.map((group) => (
                   // A labelled section, not a heading, so menu labels stay out of every page's outline.
                   <section key={group.label} aria-label={group.label}>
-                    <p className="mb-2 border-b border-wax-line px-2 pb-3 font-display text-lg font-semibold">
-                      {group.label}
-                    </p>
+                    {!group.showLinksOnlyDesktop && (
+                      <p className="mb-2 border-b border-wax-line px-2 pb-3 font-display text-lg font-semibold">
+                        {group.label}
+                      </p>
+                    )}
                     <DestinationList group={group} viewAll={labels.viewAll} onNavigate={close} hoverStyle="hover:bg-wax-line/15 hover:ring-1 hover:ring-inset hover:ring-wax-line" />
                   </section>
                 ))}
@@ -334,7 +343,11 @@ export function MobileStorefrontNavigation({
           </Accordion.Trigger>
           <Accordion.Content className="px-0 pb-5 text-foreground">
             <Accordion.Root type="single" collapsible dir={dir}>
-              {section.groups.map((group) => (
+              {section.groups.map((group) => group.showLinksOnlyMobile ? (
+                <section key={group.label} aria-label={group.label}>
+                  <DestinationList group={group} viewAll={labels.viewAll} onNavigate={onNavigate} />
+                </section>
+              ) : (
                 <Accordion.Item key={group.label} value={group.label}>
                   <Accordion.Trigger className="min-h-12 px-0 text-base font-semibold data-[state=open]:[&_svg]:rotate-90 rtl:data-[state=closed]:[&_svg]:rotate-180">
                     {group.label}
