@@ -4,6 +4,9 @@ import { Badge, Input, Label } from '@medusajs/ui';
 export type Attribute = { id: string; handle: string; label: string; values: { id: string; value: string }[] };
 export type Selection = Record<string, string[]>;
 
+/** Release follows the product type in the search index, so it is not edited by hand. */
+export const isEditable = (attribute: Attribute) => attribute.handle !== 'release';
+
 const MAX_OPTIONS = 8;
 
 export const toSelection = (rows: { attribute_id: string; value: string }[]) =>

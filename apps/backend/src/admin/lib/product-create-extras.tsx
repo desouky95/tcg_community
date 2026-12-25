@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Heading, Input, Label, Select, Text } from '@medusajs/ui';
 import { useQuery } from '@tanstack/react-query';
-import { AttributeField, toSelection, type Attribute, type Selection } from './attribute-field';
+import { AttributeField, isEditable, toSelection, type Attribute, type Selection } from './attribute-field';
 import { sdk } from './client';
 
 /** The create-product form (react-hook-form). Values go to `additional_data`, checked by `ProductCreateExtras` in the API. */
@@ -39,7 +39,7 @@ const AttributesSection = ({ form }: SectionProps) => {
     {attributes.isLoading && <Text size="small" role="status">Loading attributes…</Text>}
     {attributes.isError && <Text size="small" role="alert">Attributes could not be loaded. You can add them after creating the product.</Text>}
     {attributes.data && <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      {attributes.data.product_attributes.map((attribute) =>
+      {attributes.data.product_attributes.filter(isEditable).map((attribute) =>
         <AttributeField key={attribute.id} attribute={attribute} selected={selection[attribute.id] ?? []}
           onAdd={(value) => add(attribute.id, value)}
           onRemove={(value) => update(attribute.id, (selection[attribute.id] ?? []).filter((existing) => existing !== value))} />)}
