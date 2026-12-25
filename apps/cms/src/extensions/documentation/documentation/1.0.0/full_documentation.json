@@ -20,7 +20,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "x-generation-date": "2026-12-25T05:44:25.391Z"
+    "x-generation-date": "2026-12-25T17:52:58.805Z"
   },
   "x-strapi-config": {
     "plugins": [
@@ -9239,6 +9239,7 @@
               "$ref": "#/components/schemas/NavigationCategoryChipComponent"
             }
           },
+          "hideForFilters": {},
           "createdAt": {
             "type": "string",
             "format": "date-time"
