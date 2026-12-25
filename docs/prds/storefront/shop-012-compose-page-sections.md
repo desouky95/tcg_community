@@ -55,7 +55,7 @@ Mockup numbers refer to `docs/mockups/homepage-sections.html`. ✓ = good fit, �
 | Component | Fields | Used by |
 |---|---|---|
 | `shared.section-header` | `headingEn/Ar` (required), `introEn/Ar`, `link` (navigation.link), `theme` enum `light \| dark \| accent` | every section |
-| `shared.item-source` | `kind` enum `products \| collections \| categories \| blogs \| manual`; for products: `mode` enum `manual \| all \| collection \| category \| context \| recently_viewed \| related`, `products` (relation), `collection`, `categoryId`, `filters`, `productKind` enum `any \| normal \| missing_list`, `stock` enum `any \| in_stock \| sold_out`, `productType` enum `any \| pre_order \| coming_soon \| upcoming` (upcoming = both), `maxPrice` (EGP); for collections and categories: `parentCategoryId` (empty = top level; `fromPage` bool = the current page's children); for blogs: `blogs` (relation; empty = latest); for all kinds: `sort` enum `manual \| newest \| price_asc \| price_desc \| best_selling \| most_wanted`, `limit` (1–48, default 8) | product-showcase, card-grid, link-index, spotlight, variant-board |
+| `shared.item-source` | `kind` enum `products \| collections \| categories \| blogs \| manual`; for products: `mode` enum `manual \| all \| collection \| category \| context \| recently_viewed \| related`, `products` (relation), `collection`, `categoryId`, `filters`, `productKind` enum `any \| normal \| missing_list`, `stock` enum `any \| in_stock \| sold_out`, `productType` enum `any \| pre_order \| coming_soon \| upcoming` (upcoming = both), `offer` enum `any \| offers \| promotion \| promo_code`, `maxPrice` (EGP); for collections and categories: `parentCategoryId` (empty = top level; `fromPage` bool = the current page's children); for blogs: `blogs` (relation; empty = latest); for all kinds: `sort` enum `manual \| newest \| price_asc \| price_desc \| best_selling \| most_wanted`, `limit` (1–48, default 8) | product-showcase, card-grid, link-index, spotlight, variant-board |
 | `shared.media-item` | `image`, `altEn/Ar`, `titleEn/Ar`, `subtitleEn/Ar`, `badgeEn/Ar`, `link`, `product` (relation, optional; shows its live price), `videoUrl` (Instagram, TikTok or YouTube, optional) | card-grid (manual kind), spotlight |
 | `shared.text-item` | `icon` enum (a fixed icon set), `iconImage` (media, optional; wins over `icon`), `titleEn/Ar`, `bodyEn/Ar`, `link` | feature-strip, spotlight points, variant-board steps |
 
@@ -144,8 +144,14 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - Chase cards (#10) show the product subtitle as the trait label.
 - A `category` product source includes the category's enabled sub-categories (products usually sit in leaf categories such as "Football Cards Tins").
 - Drop alerts: `section.form` stores signups in the private `drop-alert` collection type (email, `listKey`, scope = the collection or product page it was made on, locale) through a storefront server action with email validation, a honeypot field and a per-visitor rate limit. Strapi exposes only `create`, ignores duplicates and returns no data. The form renders only when `PUBLIC_WEB_STRAPI_ALERTS_TOKEN` is set (a custom API token with just Drop Alert → create). A form placed right after a FAQ joins it, in the FAQ's left column, as in the mockup. Sending the emails is still phase 3; editors read and export signups in the Strapi admin.
+- Product sources apply attribute `filters` through the search index, with the same rules as `/shop`: values of one attribute widen, different attributes narrow.
+- `offer` narrows a product source and combines with its other settings:
+  - `offers`: products with any Medusa Deal value or a variant discounted by an active sale price list, as in `/shop?attr=deal:Sale&attr=deal:Bundle&attr=deal:Clearance` (SHOP-002). If `filters` already pick Deal values, only those count.
+  - `promotion`: products with a live promotion from `GET /store/promotion-badges`: automatic, or a code promotion marked `show_on_storefront`.
+  - `promo_code`: only those with a live advertised code promotion (`hasCode`). Codes are never sent. Private codes and order or shipping promotions list no products.
+- With `filters` or `offer` set, a source searches its whole store, collection or category instead of the newest 48 products, available products first, then newest. It uses the 60-second listing cache. A section with no match is hidden.
+- `price_asc` and `price_desc` both list products without a price last.
 - Known limits, marked `shortcut:` in code:
-  - attribute `filters` on a product source are ignored until phase 2 wires the search index
   - `related`, `best_selling` and `most_wanted` hide their section until phases 2 and 3
   - `variant-board` shows missing-list products only, because it reuses `MissingListCardSelector`
 - UI strings in the new renderers are inline EN/AR pairs, like the existing editorial components, not `packages/locale`.
@@ -178,6 +184,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - English and Arabic text render with the correct direction. Missing Arabic text falls back to English.
 - FAQ sections produce valid FAQPage structured data; editing a `faq-entry` updates every page that uses it.
 - Publish, unpublish and delete webhooks expire the cached sections.
+- Add a Product Showcase with `mode` `all` and each `offer` value; verify it lists only matching products, including ones outside the newest 48. Add `filters` Release: `Coming Soon` and verify only those products show. Verify a section with no match is hidden.
 
 ## UI Page Used
 
@@ -190,7 +197,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 ## Backend API Route Used
 
 - Strapi REST: `GET /api/homepage`, `GET /api/page-sections` (proposed), `GET /api/blogs`, `GET /api/faq-entries` (proposed)
-- Medusa Store API: `GET /store/products`, `GET /store/collections`, `GET /store/product-categories`, existing related-products lookup
+- Medusa Store API: `GET /store/products`, `GET /store/collections`, `GET /store/product-categories`, existing related-products lookup; for `offer` and `filters`: `POST /store/search`, `GET /store/product-attributes?values=true`, `GET /store/promotion-badges`
 - CMS admin pickers: `GET /medusa-collections/collections`, `/categories`, `/attributes`
 - Phase 3, not yet designed: form subscriptions, missing-list demand
 
@@ -210,6 +217,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - apps/cms/src/admin/app.tsx
 - apps/cms/src/components/shared/section-header.json
 - apps/cms/src/components/shared/item-source.json
+- apps/backend/src/lib/promotion-badges.ts
 - apps/cms/src/components/shared/media-item.json
 - apps/cms/src/components/shared/text-item.json
 - apps/cms/src/components/section/product-showcase.json

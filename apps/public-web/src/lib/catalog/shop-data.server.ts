@@ -302,6 +302,18 @@ async function listAttributeDefinitions() {
   return product_attributes;
 }
 
+/** Every Deal value in Medusa as an attribute filter, e.g. `deal:Bundle`. */
+export async function listDealFilters() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(medusaTag.products);
+  const { product_attributes } = await sdk.client.fetch<{
+    product_attributes: { handle: string; values?: { value: string }[] }[];
+  }>("/store/product-attributes", { query: { values: "true" } });
+  const deal = product_attributes.find(({ handle }) => handle === "deal");
+  return (deal?.values ?? []).map(({ value }) => `deal:${value}`);
+}
+
 type ListingFacets = {
   attributes: AttributeFacet[];
   /** Category names and collection titles that have products in the result set. */

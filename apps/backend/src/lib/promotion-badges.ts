@@ -7,6 +7,8 @@ type PromotionBadge = {
   endsAt: string | null;
   /** Code promotion: the shopper must enter a code at checkout. The code itself is never sent. */
   requiresCode?: boolean;
+  /** Some live advertised promotion on the variant needs a code, even when the badge shows another one. */
+  hasCode?: boolean;
   role?: "buy" | "gift" | "both";
 };
 
@@ -83,7 +85,7 @@ export async function activePromotionBadges(scope: MedusaContainer, showCardRole
         label: label(method, promotion.type, enabled(metadata?.allow_partial_gifts)),
         registeredOnly: values(promotion.rules, "customer.has_account").includes("true"),
         endsAt: campaign?.ends_at ? new Date(campaign.ends_at).toISOString() : null,
-        ...(!promotion.is_automatic && { requiresCode: true }),
+        ...(!promotion.is_automatic && { requiresCode: true, hasCode: true }),
       };
       const targetIds = new Set([
         ...values(method.target_rules, "items.variant_id"),
@@ -92,7 +94,11 @@ export async function activePromotionBadges(scope: MedusaContainer, showCardRole
       const withRoles = showCardRoles && promotion.type === "buyget";
       const buyIds = new Set(withRoles ? values(method.buy_rules, "items.variant_id") : []);
       for (const id of new Set([...targetIds, ...buyIds])) {
-        if (badges.has(id)) continue;
+        const shown = badges.get(id);
+        if (shown) {
+          if (badge.hasCode && !shown.hasCode) badges.set(id, { ...shown, hasCode: true });
+          continue;
+        }
         const role = targetIds.has(id) ? (buyIds.has(id) ? "both" : "gift") : "buy";
         badges.set(id, withRoles ? { ...badge, role } : badge);
       }

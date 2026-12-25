@@ -142,7 +142,7 @@ function listsLast(product: HttpTypes.StoreProduct) {
   return type === "Coming Soon" || type === "Pre-order" || stockStatus(product) === "out-of-stock";
 }
 /** Orders numbers either way; products without one always come last. */
-function missingLast(x: number | null | undefined, y: number | null | undefined, ascending: boolean) {
+export function missingLast(x: number | null | undefined, y: number | null | undefined, ascending: boolean) {
   if (x == null || y == null) return Number(x == null) - Number(y == null);
   return ascending ? x - y : y - x;
 }

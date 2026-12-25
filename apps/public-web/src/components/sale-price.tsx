@@ -1,4 +1,4 @@
-export type PromotionBadge = { label: string; registeredOnly: boolean; endsAt: string | null; requiresCode?: boolean; role?: "buy" | "gift" | "both" };
+export type PromotionBadge = { label: string; registeredOnly: boolean; endsAt: string | null; requiresCode?: boolean; hasCode?: boolean; role?: "buy" | "gift" | "both" };
 
 const roleLabels = { buy: "Qualifying purchase", gift: "Eligible gift", both: "Purchase or gift" };
 const compactLabels = { buy: "Buy", gift: "Gift", both: "Buy / Gift" };

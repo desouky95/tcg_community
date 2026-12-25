@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attributeFilter, filterCollectionProducts, filterQuery, parseCollectionFilters, stockStatus } from "../src/lib/catalog/collection-queries";
+import { attributeFilter, filterCollectionProducts, filterQuery, missingLast, parseCollectionFilters, stockStatus } from "../src/lib/catalog/collection-queries";
 
 const product = (id, price, quantity) => ({ id, title: id, created_at: "2026-01-01", variants: [{ manage_inventory: true, allow_backorder: false, inventory_quantity: quantity, calculated_price: { calculated_amount: price, currency_code: "egp" } }] });
 
@@ -35,5 +35,10 @@ describe("collection filters", () => {
     ]);
     expect(attributeFilter(["deal:Bundle"], undefined, ["prod_1"])).toEqual([tagged("deal:Bundle")]);
     expect(attributeFilter(["deal:Sale"])).toEqual([tagged("deal:Sale")]);
+  });
+  it("keeps products without a price last in both price orders", () => {
+    expect(missingLast(undefined, 30, true)).toBeGreaterThan(0);
+    expect(missingLast(undefined, 30, false)).toBeGreaterThan(0);
+    expect(missingLast(30, undefined, false)).toBeLessThan(0);
   });
 });
