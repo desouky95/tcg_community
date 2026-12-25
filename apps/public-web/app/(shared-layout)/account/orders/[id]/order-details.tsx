@@ -276,7 +276,7 @@ export function OrderDetails({
     ?.response?.status;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-gutter py-10 sm:py-14">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-10 sm:py-14">
       <div className="min-w-0">
         {!token && <OrderBreadcrumb order={order.data} />}
 
@@ -323,6 +323,6 @@ export function OrderDetails({
           <OrderContent order={order.data} />
         )}
       </div>
-    </main>
+    </div>
   );
 }

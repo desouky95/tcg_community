@@ -88,9 +88,9 @@ export function Checkout() {
   const cartTotal = cart?.total;
   if (load === "loading")
     return (
-      <main className="mx-auto max-w-6xl px-gutter py-16">
+      <div className="mx-auto max-w-6xl px-gutter py-16">
         <BrandLoader className="min-h-[50vh]" label="Loading checkout…" />
-      </main>
+      </div>
     );
   if (load !== "ready")
     return (
@@ -414,7 +414,7 @@ export function Checkout() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-gutter py-10 sm:py-14">
+    <div className="mx-auto w-full max-w-7xl px-gutter py-10 sm:py-14">
       <h1 className="font-display text-3xl font-bold text-brand-ink sm:text-4xl">
         Checkout
       </h1>
@@ -471,6 +471,6 @@ export function Checkout() {
         </form>
         {summary}
       </div>
-    </main>
+    </div>
   );
 }

@@ -331,7 +331,7 @@ export function CheckoutStatus({
   alert?: boolean;
 }) {
   return (
-    <main className="mx-auto max-w-6xl px-gutter py-16">
+    <div className="mx-auto max-w-6xl px-gutter py-16">
       <h1
         ref={headingRef}
         tabIndex={headingRef ? -1 : undefined}
@@ -343,7 +343,7 @@ export function CheckoutStatus({
         {message}
       </p>
       <div className="mt-5">{children}</div>
-    </main>
+    </div>
   );
 }
 export function CheckoutPromoCode({
