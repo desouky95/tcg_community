@@ -14,7 +14,8 @@
       "required": true
     },
     "categoryId": {
-      "type": "string",
+      "type": "customField",
+      "customField": "global::medusa-category",
       "conditions": {
         "visible": { "==": [{ "var": "kind" }, "category"] }
       }
