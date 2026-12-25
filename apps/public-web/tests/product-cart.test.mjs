@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ productList: async () => ({ products: [] }), regions: async () => ({ regions: [], count: 0 }), retrieve: async () => ({}), create: async () => ({}), add: async () => ({}), cookie: undefined, written: [] }));
 vi.mock("server-only", () => ({}));
-vi.mock("next/cache", () => ({ cacheLife: () => {} }));
+vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => state.cookie ? { value: state.cookie } : undefined, set: (...args) => state.written.push(args) }) }));
-vi.mock("../src/lib/clients/medusa", () => ({ sdk: { store: { product: { list: (...args) => state.productList(...args) }, region: { list: (...args) => state.regions(...args) }, cart: { retrieve: (...args) => state.retrieve(...args), create: (...args) => state.create(...args), createLineItem: (...args) => state.add(...args) } } } }));
+vi.mock("../src/lib/clients/medusa", () => ({ sdk: { client: { fetch: async () => ({ product_attribute_values: [] }) }, store: { product: { list: (...args) => state.productList(...args) }, region: { list: (...args) => state.regions(...args) }, cart: { retrieve: (...args) => state.retrieve(...args), create: (...args) => state.create(...args), createLineItem: (...args) => state.add(...args) } } } }));
 import { getProductDetail } from "../src/lib/catalog/product-detail.server";
 import { addCartItem, readCart } from "../src/lib/commerce/cart-actions";
 
