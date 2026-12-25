@@ -132,7 +132,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
   - feature-strip: `inline` = trust line (#4), `tiles` = help strip (#14).
   - Header `theme`: `dark` = navy band (sunken navy on the site's dark theme), `accent` = blue-tint panel.
 - Every `section.*` component has an optional `name` (string, max 80): an internal label, never rendered on the site. CMS bootstrap sets it as each section's main field once (tracked in the core store key `sections-labelled-by-name`), so the dynamic-zone list reads "Card Grid Pick your album" instead of only the type. The demo seeder fills it from the heading.
-- Every carousel uses the shared Embla `Rail` from `@tcg/ui-web` (`ProductCarousel` is built on it).
+- Every carousel uses the shared Embla `Rail` from `@tcg/ui-web` (`ProductCarousel` is built on it). `Rail` reads the text direction of the section around it, so Arabic carousels start at the right, scroll left and show their controls whenever slides overflow.
 - Accessibility floor for sections: body text meets 4.5:1 (the blue promo band uses `secondary-600`; error text on navy uses the shared `danger-300` token); sticker numbers are at least 12px; chips, presets and the slider handle give a 44px target; carousel slides announce "n of total" (`ofLabel`, Arabic "من"), and their controls sit on the start side, clear of the floating WhatsApp button; a section frame that renders its own heading is named by it (`aria-labelledby`); focus moves into a reel when it starts playing.
 - Any section that shows a list of products, cards or pictures renders it as a carousel, never a wrapping grid: `grid` layouts (product-showcase, card-grid), "start here" columns, the budget gift list, the sold-out split and the spotlight cover shelf all use `Rail`/`ProductCarousel`. Fixed text lists (trust line, help tiles, FAQ, steps) and the sticker picker stay laid out in place.
 - Section controls use `@tcg/ui-web` components, not native inputs: budget `Slider` and `ToggleGroup` presets, finder album `Select`, sticker numbers as a multiple `ToggleGroup`, `Input`/`Button` in the drop-alert form, `Button` for copy code, clear and add to cart.
@@ -182,6 +182,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - A Page Sections entry with `target = all_categories` appears on every category page. A specific category entry with `includeDefaults = false` replaces it for that category only.
 - An empty source hides its section. A Medusa outage shows the existing localized unavailable state, not a broken layout.
 - `budgetPresets` rejects anything that is not a list of whole numbers when the entry is saved.
+- With the `i18next=ar` cookie, every homepage carousel whose slides overflow shows its controls, and Next reveals later slides without empty space.
 - English and Arabic text render with the correct direction. Missing Arabic text falls back to English.
 - FAQ sections produce valid FAQPage structured data; editing a `faq-entry` updates every page that uses it.
 - Publish, unpublish and delete webhooks expire the cached sections.

@@ -18,12 +18,13 @@ export type RailProps = {
   ofLabel?: string;
 };
 
-/** Embla carousel with prev/next controls that appear only when slides overflow. Follows the page direction (RTL). */
+/** Embla carousel with prev/next controls that appear only when slides overflow. Follows the text direction around it (RTL). */
 export function Rail({ label, children, slideClassName, gapClassName = "gap-4", dark = false, previousLabel = "Previous", nextLabel = "Next", ofLabel = "of" }: RailProps) {
+  const [direction, setDirection] = useState<"ltr" | "rtl">("ltr");
   const [viewportRef, embla] = useEmblaCarousel({
     align: "start",
     containScroll: "trimSnaps",
-    direction: typeof document !== "undefined" && document.dir === "rtl" ? "rtl" : "ltr",
+    direction,
     breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
   });
   const [can, setCan] = useState({ prev: false, next: false });
@@ -33,6 +34,8 @@ export function Rail({ label, children, slideClassName, gapClassName = "gap-4", 
 
   useEffect(() => {
     if (!embla) return;
+    // Sections set their own `dir`, so read it here: the document has none.
+    setDirection(getComputedStyle(embla.rootNode()).direction === "rtl" ? "rtl" : "ltr");
     update();
     embla.on("select", update).on("reInit", update).on("resize", update);
     return () => {
