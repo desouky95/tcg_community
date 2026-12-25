@@ -574,6 +574,41 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiCategoryChipRowCategoryChipRow
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'category_chip_rows';
+  info: {
+    description: 'Optional. Chooses, orders and renames the category chips on the shop page or one category page. Pages without an entry show their Medusa categories.';
+    displayName: 'Category Chips';
+    pluralName: 'category-chip-rows';
+    singularName: 'category-chip-row';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    categoryId: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'global::medusa-category'>;
+    chips: Schema.Attribute.Component<'navigation.category-chip', true>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::category-chip-row.category-chip-row'
+    > &
+      Schema.Attribute.Private;
+    page: Schema.Attribute.Enumeration<['shop', 'category']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'shop'>;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiDropAlertDropAlert extends Struct.CollectionTypeSchema {
   collectionName: 'drop_alerts';
   info: {
@@ -738,7 +773,8 @@ export interface ApiListingBannerListingBanner
     draftAndPublish: true;
   };
   attributes: {
-    categoryId: Schema.Attribute.String;
+    categoryId: Schema.Attribute.String &
+      Schema.Attribute.CustomField<'global::medusa-category'>;
     collection: Schema.Attribute.String &
       Schema.Attribute.CustomField<'global::medusa-collection'>;
     createdAt: Schema.Attribute.DateTime;
@@ -1703,6 +1739,7 @@ declare module '@strapi/strapi' {
       'admin::user': AdminUser;
       'api::banner.banner': ApiBannerBanner;
       'api::blog.blog': ApiBlogBlog;
+      'api::category-chip-row.category-chip-row': ApiCategoryChipRowCategoryChipRow;
       'api::drop-alert.drop-alert': ApiDropAlertDropAlert;
       'api::faq-entry.faq-entry': ApiFaqEntryFaqEntry;
       'api::homepage.homepage': ApiHomepageHomepage;

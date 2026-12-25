@@ -1,0 +1,12 @@
+{
+  "collectionName": "components_navigation_category_chips",
+  "info": { "displayName": "Category Chip" },
+  "attributes": {
+    "categoryId": {
+      "type": "customField",
+      "customField": "global::medusa-category",
+      "required": true
+    },
+    "label": { "type": "string" }
+  }
+}

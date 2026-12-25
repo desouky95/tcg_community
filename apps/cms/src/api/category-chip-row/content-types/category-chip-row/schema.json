@@ -1,0 +1,31 @@
+{
+  "kind": "collectionType",
+  "collectionName": "category_chip_rows",
+  "info": {
+    "singularName": "category-chip-row",
+    "pluralName": "category-chip-rows",
+    "displayName": "Category Chips",
+    "description": "Optional. Chooses, orders and renames the category chips on the shop page or one category page. Pages without an entry show their Medusa categories."
+  },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "page": {
+      "type": "enumeration",
+      "enum": ["shop", "category"],
+      "default": "shop",
+      "required": true
+    },
+    "categoryId": {
+      "type": "customField",
+      "customField": "global::medusa-category",
+      "conditions": {
+        "visible": { "==": [{ "var": "page" }, "category"] }
+      }
+    },
+    "chips": {
+      "type": "component",
+      "component": "navigation.category-chip",
+      "repeatable": true
+    }
+  }
+}

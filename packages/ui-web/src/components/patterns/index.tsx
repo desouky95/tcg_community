@@ -26,6 +26,7 @@ export * from "./section-heading";
 export * from "./breadcrumbs";
 export * from "./category-row";
 export * from "./category-index-item";
+export * from "./link-chips";
 export * from "./listing-preview";
 export * from "./marketplace-hero";
 export * from "./filters-dialog";

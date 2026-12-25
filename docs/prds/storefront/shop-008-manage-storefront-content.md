@@ -30,6 +30,7 @@ An authorized editor publishes storefront content.
 - Strapi owns editorial content and publication; Next.js displays published content only.
 - Storefront Navigation sections accept an optional destination (path, category, or collection). A valid destination makes the section label a direct link instead of a dropdown, using the section's English and Arabic labels. Leave destination unset for the existing groups and promotion menu.
 - Editors create a Listing Banner per category or collection: `kind`, a Medusa category or collection from its picker, and an image. Only published entries show; the most recently published one wins.
+- Editors can create a Category Chips entry for the shop page or for one category page: `page`, the Medusa category when `page` is `category`, and an ordered list of chips, each with a Medusa category and an optional custom label. Entries are optional; see SHOP-002 for the Medusa fallback. The most recently published entry for a page wins.
 - Navigation Link destinations pick Medusa data instead of typed values: `category` uses a searchable Medusa category picker and `collection` the collection picker. `path`, `category` and `collection` links take optional product attribute filters chosen from Medusa attributes and their values; the storefront appends each as an `attr=<handle>:<value>` parameter, such as `/categories/football-cards?attr=competition:Premier%20League`. An attribute can hold several values, ticked together in one searchable list. Values no longer in Medusa are flagged in the editor. All Medusa pickers use Strapi's own field components: a label, hint and validation message, one searchable dropdown that loads more results as it scrolls, and a clear button. The saved value stays until the editor picks another or clears it, and a deleted category or collection shows a message. A Navigation Link shows only the field for its `kind`: `path`, category or collection; saving clears the hidden ones. Malformed filters are dropped without hiding the menu.
 - Editors can upload an optional image on each Navigation Link. The desktop menu previews the hovered or keyboard-focused link image; mobile does not display navigation images.
 - Editors create Pages and Blogs with English and Arabic titles and bodies, then select one from a matching Navigation Link type. Pages appear at `/pages/{slug}`. Blogs have English and Arabic routes at `/blog/{slug}/en` and `/blog/{slug}/ar`. Existing `/blog/{slug}` links redirect to the visitor’s saved language, defaulting to English. Both have an ordered `sections` dynamic zone of `editorial.markdown` (English and Arabic Markdown) and `editorial.products` (optional English and Arabic heading plus Strapi Product relations). When sections exist they replace the legacy body fields; otherwise each language displays legacy Markdown, then Blocks, then the other language, keeping that language's text direction. Blocks made only of plain-text paragraphs that contain Markdown syntax (pasted Markdown) render as Markdown. A Blog must have visible English and Arabic body content to publish. The publish check uses sections when present and otherwise uses the legacy fields.
@@ -108,6 +109,7 @@ An authorized editor publishes storefront content.
 - `apps/public-web/app/(shared-layout)/layout.tsx` — uses optional page-transition content.
 - Strapi Content Manager — synced Product records and their thumbnail/sticker media.
 - Strapi Content Manager → Listing Banner — set category and collection page banners.
+- Strapi Content Manager → Category Chips — choose, order and rename the category chips on the shop page and category pages.
 - Strapi Content Manager → Pages and Blogs — create and publish bilingual rich-text content.
 - `apps/public-web/app/(shared-layout)/blog/page.tsx` — featured newest post plus older post rows. The Blog segment displays its own loading placeholder while localized content resolves.
 - Strapi admin → Comments — approve, reject and block blog comments.
@@ -118,6 +120,7 @@ An authorized editor publishes storefront content.
 - Native Medusa Admin `GET /admin/stores/:id` and `POST /admin/stores/:id` — the store settings widget reads and writes the support metadata.
 - Medusa Store API `GET /store/support-contact` — returns `{ phone, email, social: { facebook, instagram, tiktok, youtube, x } }` from store metadata, `null` when unset or, for social links, not `https://`.
 - `GET /api/listing-banners` — returns published Listing Banners. Grant the storefront API token permission to find Listing Banner on each environment.
+- `GET /api/category-chip-rows` — returns published Category Chips. Grant the storefront API token permission to find Category Chips on each environment.
 - `GET /api/storefront-navigation` — returns the published Strapi navigation document. Grant the storefront API token permission to find Storefront Navigation.
 - `GET /api/pages` and `GET /api/blogs` — return published editorial content. Grant the storefront API token permission to find Pages and Blogs.
 - The blog index requests titles, slugs, publication dates, excerpts and covers from `GET /api/blogs` in counted pages ordered by publication date. Entry requests populate `sections` (products limited to `medusaId`), nested Blog section data, and the Blog cover.
@@ -176,6 +179,9 @@ An authorized editor publishes storefront content.
 - apps/cms/src/api/storefront-navigation/content-types/storefront-navigation/schema.json
 - apps/cms/src/components/navigation/
 - apps/cms/src/api/listing-banner/
+- apps/cms/src/api/category-chip-row/
+- apps/cms/src/components/navigation/category-chip.json
+- apps/public-web/src/lib/catalog/category-chips.server.ts
 - apps/public-web/src/lib/catalog/listing-banner.server.ts
 - apps/cms/src/api/page/
 - apps/cms/src/api/blog/

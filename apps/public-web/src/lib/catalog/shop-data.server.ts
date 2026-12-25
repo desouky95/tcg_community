@@ -59,7 +59,7 @@ export async function listDiscovery() {
     const response = await sdk.store.category.list({
       limit: 100,
       offset,
-      fields: "id,handle,name,description,parent_category_id,+metadata",
+      fields: "id,handle,name,description,rank,parent_category_id,+metadata",
     });
     categories.push(...response.product_categories);
     offset += response.product_categories.length;
@@ -80,12 +80,13 @@ export type FilterOption = {
   ids: string[];
 };
 
-/** Enabled categories (in tree order) and collections. Disabled categories hide their subtree. */
+/** Enabled categories (in tree order, siblings by Medusa rank) and collections. Disabled categories hide their subtree. */
 export async function listFilterOptions() {
   const { categories, collections } = await listDiscovery();
   function branch(parent: string | null, depth: number): FilterOption[] {
     return categories
       .filter((item) => (item.parent_category_id ?? null) === parent)
+      .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
       .flatMap((item) => {
         if (!item.handle || item.metadata?.disabled) return [];
         const below = branch(item.id, depth + 1);

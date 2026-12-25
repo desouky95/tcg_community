@@ -12,8 +12,11 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 - Display Medusa product types `Coming Soon` and `Pre-order` on shop, collection, and homepage cards. Keep Coming Soon products browsable; purchase eligibility is enforced by Medusa rather than CMS content.
 
-- `/shop`, `/categories/[handle]` and `/collections/[handle]` share one listing layout: header, Filter & Sort, removable chips, product grid and Load more. There are no discovery rows or compact view.
-- A category page lists products of the category and all its descendants, without duplicates, and offers a collection filter. A collection page offers a category filter. `/shop` offers both.
+- `/shop`, `/categories/[handle]` and `/collections/[handle]` share one listing layout: header, category chips (shop and category pages), Filter & Sort, removable chips, product grid and Load more. There are no discovery rows or compact view.
+- `/shop` shows the enabled top-level Medusa categories as chips linking to their category pages. A category page shows its enabled direct children the same way; a category without children shows none. These chips, and the Category filter, follow the Medusa category ranking. Collection pages have no chips.
+- A published Strapi Category Chips entry replaces the chips of its page: it picks the categories, their order and an optional name (the Medusa name is the fallback). Entries are optional. Disabled or deleted categories are skipped, and Medusa categories show when the entry has no usable chip or Strapi is down; a failed Strapi read is logged on the storefront server.
+- Chips scroll sideways on one line on phones and wrap from the `sm` breakpoint. `/shop` shows either the chips or the Category filter, never both: the filter replaces the chips during a search or when the URL already selects a category, because a chip opens a category page without the search.
+- A category page lists products of the category and all its descendants, without duplicates, and offers a collection filter. A collection page offers a category filter. `/shop` offers a collection filter, plus the category filter during a search or when a category is already selected.
 - Filter groups: Category, Collection, one group per product attribute with lookup values (ordered by attribute rank; only values held by products in the page's full result set, by product count), Price and Availability. Category, collection and attribute values are multi-select; subcategories are indented and a parent includes its children. Groups collapse, and a group with more than eight values shows the rest behind Show more and adds a search box above its values. Search narrows the list in place, ignoring case and accents, shows a no-match message, never submits on Enter, and keeps selections hidden by the search applied.
 - Listing filters, sort, chips, paging and empty states use `@tcg/ui-web`: Accordion groups (all open by default; collapsed groups stay mounted so their selections submit), Checkbox values with CountPill counts, RadioGroup availability, Select sort, Field and Input price, SearchBox group search, Button, IconButton and TextLink actions, and EmptyStatePanel. "All products" availability submits as `all`, which the URL parser drops.
 - Desktop (`lg` and up) shows a sticky filters sidebar beside a three-column grid, with Sort by in the results toolbar. Each checkbox or radio change applies at once and keeps focus; price applies on its button. Controls reflect the choice immediately while the previous results stay visible, dimmed, until the new ones load. Below `lg`, one Filter & Sort drawer holds Sort and every group; choices apply on Apply. Long drawer lists scroll while Apply and Clear all stay pinned.
@@ -105,6 +108,8 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - On `/shop`, a category page and a collection page, verify the default sort is Season, new to old with no `sort` in the URL. Switch to Season, old to new and verify the order reverses while products without a season stay last. Verify `?sort=newest` still sorts by date.
 - At desktop width on `/shop`, a category page and a collection page, select two values of one attribute and one of another; verify results widen within an attribute and narrow across attributes, counts update, focus stays on the checkbox, Sort by and Apply price work, and chips remove single values. Repeat in the phone drawer with Apply. In a group with more than eight values, search with different casing and accents, check the no-match message, tick a match, clear the search and verify the tick remains. Verify Clear all on a category page stays on that page.
 - At desktop width, open a category or collection with few products and scroll to the end; verify the page ends at the footer with no blank space below it, and the filters sidebar still scrolls on its own.
+- On `/shop`, verify chips show without a Category filter; with `?q=` or `?category=`, verify the Category filter shows without chips and keeps the search.
+- Without Category Chips entries, verify `/shop` shows top-level categories, a parent category shows its children, and a leaf category shows no chips. Publish entries for the shop and one category and verify selection, order, custom names and the Medusa name fallback; unpublish them and verify the Medusa categories return.
 - Publish, unpublish and omit a Listing Banner and verify the banner and plain header on desktop and mobile, including a broken image.
 - In DevTools Network on `/shop`, the homepage and a product page, verify product, hero and banner images load from `/_next/image` as AVIF or WebP at about their shown width, only the first screen's images load before scrolling (missing-list pack covers included), and the first listing image, hero and listing banner have high priority.
 - Check all published sections in both languages on desktop and mobile. Verify group-wide links, promo links, keyboard tab order, Escape focus restoration, navigation dismissal, touch interaction, and RTL drawer placement.
@@ -136,6 +141,7 @@ A shopper can discover Medusa collections and categories, browse products, compa
 
 - Strapi `GET /api/storefront-navigation` returns the published navigation document.
 - Strapi `GET /api/listing-banners` returns the published banner for a category or collection. Grant the storefront API token permission to find Listing Banner.
+- Strapi `GET /api/category-chip-rows` returns the published chips for the shop page or a category page. Grant the storefront API token permission to find Category Chips.
 - `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
 
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
@@ -215,6 +221,10 @@ A shopper can discover Medusa collections and categories, browse products, compa
 - packages/ui-web/src/components/patterns/breadcrumbs/index.tsx
 - apps/public-web/src/lib/catalog/listing-banner.server.ts
 - apps/cms/src/api/listing-banner/
+- packages/ui-web/src/components/patterns/link-chips/index.tsx
+- apps/public-web/src/lib/catalog/category-chips.server.ts
+- apps/cms/src/api/category-chip-row/
+- apps/cms/src/components/navigation/category-chip.json
 - packages/ui-web/src/components/patterns/product-card/index.tsx
 - apps/public-web/src/components/missing-list-product-card.tsx
 - apps/public-web/src/components/shop-product-card.tsx
