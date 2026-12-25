@@ -1,0 +1,267 @@
+{
+  "source": "https://next-pull.com live menu",
+  "links": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Collector Disk",
+      "href": "/collector-disk"
+    }
+  ],
+  "sections": [
+    {
+      "id": "football-cards",
+      "label": "Football Cards",
+      "groups": [
+        {
+          "label": "Shop by Product",
+          "items": [
+            {
+              "href": "/categories/football-cards",
+              "label": "All Football Cards"
+            },
+            {
+              "href": "/categories/football-cards-sealed-boxes",
+              "label": "Sealed Boxes"
+            },
+            {
+              "href": "/categories/football-cards-packs",
+              "label": "Packs & Multipacks"
+            },
+            {
+              "href": "/categories/football-cards-tins",
+              "label": "Tins"
+            },
+            {
+              "href": "/categories/football-cards-starter-packs",
+              "label": "Starter Packs"
+            },
+            {
+              "href": "/categories/football-cards-complete-sets",
+              "label": "Complete Sets"
+            }
+          ]
+        },
+        {
+          "label": "Shop by Competition",
+          "items": [
+            {
+              "href": "/categories/football-cards?attr=competition%3APremier+League",
+              "label": "Premier League"
+            },
+            {
+              "href": "/categories/football-cards?attr=competition%3AUEFA+Club+Competitions",
+              "label": "UEFA Club Competitions"
+            },
+            {
+              "href": "/categories/football-cards?attr=competition%3AFIFA+World+Cup",
+              "label": "FIFA World Cup"
+            },
+            {
+              "href": "/categories/football-cards?attr=competition%3AOther",
+              "label": "Other Competitions"
+            }
+          ]
+        },
+        {
+          "label": "Shop by Collection",
+          "items": [
+            {
+              "href": "/collections/panini-fifa-365-adrenalyn-xl-2027",
+              "label": "Panini Fifa 365 Adrenalyn XL 2027"
+            },
+            {
+              "href": "/collections/premier-league-flagship",
+              "label": "Premier League Flagship"
+            },
+            {
+              "href": "/collections/topps-collectors-tin",
+              "label": "Topps Collectors Tins"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "football-stickers",
+      "label": "Football Stickers",
+      "groups": [
+        {
+          "label": "Shop by Product",
+          "items": [
+            {
+              "href": "/categories/football-stickers",
+              "label": "All Football Stickers"
+            },
+            {
+              "href": "/categories/sticker-boxes",
+              "label": "Sticker Boxes"
+            },
+            {
+              "href": "/categories/sticker-packs",
+              "label": "Sticker Packs"
+            },
+            {
+              "href": "/categories/sticker-albums",
+              "label": "Albums"
+            },
+            {
+              "href": "/categories/stickers-complete-sets",
+              "label": "Complete Sets"
+            }
+          ]
+        },
+        {
+          "label": "Shop by Competition",
+          "href": "/categories/football-stickers",
+          "items": [
+            {
+              "href": "/categories/football-stickers?attr=competition%3AFIFA+World+Cup",
+              "label": "FIFA World Cup"
+            },
+            {
+              "href": "/categories/football-stickers?attr=competition%3APremier+League",
+              "label": "Premier League"
+            },
+            {
+              "href": "/categories/football-stickers?attr=competition%3AUEFA+Euro",
+              "label": "UEFA Euro"
+            }
+          ]
+        },
+        {
+          "label": "Shop by Collection",
+          "items": [
+            {
+              "href": "/collections/panini-fifa-365-2027-sticker-collection",
+              "label": "Panini Fifa 365 2027 Sticker Collection"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pre-orders",
+      "label": "Pre Orders",
+      "href": "/shop?attr=release%3APre-order",
+      "groups": []
+    },
+    {
+      "id": "coming-soon",
+      "label": "Coming Soon",
+      "href": "/shop?attr=release%3AComing+Soon",
+      "groups": []
+    },
+    {
+      "id": "singles",
+      "label": "Singles",
+      "groups": [
+        {
+          "label": "Shop Singles",
+          "items": [
+            {
+              "href": "/categories/football-cards-singles",
+              "label": "Football Cards"
+            },
+            {
+              "href": "/categories/sticker-singles",
+              "label": "Single Stickers"
+            }
+          ]
+        },
+        {
+          "label": "Card Characteristics",
+          "href": "/categories/football-cards-singles",
+          "items": [
+            {
+              "href": "/categories/football-cards-singles?attr=trait%3AAutograph",
+              "label": "Autographs"
+            },
+            {
+              "href": "/categories/football-cards-singles?attr=trait%3ANumbered",
+              "label": "Numbered Cards"
+            },
+            {
+              "href": "/categories/football-cards-singles?attr=trait%3ALimited+Edition",
+              "label": "Limited Editions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-lists",
+      "label": "Missing Lists",
+      "groups": [
+        {
+          "label": "Complete Your Collection",
+          "items": [
+            {
+              "href": "/categories/missing-lists",
+              "label": "All Missing Lists"
+            },
+            {
+              "href": "/categories/missing-lists-football-cards",
+              "label": "Football Cards"
+            },
+            {
+              "href": "/categories/missing-lists-football-stickers",
+              "label": "Football Stickers"
+            }
+          ]
+        },
+        {
+          "label": "Shop by Collection",
+          "href": "/categories/missing-lists",
+          "items": [
+            {
+              "href": "/collections/match-attax?category=missing-lists",
+              "label": "Match Attax"
+            },
+            {
+              "href": "/collections/adrenalyn-xl?category=missing-lists",
+              "label": "Adrenalyn XL"
+            },
+            {
+              "href": "/collections/premier-league-stickers?category=missing-lists",
+              "label": "Premier League"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "entertainment",
+      "label": "Entertainment",
+      "groups": [
+        {
+          "label": "Entertainment",
+          "items": [
+            {
+              "href": "/categories/entertainment",
+              "label": "All Entertainment"
+            },
+            {
+              "href": "/categories/entertainment-trading-cards",
+              "label": "Trading Cards"
+            },
+            {
+              "href": "/categories/entertainment-sticker-sealed-boxes",
+              "label": "Sticker Sealed Boxes"
+            },
+            {
+              "href": "/categories/entertainment-sticker-packs",
+              "label": "Sticker Packs"
+            },
+            {
+              "href": "/categories/entertainment-sticker-albums",
+              "label": "Sticker Albums"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
