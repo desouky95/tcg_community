@@ -10,6 +10,7 @@ import {
   attributeFilter,
   filterCollectionProducts,
   PAGE_SIZE,
+  SALE_DEAL,
 } from "./collection-queries";
 import { medusaTag } from "#lib/catalog/medusa-cache-tags";
 
@@ -157,6 +158,29 @@ async function listSeasons() {
   }
 }
 
+/**
+ * Products with a variant below its original price, so in an active sale price list. Read from live prices:
+ * price lists send no events and start or end silently, which would leave the search index stale.
+ */
+async function listSaleIds() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(medusaTag.products);
+  const region = await getCachedStoreRegion();
+  const ids: string[] = [];
+  for (let offset = 0; region; ) {
+    const { products, count } = await sdk.store.product.list({
+      region_id: region, fields: "id,*variants.calculated_price", limit: 100, offset,
+    });
+    for (const { id, variants } of products)
+      if (variants?.some(({ calculated_price: price }) => (price?.original_amount ?? 0) > (price?.calculated_amount ?? Infinity)))
+        ids.push(id);
+    offset += products.length;
+    if (!products.length || offset >= count) break;
+  }
+  return ids;
+}
+
 async function loadFilterCandidates(
   base: Parameters<typeof listIndexedProducts>[1], index: IndexFilters | undefined,
   /** Listings may be a minute old; searches and price and stock filters need fresh data. */
@@ -203,7 +227,10 @@ export async function listProductResults(
       }
     : filters;
   const { q } = effective;
-  const and = attributeFilter(effective.attr ?? []);
+  const attr = effective.attr ?? [];
+  // Without prices, Sale still lists the products tagged by hand.
+  const saleIds = attr.includes(SALE_DEAL) ? await listSaleIds().catch(() => []) : [];
+  const and = attributeFilter(attr, undefined, saleIds);
   const index: IndexFilters | undefined =
     q || and.length ? { ...(q ? { q } : {}), ...(and.length ? { $and: and } : {}) } : undefined;
   // Index hits are narrowed again by the Store API scope, so a page of hits can shrink.
@@ -294,7 +321,7 @@ export async function listListingFacets(
   scope: IndexFilters[],
   picked: { category: IndexFilters[]; collection: IndexFilters[] },
 ): Promise<ListingFacets> {
-  const definitions = await listAttributeDefinitions();
+  const [definitions, saleIds] = await Promise.all([listAttributeDefinitions(), listSaleIds().catch(() => [])]);
   const selected = [...new Set(filters.attr.map((item) => item.slice(0, item.indexOf(":"))))];
   type Skip = { attr?: string; group?: "category" | "collection" };
   const omits: Skip[] = [
@@ -303,12 +330,13 @@ export async function listListingFacets(
     ...(picked.category.length ? [{ group: "category" as const }] : []),
     ...(picked.collection.length ? [{ group: "collection" as const }] : []),
   ];
-  const query = ({ attr, group }: Skip) => {
+  const query = ({ attr, group }: Skip, extra: IndexFilters[] = []) => {
     const and = [
       ...scope,
       ...(group === "category" ? [] : picked.category),
       ...(group === "collection" ? [] : picked.collection),
-      ...attributeFilter(filters.attr, attr),
+      ...attributeFilter(filters.attr, attr, saleIds),
+      ...extra,
     ];
     return {
       entity: "product",
@@ -316,6 +344,7 @@ export async function listListingFacets(
       filters: { ...(filters.q ? { q: filters.q } : {}), ...(and.length ? { $and: and } : {}) },
       pagination: { take: 1 },
       search_options: {
+        count: "exact" as const,
         facets: (["attributes", "category", "collection"] as const).map((field) => ({
           field,
           limit: 1000,
@@ -326,7 +355,11 @@ export async function listListingFacets(
   };
   const { results } = await sdk.client.fetch<HttpTypes.StoreSearchResponse<{ id: string }>>(
     "/store/search",
-    { method: "POST", body: { queries: omits.map(query) } },
+    { method: "POST", body: { queries: [
+      ...omits.map((omit) => query(omit)),
+      // The index only knows hand-set Sale tags, so count Sale with the price-list products included.
+      query({ attr: "deal" }, attributeFilter([SALE_DEAL], undefined, saleIds)),
+    ] } },
   );
   const valuesOf = (position: number, field: string) => {
     const facet = results[position]?.facets?.[field];
@@ -346,6 +379,11 @@ export async function listListingFacets(
       counts.set(handle, [...(counts.get(handle) ?? []), { value: value.slice(handle.length + 1), count }]);
     }
   });
+  const [deal, sale] = SALE_DEAL.split(":");
+  const saleCount = results[omits.length]?.metadata.count ?? 0;
+  if (saleCount)
+    counts.set(deal, [...(counts.get(deal) ?? []).filter(({ value }) => value !== sale), { value: sale, count: saleCount }]
+      .sort((a, b) => b.count - a.count));
   const attributes = definitions.flatMap(({ handle, label }) => {
     const counted = counts.get(handle) ?? [];
     const seen = new Set(counted.map(({ value }) => value));

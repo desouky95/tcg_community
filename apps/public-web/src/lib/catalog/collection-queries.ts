@@ -78,13 +78,18 @@ export function activeCount(filters: CollectionFilters) {
 export function withoutFilters(filters: CollectionFilters): CollectionFilters {
   return { ...filters, category: [], collection: [], attr: [], min: "", max: "", availability: "", page: 1 };
 }
+/** Matches products tagged Sale in Medusa and every product a sale price list discounts. */
+export const SALE_DEAL = "deal:Sale";
 /** Values of one attribute widen results; different attributes narrow them. */
-export function attributeFilter(attr: string[], skipHandle?: string) {
+export function attributeFilter(attr: string[], skipHandle?: string, saleIds: string[] = []) {
   const groups = Map.groupBy(attr, (item) => item.slice(0, item.indexOf(":")));
   groups.delete(skipHandle ?? "");
-  return [...groups.values()].map((values) => ({
-    attributes: { $overlaps: values },
-  }));
+  return [...groups.values()].map((values) => {
+    const tagged = { attributes: { $overlaps: values } };
+    return values.includes(SALE_DEAL) && saleIds.length
+      ? { $or: [tagged, { id: { $in: saleIds } }] }
+      : tagged;
+  });
 }
 export function stockStatus(
   product: HttpTypes.StoreProduct,
