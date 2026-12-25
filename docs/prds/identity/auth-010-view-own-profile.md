@@ -19,6 +19,7 @@ The authenticated user receives their private profile.
 
 ## Acceptance and verification
 
+- Verify profile text and icons meet 4.5:1 in light and dark (text uses `brand-ink`, never the navy `primary` fills).
 - Loading states for the account hub use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Build maintenance: The collector profile synchronizes returned reputation points through the existing setUser store action. Verified by the collector production build; scenario tests were not run.
 

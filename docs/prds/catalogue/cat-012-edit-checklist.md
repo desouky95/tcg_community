@@ -34,6 +34,7 @@ Checklist metadata and version are updated. This is an established capability; p
 
 ## Acceptance and verification
 
+- Verify upload field text and icons meet 4.5:1 in light and dark (text uses `brand-ink`, never the navy `primary` fills).
 - In Checklists, check a populated table at phone width in English and Arabic. Vertical swipes over rows scroll the page. Horizontal swipes reveal the remaining columns from the correct starting edge. Empty and error messages fit the page width and are visible immediately.
 
 - Build maintenance: The edit form omits development-only form debug panels; existing cover fixtures include the required checklist slug and aggregate counts. Verified by the collector production build; scenario tests were not run.

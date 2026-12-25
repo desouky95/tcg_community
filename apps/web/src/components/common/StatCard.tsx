@@ -10,7 +10,7 @@ interface StatCardProps {
 export const StatCard: React.FC<StatCardProps> = ({ 
   label, 
   value, 
-  highlightColor = 'text-primary-500', 
+  highlightColor = 'text-brand-ink', 
   className = '' 
 }) => {
   return (

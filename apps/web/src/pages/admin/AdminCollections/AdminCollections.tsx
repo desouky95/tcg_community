@@ -87,7 +87,7 @@ export default function AdminCollections() {
                           onClick={(event) => event.stopPropagation()}
                           className="focus-ring inline-flex items-center gap-3 font-bold text-wax-ink"
                         >
-                          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary-500/10 text-primary-600">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary-500/10 text-brand-ink">
                             <Layers aria-hidden="true" className="size-4" />
                           </span>
                           {checklist.name}

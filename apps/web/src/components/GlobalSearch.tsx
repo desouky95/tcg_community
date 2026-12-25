@@ -134,7 +134,7 @@ export default function GlobalSearch() {
                       className="w-full flex items-center space-x-3 p-3 hover:bg-input rounded-xl transition-colors text-left"
                     >
                       <div className="p-2 bg-primary-500/10 rounded-lg">
-                        <TableIcon className="w-4 h-4 text-primary-500" />
+                        <TableIcon className="w-4 h-4 text-brand-ink" />
                       </div>
                       <div>
                         <p className="text-sm font-bold">{c.name}</p>

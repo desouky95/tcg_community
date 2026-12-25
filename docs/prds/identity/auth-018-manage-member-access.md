@@ -16,6 +16,7 @@ Administrators can review member status and reputation in Collector Disk and res
 ## Acceptance and verification
 
 - The Unblock member action uses a compact shared button. Verify at least 4.5:1 text contrast in light and dark, at rest and on hover.
+- Verify member usernames meet 4.5:1 in light and dark.
 
 - On a phone-width viewport in English and Arabic, scroll down over populated rows and swipe sideways to reveal the actions column.
 - Verify that an empty directory and a failed directory request show readable messages without a horizontal swipe. The failure message is an alert.

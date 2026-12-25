@@ -22,6 +22,7 @@ Collection progress summaries are shown. This is an established capability; pres
 
 ## Acceptance and verification
 
+- Verify collection progress text and icons meet 4.5:1 in light and dark (text uses `brand-ink`, never the navy `primary` fills).
 - The workspace header scrolls with the page (`relative`, not sticky). Page elements that offset for it now stick at the top: the catalogue search bar (`top-0`), the profile side card (`top-6`), and account-settings anchors (`scroll-mt-6`). Verified by typecheck; not checked in a browser.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.

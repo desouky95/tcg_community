@@ -35,7 +35,7 @@ export default function MyCollections() {
         ) : summaries.length === 0 ? (
           <div className="mt-8 rounded-2xl border-2 border-dashed border-wax-line px-6 py-20 text-center">
             <p className="font-semibold text-wax-muted">{t("dashboard.my_collections_empty")}</p>
-            <Link to="/" className="focus-ring mt-4 inline-block font-bold text-primary-500 underline decoration-primary-500/30 underline-offset-4 hover:text-primary-600">
+            <Link to="/" className="focus-ring mt-4 inline-block font-bold text-brand-ink underline decoration-primary-500/30 underline-offset-4 hover:text-accent-600">
               {t("dashboard.catalogue_title")}
             </Link>
           </div>
@@ -51,7 +51,7 @@ export default function MyCollections() {
                   >
                     <div className="mb-5 flex items-start justify-between gap-3">
                       <h2 className="font-display text-lg font-bold leading-tight text-wax-ink [text-wrap:balance]"><bdi>{item.name}</bdi></h2>
-                      <span className="font-display text-lg font-bold tabular-nums text-primary-500">{pct}%</span>
+                      <span className="font-display text-lg font-bold tabular-nums text-brand-ink">{pct}%</span>
                     </div>
                     <div
                       role="progressbar"

@@ -134,7 +134,7 @@ export default function AdminUsers() {
                               )}
                             </span>
                             <span className="flex flex-col gap-0.5">
-                              <bdi className="font-mono text-xs font-bold text-primary-500">
+                              <bdi className="font-mono text-xs font-bold text-brand-ink-muted">
                                 @{user.username}
                               </bdi>
                               <span className="flex items-center text-xs text-muted-foreground">

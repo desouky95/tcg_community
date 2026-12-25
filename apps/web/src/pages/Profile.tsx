@@ -50,10 +50,10 @@ const CollectionItemList = ({
           className={`text-xs font-black uppercase tracking-wider flex items-center gap-2 ${colorClass}`}
         >
           <span
-            className={`w-1.5 h-1.5 rounded-full ${colorClass.replace("text-", "bg-")}`}
+            className="w-1.5 h-1.5 rounded-full bg-current"
           ></span>
           {title}
-          <span className="bg-input/30 px-1.5 py-0.5 rounded text-[10px] opacity-70">
+          <span className="bg-input/30 px-1.5 py-0.5 rounded text-[10px]">
             {items.length}
           </span>
         </h5>
@@ -70,7 +70,7 @@ const CollectionItemList = ({
         {hasMore && (
           <button
             onClick={() => setShowAll(!showAll)}
-            className="text-[10px] px-2 py-0.5 font-bold text-primary-500 hover:bg-primary-500/10 rounded-md transition-all underline underline-offset-2"
+            className="text-[10px] px-2 py-0.5 font-bold text-brand-ink hover:bg-primary-500/10 rounded-md transition-all underline underline-offset-2"
           >
             {showAll
               ? t("profile.show_less")
@@ -116,20 +116,20 @@ export default function Profile() {
   // Gamification logic variables
   const getLevel = (pts: number) => {
     if (pts < 0)
-      return { name: t("profile.level.untrusted"), color: "text-danger-500" };
+      return { name: t("profile.level.untrusted"), color: "text-status-danger-fg" };
     if (pts < 20)
       return {
         name: t("profile.level.new"),
-        color: "text-gray-500 font-medium",
+        color: "text-muted-foreground font-medium",
       };
     if (pts < 50)
       return {
         name: t("profile.level.reliable"),
-        color: "text-success-500 font-bold",
+        color: "text-status-success-fg font-bold",
       };
     return {
       name: t("profile.level.master"),
-      color: "text-amber-500 font-extrabold",
+      color: "text-status-warning-fg font-extrabold",
     };
   };
 
@@ -221,12 +221,12 @@ export default function Profile() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2">
-                  <p className="text-primary-500 font-black text-sm font-mono tracking-tight">
+                  <p className="text-brand-ink font-black text-sm font-mono tracking-tight">
                     @{profileUser.username}
                   </p>
 
                   {profileUser.governorate && (
-                    <div className="flex items-center gap-1.5 text-muted-foreground/60">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
                       <MapPin className="w-3.5 h-3.5" />
                       <span className="text-xs font-bold tracking-tight">
                         {t(`common.governorates.${profileUser.governorate}`)}
@@ -235,7 +235,7 @@ export default function Profile() {
                   )}
 
                   {profileUser.blocked && (
-                    <div className="flex items-center gap-1 text-danger-500 bg-danger-500/10 px-2 py-0.5 rounded-md">
+                    <div className="flex items-center gap-1 text-status-danger-fg bg-danger-500/10 px-2 py-0.5 rounded-md">
                       <span className="text-[10px] font-black uppercase tracking-tighter">
                         {t("profile.blocked_badge")}
                       </span>
@@ -248,20 +248,20 @@ export default function Profile() {
               <div className="grid gap-2">
                 <div className="w-full md:w-auto grid grid-cols-2 bg-input/10 backdrop-blur-sm border border-border/50 rounded-2xl overflow-hidden divide-x divide-border/50 transition-all hover:border-primary-500/30">
                   <div className="px-6 py-4 text-center md:text-left hover:bg-primary-500/5 transition-colors">
-                    <p className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/60 mb-1.5">
+                    <p className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground mb-1.5">
                       {t("profile.reputation")}
                     </p>
                     <div className="flex items-center justify-center md:justify-start gap-2.5">
                       <span
-                        className={`text-2xl font-black leading-none ${profileUser.points < 0 ? "text-danger-500" : "text-primary-500"}`}
+                        className={`text-2xl font-black leading-none ${profileUser.points < 0 ? "text-status-danger-fg" : "text-brand-ink"}`}
                       >
                         {profileUser.points}
                       </span>
-                      <div className="flex flex-col text-[8px] font-black items-start gap-0.5 opacity-70">
-                        <span className="text-success-500">
+                      <div className="flex flex-col text-[8px] font-black items-start gap-0.5">
+                        <span className="text-status-success-fg">
                           +{profileUser.positiveReviewsCount}
                         </span>
-                        <span className="text-danger-500">
+                        <span className="text-status-danger-fg">
                           -{profileUser.negativeReviewsCount}
                         </span>
                       </div>
@@ -269,7 +269,7 @@ export default function Profile() {
                   </div>
 
                   <div className="px-6 py-4 text-center md:text-left hover:bg-primary-500/5 transition-colors">
-                    <p className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/60 mb-1.5">
+                    <p className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground mb-1.5">
                       {t("profile.positive_ratio")}
                     </p>
                     <div className="flex items-baseline justify-center md:justify-start gap-0.5">
@@ -294,7 +294,7 @@ export default function Profile() {
                 {isOwnProfile ? (
                   <Link
                     to="/profile/edit"
-                    className="flex items-center gap-2 px-4 py-2 bg-green-500/10 hover:bg-green-500/20 text-green-500 rounded-xl text-xs font-black uppercase tracking-wider transition-all border border-green-500/20"
+                    className="flex items-center gap-2 px-4 py-2 bg-green-500/10 hover:bg-green-500/20 text-status-success-fg rounded-xl text-xs font-black uppercase tracking-wider transition-all border border-green-500/20"
                     title="Edit Profile"
                   >
                     <SettingsIcon className="w-4 h-4 group-hover/edit:rotate-90 transition-transform duration-500" />
@@ -393,7 +393,7 @@ export default function Profile() {
                                 >
                                   <div className="flex justify-between items-start mb-4 rtl:flex-row-reverse">
                                     <div>
-                                      <h4 className="font-bold text-lg leading-tight group-hover:text-primary-500 transition-colors">
+                                      <h4 className="font-bold text-lg leading-tight group-hover:text-accent-600 transition-colors">
                                         {checklist.name}
                                       </h4>
                                       <p className="text-xs text-muted-foreground mt-1">
@@ -401,7 +401,7 @@ export default function Profile() {
                                         {checklist.checklist?.totalCards}
                                       </p>
                                     </div>
-                                    <div className="bg-primary-500/10 text-primary-600 px-3 py-1 rounded-full text-xs font-bold ring-1 ring-primary-500/20">
+                                    <div className="bg-primary-500/10 text-brand-ink px-3 py-1 rounded-full text-xs font-bold ring-1 ring-primary-500/20">
                                       {getCheckListProgress(checklist)}%
                                     </div>
                                   </div>
@@ -420,14 +420,14 @@ export default function Profile() {
                                     <CollectionItemList
                                       title={t("profile.collected")}
                                       items={checklist.collectedListArray || []}
-                                      colorClass="text-primary-500"
+                                      colorClass="text-brand-ink"
                                       bgColorClass="bg-primary-500/10"
                                       t={t}
                                     />
                                     <CollectionItemList
                                       title={t("profile.missing")}
                                       items={checklist.missingListArray || []}
-                                      colorClass="text-danger-500"
+                                      colorClass="text-status-danger-fg"
                                       bgColorClass="bg-danger-500/10"
                                       t={t}
                                     />
@@ -436,7 +436,7 @@ export default function Profile() {
                                       items={
                                         checklist.duplicatesListArray || []
                                       }
-                                      colorClass="text-amber-500"
+                                      colorClass="text-status-warning-fg"
                                       bgColorClass="bg-amber-500/10"
                                       t={t}
                                     />
@@ -469,7 +469,7 @@ export default function Profile() {
           {!isOwnProfile && (
             <div className="bg-card rounded-2xl border border-border p-6 shadow-sm rtl:text-right sticky top-6">
               <h3 className="text-lg font-bold mb-4 flex items-center gap-2 rtl:flex-row-reverse">
-                <MessageCircle className="w-5 h-5 text-primary-500" />{" "}
+                <MessageCircle className="w-5 h-5 text-brand-ink" />{" "}
                 {t("profile.lead_review")}
               </h3>
               {!currentUser ? (
@@ -486,7 +486,7 @@ export default function Profile() {
                     type="button"
                     onClick={() => setReviewType("positive")}
                     className={`w-full py-3 px-4 rounded-xl flex items-center justify-center space-x-2 rtl:space-x-reverse transition-all font-bold 
-                      ${reviewType === "positive" ? "bg-success-500/10 text-success-600 border-2 border-success-500/50" : "bg-input/30 hover:bg-input/50 border-2 border-transparent text-muted-foreground"}`}
+                      ${reviewType === "positive" ? "bg-success-500/10 text-status-success-fg border-2 border-success-500/50" : "bg-input/30 hover:bg-input/50 border-2 border-transparent text-muted-foreground"}`}
                   >
                     <ThumbsUp className="w-5 h-5" />{" "}
                     <span>
@@ -497,7 +497,7 @@ export default function Profile() {
                     type="button"
                     onClick={() => setReviewType("negative")}
                     className={`w-full py-3 px-4 rounded-xl flex items-center justify-center space-x-2 rtl:space-x-reverse transition-all font-bold 
-                      ${reviewType === "negative" ? "bg-danger-500/10 text-danger-600 border-2 border-danger-500/50" : "bg-input/30 hover:bg-input/50 border-2 border-transparent text-muted-foreground"}`}
+                      ${reviewType === "negative" ? "bg-danger-500/10 text-status-danger-fg border-2 border-danger-500/50" : "bg-input/30 hover:bg-input/50 border-2 border-transparent text-muted-foreground"}`}
                   >
                     <ThumbsDown className="w-5 h-5" />{" "}
                     <span>
@@ -540,7 +540,7 @@ export default function Profile() {
           {/* Feedback Feed */}
           <div className="rtl:text-right">
             <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-              <MessageCircle className="w-5 h-5 text-primary-500" />
+              <MessageCircle className="w-5 h-5 text-brand-ink" />
               {t("profile.recent_feedback")}
             </h3>
             {reviews.length === 0 ? (
@@ -559,7 +559,7 @@ export default function Profile() {
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center space-x-3 rtl:space-x-reverse">
                         <div
-                          className={`p-2 rounded-full ${rev.type === "positive" ? "bg-success-500/10 text-success-500" : "bg-danger-500/10 text-danger-500"}`}
+                          className={`p-2 rounded-full ${rev.type === "positive" ? "bg-success-500/10 text-status-success-fg" : "bg-danger-500/10 text-status-danger-fg"}`}
                         >
                           {rev.type === "positive" ? (
                             <ThumbsUp className="w-4 h-4" />
@@ -572,7 +572,7 @@ export default function Profile() {
                             ID: {rev.reviewerId}
                           </p>
                           <p
-                            className={`text-[10px] font-bold ${rev.type === "positive" ? "text-success-500" : "text-danger-500"}`}
+                            className={`text-[10px] font-bold ${rev.type === "positive" ? "text-status-success-fg" : "text-status-danger-fg"}`}
                           >
                             {rev.type === "positive"
                               ? `+10 ${t("profile.pt")}`

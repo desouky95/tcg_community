@@ -30,7 +30,7 @@ export function SpreadsheetField({
       <label className={dropClass}>
         <FileSpreadsheet
           aria-hidden="true"
-          className="size-8 shrink-0 text-primary-600"
+          className="size-8 shrink-0 text-brand-ink"
         />
         <span className="min-w-0">
           <strong className="block truncate text-sm text-wax-ink">
@@ -87,7 +87,7 @@ export function CoverImageField({
             ) : (
               <FileImage
                 aria-hidden="true"
-                className="size-8 shrink-0 text-primary-600"
+                className="size-8 shrink-0 text-brand-ink"
               />
             )}
             <span className="min-w-0">
