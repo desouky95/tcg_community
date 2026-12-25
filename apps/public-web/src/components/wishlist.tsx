@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { Heart } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -10,7 +11,11 @@ import {
 
 const WISHLIST_QUERY_KEY = ["store-wishlist"] as const;
 
+const noSubscription = () => () => {};
+
 export function useWishlist() {
+  // Streamed cards can hydrate after the list has loaded; show the server's loading state for that first render.
+  const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: WISHLIST_QUERY_KEY, queryFn: readWishlist });
   const mutation = useMutation({
@@ -20,10 +25,10 @@ export function useWishlist() {
       if (result.kind === "ready") queryClient.setQueryData(WISHLIST_QUERY_KEY, result);
     },
   });
-  const items = query.data?.kind === "ready" ? query.data.items : [];
+  const items = hydrated && query.data?.kind === "ready" ? query.data.items : [];
   return {
     items,
-    loading: query.isLoading,
+    loading: !hydrated || query.isLoading,
     unavailable: query.data?.kind === "unavailable" || query.isError,
     failed: mutation.data?.kind === "unavailable",
     pending: mutation.isPending,
