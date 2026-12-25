@@ -53,7 +53,7 @@ export async function ProductSection({
             )}
           </div>
           <Link
-            className={`focus-ring font-semibold ${dark ? "text-signature-lime-500" : "text-brand-ink"} underline underline-offset-4`}
+            className={`focus-ring -my-2.5 inline-flex min-h-11 items-center gap-1 font-semibold ${dark ? "text-signature-lime-500" : "text-brand-ink"} underline underline-offset-4`}
             href={
               section.shop_link?.startsWith("/") &&
               !section.shop_link.startsWith("//")

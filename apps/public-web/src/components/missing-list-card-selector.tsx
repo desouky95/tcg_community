@@ -114,10 +114,10 @@ export function MissingListCardSelector({
           aria-labelledby="view-label"
           className="inline-flex rounded-md border border-wax-line bg-card p-1"
         >
-          <ToggleGroup.Item value="grid" className="min-h-10 gap-2 data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">
+          <ToggleGroup.Item value="grid" className="min-h-11 gap-2">
             <LayoutGrid aria-hidden="true" className="size-4" /> Card grid
           </ToggleGroup.Item>
-          <ToggleGroup.Item value="numbers" className="min-h-10 gap-2 data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">
+          <ToggleGroup.Item value="numbers" className="min-h-11 gap-2">
             <ListChecks aria-hidden="true" className="size-4" /> Enter numbers
           </ToggleGroup.Item>
         </ToggleGroup.Root>

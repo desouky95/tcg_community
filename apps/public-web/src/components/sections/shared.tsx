@@ -34,9 +34,9 @@ type Header = {
  * Dark is the navy brand field; on the site's dark theme it drops to the sunken navy so it still reads as a band.
  */
 export const tones = {
-  light: { surface: "", text: "text-brand-ink", muted: "text-brand-ink-muted", line: "border-divider-300", more: "text-brand-ink", chip: "border-divider-300 bg-card text-brand-ink hover:border-secondary-500 hover:text-secondary-500" },
-  dark: { surface: "bg-primary-500 text-paper-50 dark:bg-surface-sunken", text: "text-paper-50", muted: "text-paper-50/70", line: "border-paper-50/15", more: "text-signature-lime-500", chip: "border-paper-50/20 text-paper-50/75 hover:border-secondary-500 hover:text-paper-50" },
-  accent: { surface: "", text: "text-primary-700 dark:text-foreground", muted: "text-primary-700/75 dark:text-brand-ink-muted", line: "border-primary-700/15", more: "text-primary-700 dark:text-foreground", chip: "border-primary-700/20 text-primary-700 hover:border-secondary-500 dark:text-foreground" },
+  light: { surface: "", text: "text-brand-ink", muted: "text-brand-ink-muted", line: "border-divider-300", more: "text-brand-ink", hover: "group-hover:text-accent-600", chip: "border-divider-300 bg-card text-brand-ink hover:border-secondary-500 hover:text-accent-600" },
+  dark: { surface: "bg-primary-500 text-paper-50 dark:bg-surface-sunken", text: "text-paper-50", muted: "text-paper-50/70", line: "border-paper-50/15", more: "text-signature-lime-500", hover: "group-hover:text-signature-lime-500", chip: "border-paper-50/20 text-paper-50/75 hover:border-secondary-500 hover:text-paper-50" },
+  accent: { surface: "", text: "text-primary-700 dark:text-foreground", muted: "text-primary-700/75 dark:text-brand-ink-muted", line: "border-primary-700/15", more: "text-primary-700 dark:text-foreground", hover: "group-hover:text-accent-600", chip: "border-primary-700/20 text-primary-700 hover:border-secondary-500 dark:text-foreground" },
 } as const;
 export const themeOf = (header: Header): Theme => header?.theme ?? "light";
 
@@ -53,7 +53,7 @@ export function Arrow({ className = "size-4" }: { className?: string }) {
 /** "All collections →": the section's secondary way out. */
 export function MoreLink({ link, theme, fallback }: { link: ResolvedLink; theme: Theme; fallback: string }) {
   return (
-    <Link href={link.href} className={`group focus-ring inline-flex items-center gap-2 font-display text-[0.9375rem] font-semibold whitespace-nowrap ${tones[theme].more}`}>
+    <Link href={link.href} className={`group focus-ring -my-2.5 inline-flex min-h-11 items-center gap-2 font-display text-[0.9375rem] font-semibold whitespace-nowrap ${tones[theme].more}`}>
       {link.label || fallback} <Arrow />
     </Link>
   );
@@ -64,7 +64,7 @@ const buttons = {
   lime: "border-transparent bg-signature-lime-500 text-primary-700 hover:brightness-110",
   navy: "border-transparent bg-primary-500 text-paper-50 hover:brightness-110 dark:bg-paper-50 dark:text-primary-700",
   ghost: "border-paper-50/40 text-paper-50 hover:border-paper-50/70 hover:bg-paper-50/10",
-  outline: "border-divider-300 text-brand-ink hover:border-secondary-500 hover:text-secondary-500",
+  outline: "border-divider-300 text-brand-ink hover:border-secondary-500 hover:text-accent-600",
 } as const;
 
 /** 50px control from DESIGN.md; external hrefs (tel:, mailto:) stay plain anchors. */

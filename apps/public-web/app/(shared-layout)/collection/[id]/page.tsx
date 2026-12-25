@@ -336,7 +336,7 @@ export default function Collection() {
                       <button
                         type="button"
                         onClick={() => handleSort(column.key)}
-                        className="flex min-h-8 w-full items-center justify-between gap-2 rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-wax-gold"
+                        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-wax-gold"
                       >
                         {column.label}
                         <ArrowUpDown aria-hidden="true" />

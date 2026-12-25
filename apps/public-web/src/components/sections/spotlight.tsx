@@ -137,7 +137,7 @@ function SingleStory({ copy, pictures, theme, section }: View) {
   return (
     <div className="grid items-center gap-[clamp(32px,6vw,96px)] min-[900px]:grid-cols-2">
       <div className={section.mediaSide === "start" ? "min-[900px]:order-2" : ""}>
-        {copy.badge && <p className="mb-5 inline-flex items-center gap-2 font-display text-[13px] font-semibold text-secondary-500"><Spark className="size-3.5" />{copy.badge}</p>}
+        {copy.badge && <p className={`mb-5 inline-flex items-center gap-2 font-display text-[13px] font-semibold ${theme === "dark" ? "text-signature-lime-500" : "text-accent-600"}`}><Spark className="size-3.5" />{copy.badge}</p>}
         <h2 className={`${h2} ${c.text}`}>{copy.heading}</h2>
         {(copy.intro || copy.body) && <p className={`${lede} ${c.muted}`}>{copy.intro || copy.body}</p>}
         {copy.points.length > 0 && (

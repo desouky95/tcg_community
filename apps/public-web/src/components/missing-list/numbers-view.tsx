@@ -272,7 +272,7 @@ function Album({ cards, kind, selection }: { cards: MissingCard[]; kind: Kind; s
           className="inline-flex rounded-md border border-wax-line bg-card p-1"
         >
           {GROUP_BY_OPTIONS.map((option) => (
-            <ToggleGroup.Item key={option.value} value={option.value} className="min-h-11 px-3 text-xs whitespace-nowrap data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">
+            <ToggleGroup.Item key={option.value} value={option.value} className="min-h-11 px-3 text-xs whitespace-nowrap">
               {option.label}
             </ToggleGroup.Item>
           ))}

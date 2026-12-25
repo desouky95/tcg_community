@@ -9,12 +9,13 @@ export function TraitBadges({ product }: { product: HttpTypes.StoreProduct }) {
   const traits = productFacts(product).find(({ handle }) => handle === "trait")?.values;
   if (!traits) return null;
   return (
-    <ul aria-label="Card characteristics" className="mt-4 flex flex-wrap gap-2">
+    <ul aria-label="Card characteristics" className="mt-4 flex flex-wrap gap-x-2 gap-y-3">
       {traits.map((trait) => (
         <li key={trait}>
           <Link
             href={filterHref("trait", trait)}
-            className="focus-ring inline-flex min-h-8 items-center rounded-sm border border-status-info-border bg-status-info-bg px-3 font-display text-[0.8125rem] font-semibold text-status-info-fg underline-offset-4 hover:underline"
+            // The badge stays 32px tall; the pseudo-element extends its tap area to 44px.
+            className="focus-ring relative inline-flex min-h-8 after:absolute after:inset-x-0 after:-inset-y-1.5 items-center rounded-sm border border-status-info-border bg-status-info-bg px-3 font-display text-[0.8125rem] font-semibold text-status-info-fg underline-offset-4 hover:underline"
           >
             {trait}
           </Link>

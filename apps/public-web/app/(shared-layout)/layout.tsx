@@ -132,8 +132,8 @@ function SharedShell({
         <WhatsAppButton
           phone={support.phone}
           title="Next Pull"
-          // Keep mobile blog content clear; lift above the phone tab bar and the bottom docks.
-          className="max-sm:[body:has([data-blog-article])_&]:hidden max-lg:[body:has([data-selection-dock])_&]:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:[body:has([data-tab-bar])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))] max-lg:[body:has([data-cart-dock])_&]:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:[body:has([data-tab-bar]):has([data-cart-dock])_&]:bottom-[calc(9.75rem+env(safe-area-inset-bottom))]"
+          // Keep mobile blog content and the add buttons on product grids clear; lift above the phone tab bar and the bottom docks.
+          className="max-sm:[body:has([data-blog-article])_&]:hidden max-md:[body:has(#listing-products)_&]:hidden max-lg:[body:has([data-selection-dock])_&]:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:[body:has([data-tab-bar])_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))] max-lg:[body:has([data-cart-dock])_&]:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:[body:has([data-tab-bar]):has([data-cart-dock])_&]:bottom-[calc(9.75rem+env(safe-area-inset-bottom))]"
           {...(locale === "ar" && {
             greeting: "أهلاً 👋 كيف نقدر نساعدك؟",
             placeholder: "اكتب رسالتك…",

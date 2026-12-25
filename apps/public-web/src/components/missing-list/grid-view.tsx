@@ -144,9 +144,9 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
           aria-label="Filter cards"
           className="inline-flex rounded-md border border-wax-line bg-card p-1"
         >
-          <ToggleGroup.Item value="all" className="data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">All</ToggleGroup.Item>
-          <ToggleGroup.Item value="in_stock" className="data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">In stock</ToggleGroup.Item>
-          <ToggleGroup.Item value="selected" className="data-[state=on]:bg-primary-500 data-[state=on]:text-primary-50">
+          <ToggleGroup.Item value="all" className="min-h-11">All</ToggleGroup.Item>
+          <ToggleGroup.Item value="in_stock" className="min-h-11">In stock</ToggleGroup.Item>
+          <ToggleGroup.Item value="selected" className="min-h-11">
             Selected · {selectedCards.length}
           </ToggleGroup.Item>
         </ToggleGroup.Root>
@@ -161,10 +161,10 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Sticker number or player name"
-            className="focus-ring min-h-12 w-full rounded-md border border-wax-line bg-card ps-9 pe-11"
+            className="focus-ring min-h-12 w-full rounded-md border border-wax-line bg-card ps-9 pe-12"
           />
           {searchInput && (
-            <button type="button" onClick={clearSearch} aria-label="Clear search" className="focus-ring absolute end-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-md text-brand-ink-muted">
+            <button type="button" onClick={clearSearch} aria-label="Clear search" className="focus-ring absolute end-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-md text-brand-ink-muted">
               <X aria-hidden="true" className="size-4" />
             </button>
           )}

@@ -11,7 +11,7 @@ const morph = { type: "spring", bounce: 0, duration: 0.32 } as const;
 const reveal =
   "md:translate-y-1 md:opacity-0 md:transition md:duration-200 md:ease-out md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100 md:group-focus-within/card:translate-y-0 md:group-focus-within/card:opacity-100 md:data-[active=true]:translate-y-0 md:data-[active=true]:opacity-100 motion-reduce:md:translate-y-0";
 const control =
-  "focus-ring grid size-10 shrink-0 place-items-center disabled:cursor-not-allowed disabled:opacity-50";
+  "focus-ring grid size-11 shrink-0 place-items-center disabled:cursor-not-allowed disabled:opacity-50";
 
 type QuickAdd = { productId: string; variantId: string; max: number };
 

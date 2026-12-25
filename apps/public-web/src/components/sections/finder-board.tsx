@@ -57,7 +57,7 @@ function NumberGrid({ page, picked, onPick, ar }: { page: CardPage | null; picke
             value={card.variantId}
             aria-label={`${card.number} ${card.name}`.trim()}
             disabled={!isAvailable(card)}
-            className="block aspect-[3/4] min-h-0 overflow-hidden rounded-md border border-paper-50/15 bg-primary-500 px-0.5 font-display text-xs font-semibold text-ellipsis whitespace-nowrap text-paper-50/70 tabular-nums transition-[background-color,color,transform,border-color] duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:border-secondary-500 hover:text-paper-50 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 data-[state=on]:-translate-y-0.5 data-[state=on]:border-signature-lime-500 data-[state=on]:bg-signature-lime-500 data-[state=on]:text-primary-700 dark:data-[state=on]:bg-signature-lime-500 motion-reduce:transition-none"
+            className="block aspect-[3/4] min-h-0 overflow-hidden rounded-md border border-paper-50/15 bg-primary-500 px-0.5 font-display text-xs leading-tight font-semibold wrap-anywhere text-paper-50/70 tabular-nums transition-[background-color,color,transform,border-color] duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:border-secondary-500 hover:text-paper-50 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 data-[state=on]:-translate-y-0.5 data-[state=on]:border-signature-lime-500 data-[state=on]:bg-signature-lime-500 data-[state=on]:text-primary-700 dark:data-[state=on]:bg-signature-lime-500 motion-reduce:transition-none"
           >
             {card.number}
           </ToggleGroup.Item>
@@ -78,7 +78,7 @@ function BoardFooter({ href, selected, note, pending, onAdd, ar, count }: { href
         <small className="block text-[13px] text-paper-50/70">{note}</small>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Link href={href} className="focus-ring font-display text-[0.9375rem] font-semibold text-signature-lime-500 underline-offset-4 hover:underline">
+        <Link href={href} className="focus-ring inline-flex min-h-11 items-center font-display text-[0.9375rem] font-semibold text-signature-lime-500 underline-offset-4 hover:underline">
           {ar ? "كل الأرقام" : "See every number"}
         </Link>
         <Button
@@ -93,6 +93,17 @@ function BoardFooter({ href, selected, note, pending, onAdd, ar, count }: { href
   );
 }
 
+function BoardError({ onRetry, ar }: { onRetry: () => void; ar: boolean }) {
+  return (
+    <div className="grid justify-items-center gap-4 py-10 text-center">
+      <p role="alert" className="text-paper-50/70">{ar ? "القائمة غير متاحة حاليًا." : "The sticker list is temporarily unavailable."}</p>
+      <Button variant="outline" onClick={onRetry} className="border-paper-50/40 text-paper-50 hover:border-paper-50/70 hover:bg-paper-50/10">
+        {ar ? "حاول مرة أخرى" : "Try again"}
+      </Button>
+    </div>
+  );
+}
+
 /** #2 compact board: tap the sticker numbers you need, see the count and total, add them in one go. */
 export function FinderBoard({ boards, locale }: { boards: Board[]; locale: "en" | "ar" }) {
   const ar = locale === "ar";
@@ -101,6 +112,7 @@ export function FinderBoard({ boards, locale }: { boards: Board[]; locale: "en" 
   const board = boards.find((b) => b.id === activeId) ?? boards[0];
   const [page, setPage] = useState<CardPage | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [picked, setPicked] = useState<Record<string, MissingCard>>({});
   const [message, setMessage] = useState("");
 
@@ -117,7 +129,7 @@ export function FinderBoard({ boards, locale }: { boards: Board[]; locale: "en" 
       })
       .catch(() => !controller.signal.aborted && setFailed(true));
     return () => controller.abort();
-  }, [board.id]);
+  }, [board.id, attempt]);
 
   const chosen = Object.values(picked);
   const total = chosen.reduce((sum, card) => sum + (card.price ?? 0), 0);
@@ -145,7 +157,7 @@ export function FinderBoard({ boards, locale }: { boards: Board[]; locale: "en" 
       <BoardHeader boards={boards} board={board} page={page} ar={ar} count={count} onSelect={setActiveId} />
 
       {failed ? (
-        <p className="py-10 text-center text-paper-50/70">{ar ? "القائمة غير متاحة حاليًا. حاول مرة أخرى." : "The sticker list is temporarily unavailable. Please try again."}</p>
+        <BoardError onRetry={() => setAttempt((n) => n + 1)} ar={ar} />
       ) : (
         <NumberGrid page={page} picked={Object.keys(picked)} onPick={pick} ar={ar} />
       )}

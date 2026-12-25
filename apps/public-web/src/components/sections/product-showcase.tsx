@@ -62,7 +62,7 @@ function FeatureList({ section, ctx, products, theme }: View) {
             <Link href={href(p)} className={`group focus-ring grid grid-cols-[64px_1fr_auto] items-center gap-4 border-b py-4 ${index === 0 ? "pt-0" : ""} ${c.line}`}>
               {p.thumbnail ? <img {...resizedImage(p.thumbnail, "64px")} alt="" loading="lazy" className="h-20 w-16 rounded-lg bg-surface-well object-contain" /> : <span className="h-20 w-16 rounded-lg bg-surface-well" />}
               <span>
-                <span className={`block font-display text-base leading-tight font-semibold tracking-[-0.02em] group-hover:text-secondary-500 ${c.text}`}>{p.title}</span>
+                <span className={`block font-display text-base leading-tight font-semibold tracking-[-0.02em] ${c.hover} ${c.text}`}>{p.title}</span>
                 <span className={`mt-0.5 block text-sm tabular-nums ${c.muted}`}>{productCardPrice(p)}</span>
               </span>
               <Status product={p} ctx={ctx} />
@@ -86,28 +86,28 @@ function GiftCard({ product }: { product: Product }) {
 }
 
 /** #10 chase card: 5:7 card art that tilts toward the light on hover. */
-function ChaseCard({ product }: { product: Product }) {
+function ChaseCard({ product, theme }: { product: Product; theme: Theme }) {
   return (
     <Link href={href(product)} className="group focus-ring grid gap-2.5 rounded-[10px] [perspective:1000px]">
       <span className="block aspect-[5/7] overflow-hidden rounded-[10px] bg-primary-700 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.2,0,0,1)] [transform-style:preserve-3d] group-hover:[transform:rotateY(-8deg)_rotateX(4deg)_translateY(-6px)] group-hover:shadow-[0_24px_40px_-16px_rgb(0_0_0/0.7)] motion-reduce:transition-none motion-reduce:group-hover:transform-none">
         {product.thumbnail && <img {...resizedImage(product.thumbnail, "(min-width: 1024px) 15vw, 44vw")} alt={product.title} loading="lazy" className="size-full object-cover" />}
       </span>
       {/* The card's trait (e.g. "Hall of Fame · /50") lives in the product subtitle; no subtitle, no label. */}
-      {product.subtitle?.trim() && <span className="font-display text-xs font-semibold text-signature-lime-500">{product.subtitle.trim()}</span>}
+      {product.subtitle?.trim() && <span className={`font-display text-xs font-semibold ${tones[theme].more}`}>{product.subtitle.trim()}</span>}
       <span className="font-display text-[0.9375rem] leading-[1.25] font-semibold [overflow-wrap:anywhere]">{product.title}</span>
     </Link>
   );
 }
 
-function ChaseRail({ section, ctx, products }: View) {
+function ChaseRail({ section, ctx, products, theme }: View) {
   return (
     <Rail
       label={headingOf(section.header, ctx.locale) || "Cards"}
-      dark={themeOf(section.header) === "dark"}
+      dark={theme === "dark"}
       slideClassName="flex-[0_0_44%] sm:flex-[0_0_calc((100%-3rem)/4)] lg:flex-[0_0_calc((100%-5rem)/6)]"
       {...railLabels(ctx)}
     >
-      {products.map((p) => <ChaseCard key={p.id} product={p} />)}
+      {products.map((p) => <ChaseCard key={p.id} product={p} theme={theme} />)}
     </Rail>
   );
 }
@@ -155,7 +155,7 @@ function Ranked({ products, theme }: View) {
         <li key={p.id}>
           <Link href={href(p)} className={`group focus-ring grid grid-cols-[56px_1fr_auto] items-center gap-4 border-b py-3.5 ${c.line}`}>
             <span className={`grid h-[72px] w-14 place-items-center rounded-lg border font-display text-lg font-bold tabular-nums ${theme === "dark" ? "border-paper-50/15 bg-deep-ink-950 text-signature-lime-500" : "border-divider-300 bg-primary-500 text-signature-lime-500"}`}>{index + 1}</span>
-            <span className={`font-display text-base leading-tight font-semibold tracking-[-0.02em] group-hover:text-secondary-500 [overflow-wrap:anywhere] ${c.text}`}>{p.title}</span>
+            <span className={`font-display text-base leading-tight font-semibold tracking-[-0.02em] [overflow-wrap:anywhere] ${c.hover} ${c.text}`}>{p.title}</span>
             <span className={`text-sm tabular-nums ${c.muted}`}>{productCardPrice(p)}</span>
           </Link>
         </li>
