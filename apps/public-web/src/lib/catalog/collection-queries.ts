@@ -16,15 +16,6 @@ export type CollectionFilters = {
 };
 export const PAGE_SIZE = 24;
 export const PRODUCT_QUERY_LIMIT = 100;
-export function requiresFullCollection(filters: CollectionFilters) {
-  return !!(
-    filters.min ||
-    filters.max ||
-    filters.availability ||
-    filters.sort === "price" ||
-    filters.sort === "-price"
-  );
-}
 export function parseCollectionFilters(
   query: Record<string, string | string[] | undefined>,
 ): CollectionFilters {
@@ -140,6 +131,11 @@ export function quickAddVariant(product: HttpTypes.StoreProduct) {
     : 99;
   return max > 0 ? { productId: product.id, variantId: variant.id, max } : undefined;
 }
+/** Coming Soon, Pre-order and sold-out products; unknown stock counts as available. */
+function listsLast(product: HttpTypes.StoreProduct) {
+  const type = product.type?.value;
+  return type === "Coming Soon" || type === "Pre-order" || stockStatus(product) === "out-of-stock";
+}
 /** Orders numbers either way; products without one always come last. */
 function missingLast(x: number | null | undefined, y: number | null | undefined, ascending: boolean) {
   if (x == null || y == null) return Number(x == null) - Number(y == null);
@@ -161,8 +157,11 @@ export function filterCollectionProducts(
       !filters.availability || stockStatus(product) === filters.availability
     );
   });
-  if (filters.sort === "relevance") return filtered;
-  filtered.sort((a, b) => {
+  return filtered.sort((a, b) => {
+    const availableFirst = Number(listsLast(a)) - Number(listsLast(b));
+    if (availableFirst) return availableFirst;
+    // Search hits already arrive by relevance, and sort() is stable.
+    if (filters.sort === "relevance") return 0;
     if (filters.sort === "price" || filters.sort === "-price") {
       return missingLast(
         lowestProductPrice(a)?.calculated_amount,
@@ -184,5 +183,4 @@ export function filterCollectionProducts(
       (filters.sort === "oldest" ? 1 : -1)
     );
   });
-  return filtered;
 }

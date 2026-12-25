@@ -21,4 +21,10 @@ describe("collection filters", () => {
   it("does not claim unknown inventory is sold out", () => {
     expect(stockStatus({ variants: [{ manage_inventory: true }] })).toBeUndefined();
   });
+  it("lists available products before sold-out, Pre-order and Coming Soon ones in every sort", () => {
+    const items = [product("sold", 40, 0), { ...product("soon", 30, 5), type: { value: "Coming Soon" } }, { ...product("pre", 20, 5), type: { value: "Pre-order" } }, product("a", 10, 1), product("b", 15, 1)];
+    const order = (query) => filterCollectionProducts(items, parseCollectionFilters(query)).map(item => item.id);
+    expect(order({ sort: "-price" })).toEqual(["b", "a", "sold", "soon", "pre"]);
+    expect(order({ q: "card" })).toEqual(["a", "b", "sold", "soon", "pre"]);
+  });
 });

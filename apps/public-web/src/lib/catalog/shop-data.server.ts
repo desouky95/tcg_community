@@ -5,39 +5,13 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { HttpTypes } from "@medusajs/types";
 import { sdk } from "../clients/medusa";
 import { getCachedStoreRegion } from "./product-detail.server";
-import { listDefaultBrowseProducts } from "./product-browse.server";
 import { searchProducts } from "./product-search";
 import {
   attributeFilter,
   filterCollectionProducts,
   PAGE_SIZE,
-  requiresFullCollection,
 } from "./collection-queries";
 import { medusaTag } from "#lib/catalog/medusa-cache-tags";
-
-export async function listProducts(categoryId?: string) {
-  let region: string | undefined;
-  try {
-    region = await getCachedStoreRegion();
-  } catch {
-    /* Products remain browsable without prices. */
-  }
-  const products: HttpTypes.StoreProduct[] = [];
-  for (let offset = 0; ;) {
-    const response = await sdk.store.product.list({
-      ...(categoryId ? { category_id: [categoryId] } : {}),
-      ...(region ? { region_id: region } : {}),
-      fields: region
-        ? "*variants.calculated_price,+variants.inventory_quantity,+variants.metadata,+metadata,*type"
-        : "+variants.inventory_quantity,+variants.metadata,+metadata,*type",
-      limit: 100,
-      offset,
-    });
-    products.push(...response.products);
-    offset += response.products.length;
-    if (!response.products.length || offset >= response.count) return products;
-  }
-}
 
 export async function listDiscovery() {
   "use cache";
@@ -132,26 +106,18 @@ export function categoryTrail(categories: FilterOption[], id: string) {
   return trail.map((option) => ({ label: option.name, href: `/categories/${option.handle}` }));
 }
 
-const indexedOrders: Record<string, NonNullable<HttpTypes.StoreSearchQuery["pagination"]>["order"]> = {
-  newest: { created_at: "DESC" },
-  oldest: { created_at: "ASC" },
-  title: { title: "ASC" },
-  "-title": { title: "DESC" },
-};
-
 export type IndexFilters = NonNullable<HttpTypes.StoreSearchQuery["filters"]>;
 
 async function listIndexedProducts(
   index: IndexFilters,
   base: Pick<HttpTypes.StoreProductListParams, "category_id" | "collection_id" | "region_id" | "fields">,
-  sort: string,
   take: number,
   skip: number,
 ) {
   const { hits, metadata } = await searchProducts<{ id: string }>({
     fields: ["id"],
     filters: index,
-    pagination: { take, skip, order: indexedOrders[sort] },
+    pagination: { take, skip },
     search_options: { count: "exact" },
   });
   const ids = hits.map(({ id }) => id);
@@ -192,8 +158,8 @@ async function listSeasons() {
 }
 
 async function loadFilterCandidates(
-  base: Parameters<typeof listIndexedProducts>[1], index: IndexFilters | undefined, sort: string,
-  /** The unfiltered default listing may be a minute old; price and stock filters need fresh data. */
+  base: Parameters<typeof listIndexedProducts>[1], index: IndexFilters | undefined,
+  /** Listings may be a minute old; searches and price and stock filters need fresh data. */
   browse: boolean,
 ) {
   "use cache";
@@ -202,7 +168,7 @@ async function loadFilterCandidates(
   const all: HttpTypes.StoreProduct[] = [];
   for (let offset = 0; ;) {
     const result = index
-      ? await listIndexedProducts(index, base, sort, 100, offset)
+      ? await listIndexedProducts(index, base, 100, offset)
       : await sdk.store.product.list({ ...base, limit: 100, offset });
     all.push(...result.products);
     const scanned = "scanned" in result ? result.scanned : result.products.length;
@@ -212,7 +178,7 @@ async function loadFilterCandidates(
   return all;
 }
 
-/** Season sort and price, inventory and native scope filters need the full set of matching products. */
+/** Loads every matching product, because available products list before the rest in any sort. */
 export async function listProductResults(
   filters: import("./collection-queries").CollectionFilters,
   scope: { category_id?: string[]; collection_id?: string[] } = {},
@@ -241,12 +207,8 @@ export async function listProductResults(
   const index: IndexFilters | undefined =
     q || and.length ? { ...(q ? { q } : {}), ...(and.length ? { $and: and } : {}) } : undefined;
   // Index hits are narrowed again by the Store API scope, so a page of hits can shrink.
-  // shortcut: season sort loads every matching product, add a sortable season field to the search index past a few thousand.
+  // shortcut: every sort loads all matching products, add sortable availability and season fields to the search index past a few thousand.
   const bySeason = ["season", "-season"].includes(effective.sort);
-  const requiresAll =
-    bySeason ||
-    (!invalidRange && requiresFullCollection(effective)) ||
-    (index && (scope.category_id?.length || scope.collection_id?.length));
   const fields = region
     ? "*variants.calculated_price,+variants.inventory_quantity,+metadata,*type"
     : "+variants.inventory_quantity,+metadata,*type";
@@ -258,86 +220,35 @@ export async function listProductResults(
     ...(region ? { region_id: region } : {}),
     fields,
   };
-  if (requiresAll) {
-    const browse = bySeason && !index && !effective.min && !effective.max && !effective.availability;
-    const [all, seasons] = await Promise.all([
-      loadFilterCandidates(base, index, effective.sort, browse),
-      // Without seasons the listing falls back to newest first.
-      bySeason ? listSeasons().catch(() => ({})) : {},
-    ]);
-    const unique = [
-      ...new Map(all.map((product) => [product.id, product])).values(),
-    ];
-    const matched = filterCollectionProducts(
-      unique,
-      invalidRange ? { ...effective, min: "", max: "", availability: "" } : effective,
-      seasons,
-    );
-    const page = Math.min(
-      effective.page,
-      Math.max(1, Math.ceil(matched.length / PAGE_SIZE)),
-    );
-    return {
-      products: matched.slice(0, page * PAGE_SIZE),
-      count: matched.length,
-      page,
-      pricingUnavailable,
-      currency:
-        all
-          .flatMap((p) => p.variants ?? [])
-          .find((v) => v.calculated_price?.currency_code)?.calculated_price
-          ?.currency_code ?? undefined,
-      stockAvailable: all.some((p) =>
-        p.variants?.some(
-          (v) =>
-            v.manage_inventory === false ||
-            typeof v.inventory_quantity === "number",
-        ),
-      ),
-      invalidRange,
-    };
-  }
-  const order =
-    (
-      {
-        newest: "-created_at",
-        oldest: "created_at",
-        title: "title",
-        "-title": "-title",
-      } as Record<string, string>
-    )[effective.sort] ?? "-created_at";
-  // Load more: page N lists every product up to page N, so links, refresh and Back restore the whole grid.
-  const loadPage = (page: number) => {
-    const limit = page * PAGE_SIZE;
-    if (index) return listIndexedProducts(index, base, effective.sort, limit, 0);
-    if (page === 1 && effective.sort === "newest" && !invalidRange) {
-      return listDefaultBrowseProducts(base);
-    }
-    return sdk.store.product.list({
-        ...base,
-        order,
-        limit,
-        offset: 0,
-      });
-  };
-  let page = effective.page;
-  let result = await loadPage(page);
-  const lastPage = Math.max(1, Math.ceil(result.count / PAGE_SIZE));
-  if (page > lastPage) {
-    page = lastPage;
-    result = await loadPage(page);
-  }
+  const browse = !q && !effective.min && !effective.max && !effective.availability;
+  const [all, seasons] = await Promise.all([
+    loadFilterCandidates(base, index, browse),
+    // Without seasons the listing falls back to newest first.
+    bySeason ? listSeasons().catch(() => ({})) : {},
+  ]);
+  const unique = [
+    ...new Map(all.map((product) => [product.id, product])).values(),
+  ];
+  const matched = filterCollectionProducts(
+    unique,
+    invalidRange ? { ...effective, min: "", max: "", availability: "" } : effective,
+    seasons,
+  );
+  const page = Math.min(
+    effective.page,
+    Math.max(1, Math.ceil(matched.length / PAGE_SIZE)),
+  );
   return {
-    products: result.products,
-    count: result.count,
+    products: matched.slice(0, page * PAGE_SIZE),
+    count: matched.length,
     page,
     pricingUnavailable,
     currency:
-      result.products
+      all
         .flatMap((p) => p.variants ?? [])
         .find((v) => v.calculated_price?.currency_code)?.calculated_price
         ?.currency_code ?? undefined,
-    stockAvailable: result.products.some((p) =>
+    stockAvailable: all.some((p) =>
       p.variants?.some(
         (v) =>
           v.manage_inventory === false ||
