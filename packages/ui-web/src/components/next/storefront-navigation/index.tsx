@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { motion } from "motion/react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Accordion } from "../../radix/accordion";
 import { Button } from "../../primitives/button";
 import { cn } from "../../../lib/cn";
 
-type Destination = { label: string; href: string; image?: string };
+type Destination = { label: string; href: string };
 type Group = { label: string; href?: string; items: Destination[] };
 type Section = {
   id: string;
@@ -40,29 +39,15 @@ export type StorefrontNavigation = {
   };
 };
 
-function NavigationFeature({ item }: { item?: Destination }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  return (
-    <div className="relative flex min-h-64 items-end overflow-hidden rounded-xl bg-primary-500 p-5 text-white">
-      <span aria-hidden="true" className="absolute inset-0 z-0 bg-accent-500 [clip-path:polygon(70%_0,100%_0,100%_100%,28%_100%)]" />
-      <span aria-hidden="true" className="absolute end-6 top-6 z-0 size-8 bg-signature-lime-500 [clip-path:polygon(50%_0,61%_37%,100%_50%,61%_63%,50%_100%,39%_63%,0_50%,39%_37%)]" />
-      {item?.image && !imageFailed && <motion.img key={item.image} initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} src={item.image} alt="" onError={() => setImageFailed(true)} className="absolute inset-2 z-10 h-[75%] w-[calc(100%-1rem)] object-contain" />}
-      <span className="relative z-20 font-display text-xl font-semibold">{item?.label ?? "Explore the collection"}</span>
-    </div>
-  );
-}
-
 function DestinationList({
   group,
   viewAll,
   onNavigate,
-  onPreview,
   hoverStyle = "hover:bg-wax-line/20",
 }: {
   group: Group;
   viewAll: string;
   onNavigate: () => void;
-  onPreview?: (item: Destination) => void;
   hoverStyle?: string;
 }) {
   const pathname = usePathname();
@@ -72,14 +57,12 @@ function DestinationList({
   const current = (href: string) => search !== null && href === pathname + search;
   return (
     <ul>
-      {group.items.map(({ href, label, image }) => (
+      {group.items.map(({ href, label }) => (
         <li key={`${href}:${label}`}>
           <Link
             href={href}
             prefetch={false}
             onNavigate={onNavigate}
-            onMouseEnter={() => onPreview?.({ href, label, image })}
-            onFocus={() => onPreview?.({ href, label, image })}
             aria-current={current(href) ? "page" : undefined}
             className={cn("focus-ring flex min-h-11 items-center rounded-md px-2 py-2 text-sm text-foreground aria-[current=page]:font-semibold aria-[current=page]:underline", hoverStyle)}
           >
@@ -144,9 +127,8 @@ export function DesktopStorefrontNavigation({
   const panel = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const openedByHover = useRef(false);
-  const [preview, setPreview] = useState<Destination>();
   const section = sections.find(({ id: sectionId, href }) => sectionId === active && !href);
-  const close = () => { setActive(undefined); setPreview(undefined); };
+  const close = () => setActive(undefined);
 
   useLayoutEffect(() => {
     const frame = panel.current;
@@ -293,19 +275,16 @@ export function DesktopStorefrontNavigation({
             className="max-h-[min(70dvh,40rem)] overflow-y-auto border-b border-wax-line px-8 py-6 opacity-100 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:opacity-0"
           >
             <div className="mx-auto max-w-360">
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(14rem,25%)] gap-8">
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-8">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-8">
                 {section.groups.map((group) => (
                   // A labelled section, not a heading, so menu labels stay out of every page's outline.
                   <section key={group.label} aria-label={group.label}>
                     <p className="mb-2 border-b border-wax-line px-2 pb-3 font-display text-lg font-semibold">
                       {group.label}
                     </p>
-                    <DestinationList group={group} viewAll={labels.viewAll} onNavigate={close} onPreview={setPreview} hoverStyle="hover:bg-wax-line/15 hover:ring-1 hover:ring-inset hover:ring-wax-line" />
+                    <DestinationList group={group} viewAll={labels.viewAll} onNavigate={close} hoverStyle="hover:bg-wax-line/15 hover:ring-1 hover:ring-inset hover:ring-wax-line" />
                   </section>
                 ))}
-                </div>
-                <NavigationFeature item={preview} />
               </div>
               {section.promo && <Promotion promo={section.promo} explore={labels.explore} onNavigate={close} />}
             </div>

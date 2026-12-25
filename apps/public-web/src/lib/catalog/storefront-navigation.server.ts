@@ -5,7 +5,6 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { sdk } from "../clients/medusa";
 import { strapiApiOrigin } from "../clients/strapi.server";
-import { getStrapiURL } from "../cms/homepage.server";
 import { medusaTag } from "#lib/catalog/medusa-cache-tags";
 
 const labels = {
@@ -25,7 +24,7 @@ const labels = {
 } as const;
 
 type Locale = "en" | "ar";
-type Link = { href: string; label: string; image?: string };
+type Link = { href: string; label: string };
 
 
 const text = z.string().trim().min(1);
@@ -51,7 +50,6 @@ const link = z.object({
   blog: editorialRelation,
   labelEn: z.string().nullish(),
   labelAr: z.string().nullish(),
-  image: z.object({ url: z.string() }).nullish(),
 });
 const group = z.object({
   ...copy,
@@ -100,19 +98,14 @@ async function fetchPublishedNavigation() {
   cacheTag("strapi:storefront-content");
 
   return menu.parse(await requestNavigation({
-    "populate[links][populate][image]": "true",
     "populate[links][populate][page]": "true",
     "populate[links][populate][blog]": "true",
-    "populate[sections][populate][destination][populate][image]": "true",
     "populate[sections][populate][destination][populate][page]": "true",
     "populate[sections][populate][destination][populate][blog]": "true",
-    "populate[sections][populate][promo][populate][image]": "true",
     "populate[sections][populate][promo][populate][page]": "true",
     "populate[sections][populate][promo][populate][blog]": "true",
-    "populate[sections][populate][groups][populate][viewAll][populate][image]": "true",
     "populate[sections][populate][groups][populate][viewAll][populate][page]": "true",
     "populate[sections][populate][groups][populate][viewAll][populate][blog]": "true",
-    "populate[sections][populate][groups][populate][links][populate][image]": "true",
     "populate[sections][populate][groups][populate][links][populate][page]": "true",
     "populate[sections][populate][groups][populate][links][populate][blog]": "true",
   }));
@@ -166,7 +159,7 @@ function createLinkResolver(locale: Locale, categories: Category[], collections:
     }
     if (entry.kind === "path") {
       const href = entry.path?.trim();
-      if (href && storefrontPath.test(href)) return { href: withFilters(href, entry.filters), label, image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined };
+      if (href && storefrontPath.test(href)) return { href: withFilters(href, entry.filters), label };
       return;
     }
     if (entry.kind === "page" || entry.kind === "blog") {
@@ -179,7 +172,6 @@ function createLinkResolver(locale: Locale, categories: Category[], collections:
       return {
         href: entry.kind === "blog" ? blogPath(slug, locale) : `/pages/${encodeURIComponent(slug)}`,
         label: label || title || record.titleEn?.trim() || "",
-        image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined,
       };
     }
     const category =
@@ -204,7 +196,6 @@ function createLinkResolver(locale: Locale, categories: Category[], collections:
         category?.name ||
         collection?.title ||
         "",
-      image: entry.image?.url ? getStrapiURL(entry.image.url) : undefined,
     };
   }
 
