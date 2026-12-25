@@ -108,7 +108,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 ### Migration and cleanup
 
 - Delete `homepage.product-section` and `homepage.latest-products` now. They are not in the homepage dynamic zone and nothing renders them; remove their populate entries in `homepage.server.ts`.
-- Move existing `homepage.collection-section` and `homepage.banner-strip` entries to `section.product-showcase` and `section.card-grid`, then remove both from the homepage dynamic zone.
+- Move existing `homepage.collection-section` entries to `section.product-showcase`, then remove it from the homepage dynamic zone. `homepage.banner-strip` stays, shown in Strapi as Image Strip.
 - `editorial.products` in blogs moves to `section.product-showcase` later; it stays valid until then.
 
 ### Phases
@@ -145,6 +145,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - A `category` product source includes the category's enabled sub-categories (products usually sit in leaf categories such as "Football Cards Tins").
 - Drop alerts: `section.form` stores signups in the private `drop-alert` collection type (email, `listKey`, scope = the collection or product page it was made on, locale) through a storefront server action with email validation, a honeypot field and a per-visitor rate limit. Strapi exposes only `create`, ignores duplicates and returns no data. The form renders only when `PUBLIC_WEB_STRAPI_ALERTS_TOKEN` is set (a custom API token with just Drop Alert → create). A form placed right after a FAQ joins it, in the FAQ's left column, as in the mockup. Sending the emails is still phase 3; editors read and export signups in the Strapi admin.
 - Product sources apply attribute `filters` through the search index, with the same rules as `/shop`: values of one attribute widen, different attributes narrow.
+- Image Strip (`homepage.banner-strip`) is a full-width image to place between any two homepage sections: `image` (required, e.g. 1600×230), optional `mobileImage` shown below 768px, and optional `link` (`navigation.link`). With a valid link the whole strip is clickable, and the link label is its accessible name. The height is fixed whatever the image's proportions: 200px from 1280px wide, 160px from 1024px, 112px from 768px; on phones 144px with a `mobileImage`, else 56px. Images fill the strip, are cropped from the center and load lazily.
 - `offer` narrows a product source and combines with its other settings:
   - `offers`: products with any Medusa Deal value or a variant discounted by an active sale price list, as in `/shop?attr=deal:Sale&attr=deal:Bundle&attr=deal:Clearance` (SHOP-002). If `filters` already pick Deal values, only those count.
   - `promotion`: products with a live promotion from `GET /store/promotion-badges`: automatic, or a code promotion marked `show_on_storefront`.
@@ -185,6 +186,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - FAQ sections produce valid FAQPage structured data; editing a `faq-entry` updates every page that uses it.
 - Publish, unpublish and delete webhooks expire the cached sections.
 - Add a Product Showcase with `mode` `all` and each `offer` value; verify it lists only matching products, including ones outside the newest 48. Add `filters` Release: `Coming Soon` and verify only those products show. Verify a section with no match is hidden.
+- Add an Image Strip between two sections with both images and a link; verify the desktop and phone images, the link target and the keyboard focus ring. Verify a strip without a link is a plain image, and a portrait image keeps the fixed height.
 
 ## UI Page Used
 

@@ -28,7 +28,7 @@ async function fetchHomepage() {
                 banners: { populate: ["web_image", "mobile_image"] },
               },
             },
-            "homepage.banner-strip": { populate: { image: true } },
+            "homepage.banner-strip": { populate: { image: true, mobileImage: true, link: linkPopulate } },
             "homepage.collection-section": true,
             "section.product-showcase": {
               populate: { header: headerPopulate, source: sourcePopulate, featureImage: true, chips: linkPopulate },
