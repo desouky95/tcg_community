@@ -41,7 +41,7 @@ export function BudgetFilter({ label, presets, items, locale }: { label: string;
             className="mt-2 flex flex-wrap gap-2"
           >
             {presets.map((preset) => (
-              <ToggleGroup.Item key={preset} value={String(preset)} className="min-h-11 rounded-lg border border-divider-300 bg-card font-medium text-brand-ink hover:text-secondary-500 data-[state=on]:border-primary-500 data-[state=on]:hover:text-background">
+              <ToggleGroup.Item key={preset} value={String(preset)} className="min-h-11 rounded-lg border border-divider-300 bg-card font-medium text-brand-ink hover:text-accent-600 data-[state=on]:border-primary-500 data-[state=on]:hover:text-background">
                 {ar ? `أقل من ${count(preset)}` : `Under ${count(preset)}`}
               </ToggleGroup.Item>
             ))}

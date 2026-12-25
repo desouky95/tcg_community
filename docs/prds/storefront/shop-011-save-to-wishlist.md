@@ -25,6 +25,7 @@ Out of scope: multiple named lists and sharing.
 
 ## Acceptance and verification
 
+- Verify the heart and quick-add controls are 44px, and that product pages with related products log no hydration mismatch for the heart.
 - Save a variant on a product page; header count increments and the button reads "Saved to wishlist".
 - Open `/wishlist`; the grid shows the item's image, title, price and status, and links to its product. Switch to list; the row adds the variant. Reload; the chosen view persists. Remove an item in either view; the list and header update.
 - Save a sold-out variant and a Pre-order product; each shows its badge in both views.

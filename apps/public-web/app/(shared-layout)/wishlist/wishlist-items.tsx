@@ -206,7 +206,7 @@ function Item({ id, grid, variant, product, name, href, label, soldOut, price, p
         onClick={onRemove}
         className={`focus-ring grid shrink-0 place-items-center rounded-md text-brand-ink disabled:cursor-not-allowed disabled:opacity-50 ${
           grid
-            ? "absolute start-2 top-[calc(100cqw-3rem)] size-10 bg-background shadow-soft hover:bg-card sm:start-3 sm:top-[calc(100cqw-3.25rem)]"
+            ? "absolute start-2 top-[calc(100cqw-3.25rem)] size-11 bg-background shadow-soft hover:bg-card sm:start-3 sm:top-[calc(100cqw-3.5rem)]"
             : "size-11 transition-colors hover:bg-surface-sunken"
         }`}
       >

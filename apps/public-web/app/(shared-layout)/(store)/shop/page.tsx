@@ -1,7 +1,8 @@
-import { BrandLoader, Breadcrumbs } from "@tcg/ui-web";
+import { BrandLoader, Breadcrumbs, LinkChips } from "@tcg/ui-web";
 import Link from "next/link";
 import { Suspense } from "react";
 import { parseCollectionFilters } from "../../../../src/lib/catalog/collection-queries";
+import { getCategoryChips } from "../../../../src/lib/catalog/category-chips.server";
 import { listFilterOptions } from "../../../../src/lib/catalog/shop-data.server";
 import { ListingHeader } from "../_components/listing-header";
 import { ListingProducts } from "../_components/listing-products";
@@ -48,7 +49,15 @@ async function ShopProducts({
 }: {
   filters: ReturnType<typeof parseCollectionFilters>;
 }) {
-  // Category and collection filters are hidden when their options fail to load.
-  const facets = await listFilterOptions().catch(() => ({}));
-  return <ListingProducts filters={filters} facets={facets} />;
+  // Category chips, and category and collection filters, are hidden when their options fail to load.
+  const facets = await listFilterOptions().catch(() => undefined);
+  // Chips leave the page and drop the search, so a search or an existing category selection gets the filter instead.
+  const filterByCategory = !!filters.q || filters.category.length > 0;
+  const chips = facets && !filterByCategory ? await getCategoryChips(facets.categories) : [];
+  return (
+    <>
+      <LinkChips label="Shop by category" items={chips} Link={Link} className="mt-5" />
+      <ListingProducts filters={filters} facets={filterByCategory ? (facets ?? {}) : { collections: facets?.collections }} />
+    </>
+  );
 }

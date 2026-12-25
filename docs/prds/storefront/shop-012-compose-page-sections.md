@@ -55,7 +55,7 @@ Mockup numbers refer to `docs/mockups/homepage-sections.html`. ✓ = good fit, �
 | Component | Fields | Used by |
 |---|---|---|
 | `shared.section-header` | `headingEn/Ar` (required), `introEn/Ar`, `link` (navigation.link), `theme` enum `light \| dark \| accent` | every section |
-| `shared.item-source` | `kind` enum `products \| collections \| categories \| blogs \| manual`; for products: `mode` enum `manual \| all \| collection \| category \| context \| recently_viewed \| related`, `products` (relation), `collection`, `categoryId`, `filters`, `productKind` enum `any \| normal \| missing_list`, `stock` enum `any \| in_stock \| sold_out`, `productType` enum `any \| pre_order \| coming_soon \| upcoming` (upcoming = both), `maxPrice` (EGP); for collections and categories: `parentCategoryId` (empty = top level; `fromPage` bool = the current page's children); for blogs: `blogs` (relation; empty = latest); for all kinds: `sort` enum `manual \| newest \| price_asc \| price_desc \| best_selling \| most_wanted`, `limit` (1–48, default 8) | product-showcase, card-grid, link-index, spotlight, variant-board |
+| `shared.item-source` | `kind` enum `products \| collections \| categories \| blogs \| manual`; for products: `mode` enum `manual \| all \| collection \| category \| context \| recently_viewed \| related`, `products` (relation), `collection`, `categoryId`, `filters`, `productKind` enum `any \| normal \| missing_list`, `stock` enum `any \| in_stock \| sold_out`, `productType` enum `any \| pre_order \| coming_soon \| upcoming` (upcoming = both), `offer` enum `any \| offers \| promotion \| promo_code`, `maxPrice` (EGP); for collections and categories: `parentCategoryId` (empty = top level; `fromPage` bool = the current page's children); for blogs: `blogs` (relation; empty = latest); for all kinds: `sort` enum `manual \| newest \| price_asc \| price_desc \| best_selling \| most_wanted`, `limit` (1–48, default 8) | product-showcase, card-grid, link-index, spotlight, variant-board |
 | `shared.media-item` | `image`, `altEn/Ar`, `titleEn/Ar`, `subtitleEn/Ar`, `badgeEn/Ar`, `link`, `product` (relation, optional; shows its live price), `videoUrl` (Instagram, TikTok or YouTube, optional) | card-grid (manual kind), spotlight |
 | `shared.text-item` | `icon` enum (a fixed icon set), `iconImage` (media, optional; wins over `icon`), `titleEn/Ar`, `bodyEn/Ar`, `link` | feature-strip, spotlight points, variant-board steps |
 
@@ -108,7 +108,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 ### Migration and cleanup
 
 - Delete `homepage.product-section` and `homepage.latest-products` now. They are not in the homepage dynamic zone and nothing renders them; remove their populate entries in `homepage.server.ts`.
-- Move existing `homepage.collection-section` and `homepage.banner-strip` entries to `section.product-showcase` and `section.card-grid`, then remove both from the homepage dynamic zone.
+- Move existing `homepage.collection-section` entries to `section.product-showcase`, then remove it from the homepage dynamic zone. `homepage.banner-strip` stays, shown in Strapi as Image Strip.
 - `editorial.products` in blogs moves to `section.product-showcase` later; it stays valid until then.
 
 ### Phases
@@ -132,20 +132,27 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
   - feature-strip: `inline` = trust line (#4), `tiles` = help strip (#14).
   - Header `theme`: `dark` = navy band (sunken navy on the site's dark theme), `accent` = blue-tint panel.
 - Every `section.*` component has an optional `name` (string, max 80): an internal label, never rendered on the site. CMS bootstrap sets it as each section's main field once (tracked in the core store key `sections-labelled-by-name`), so the dynamic-zone list reads "Card Grid Pick your album" instead of only the type. The demo seeder fills it from the heading.
-- Every carousel uses the shared Embla `Rail` from `@tcg/ui-web` (`ProductCarousel` is built on it).
-- Accessibility floor for sections: body text meets 4.5:1 (the blue promo band uses `secondary-600`; error text on navy uses the shared `danger-300` token); sticker numbers are at least 12px; chips, presets and the slider handle give a 44px target; carousel slides announce "n of total" (`ofLabel`, Arabic "من"), and their controls sit on the start side, clear of the floating WhatsApp button; a section frame that renders its own heading is named by it (`aria-labelledby`); focus moves into a reel when it starts playing.
+- Every carousel uses the shared Embla `Rail` from `@tcg/ui-web` (`ProductCarousel` is built on it). `Rail` reads the text direction of the section around it, so Arabic carousels start at the right, scroll left and show their controls whenever slides overflow.
+- Accessibility floor for sections: body text meets 4.5:1 (the blue promo band uses `secondary-600`; error text on navy uses the shared `danger-300` token); sticker numbers are at least 12px and wrap instead of being cut off; blue text and text hovers use `accent-600` on light bands and lime on dark bands; chips, presets, section text links and the slider handle give a 44px target; carousel slides announce "n of total" (`ofLabel`, Arabic "من"), and their controls sit on the start side, clear of the floating WhatsApp button; a section frame that renders its own heading is named by it (`aria-labelledby`); focus moves into a reel when it starts playing.
 - Any section that shows a list of products, cards or pictures renders it as a carousel, never a wrapping grid: `grid` layouts (product-showcase, card-grid), "start here" columns, the budget gift list, the sold-out split and the spotlight cover shelf all use `Rail`/`ProductCarousel`. Fixed text lists (trust line, help tiles, FAQ, steps) and the sticker picker stay laid out in place.
 - Section controls use `@tcg/ui-web` components, not native inputs: budget `Slider` and `ToggleGroup` presets, finder album `Select`, sticker numbers as a multiple `ToggleGroup`, `Input`/`Button` in the drop-alert form, `Button` for copy code, clear and add to cart.
 - `LinkButton` variants each set their own border and hover: lime and navy brighten, ghost shows a 40% paper border and a light tint on hover, outline turns blue. The Collector Disk panel keeps a ghost CTA with an arrow (the lime "Coming soon" badge is its one emphasis).
 - Promo band copy button: tries the Clipboard API, then a selection-based copy for in-app browsers that block it; if both fail it leaves the code selected and shows a press-and-hold hint. "Copied" (lime fill, announced by a status region) returns to "Copy code" after 2 seconds. The code chip is 56px tall with an even 6px inset around the 44px button.
-- The finder (#2) is a compact board: the first 48 sticker numbers (one card-API page, its maximum) as tappable slots, a live count and total, and "Add to cart" through the cart's `addMany`; "See every number" opens the product page. It reuses the missing-list card API, not the product-page selector, so the homepage keeps a single `h1`.
+- The finder (#2) is a compact board: the first 48 sticker numbers (one card-API page, its maximum) as tappable slots, a live count and total, and "Add to cart" through the cart's `addMany`; "See every number" opens the product page. When the numbers fail to load, the board announces it and offers Try again. It reuses the missing-list card API, not the product-page selector, so the homepage keeps a single `h1`.
 - `editorial.faq` has optional `introEn/Ar`, shown under the heading.
 - Album tiles from a collections source carry a "Missing list" tag when the collection sells one (one cached product read per tile, marked `shortcut:`) and the collection's `metadata.description` as subtitle.
 - Chase cards (#10) show the product subtitle as the trait label.
 - A `category` product source includes the category's enabled sub-categories (products usually sit in leaf categories such as "Football Cards Tins").
 - Drop alerts: `section.form` stores signups in the private `drop-alert` collection type (email, `listKey`, scope = the collection or product page it was made on, locale) through a storefront server action with email validation, a honeypot field and a per-visitor rate limit. Strapi exposes only `create`, ignores duplicates and returns no data. The form renders only when `PUBLIC_WEB_STRAPI_ALERTS_TOKEN` is set (a custom API token with just Drop Alert → create). A form placed right after a FAQ joins it, in the FAQ's left column, as in the mockup. Sending the emails is still phase 3; editors read and export signups in the Strapi admin.
+- Product sources apply attribute `filters` through the search index, with the same rules as `/shop`: values of one attribute widen, different attributes narrow.
+- Image Strip (`homepage.banner-strip`) is a full-width image to place between any two homepage sections: `image` (required, e.g. 1600×230), optional `mobileImage` shown below 768px, and optional `link` (`navigation.link`). With a valid link the whole strip is clickable, and the link label is its accessible name. The height is fixed whatever the image's proportions: 200px from 1280px wide, 160px from 1024px, 112px from 768px; on phones 144px with a `mobileImage`, else 56px. Images fill the strip, are cropped from the center and load lazily.
+- `offer` narrows a product source and combines with its other settings:
+  - `offers`: products with any Medusa Deal value or a variant discounted by an active sale price list, as in `/shop?attr=deal:Sale&attr=deal:Bundle&attr=deal:Clearance` (SHOP-002). If `filters` already pick Deal values, only those count.
+  - `promotion`: products with a live promotion from `GET /store/promotion-badges`: automatic, or a code promotion marked `show_on_storefront`.
+  - `promo_code`: only those with a live advertised code promotion (`hasCode`). Codes are never sent. Private codes and order or shipping promotions list no products.
+- With `filters` or `offer` set, a source searches its whole store, collection or category instead of the newest 48 products, available products first, then newest. It uses the 60-second listing cache. A section with no match is hidden.
+- `price_asc` and `price_desc` both list products without a price last.
 - Known limits, marked `shortcut:` in code:
-  - attribute `filters` on a product source are ignored until phase 2 wires the search index
   - `related`, `best_selling` and `most_wanted` hide their section until phases 2 and 3
   - `variant-board` shows missing-list products only, because it reuses `MissingListCardSelector`
 - UI strings in the new renderers are inline EN/AR pairs, like the existing editorial components, not `packages/locale`.
@@ -175,9 +182,12 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - A Page Sections entry with `target = all_categories` appears on every category page. A specific category entry with `includeDefaults = false` replaces it for that category only.
 - An empty source hides its section. A Medusa outage shows the existing localized unavailable state, not a broken layout.
 - `budgetPresets` rejects anything that is not a list of whole numbers when the entry is saved.
+- With the `i18next=ar` cookie, every homepage carousel whose slides overflow shows its controls, and Next reveals later slides without empty space.
 - English and Arabic text render with the correct direction. Missing Arabic text falls back to English.
 - FAQ sections produce valid FAQPage structured data; editing a `faq-entry` updates every page that uses it.
 - Publish, unpublish and delete webhooks expire the cached sections.
+- Add a Product Showcase with `mode` `all` and each `offer` value; verify it lists only matching products, including ones outside the newest 48. Add `filters` Release: `Coming Soon` and verify only those products show. Verify a section with no match is hidden.
+- Add an Image Strip between two sections with both images and a link; verify the desktop and phone images, the link target and the keyboard focus ring. Verify a strip without a link is a plain image, and a portrait image keeps the fixed height.
 
 ## UI Page Used
 
@@ -190,7 +200,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 ## Backend API Route Used
 
 - Strapi REST: `GET /api/homepage`, `GET /api/page-sections` (proposed), `GET /api/blogs`, `GET /api/faq-entries` (proposed)
-- Medusa Store API: `GET /store/products`, `GET /store/collections`, `GET /store/product-categories`, existing related-products lookup
+- Medusa Store API: `GET /store/products`, `GET /store/collections`, `GET /store/product-categories`, existing related-products lookup; for `offer` and `filters`: `POST /store/search`, `GET /store/product-attributes?values=true`, `GET /store/promotion-badges`
 - CMS admin pickers: `GET /medusa-collections/collections`, `/categories`, `/attributes`
 - Phase 3, not yet designed: form subscriptions, missing-list demand
 
@@ -210,6 +220,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - apps/cms/src/admin/app.tsx
 - apps/cms/src/components/shared/section-header.json
 - apps/cms/src/components/shared/item-source.json
+- apps/backend/src/lib/promotion-badges.ts
 - apps/cms/src/components/shared/media-item.json
 - apps/cms/src/components/shared/text-item.json
 - apps/cms/src/components/section/product-showcase.json

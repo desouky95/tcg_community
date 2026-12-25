@@ -63,7 +63,7 @@ export async function LinkIndex({ section, ctx }: Props) {
         {list.map((row) => (
           <li key={row.key} className={`group/row grid items-center gap-6 border-b py-[22px] first:border-t min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ${c.line}`}>
             {row.href ? (
-              <Link href={row.href} className={`group focus-ring inline-flex items-center gap-4 font-display text-[clamp(1.75rem,3.6vw,3rem)] leading-none font-bold tracking-[-0.03em] transition-colors ${c.text} ${hover}`}>
+              <Link href={row.href} className={`group focus-ring inline-flex min-h-11 items-center gap-4 font-display text-[clamp(1.75rem,3.6vw,3rem)] leading-none font-bold tracking-[-0.03em] transition-colors ${c.text} ${hover}`}>
                 {row.label}
                 <Arrow className={`size-8 opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-visible:opacity-100 ${theme === "dark" ? "text-signature-lime-500" : "text-secondary-500"}`} />
               </Link>

@@ -56,7 +56,7 @@ function UploadSection({ listId, uploads }: { listId: string; uploads: ReturnTyp
     <Surface className="grid gap-4 rounded-xl p-5 sm:p-7">
       <p className="max-w-[70ch] text-sm text-wax-muted">{t("admin.collections.images_hint")}</p>
       <label className={`focus-within:ring-ring/20 flex min-h-control-sm w-fit items-center gap-2 rounded-lg border border-dashed border-wax-line px-4 text-sm font-semibold focus-within:ring-4 ${busy ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-ring"}`}>
-        <ImagePlus aria-hidden="true" className="size-5 text-primary-600" />
+        <ImagePlus aria-hidden="true" className="size-5 text-brand-ink" />
         {t("admin.collections.images_pick")}
         <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy}
           onChange={(event) => { pick(event.target.files); event.target.value = ""; }} />

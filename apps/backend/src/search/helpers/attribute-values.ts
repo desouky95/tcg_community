@@ -15,3 +15,11 @@ export function toAttributeValues(rows: ProductAttributeValueRow[] | null | unde
     ),
   );
 }
+
+const RELEASE_TYPES = ["Pre-order", "Coming Soon"];
+
+/** The product type alone decides `release`, so menu links (`attr=release:Pre-order`) never go stale. */
+export function withRelease(attributes: string[], type?: string): string[] {
+  const rest = attributes.filter((item) => !item.startsWith("release:"));
+  return type && RELEASE_TYPES.includes(type) ? [...rest, `release:${type}`] : rest;
+}

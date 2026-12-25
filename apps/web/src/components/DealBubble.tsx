@@ -93,7 +93,7 @@ export default function DealBubble({ deal }: DealBubbleProps) {
               {deal.offeredCards.split(",").map((card, i) => (
                 <span
                   key={i}
-                  className="px-2 py-0.5 bg-primary-500/10 text-primary-500 rounded-md text-[10px] font-bold border border-primary-500/10"
+                  className="px-2 py-0.5 bg-primary-500/10 text-brand-ink rounded-md text-[10px] font-bold border border-primary-500/10"
                 >
                   {card.trim()}
                 </span>

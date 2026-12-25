@@ -33,7 +33,7 @@ export default function UserDrawer({
   onClose: () => void;
   triggerRef?: RefObject<HTMLButtonElement | null>;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const user = useStore((state) => state.user);
   const { user: tcgUser, clearSession } = useTcgSession();
@@ -49,7 +49,7 @@ export default function UserDrawer({
       useStore.getState().setUser(null);
       onClose();
     } catch {
-      toast.error("Could not sign out. Please try again.");
+      toast.error(t("account_menu.sign_out_error"));
     }
   };
 
@@ -76,14 +76,14 @@ export default function UserDrawer({
           </div>
           <div className="min-w-0">
             <Dialog.Title className="text-xl">
-              {user?.fullName ?? "Collector access"}
+              {user?.fullName ?? t("account_menu.title_guest")}
             </Dialog.Title>
             <Dialog.Description className="mt-1 break-words text-sm">
-              {user ? `@${user.username}` : "Guest account"}
+              {user ? <bdi>@{user.username}</bdi> : t("account_menu.guest")}
             </Dialog.Description>
           </div>
           <Dialog.Close asChild>
-            <IconButton variant="outline" aria-label="Close account menu">
+            <IconButton variant="outline" aria-label={t("account_menu.close")}>
               <X aria-hidden="true" className="size-5" />
             </IconButton>
           </Dialog.Close>
@@ -91,7 +91,7 @@ export default function UserDrawer({
         {user && (
           <div className="flex items-center justify-between gap-4 bg-wax-navy p-4 text-wax-paper">
             <span className="text-sm font-bold uppercase">
-              Collector points
+              {t("account_menu.points")}
             </span>
             <strong className="font-display text-2xl text-wax-gold">
               {user.points}
@@ -99,7 +99,7 @@ export default function UserDrawer({
           </div>
         )}
         <nav
-          aria-label={user ? "Account links" : "Guest actions"}
+          aria-label={t(user ? "account_menu.links" : "account_menu.guest_actions")}
           className="grid border-t border-wax-line [&_a]:flex [&_a]:min-h-control [&_a]:items-center [&_a]:gap-3 [&_a]:border-b [&_a]:border-wax-line [&_a:hover]:text-wax-red [&_svg]:size-4"
         >
           {user ? (
@@ -107,20 +107,20 @@ export default function UserDrawer({
           ) : (
             <>
               <Link to="/login" onClick={onClose}>
-                <LogIn aria-hidden="true" /> Sign in
+                <LogIn aria-hidden="true" /> {t("account_menu.sign_in")}
               </Link>
               <Link to="/signup" onClick={onClose}>
-                <UserPlus aria-hidden="true" /> Create account
+                <UserPlus aria-hidden="true" /> {t("account_menu.create_account")}
               </Link>
             </>
           )}
           <a href={import.meta.env.VITE_PUBLIC_WEB_URL} className="focus-ring">
-            <ShoppingBag aria-hidden="true" /> Next Pull store
+            <ShoppingBag aria-hidden="true" /> {t("account_menu.store")}
           </a>
         </nav>
         <section
           className="mt-auto grid gap-3 border-t border-wax-line pt-5"
-          aria-label="Preferences"
+          aria-label={t("account_menu.preferences")}
         >
           <Button
             variant="outline"
@@ -130,11 +130,11 @@ export default function UserDrawer({
             }
           >
             <Globe aria-hidden="true" className="size-4" />
-            <span>Language</span>
+            <span>{t("account_menu.language")}</span>
             <strong>{i18n.language === "en" ? "AR" : "EN"}</strong>
           </Button>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm">Appearance</span>
+            <span className="text-sm">{t("account_menu.appearance")}</span>
             <ToggleGroup.Root
               type="single"
               value={theme}
@@ -142,21 +142,21 @@ export default function UserDrawer({
                 if (value === "light" || value === "dark" || value === "system")
                   setTheme(value);
               }}
-              aria-label="Theme"
+              aria-label={t("account_menu.theme")}
             >
-              <ToggleGroup.Item value="light" aria-label="Light theme">
+              <ToggleGroup.Item value="light" aria-label={t("account_menu.theme_light")}>
                 <Sun aria-hidden="true" className="size-4" />
               </ToggleGroup.Item>
-              <ToggleGroup.Item value="dark" aria-label="Dark theme">
+              <ToggleGroup.Item value="dark" aria-label={t("account_menu.theme_dark")}>
                 <Moon aria-hidden="true" className="size-4" />
               </ToggleGroup.Item>
-              <ToggleGroup.Item value="system">Auto</ToggleGroup.Item>
+              <ToggleGroup.Item value="system">{t("account_menu.theme_auto")}</ToggleGroup.Item>
             </ToggleGroup.Root>
           </div>
         </section>
         {user && (
           <Button variant="outline" onClick={handleLogout}>
-            <LogOut aria-hidden="true" className="size-4" /> Sign out
+            <LogOut aria-hidden="true" className="size-4" /> {t("account_menu.sign_out")}
           </Button>
         )}
       </Dialog.Content>
@@ -170,10 +170,10 @@ function MemberLinks({ userId, staff, onClose }: { userId: string | number; staf
   return (
     <>
       <Link to="/profile" onClick={onClose}>
-        <UserRound aria-hidden="true" /> Profile
+        <UserRound aria-hidden="true" /> {t("account_menu.profile")}
       </Link>
       <Link to="/settings" onClick={onClose}>
-        <Settings aria-hidden="true" /> Account settings
+        <Settings aria-hidden="true" /> {t("account_menu.settings")}
       </Link>
       <button
         type="button"
@@ -190,10 +190,10 @@ function MemberLinks({ userId, staff, onClose }: { userId: string | number; staf
       {staff && (
         <>
           <Link to="/admin" onClick={onClose}>
-            <ShieldCheck aria-hidden="true" /> Admin
+            <ShieldCheck aria-hidden="true" /> {t("account_menu.admin")}
           </Link>
           <Link to="/seller" onClick={onClose}>
-            <Store aria-hidden="true" /> Seller
+            <Store aria-hidden="true" /> {t("account_menu.seller")}
           </Link>
         </>
       )}

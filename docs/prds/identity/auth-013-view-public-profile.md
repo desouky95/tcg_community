@@ -16,6 +16,7 @@ Only public collector information is returned.
 
 ## Acceptance and verification
 
+- Verify profile text and icons meet 4.5:1 in light and dark (text uses `brand-ink`, never the navy `primary` fills).
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.
 - Verify input and failure handling and the existing behavior through focused backend and client tests appropriate to the scenario.
 

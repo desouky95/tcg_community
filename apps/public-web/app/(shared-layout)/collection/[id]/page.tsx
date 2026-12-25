@@ -112,13 +112,13 @@ export default function Collection() {
   if (isLoading) {
     return (
       <>
-        <main
+        <div
           className="wax-collection-page wax-collection-loading"
           aria-label="Loading collection"
         >
           <Skeleton className="mb-12 h-24 max-w-xl" />
           <Skeleton className="h-105" />
-        </main>
+        </div>
       </>
     );
   }
@@ -126,7 +126,7 @@ export default function Collection() {
   if (!collection) {
     return (
       <>
-        <main className="mx-auto min-h-[70dvh] max-w-3xl border-0 px-5 py-section">
+        <div className="mx-auto min-h-[70dvh] max-w-3xl border-0 px-5 py-section">
           <EmptyStatePanel
             title={t("collection.not_found")}
             description="This catalogue may have moved or is not available yet."
@@ -136,7 +136,7 @@ export default function Collection() {
               </Link>
             }
           />
-        </main>
+        </div>
       </>
     );
   }
@@ -156,7 +156,7 @@ export default function Collection() {
 
   return (
     <>
-      <main className="wax-collection-page">
+      <div className="wax-collection-page">
         {/* <nav
           className="flex flex-wrap items-center gap-2 font-mono text-utility uppercase text-wax-muted [&_a:hover]:text-wax-red [&_svg]:size-3.5 rtl:[&_svg]:rotate-180 [&_span]:font-bold [&_span]:text-wax-ink"
           aria-label="Breadcrumb"
@@ -336,7 +336,7 @@ export default function Collection() {
                       <button
                         type="button"
                         onClick={() => handleSort(column.key)}
-                        className="flex min-h-8 w-full items-center justify-between gap-2 rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-wax-gold"
+                        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-wax-gold"
                       >
                         {column.label}
                         <ArrowUpDown aria-hidden="true" />
@@ -411,7 +411,7 @@ export default function Collection() {
             )}
           </footer>
         </section>
-      </main>
+      </div>
     </>
   );
 }

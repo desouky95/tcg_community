@@ -1,4 +1,28 @@
 {
+  "account_menu": {
+    "title_guest": "Collector access",
+    "guest": "Guest account",
+    "close": "Close account menu",
+    "points": "Collector points",
+    "links": "Account links",
+    "guest_actions": "Guest actions",
+    "sign_in": "Sign in",
+    "create_account": "Create account",
+    "store": "Next Pull store",
+    "preferences": "Preferences",
+    "language": "Language",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "theme_light": "Light theme",
+    "theme_dark": "Dark theme",
+    "theme_auto": "Auto",
+    "sign_out": "Sign out",
+    "sign_out_error": "Could not sign out. Please try again.",
+    "profile": "Profile",
+    "settings": "Account settings",
+    "admin": "Admin",
+    "seller": "Seller"
+  },
   "nav": {
     "checklists": "Checklists",
     "login": "Login",

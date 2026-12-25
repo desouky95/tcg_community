@@ -284,10 +284,12 @@ export interface GeneralPageTransition extends Struct.ComponentSchema {
 export interface HomepageBannerStrip extends Struct.ComponentSchema {
   collectionName: 'components_homepage_banner_strips';
   info: {
-    displayName: 'BannerStrip';
+    displayName: 'Image Strip';
   };
   attributes: {
     image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+    link: Schema.Attribute.Component<'navigation.link', false>;
+    mobileImage: Schema.Attribute.Media<'images'>;
   };
 }
 
@@ -322,6 +324,19 @@ export interface MissingListMissingList extends Struct.ComponentSchema {
       Schema.Attribute.Required;
     stickers: Schema.Attribute.Media<'images', true> &
       Schema.Attribute.Required;
+  };
+}
+
+export interface NavigationCategoryChip extends Struct.ComponentSchema {
+  collectionName: 'components_navigation_category_chips';
+  info: {
+    displayName: 'Category Chip';
+  };
+  attributes: {
+    categoryId: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.CustomField<'global::medusa-category'>;
+    label: Schema.Attribute.String;
   };
 }
 
@@ -690,6 +705,10 @@ export interface SharedItemSource extends Struct.ComponentSchema {
       ]
     > &
       Schema.Attribute.DefaultTo<'manual'>;
+    offer: Schema.Attribute.Enumeration<
+      ['any', 'offers', 'promotion', 'promo_code']
+    > &
+      Schema.Attribute.DefaultTo<'any'>;
     parentCategoryId: Schema.Attribute.String &
       Schema.Attribute.CustomField<'global::medusa-category'>;
     productKind: Schema.Attribute.Enumeration<
@@ -819,6 +838,7 @@ declare module '@strapi/strapi' {
       'homepage.banner-strip': HomepageBannerStrip;
       'homepage.collection-section': HomepageCollectionSection;
       'missing-list.missing-list': MissingListMissingList;
+      'navigation.category-chip': NavigationCategoryChip;
       'navigation.group': NavigationGroup;
       'navigation.link': NavigationLink;
       'navigation.section': NavigationSection;

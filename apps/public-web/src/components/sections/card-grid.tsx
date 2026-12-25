@@ -121,7 +121,7 @@ function ShelfView({ cards, section }: View) {
         {card.image && img(card.image, big ? "(min-width: 900px) 58vw, 100vw" : "140px", "size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:scale-[1.03] motion-reduce:transition-none", card.alt)}
       </span>
       <span className="grid gap-2">
-        <span className={`font-display leading-[1.15] font-semibold tracking-[-0.02em] text-balance group-hover:text-secondary-500 ${big ? "text-[clamp(1.5rem,2.4vw,2rem)]" : "text-xl"} ${t.text}`}>{card.title}</span>
+        <span className={`font-display leading-[1.15] font-semibold tracking-[-0.02em] text-balance ${t.hover} ${big ? "text-[clamp(1.5rem,2.4vw,2rem)]" : "text-xl"} ${t.text}`}>{card.title}</span>
         {big && card.subtitle && <span className={t.muted}>{card.subtitle}</span>}
       </span>
     </Link>
@@ -148,7 +148,7 @@ function ColumnsView({ cards, section, ctx }: View) {
           <p className={t.muted}>{card.subtitle}</p>
           <div>
             {card.price && <p className={`font-display text-[0.9375rem] font-semibold tabular-nums ${t.text}`}>{card.price}</p>}
-            <Link href={card.href} className={`group focus-ring mt-3 inline-flex items-center gap-2 font-display text-[0.9375rem] font-semibold ${t.more}`}>
+            <Link href={card.href} className={`group focus-ring mt-1 inline-flex min-h-11 items-center gap-2 font-display text-[0.9375rem] font-semibold ${t.more}`}>
               {card.linkLabel || card.title} <Arrow />
             </Link>
           </div>

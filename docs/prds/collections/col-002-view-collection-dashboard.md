@@ -17,10 +17,12 @@ Collection progress summaries are shown. This is an established capability; pres
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- The workspace account drawer shows all its labels in English and Arabic.
 - The workspace account drawer links signed-in users and guests to the Next Pull store at `VITE_PUBLIC_WEB_URL`.
 
 ## Acceptance and verification
 
+- Verify collection progress text and icons meet 4.5:1 in light and dark (text uses `brand-ink`, never the navy `primary` fills).
 - The workspace header scrolls with the page (`relative`, not sticky). Page elements that offset for it now stick at the top: the catalogue search bar (`top-0`), the profile side card (`top-6`), and account-settings anchors (`scroll-mt-6`). Verified by typecheck; not checked in a browser.
 
 - The stated outcome succeeds for an eligible actor and is denied for unauthorized access.

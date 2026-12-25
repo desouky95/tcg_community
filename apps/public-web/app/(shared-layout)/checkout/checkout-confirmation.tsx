@@ -44,7 +44,7 @@ export function CheckoutConfirmation({
   const whatsapp = whatsappNumber?.replace(/\D/g, "");
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-gutter py-10 sm:py-16">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-10 sm:py-16">
       <div className="grid overflow-hidden rounded-xl border border-wax-line bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)]">
         <div className="min-w-0 p-5 sm:p-9">
           <h1 ref={headingRef} tabIndex={-1} className="font-display text-3xl font-bold text-brand-ink sm:text-4xl">
@@ -97,6 +97,6 @@ export function CheckoutConfirmation({
       </div>
       <div className="mt-6">{summary}</div>
       <LegalLinks slugs={["privacy-policy", "refund-and-return-policy", "shipping-and-delivery-policy"]} className="mt-5 flex flex-wrap gap-4 text-sm" />
-    </main>
+    </div>
   );
 }

@@ -37,7 +37,7 @@ export default function CreateDealModal({ conversationId, onClose }: CreateDealM
         <div className="p-8 border-b border-border flex items-center justify-between bg-muted/30">
           <div>
             <h2 className="text-2xl font-black tracking-tight flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-primary-500" />
+              <Sparkles className="w-6 h-6 text-brand-ink" />
               Propose Swap Deal
             </h2>
             <p className="text-sm text-muted-foreground font-medium mt-1">Create a formal agreement with this trader</p>
@@ -64,7 +64,7 @@ export default function CreateDealModal({ conversationId, onClose }: CreateDealM
                     : 'border-border bg-card hover:border-muted-foreground/30'
                 }`}
               >
-                <MapPin className={`w-5 h-5 ${swapType === 'in_person' ? 'text-primary-500' : 'text-muted-foreground'}`} />
+                <MapPin className={`w-5 h-5 ${swapType === 'in_person' ? 'text-brand-ink' : 'text-muted-foreground'}`} />
                 <div className="text-left">
                   <div className={`text-sm font-bold ${swapType === 'in_person' ? 'text-foreground' : 'text-muted-foreground'}`}>On-Ground</div>
                   <div className="text-[10px] opacity-70 font-medium">Meet in person</div>
@@ -91,7 +91,7 @@ export default function CreateDealModal({ conversationId, onClose }: CreateDealM
           {/* Card Lists */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3">
-              <label className="text-[10px] font-black uppercase tracking-widest text-primary-500 ml-1">What you offer</label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-brand-ink ml-1">What you offer</label>
               <textarea
                 value={offeredCards}
                 onChange={e => setOfferedCards(e.target.value)}

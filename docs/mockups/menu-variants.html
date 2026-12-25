@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Next Pull menu variants</title>
+<meta name="claude:search" content="Clickable mock-up comparing three simpler navigation menus for the Next Pull trading card shop. Each variant appears as a desktop header with dropdowns and as a phone menu with expanding lists. Every variant has an Offers item, and a switch shows or hides Entertainment. Navy and lime storefront styling; also a navigation prototype or menu wireframe.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Sora:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101b2d);--ink:light-dark(#17385e,#fcfbf9);--soft:light-dark(#45597a,#b9c3d3);--line:light-dark(#17385e2b,#fcfbf929);--panel:light-dark(#fff,#1a2740);--hero:#2a5288;--lime:#c7f33b;--blue:#2459d3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.d{font-family:Sora,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(24px,3vw,32px)}p{margin:0;max-width:68ch}
+button,a{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;text-align:start}a{text-decoration:none}
+:focus-visible{outline:3px solid #2979ff;outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.top{background:#17385e;color:#fcfbf9}.top .in{display:grid;gap:16px}
+.now{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}.now s{opacity:.72}
+#ent{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:700;justify-self:start}
+#ent i{width:46px;height:26px;border-radius:13px;background:#ffffff4d;position:relative}#ent i:after{content:"";position:absolute;inset:3px auto 3px 3px;width:20px;border-radius:50%;background:#fff}
+#ent[aria-checked=true] i{background:var(--lime)}#ent[aria-checked=true] i:after{left:23px;background:#101b2d}
+section.band{border-top:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between;align-items:end;margin-bottom:22px}.head p{margin-top:8px;color:var(--soft)}
+.nums{display:flex;gap:26px}.nums b{display:block;font:700 32px/1 Sora,sans-serif}.nums span{font-size:14px;color:var(--soft)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.desk{min-width:820px;height:540px;position:relative;background:var(--hero);overflow:hidden;border-radius:11px}
+.bar{background:var(--bg);display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font:700 16px Sora,sans-serif}.logo svg{width:34px;height:34px}
+.find{margin-inline-start:auto;border:1px solid var(--line);border-radius:8px;padding:8px 14px;width:200px;font-size:14px;color:var(--soft)}.sign{background:var(--blue);color:#fff;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px}
+.menu{background:var(--bg);display:flex;padding:0 10px;border-bottom:1px solid var(--line)}
+.menu>*{font:600 14px Sora,sans-serif;min-height:46px;padding:0 10px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.menu>*:hover,.menu [aria-expanded=true]{text-decoration:underline;text-underline-offset:5px}
+.chev:after{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;rotate:45deg;translate:0 -2px;flex:none}[aria-expanded=true].chev:after{rotate:225deg;translate:0 2px}
+.drop{position:absolute;inset-inline:0;background:var(--bg);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:22px;box-shadow:0 14px 28px #0005}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:20px}
+.cols .d{font-size:15px;font-weight:600;padding:0 6px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.drop a,.sub a{display:flex;align-items:center;min-height:44px;padding:0 6px;border-radius:6px;font-size:15px}.drop a:hover,.sub a:hover{background:var(--line)}
+.tile{background:linear-gradient(115deg,#2a5288 55%,#2979ff 55.3%);color:#fff;border-radius:12px;min-height:190px;padding:14px;display:flex;align-items:end;font:600 15px/1.25 Sora,sans-serif}
+[data-offer]{color:light-dark(#1f5fd6,#7fb0ff)}
+.menu>*{padding-inline:7px;flex:none}
+.hero{color:#fff;padding:60px 28px;font:700 40px/1.1 Sora,sans-serif}
+.phone{height:540px;border:7px solid light-dark(#17385e,#33435f);border-radius:34px;overflow:auto;background:var(--panel);padding:0 16px 16px}
+.phone .t{display:flex;justify-content:space-between;align-items:center;min-height:56px;font:600 16px Sora,sans-serif;position:sticky;top:0;background:var(--panel);z-index:1}
+.row{width:100%;min-height:54px;display:flex;justify-content:space-between;align-items:center;font:600 17px Sora,sans-serif;border-top:1px solid var(--line);padding:0 6px 0 0}
+.g .row{font:700 15px Manrope,sans-serif;min-height:46px;border:0}.sub{border-inline-start:2px solid var(--line);margin-inline-start:4px;padding-inline-start:8px}
+.good{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.good b{font-family:Sora,sans-serif}
+.pick{background:var(--lime);color:#101b2d;font-weight:700;border-radius:6px;padding:3px 10px;font-size:14px;display:inline-block;margin-bottom:10px}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:1000px){.pair{grid-template-columns:minmax(0,1fr)}.phone{width:min(100%,320px);margin:auto}}
+@media(max-width:560px){.good{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band top"><div class="in">
+<h1>Three simpler menus for Next Pull</h1>
+<p>Open the dropdowns on the desktop and phone previews. Links go to the real shop pages. The live menu today has 9 top items and 45 links:</p>
+<div class="now"><s>Football Cards</s><s>Football Stickers</s><s>Pre Orders</s><s>Coming Soon</s><s>Singles</s><s>Missing Lists</s><s>Entertainment</s><s>Home</s><s>Collector Disk</s></div>
+<button id="ent" role="switch" aria-checked="true"><i></i>Show Entertainment (added once it has stock)</button>
+</div></header>
+<main id="main"></main>
+<script>{
+const B='https://next-pull.com',c=s=>'/categories/'+s,at=(p,k,v)=>p+'?attr='+encodeURIComponent(k+':'+v);
+const L={
+ cards:['All Football Cards',c('football-cards')],cb:['Sealed Boxes',c('football-cards-sealed-boxes')],cp:['Packs & Multipacks',c('football-cards-packs')],ct:['Tins',c('football-cards-tins')],
+ cpl:['Premier League',at(c('football-cards'),'competition','Premier League')],cwc:['FIFA World Cup',at(c('football-cards'),'competition','FIFA World Cup')],
+ st:['All Football Stickers',c('football-stickers')],sb:['Sticker Boxes',c('sticker-boxes')],sp:['Sticker Packs',c('sticker-packs')],sa:['Albums',c('sticker-albums')],swc:['FIFA World Cup',at(c('football-stickers'),'competition','FIFA World Cup')],
+ s1:['Single Cards',c('football-cards-singles')],s2:['Single Stickers',c('sticker-singles')],s3:['Numbered Cards',at(c('football-cards-singles'),'trait','Numbered')],s4:['Limited Editions',at(c('football-cards-singles'),'trait','Limited Edition')],
+ eb:['Sealed Boxes',c('entertainment-sticker-sealed-boxes')],ea:['Albums',c('entertainment-sticker-albums')]};
+const g=(n,...k)=>({n,l:k.map(x=>L[x])}),miss=c('missing-lists'),pre='/shop?attr=release%3APre-order&attr=release%3AComing+Soon',upcoming={n:'Pre-orders',h:pre},offers={n:'Offers',h:'/shop?attr=deal%3ASale&attr=deal%3ABundle',o:1},fun=e=>e?[{n:'Entertainment',h:c('entertainment')}]:[];
+const V=[
+{t:'A. By product type',d:'Cards, stickers and singles each get their own menu, with one short list inside.',
+ good:'Closest to today, so returning customers find everything where they expect it.',bad:'Has the most top items of the three.',
+ m:e=>[{n:'Football Cards',g:[g('Shop Cards','cards','cb','cp','ct','cpl','cwc')]},{n:'Football Stickers',g:[g('Shop Stickers','st','sb','sp','sa','swc')]},{n:'Singles',g:[g('Shop Singles','s1','s2','s3','s4')]},{n:'Missing Lists',h:miss},upcoming,...fun(e),offers]},
+{t:'B. By what the customer wants',d:'Top items answer a need: open packs, buy one card, or finish a collection.',
+ good:'Easiest for newcomers and gift buyers who do not know the hobby terms.',bad:'Cards and stickers share a menu, so sticker collectors look one step further.',
+ m:e=>[{n:'Packs & Boxes',g:[g('Football Cards','cards','cb','cp','ct'),g('Football Stickers','st','sb','sp','sa')]},{n:'Single Cards & Stickers',g:[g('Buy One at a Time','s1','s2','s3','s4')]},{n:'Complete Your Collection',h:miss},{n:'Pre-orders',h:pre},...fun(e),offers]},
+{t:'C. One Shop menu',pick:1,d:'Everything sits under a single Shop button, with a few shortcuts beside it.',
+ good:'Cleanest header, with the fewest top items.',bad:'Categories stay hidden until Shop is opened.',
+ m:e=>[{n:'Shop',g:[g('Football Cards','cards','cb','cp','ct'),g('Football Stickers','st','sb','sp','sa'),g('Singles','s1','s2'),...(e?[g('Entertainment','eb','ea')]:[])]},{n:'Missing Lists',h:miss},{n:'Pre-orders',h:pre},offers]}];
+const logo=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="190 -40 800 800"><g id="card-fan"> <g> <path id="rear-card" d="M263 211 L318 191 C331.333 186.333 339.667 193 343 211 L411 648 C412.333 660 415 669.333 419 676 C421 680.667 418 684 410 686 L400 688 C383.333 691.333 372.333 684.333 367 667 L235 256 C227.667 234.667 237 219.667 263 211 Z" fill="currentColor" /> <path id="middle-card" d="M399 106 L477 104 C493.667 103.333 501.333 113.333 500 134 L454 650 C453.333 657.333 451 657.667 447 651 C443.667 646.333 441.333 638.333 440 627 L371 159 C365 127 374.333 109.333 399 106 Z" fill="currentColor" /> <path id="front-rim" d="M518 284 L542 67 C545.333 35.667 558.667 22.667 582 28 L907 118 C933 124.667 944.667 140.333 942 165 L907 633 C905.667 651 895 661.333 875 664 C869.667 664.667 868 661.667 870 655 L909 174 C910.333 160 905 151.333 893 148 L598 67 C583.333 61.667 575 67.333 573 84 L554 279 C553.333 282.333 554.667 285.667 558 289 L578 308 C580.667 310.667 582.333 309 583 303 L599 130 C600.333 112 609.333 103.667 626 105 L853 166 C869.667 170 877.333 181 876 199 L844 608 C844 612.667 842.333 613.333 839 610 L528 309 C520.667 301.667 517.333 293.333 518 284 Z M734 239 C724 316 710 336 645 349 C710 362 724 382 734 459 C744 382 758 362 823 349 C758 336 744 316 734 239 Z" fill="currentColor" fill-rule="evenodd" /> <path id="lower-card" d="M512 425 L756 664 L517 664 C496.333 664 487.333 653.333 490 632 L509 429 C509 423.667 510 422.333 512 425 Z" fill="currentColor" /> </g> </g> </svg>`,x=s=>s.replace(/&/g,'&amp;'),a=(n,h,o)=>`<a${o?' data-offer':''} href="${B+x(h)}" target="_blank" rel="noopener">${x(n)}</a>`;
+const open=V.map(()=>0),ph=V.map(()=>[0,0]);let ent=true;
+const main=document.getElementById('main');
+const desk=(m,i)=>`<div class="scroll" tabindex="0" role="group" aria-label="Desktop preview"><div class="desk"><div class="bar"><span class="logo">${logo}Next Pull</span><span class="find">Search products</span><span class="sign">Sign in</span></div>
+<div class="menu">${m.map((s,j)=>s.h?a(s.n,s.h,s.o):`<button class="chev" id="d${i}-${j}" data-d="${i},${j}" aria-expanded="${open[i]===j}">${x(s.n)}</button>`).join('')}</div>
+${m[open[i]]?.g?`<div class="drop"><div class="cols">${m[open[i]].g.map(q=>`<div><div class="d">${x(q.n)}</div>${q.l.map(([n,h])=>a(n,h)).join('')}</div>`).join('')}</div><div class="tile">Explore the collection</div></div>`:''}<div class="hero">Topps Flagship<br>2026/27</div></div></div>`;
+const phone=(m,i)=>`<div class="phone" role="group" aria-label="Phone preview"><div class="t">Navigation<span aria-hidden="true">✕</span></div>${m.map((s,j)=>{if(s.h)return a(s.n,s.h,s.o).replace('<a','<a class="row"');const o=ph[i][0]===j;
+return `<button class="row chev" id="p${i}-${j}" data-p="${i},${j}" aria-expanded="${o}">${x(s.n)}</button>`+(o?`<div class="g">${s.g.map((q,k)=>{const z=ph[i][1]===k;return `<button class="row chev" id="q${i}-${j}-${k}" data-q="${i},${k}" aria-expanded="${z}">${x(q.n)}</button>${z?`<div class="sub">${q.l.map(([n,h])=>a(n,h)).join('')}</div>`:''}`}).join('')}</div>`:'')}).join('')}</div>`;
+function draw(){const f=document.activeElement?.id,sc=[...document.querySelectorAll('.scroll,.phone')].map(e=>[e.scrollLeft,e.scrollTop]);
+main.innerHTML=V.map((v,i)=>{const m=v.m(ent),n=m.reduce((t,s)=>t+(s.h?1:s.g.reduce((u,q)=>u+q.l.length,0)),0);
+return `<section class="band"><div class="in"><div class="head"><div>${v.pick?'<span class="pick">Recommended</span>':''}<h2>${v.t}</h2><p>${v.d}</p></div><div class="nums"><div><b>${m.length}</b><span>top items</span></div><div><b>${n}</b><span>links</span></div></div></div>
+<div class="pair">${desk(m,i)}${phone(m,i)}</div><div class="good"><p><b>Strength:</b> ${v.good}</p><p><b>Trade-off:</b> ${v.bad}</p></div></div></section>`}).join('')+'<div class="band" style="border-top:1px solid var(--line)"><p class="in note">Offers shows products marked Sale or Bundle. Pre-orders also includes coming-soon products. Every link had products on 24 December 2026, except Entertainment, which is empty until stock is added. All three fit the current Strapi menu setup without code changes.</p></div>';
+document.querySelectorAll('.scroll,.phone').forEach((e,i)=>{if(sc[i])[e.scrollLeft,e.scrollTop]=sc[i]});if(f)document.getElementById(f)?.focus({preventScroll:true})}
+main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [i,j]=(b.dataset.d||b.dataset.p||b.dataset.q).split(',').map(Number);
+if(b.dataset.d)open[i]=open[i]===j?-1:j;else if(b.dataset.p)ph[i]=ph[i][0]===j?[-1,0]:[j,0];else ph[i][1]=ph[i][1]===j?-1:j;draw()});
+main.addEventListener('keydown',e=>{if(e.key==='Escape'){open.fill(-1);draw()}});
+document.getElementById('ent').addEventListener('click',e=>{ent=!ent;e.currentTarget.setAttribute('aria-checked',ent);draw()});
+draw();
+}</script></body></html>

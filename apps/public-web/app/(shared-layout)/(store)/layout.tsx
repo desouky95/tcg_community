@@ -7,7 +7,7 @@ export default function ShopLayout({
     <div>
       {/* <header>Store Header</header> */}
 
-      <main>{children}</main>
+      <div>{children}</div>
     </div>
   );
 }

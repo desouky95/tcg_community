@@ -192,6 +192,26 @@
         }
       }
     },
+    "offer": {
+      "type": "enumeration",
+      "enum": [
+        "any",
+        "offers",
+        "promotion",
+        "promo_code"
+      ],
+      "default": "any",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "products"
+          ]
+        }
+      }
+    },
     "maxPrice": {
       "type": "integer",
       "min": 0,

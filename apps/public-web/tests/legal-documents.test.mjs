@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ cacheLife: () => {} }));
 import { approvedLegalVersions, publishedLegalSlugs } from "../src/lib/legal/publication.ts";
 import { legalDocument, legalSlug } from "../src/lib/legal/documents.ts";
 

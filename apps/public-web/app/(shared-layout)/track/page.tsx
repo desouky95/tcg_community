@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TrackOrderPage() {
   return (
-    <main className="mx-auto w-full max-w-xl px-gutter py-10 sm:py-14">
+    <div className="mx-auto w-full max-w-xl px-gutter py-10 sm:py-14">
       <h1 className="font-display text-3xl font-semibold sm:text-4xl">
         Track your order
       </h1>
@@ -19,6 +19,6 @@ export default function TrackOrderPage() {
         checkout.
       </p>
       <TrackOrderForm />
-    </main>
+    </div>
   );
 }

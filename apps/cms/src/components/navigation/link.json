@@ -30,15 +30,45 @@
       "required": true
     },
     "path": {
-      "type": "string"
+      "type": "string",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "path"
+          ]
+        }
+      }
     },
     "categoryId": {
       "type": "customField",
-      "customField": "global::medusa-category"
+      "customField": "global::medusa-category",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "category"
+          ]
+        }
+      }
     },
     "collection": {
       "type": "customField",
-      "customField": "global::medusa-collection"
+      "customField": "global::medusa-collection",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "kind"
+            },
+            "collection"
+          ]
+        }
+      }
     },
     "filters": {
       "type": "customField",

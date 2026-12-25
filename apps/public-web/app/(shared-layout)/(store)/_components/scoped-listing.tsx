@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Breadcrumbs } from "@tcg/ui-web";
+import { Breadcrumbs, LinkChips } from "@tcg/ui-web";
 import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { parseCollectionFilters } from "../../../../src/lib/catalog/collection-queries";
+import { getCategoryChips } from "../../../../src/lib/catalog/category-chips.server";
 import { getListingBanner } from "../../../../src/lib/catalog/listing-banner.server";
 import { categoryTrail, listFilterOptions } from "../../../../src/lib/catalog/shop-data.server";
 import { ListingHeader } from "./listing-header";
@@ -63,7 +64,10 @@ export async function ScopedListing({
     kind === "category" ? options.categories : options.collections
   ).find((option) => option.handle === handle);
   if (!current) notFound();
-  const image = await getListingBanner(kind, current.id);
+  const [image, chips] = await Promise.all([
+    getListingBanner(kind, current.id),
+    kind === "category" ? getCategoryChips(options.categories, current) : [],
+  ]);
 
   return (
     <section className="mx-auto max-w-360 px-gutter pb-24 pt-6 text-brand-ink sm:pt-10">
@@ -86,6 +90,7 @@ export async function ScopedListing({
         description={current.description}
         image={image}
       />
+      <LinkChips label={`Browse ${current.name}`} items={chips} Link={Link} className="mt-5" />
       <ListingProducts
         filters={parseCollectionFilters(query)}
         facets={

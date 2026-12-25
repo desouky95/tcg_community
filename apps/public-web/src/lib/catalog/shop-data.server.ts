@@ -5,39 +5,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { HttpTypes } from "@medusajs/types";
 import { sdk } from "../clients/medusa";
 import { getCachedStoreRegion } from "./product-detail.server";
-import { listDefaultBrowseProducts } from "./product-browse.server";
 import { searchProducts } from "./product-search";
 import {
   attributeFilter,
   filterCollectionProducts,
   PAGE_SIZE,
-  requiresFullCollection,
+  SALE_DEAL,
 } from "./collection-queries";
 import { medusaTag } from "#lib/catalog/medusa-cache-tags";
-
-export async function listProducts(categoryId?: string) {
-  let region: string | undefined;
-  try {
-    region = await getCachedStoreRegion();
-  } catch {
-    /* Products remain browsable without prices. */
-  }
-  const products: HttpTypes.StoreProduct[] = [];
-  for (let offset = 0; ;) {
-    const response = await sdk.store.product.list({
-      ...(categoryId ? { category_id: [categoryId] } : {}),
-      ...(region ? { region_id: region } : {}),
-      fields: region
-        ? "*variants.calculated_price,+variants.inventory_quantity,+variants.metadata,+metadata,*type"
-        : "+variants.inventory_quantity,+variants.metadata,+metadata,*type",
-      limit: 100,
-      offset,
-    });
-    products.push(...response.products);
-    offset += response.products.length;
-    if (!response.products.length || offset >= response.count) return products;
-  }
-}
 
 export async function listDiscovery() {
   "use cache";
@@ -59,7 +34,7 @@ export async function listDiscovery() {
     const response = await sdk.store.category.list({
       limit: 100,
       offset,
-      fields: "id,handle,name,description,parent_category_id,+metadata",
+      fields: "id,handle,name,description,rank,parent_category_id,+metadata",
     });
     categories.push(...response.product_categories);
     offset += response.product_categories.length;
@@ -80,12 +55,13 @@ export type FilterOption = {
   ids: string[];
 };
 
-/** Enabled categories (in tree order) and collections. Disabled categories hide their subtree. */
+/** Enabled categories (in tree order, siblings by Medusa rank) and collections. Disabled categories hide their subtree. */
 export async function listFilterOptions() {
   const { categories, collections } = await listDiscovery();
   function branch(parent: string | null, depth: number): FilterOption[] {
     return categories
       .filter((item) => (item.parent_category_id ?? null) === parent)
+      .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
       .flatMap((item) => {
         if (!item.handle || item.metadata?.disabled) return [];
         const below = branch(item.id, depth + 1);
@@ -131,26 +107,18 @@ export function categoryTrail(categories: FilterOption[], id: string) {
   return trail.map((option) => ({ label: option.name, href: `/categories/${option.handle}` }));
 }
 
-const indexedOrders: Record<string, NonNullable<HttpTypes.StoreSearchQuery["pagination"]>["order"]> = {
-  newest: { created_at: "DESC" },
-  oldest: { created_at: "ASC" },
-  title: { title: "ASC" },
-  "-title": { title: "DESC" },
-};
-
 export type IndexFilters = NonNullable<HttpTypes.StoreSearchQuery["filters"]>;
 
 async function listIndexedProducts(
   index: IndexFilters,
   base: Pick<HttpTypes.StoreProductListParams, "category_id" | "collection_id" | "region_id" | "fields">,
-  sort: string,
   take: number,
   skip: number,
 ) {
   const { hits, metadata } = await searchProducts<{ id: string }>({
     fields: ["id"],
     filters: index,
-    pagination: { take, skip, order: indexedOrders[sort] },
+    pagination: { take, skip },
     search_options: { count: "exact" },
   });
   const ids = hits.map(({ id }) => id);
@@ -190,9 +158,32 @@ async function listSeasons() {
   }
 }
 
+/**
+ * Products with a variant below its original price, so in an active sale price list. Read from live prices:
+ * price lists send no events and start or end silently, which would leave the search index stale.
+ */
+async function listSaleIds() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(medusaTag.products);
+  const region = await getCachedStoreRegion();
+  const ids: string[] = [];
+  for (let offset = 0; region; ) {
+    const { products, count } = await sdk.store.product.list({
+      region_id: region, fields: "id,*variants.calculated_price", limit: 100, offset,
+    });
+    for (const { id, variants } of products)
+      if (variants?.some(({ calculated_price: price }) => (price?.original_amount ?? 0) > (price?.calculated_amount ?? Infinity)))
+        ids.push(id);
+    offset += products.length;
+    if (!products.length || offset >= count) break;
+  }
+  return ids;
+}
+
 async function loadFilterCandidates(
-  base: Parameters<typeof listIndexedProducts>[1], index: IndexFilters | undefined, sort: string,
-  /** The unfiltered default listing may be a minute old; price and stock filters need fresh data. */
+  base: Parameters<typeof listIndexedProducts>[1], index: IndexFilters | undefined,
+  /** Listings may be a minute old; searches and price and stock filters need fresh data. */
   browse: boolean,
 ) {
   "use cache";
@@ -201,7 +192,7 @@ async function loadFilterCandidates(
   const all: HttpTypes.StoreProduct[] = [];
   for (let offset = 0; ;) {
     const result = index
-      ? await listIndexedProducts(index, base, sort, 100, offset)
+      ? await listIndexedProducts(index, base, 100, offset)
       : await sdk.store.product.list({ ...base, limit: 100, offset });
     all.push(...result.products);
     const scanned = "scanned" in result ? result.scanned : result.products.length;
@@ -211,7 +202,7 @@ async function loadFilterCandidates(
   return all;
 }
 
-/** Season sort and price, inventory and native scope filters need the full set of matching products. */
+/** Loads every matching product, because available products list before the rest in any sort. */
 export async function listProductResults(
   filters: import("./collection-queries").CollectionFilters,
   scope: { category_id?: string[]; collection_id?: string[] } = {},
@@ -236,16 +227,15 @@ export async function listProductResults(
       }
     : filters;
   const { q } = effective;
-  const and = attributeFilter(effective.attr ?? []);
+  const attr = effective.attr ?? [];
+  // Without prices, Sale still lists the products tagged by hand.
+  const saleIds = attr.includes(SALE_DEAL) ? await listSaleIds().catch(() => []) : [];
+  const and = attributeFilter(attr, undefined, saleIds);
   const index: IndexFilters | undefined =
     q || and.length ? { ...(q ? { q } : {}), ...(and.length ? { $and: and } : {}) } : undefined;
   // Index hits are narrowed again by the Store API scope, so a page of hits can shrink.
-  // shortcut: season sort loads every matching product, add a sortable season field to the search index past a few thousand.
+  // shortcut: every sort loads all matching products, add sortable availability and season fields to the search index past a few thousand.
   const bySeason = ["season", "-season"].includes(effective.sort);
-  const requiresAll =
-    bySeason ||
-    (!invalidRange && requiresFullCollection(effective)) ||
-    (index && (scope.category_id?.length || scope.collection_id?.length));
   const fields = region
     ? "*variants.calculated_price,+variants.inventory_quantity,+metadata,*type"
     : "+variants.inventory_quantity,+metadata,*type";
@@ -257,86 +247,35 @@ export async function listProductResults(
     ...(region ? { region_id: region } : {}),
     fields,
   };
-  if (requiresAll) {
-    const browse = bySeason && !index && !effective.min && !effective.max && !effective.availability;
-    const [all, seasons] = await Promise.all([
-      loadFilterCandidates(base, index, effective.sort, browse),
-      // Without seasons the listing falls back to newest first.
-      bySeason ? listSeasons().catch(() => ({})) : {},
-    ]);
-    const unique = [
-      ...new Map(all.map((product) => [product.id, product])).values(),
-    ];
-    const matched = filterCollectionProducts(
-      unique,
-      invalidRange ? { ...effective, min: "", max: "", availability: "" } : effective,
-      seasons,
-    );
-    const page = Math.min(
-      effective.page,
-      Math.max(1, Math.ceil(matched.length / PAGE_SIZE)),
-    );
-    return {
-      products: matched.slice(0, page * PAGE_SIZE),
-      count: matched.length,
-      page,
-      pricingUnavailable,
-      currency:
-        all
-          .flatMap((p) => p.variants ?? [])
-          .find((v) => v.calculated_price?.currency_code)?.calculated_price
-          ?.currency_code ?? undefined,
-      stockAvailable: all.some((p) =>
-        p.variants?.some(
-          (v) =>
-            v.manage_inventory === false ||
-            typeof v.inventory_quantity === "number",
-        ),
-      ),
-      invalidRange,
-    };
-  }
-  const order =
-    (
-      {
-        newest: "-created_at",
-        oldest: "created_at",
-        title: "title",
-        "-title": "-title",
-      } as Record<string, string>
-    )[effective.sort] ?? "-created_at";
-  // Load more: page N lists every product up to page N, so links, refresh and Back restore the whole grid.
-  const loadPage = (page: number) => {
-    const limit = page * PAGE_SIZE;
-    if (index) return listIndexedProducts(index, base, effective.sort, limit, 0);
-    if (page === 1 && effective.sort === "newest" && !invalidRange) {
-      return listDefaultBrowseProducts(base);
-    }
-    return sdk.store.product.list({
-        ...base,
-        order,
-        limit,
-        offset: 0,
-      });
-  };
-  let page = effective.page;
-  let result = await loadPage(page);
-  const lastPage = Math.max(1, Math.ceil(result.count / PAGE_SIZE));
-  if (page > lastPage) {
-    page = lastPage;
-    result = await loadPage(page);
-  }
+  const browse = !q && !effective.min && !effective.max && !effective.availability;
+  const [all, seasons] = await Promise.all([
+    loadFilterCandidates(base, index, browse),
+    // Without seasons the listing falls back to newest first.
+    bySeason ? listSeasons().catch(() => ({})) : {},
+  ]);
+  const unique = [
+    ...new Map(all.map((product) => [product.id, product])).values(),
+  ];
+  const matched = filterCollectionProducts(
+    unique,
+    invalidRange ? { ...effective, min: "", max: "", availability: "" } : effective,
+    seasons,
+  );
+  const page = Math.min(
+    effective.page,
+    Math.max(1, Math.ceil(matched.length / PAGE_SIZE)),
+  );
   return {
-    products: result.products,
-    count: result.count,
+    products: matched.slice(0, page * PAGE_SIZE),
+    count: matched.length,
     page,
     pricingUnavailable,
     currency:
-      result.products
+      all
         .flatMap((p) => p.variants ?? [])
         .find((v) => v.calculated_price?.currency_code)?.calculated_price
         ?.currency_code ?? undefined,
-    stockAvailable: result.products.some((p) =>
+    stockAvailable: all.some((p) =>
       p.variants?.some(
         (v) =>
           v.manage_inventory === false ||
@@ -363,6 +302,18 @@ async function listAttributeDefinitions() {
   return product_attributes;
 }
 
+/** Every Deal value in Medusa as an attribute filter, e.g. `deal:Bundle`. */
+export async function listDealFilters() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(medusaTag.products);
+  const { product_attributes } = await sdk.client.fetch<{
+    product_attributes: { handle: string; values?: { value: string }[] }[];
+  }>("/store/product-attributes", { query: { values: "true" } });
+  const deal = product_attributes.find(({ handle }) => handle === "deal");
+  return (deal?.values ?? []).map(({ value }) => `deal:${value}`);
+}
+
 type ListingFacets = {
   attributes: AttributeFacet[];
   /** Category names and collection titles that have products in the result set. */
@@ -382,7 +333,7 @@ export async function listListingFacets(
   scope: IndexFilters[],
   picked: { category: IndexFilters[]; collection: IndexFilters[] },
 ): Promise<ListingFacets> {
-  const definitions = await listAttributeDefinitions();
+  const [definitions, saleIds] = await Promise.all([listAttributeDefinitions(), listSaleIds().catch(() => [])]);
   const selected = [...new Set(filters.attr.map((item) => item.slice(0, item.indexOf(":"))))];
   type Skip = { attr?: string; group?: "category" | "collection" };
   const omits: Skip[] = [
@@ -391,12 +342,13 @@ export async function listListingFacets(
     ...(picked.category.length ? [{ group: "category" as const }] : []),
     ...(picked.collection.length ? [{ group: "collection" as const }] : []),
   ];
-  const query = ({ attr, group }: Skip) => {
+  const query = ({ attr, group }: Skip, extra: IndexFilters[] = []) => {
     const and = [
       ...scope,
       ...(group === "category" ? [] : picked.category),
       ...(group === "collection" ? [] : picked.collection),
-      ...attributeFilter(filters.attr, attr),
+      ...attributeFilter(filters.attr, attr, saleIds),
+      ...extra,
     ];
     return {
       entity: "product",
@@ -404,6 +356,7 @@ export async function listListingFacets(
       filters: { ...(filters.q ? { q: filters.q } : {}), ...(and.length ? { $and: and } : {}) },
       pagination: { take: 1 },
       search_options: {
+        count: "exact" as const,
         facets: (["attributes", "category", "collection"] as const).map((field) => ({
           field,
           limit: 1000,
@@ -414,7 +367,11 @@ export async function listListingFacets(
   };
   const { results } = await sdk.client.fetch<HttpTypes.StoreSearchResponse<{ id: string }>>(
     "/store/search",
-    { method: "POST", body: { queries: omits.map(query) } },
+    { method: "POST", body: { queries: [
+      ...omits.map((omit) => query(omit)),
+      // The index only knows hand-set Sale tags, so count Sale with the price-list products included.
+      query({ attr: "deal" }, attributeFilter([SALE_DEAL], undefined, saleIds)),
+    ] } },
   );
   const valuesOf = (position: number, field: string) => {
     const facet = results[position]?.facets?.[field];
@@ -434,6 +391,11 @@ export async function listListingFacets(
       counts.set(handle, [...(counts.get(handle) ?? []), { value: value.slice(handle.length + 1), count }]);
     }
   });
+  const [deal, sale] = SALE_DEAL.split(":");
+  const saleCount = results[omits.length]?.metadata.count ?? 0;
+  if (saleCount)
+    counts.set(deal, [...(counts.get(deal) ?? []).filter(({ value }) => value !== sale), { value: sale, count: saleCount }]
+      .sort((a, b) => b.count - a.count));
   const attributes = definitions.flatMap(({ handle, label }) => {
     const counted = counts.get(handle) ?? [];
     const seen = new Set(counted.map(({ value }) => value));

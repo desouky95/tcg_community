@@ -19,7 +19,7 @@ const ATTRIBUTES = [
     label: "Card Characteristics",
     values: ["Autograph", "Numbered", "Rookie", "Relic", "Limited Edition", "Parallel", "Graded"],
   },
-  // Mirrors the "Pre-order" and "Coming Soon" product types, which the storefront cannot filter on.
+  // Listed for the CMS filter picker; the search index sets it from the product type (`search/product.ts`).
   { handle: "release", label: "Release", values: ["Pre-order", "Coming Soon"] },
   { handle: "deal", label: "Deal", values: ["Sale", "Bundle", "Clearance"] },
 ];

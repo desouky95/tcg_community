@@ -426,6 +426,12 @@ export interface MissingListMissingList {
   id: number
 }
 
+export interface NavigationCategoryChip {
+  id: number
+  categoryId: string
+  label: string | null
+}
+
 export interface NavigationGroup {
   id: number
   labelEn: string
@@ -552,7 +558,8 @@ export interface SharedItemSource {
   /** @default "products" */
   kind: 'products' | 'collections' | 'categories' | 'blogs' | 'manual'
   /** @default "manual" */
-  mode: 'manual' | 'all' | 'collection' | 'category' | 'context' | 'recently_viewed' | 'related' | null
+  mode:
+    'manual' | 'all' | 'collection' | 'category' | 'context' | 'recently_viewed' | 'related' | null
   collection: string | null
   categoryId: string | null
   filters: unknown | null
@@ -562,6 +569,8 @@ export interface SharedItemSource {
   stock: 'any' | 'in_stock' | 'sold_out' | null
   /** @default "any" */
   productType: 'any' | 'pre_order' | 'coming_soon' | 'upcoming' | null
+  /** @default "any" */
+  offer: 'any' | 'offers' | 'promotion' | 'promo_code' | null
   /** @minimum 0 */
   maxPrice: number | null
   parentCategoryId: string | null
@@ -929,12 +938,16 @@ export interface GeneralPageTransitionUpdateInput {
 export interface HomepageBannerStripCreateInput {
   id?: number | undefined
   image?: MediaInput | undefined
+  mobileImage?: MediaInput | undefined
+  link?: NavigationLinkCreateInput | null | undefined
 }
 
 /** Update input for HomepageBannerStrip */
 export interface HomepageBannerStripUpdateInput {
   id?: number | undefined
   image?: MediaInput | undefined
+  mobileImage?: MediaInput | undefined
+  link?: NavigationLinkUpdateInput | null | undefined
 }
 
 /** Create input for HomepageCollectionSection */
@@ -977,6 +990,20 @@ export interface MissingListMissingListUpdateInput {
   pack_images?: MediaInput | undefined
   stickers?: MultiMediaInput | undefined
   product?: RelationInput<'oneToOne'> | undefined
+}
+
+/** Create input for NavigationCategoryChip */
+export interface NavigationCategoryChipCreateInput {
+  id?: number | undefined
+  categoryId: string
+  label?: string | null | undefined
+}
+
+/** Update input for NavigationCategoryChip */
+export interface NavigationCategoryChipUpdateInput {
+  id?: number | undefined
+  categoryId?: string | undefined
+  label?: string | null | undefined
 }
 
 /** Create input for NavigationGroup */
@@ -1330,6 +1357,8 @@ export interface SharedItemSourceCreateInput {
   stock?: 'any' | 'in_stock' | 'sold_out' | null | undefined
   /** @default "any" */
   productType?: 'any' | 'pre_order' | 'coming_soon' | 'upcoming' | null | undefined
+  /** @default "any" */
+  offer?: 'any' | 'offers' | 'promotion' | 'promo_code' | null | undefined
   /** @minimum 0 */
   maxPrice?: number | null | undefined
   parentCategoryId?: string | null | undefined
@@ -1380,6 +1409,8 @@ export interface SharedItemSourceUpdateInput {
   stock?: 'any' | 'in_stock' | 'sold_out' | null | undefined
   /** @default "any" */
   productType?: 'any' | 'pre_order' | 'coming_soon' | 'upcoming' | null | undefined
+  /** @default "any" */
+  offer?: 'any' | 'offers' | 'promotion' | 'promo_code' | null | undefined
   /** @minimum 0 */
   maxPrice?: number | null | undefined
   parentCategoryId?: string | null | undefined
@@ -1655,6 +1686,18 @@ export interface Blog {
   markdownAr: string | null
   contentEn: BlocksContent | null
   contentAr: BlocksContent | null
+}
+
+export interface CategoryChipRow {
+  readonly __typename?: 'CategoryChipRow'
+  id: number
+  documentId: string
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+  /** @default "shop" */
+  page: 'shop' | 'category'
+  categoryId: string | null
 }
 
 export interface DropAlert {
@@ -1949,6 +1992,22 @@ export interface BlogUpdateInput {
         | EditorialGalleryDzUpdateInput
       )[]
     | undefined
+}
+
+/** Create input for CategoryChipRow */
+export interface CategoryChipRowCreateInput {
+  /** @default "shop" */
+  page?: 'shop' | 'category' | undefined
+  categoryId?: string | null | undefined
+  chips?: NavigationCategoryChipCreateInput[] | undefined
+}
+
+/** Update input for CategoryChipRow */
+export interface CategoryChipRowUpdateInput {
+  /** @default "shop" */
+  page?: 'shop' | 'category' | undefined
+  categoryId?: string | null | undefined
+  chips?: NavigationCategoryChipUpdateInput[] | undefined
 }
 
 /** Create input for DropAlert */
@@ -2305,6 +2364,9 @@ export const BannerDefaults = {
 export const BlogDefaults = {
   showTableOfContents: false,
 } as const satisfies Partial<BlogCreateInput>
+export const CategoryChipRowDefaults = {
+  page: 'shop',
+} as const satisfies Partial<CategoryChipRowCreateInput>
 export const DropAlertDefaults = {
   scopeKind: 'none',
 } as const satisfies Partial<DropAlertCreateInput>
@@ -2355,6 +2417,7 @@ export const SharedItemSourceDefaults = {
   productKind: 'any',
   stock: 'any',
   productType: 'any',
+  offer: 'any',
   fromPage: false,
   sort: 'manual',
   limit: 8,
@@ -2509,6 +2572,15 @@ export type EditorialProductsPopulateParam = {
 }
 export type HomepageBannerStripPopulateParam = {
   image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+  mobileImage?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+  link?:
+    | true
+    | {
+        fields?: (keyof NavigationLink & string)[]
+        populate?:
+          NavigationLinkPopulateParam | (keyof NavigationLinkPopulateParam & string)[] | '*'
+        count?: never
+      }
 }
 export type HomepageCollectionSectionPopulateParam = {
   banner?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
@@ -3047,6 +3119,9 @@ export type BlogPopulateParam = {
         }
         count?: never
       }
+}
+export type CategoryChipRowPopulateParam = {
+  chips?: true | { fields?: (keyof NavigationCategoryChip & string)[]; count?: never }
 }
 export type HomepagePopulateParam = {
   missing_list?:
@@ -3659,14 +3734,30 @@ export type HomepageBannerStripGetPayload<P extends { populate?: unknown } = {}>
       ? Pop extends '*' | true
         ? {
             image?: MediaFile | null
+            mobileImage?: MediaFile | null
+            link?: NavigationLink | null
           }
         : Pop extends readonly (infer _)[]
           ? {
               image?: 'image' extends Pop[number] ? MediaFile | null : never
+              mobileImage?: 'mobileImage' extends Pop[number] ? MediaFile | null : never
+              link?: 'link' extends Pop[number] ? NavigationLink | null : never
             }
           : {
               image?: 'image' extends keyof Pop
                 ? _ApplyFields<MediaFile, MediaFile, Pop['image']> | null
+                : never
+              mobileImage?: 'mobileImage' extends keyof Pop
+                ? _ApplyFields<MediaFile, MediaFile, Pop['mobileImage']> | null
+                : never
+              link?: 'link' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['link'] extends { populate: infer NestedPop }
+                      ? NavigationLinkGetPayload<{ populate: NestedPop }>
+                      : NavigationLink,
+                    NavigationLink,
+                    Pop['link']
+                  > | null
                 : never
             }
       : {})
@@ -4477,6 +4568,23 @@ export type BlogGetPayload<P extends { populate?: unknown } = {}> = Blog &
                         : EditorialGalleryDz
                       : EditorialGalleryDz)
                 )[]
+              : never
+          }
+    : {})
+// Payload type for CategoryChipRow with populate support
+export type CategoryChipRowGetPayload<P extends { populate?: unknown } = {}> = CategoryChipRow &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          chips?: NavigationCategoryChip[]
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            chips?: 'chips' extends Pop[number] ? NavigationCategoryChip[] : never
+          }
+        : {
+            chips?: 'chips' extends keyof Pop
+              ? _ApplyFields<NavigationCategoryChip, NavigationCategoryChip, Pop['chips']>[]
               : never
           }
     : {})
@@ -5292,6 +5400,8 @@ export interface GeneralPageTransitionFilters extends LogicalOperators<GeneralPa
 export interface HomepageBannerStripFilters extends LogicalOperators<HomepageBannerStripFilters> {
   id?: number | IdFilterOperators
   image?: { id?: number | IdFilterOperators; [key: string]: any }
+  mobileImage?: { id?: number | IdFilterOperators; [key: string]: any }
+  link?: NavigationLinkFilters
 }
 /** Type-safe filters for the HomepageCollectionSection component */
 export interface HomepageCollectionSectionFilters extends LogicalOperators<HomepageCollectionSectionFilters> {
@@ -5314,6 +5424,12 @@ export interface MissingListMissingListFilters extends LogicalOperators<MissingL
   }
   pack_images?: { id?: number | IdFilterOperators; [key: string]: any }
   stickers?: { id?: number | IdFilterOperators; [key: string]: any }
+}
+/** Type-safe filters for the NavigationCategoryChip component */
+export interface NavigationCategoryChipFilters extends LogicalOperators<NavigationCategoryChipFilters> {
+  id?: number | IdFilterOperators
+  categoryId?: string | StringFilterOperators
+  label?: string | StringFilterOperators
 }
 /** Type-safe filters for the NavigationGroup component */
 export interface NavigationGroupFilters extends LogicalOperators<NavigationGroupFilters> {
@@ -5467,6 +5583,7 @@ export interface SharedItemSourceFilters extends LogicalOperators<SharedItemSour
   productKind?: ('any' | 'normal' | 'missing_list') | StringFilterOperators
   stock?: ('any' | 'in_stock' | 'sold_out') | StringFilterOperators
   productType?: ('any' | 'pre_order' | 'coming_soon' | 'upcoming') | StringFilterOperators
+  offer?: ('any' | 'offers' | 'promotion' | 'promo_code') | StringFilterOperators
   maxPrice?: number | NumberFilterOperators
   parentCategoryId?: string | StringFilterOperators
   fromPage?: boolean | BooleanFilterOperators
@@ -5592,6 +5709,17 @@ export interface BlogFilters extends LogicalOperators<BlogFilters> {
   contentEn?: any
   contentAr?: any
   cover?: { id?: number | IdFilterOperators; [key: string]: any }
+}
+/** Type-safe filters for CategoryChipRow */
+export interface CategoryChipRowFilters extends LogicalOperators<CategoryChipRowFilters> {
+  id?: number | IdFilterOperators
+  documentId?: string | StringFilterOperators
+  createdAt?: string | DateFilterOperators
+  updatedAt?: string | DateFilterOperators
+  publishedAt?: string | DateFilterOperators
+  page?: ('shop' | 'category') | StringFilterOperators
+  categoryId?: string | StringFilterOperators
+  chips?: NavigationCategoryChipFilters
 }
 /** Type-safe filters for DropAlert */
 export interface DropAlertFilters extends LogicalOperators<DropAlertFilters> {

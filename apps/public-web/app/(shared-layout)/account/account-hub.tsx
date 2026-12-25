@@ -307,7 +307,7 @@ export function AccountHub() {
     ?.response?.status;
   const user = profile.data?.data;
   return (
-    <main className="mx-auto w-full max-w-6xl px-gutter py-12 sm:py-16">
+    <div className="mx-auto w-full max-w-6xl px-gutter py-12 sm:py-16">
       <div className="mb-10">
         <p className="mb-3 font-display text-xs font-semibold uppercase tracking-widest text-accent-600">
           Next Pull / Account
@@ -502,6 +502,6 @@ export function AccountHub() {
           </Tabs.Root>
         </>
       )}
-    </main>
+    </div>
   );
 }

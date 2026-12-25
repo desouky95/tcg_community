@@ -61,6 +61,7 @@ A shopper can inspect a product before purchase.
 
 ## Acceptance and verification
 
+- On phones, verify trait badges, picker toggles and Clear search give a 44px tap target.
 - Manually verify Coming Soon with positive stock cannot be purchased, Pre-order with stock or enabled backorders can be purchased, and ordinary products retain existing behavior. Verify missing-list products with either type.
 
 - The outcome is achieved for an eligible actor and unauthorized actors cannot access or change the resource.
@@ -82,6 +83,7 @@ A shopper can inspect a product before purchase.
 - On a single with a player, a sealed product with a collection, a missing list and a product with no attributes, verify the related row order (player, collection, team, category), that the current product never appears, that sold-out items fill only rows with fewer than 4 in-stock matches, and that stopping search hides only the row. Verified locally on an indexed product (category fallback); the local search index held 9 of 47 products, so products missing from it showed no row.
 - Verify Collector Disk image and no-image cards (a variant thumbnail alone shows no image) in the grid, album peek (desktop hover and keyboard focus), phone image tiles, pinned group headings, the press-and-hold sheet (pick, quantity, remove, sold out) and the dismissible tip, selection tray, mobile bottom bar, cart drawer and checkout summary on mobile and desktop; cards without a section show no tag.
 - Verify pasting on sets with different numbering styles (prefixed, plain numbers, hyphenated codes, variants such as `MEX12x`) and on a set with no catalog sections.
+- In light and dark themes, verify the selected option of the view, stock and Group by toggles is readable (at least 4.5:1).
 - Verify the view toggle keeps the selection, pasted numbers with ranges, quantities, sold-out and unknown numbers, album tile picking, the mobile bottom bar, and the In stock / Selected filters.
 - With a sale price list and an automatic promotion on one variant, verify the product page and a missing-list card show the label, end date and struck-through price. Verified locally in the browser.
 - Check purchase-only, gift-only, either-role, and unrelated cards in the grid, entered-number matches, and album tiles. Verify ordinary advertised discounts show offer labels.

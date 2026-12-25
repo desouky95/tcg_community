@@ -4,12 +4,12 @@ const mocks = vi.hoisted(() => ({
   collections: vi.fn(), categories: vi.fn(), products: vi.fn(), regions: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
-vi.mock("next/cache", () => ({ cacheLife: () => {} }));
+vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
 vi.mock("../src/lib/clients/medusa", () => ({ sdk: { store: {
   collection: { list: mocks.collections }, category: { list: mocks.categories },
   product: { list: mocks.products }, region: { list: mocks.regions },
 } } }));
-import { listDiscovery, listFilterOptions, listProducts } from "../src/lib/catalog/shop-data.server";
+import { listDiscovery, listFilterOptions } from "../src/lib/catalog/shop-data.server";
 
 describe("shop data", () => {
   beforeEach(() => { vi.resetAllMocks(); vi.stubEnv("NEXT_PUBLIC_DEFAULT_REGION", "eg"); });
@@ -28,31 +28,23 @@ describe("shop data", () => {
     ]);
     expect(options.collections).toMatchObject([{ handle: "new", name: "New", ids: ["c"] }]);
   });
-  it("passes region pricing, inventory and category through each product page", async () => {
-    mocks.regions.mockResolvedValue({ regions: [{ id: "reg_eg", countries: [{ iso_2: "eg" }] }], count: 1 });
-    mocks.products.mockResolvedValueOnce({ products: [{ id: "one" }], count: 2 }).mockResolvedValueOnce({ products: [{ id: "two" }], count: 2 });
-    expect((await listProducts("cat")).map(p => p.id)).toEqual(["one", "two"]);
-    expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["cat"], region_id: "reg_eg", fields: "*variants.calculated_price,+variants.inventory_quantity,+variants.metadata,+metadata,*type", offset: 1 }));
-  });
-  it("propagates product and discovery failures for the route to display", async () => {
-    mocks.regions.mockRejectedValue(new Error("regions unavailable"));
-    mocks.products.mockRejectedValue(new Error("products unavailable"));
+  it("propagates discovery failures for the route to display", async () => {
     mocks.collections.mockRejectedValue(new Error("collections unavailable"));
-    await expect(listProducts()).rejects.toThrow("products unavailable");
     await expect(listDiscovery()).rejects.toThrow("collections unavailable");
   });
 });
 
 describe("paginated shop results", () => {
   beforeEach(() => { vi.resetAllMocks(); vi.stubEnv("NEXT_PUBLIC_DEFAULT_REGION", "eg"); });
-  it("requests every product through the selected page for native ordering", async () => {
+  it("loads every product before ordering and paging", async () => {
     const { listProductResults } = await import("../src/lib/catalog/shop-data.server");
     mocks.regions.mockResolvedValue({ regions: [{ id: "reg_eg", countries: [{ iso_2: "eg" }] }], count: 1 });
-    mocks.products.mockResolvedValue({ products: [{ id: "one", variants: [] }], count: 50 });
+    mocks.products.mockResolvedValue({ products: Array.from({ length: 50 }, (_, i) => ({ id: `p${i}`, title: String(i).padStart(2, "0"), variants: [] })), count: 50 });
     const result = await listProductResults({ sort: "title", min: "", max: "", availability: "", page: 2 }, { category_id: ["cat"] });
     expect(result.count).toBe(50);
+    expect(result.products).toHaveLength(48);
     expect(mocks.products).toHaveBeenCalledTimes(1);
-    expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["cat"], order: "title", offset: 0, limit: 48 }));
+    expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ category_id: ["cat"], offset: 0, limit: 100 }));
   });
   it("announces missing region and does not silently filter away products", async () => {
     const { listProductResults } = await import("../src/lib/catalog/shop-data.server");
@@ -61,7 +53,6 @@ describe("paginated shop results", () => {
     const result = await listProductResults({ sort: "price", min: "10", max: "", availability: "", page: 1 });
     expect(result.pricingUnavailable).toBe(true);
     expect(result.count).toBe(1);
-    expect(mocks.products).toHaveBeenCalledWith(expect.objectContaining({ order: "-created_at" }));
   });
   it("filters across all pages before slicing for price and reports the true count", async () => {
     const { listProductResults } = await import("../src/lib/catalog/shop-data.server");

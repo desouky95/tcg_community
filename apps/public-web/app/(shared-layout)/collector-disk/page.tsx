@@ -39,7 +39,7 @@ const chapters = [
 
 export default function CollectorDiskPage() {
   return (
-    <main className={styles.page} data-journey-root>
+    <div className={styles.page} data-journey-root>
       <CardJourney />
       <section className={styles.hero}>
         <div className={styles.heroInner}>
@@ -90,6 +90,6 @@ export default function CollectorDiskPage() {
           </Button>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

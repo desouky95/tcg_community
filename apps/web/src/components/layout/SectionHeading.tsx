@@ -40,7 +40,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
         {title}{" "}
         {highlight && (
           <>
-            <span className="text-primary-600">{highlight}</span>
+            <span className="text-brand-ink">{highlight}</span>
           </>
         )}
       </motion.h2>

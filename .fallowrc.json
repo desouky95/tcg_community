@@ -48,7 +48,8 @@
     // ]
   },
   // Strapi loads plugins by name from config/plugins.ts, not by import.
-  "ignoreDependencies": ["strapi-plugin-comments"],
+  // Strapi's admin build aliases @strapi/design-system to its own copy; declaring a second one would split the theme.
+  "ignoreDependencies": ["strapi-plugin-comments", "@strapi/design-system"],
   "rules": {
     "unused-dependencies": "warn"
   }

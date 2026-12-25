@@ -1,27 +1,68 @@
 import { ComponentType, forwardRef, useEffect, useState } from "react";
+import { Box, Button, Checkbox, Field, Flex, Popover, SingleSelect, SingleSelectOption, Tag, TextInput, Typography } from "@strapi/design-system";
 import { useFetchClient } from "@strapi/strapi/admin";
+import type { FieldProps } from "./MedusaPickerInput";
 
 type Attribute = { handle: string; label: string; values: string[] };
-type Props = {
-  name: string;
-  value?: unknown;
-  onChange: (event: {
-    target: { name: string; value: string[] | null; type: string };
-  }) => void;
+
+/** Players and teams run into the thousands; editors search past this many. */
+const MAX_SHOWN = 100;
+const handleOf = (item: string) => item.slice(0, item.indexOf(":"));
+
+/** Searchable checklist of one attribute's values; stays open while several are ticked. */
+function ValuesPopover({ attribute, picked, disabled, onToggle }: {
+  attribute: Attribute;
+  picked: string[];
   disabled?: boolean;
-  error?: string | { id?: string; defaultMessage?: string };
-};
+  onToggle: (value: string, on: boolean) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const term = search.trim().toLocaleLowerCase();
+  const matches = attribute.values.filter((value) => value.toLocaleLowerCase().includes(term));
+  return (
+    <Popover.Root onOpenChange={() => setSearch("")}>
+      <Popover.Trigger>
+        <Button type="button" variant="tertiary" size="S" disabled={disabled}>Choose values</Button>
+      </Popover.Trigger>
+      <Popover.Content align="start" aria-label={`${attribute.label} values`}>
+        <Box padding={3} width="28rem">
+          <TextInput
+            aria-label={`Search ${attribute.label} values`}
+            placeholder="Search values"
+            size="S"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <Box marginTop={2} maxHeight="24rem" overflow="auto">
+            <Flex direction="column" alignItems="stretch" gap={2} padding={1}>
+              {matches.slice(0, MAX_SHOWN).map((value) => (
+                <Checkbox key={value} checked={picked.includes(value)} onCheckedChange={(on) => onToggle(value, on === true)}>
+                  {value}
+                </Checkbox>
+              ))}
+              {!matches.length && <Typography textColor="neutral600">{attribute.values.length ? "No values found" : "No values yet"}</Typography>}
+              {matches.length > MAX_SHOWN && (
+                <Typography variant="pi" textColor="neutral600">{`Showing ${MAX_SHOWN} of ${matches.length}. Search to narrow.`}</Typography>
+              )}
+            </Flex>
+          </Box>
+        </Box>
+      </Popover.Content>
+    </Popover.Root>
+  );
+}
 
 /** Product attribute filters as storefront `"<handle>:<value>"` strings, appended to the link as `attr` parameters. */
-const MedusaAttributeFiltersInput = forwardRef<HTMLSelectElement, Props>(function MedusaAttributeFiltersInput(
-  { name, value, onChange, disabled, error },
+const MedusaAttributeFiltersInput = forwardRef<HTMLDivElement, FieldProps<string[]>>(function MedusaAttributeFiltersInput(
+  { name, value, onChange, label, labelAction, hint, disabled, required, error },
   ref,
 ) {
   const { get } = useFetchClient();
   const [attributes, setAttributes] = useState<Attribute[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [handle, setHandle] = useState("");
+  // Attributes just added, before a value is ticked.
+  const [added, setAdded] = useState<string[]>([]);
   const selected = Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
   useEffect(() => {
@@ -43,68 +84,90 @@ const MedusaAttributeFiltersInput = forwardRef<HTMLSelectElement, Props>(functio
 
   const save = (next: string[]) =>
     onChange({ target: { name, value: next.length ? next : null, type: "json" } });
-  const labelOf = (item: string) => {
-    const at = item.indexOf(":");
-    const attribute = attributes.find((entry) => entry.handle === item.slice(0, at));
-    const known = attribute?.values.includes(item.slice(at + 1));
-    return `${attribute?.label ?? item.slice(0, at)}: ${item.slice(at + 1)}${attributes.length && !known ? " (no longer available)" : ""}`;
-  };
-  const current = attributes.find((entry) => entry.handle === handle);
+  const handles = [...new Set([...selected.map(handleOf), ...added])];
+  const unused = attributes.filter(({ handle }) => !handles.includes(handle));
 
   return (
-    <div>
-      {selected.length > 0 && (
-        <ul aria-label="Selected filters">
-          {selected.map((item) => (
-            <li key={item}>
-              {labelOf(item)}{" "}
-              <button type="button" disabled={disabled} onClick={() => save(selected.filter((entry) => entry !== item))}>
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {loading ? (
-        <p role="status">Loading product attributes…</p>
-      ) : failed ? (
-        <p role="alert">Product attributes are unavailable. Check Medusa configuration and try again.</p>
-      ) : (
-        <div>
-          <select
-            ref={ref}
-            aria-label="Product attribute"
-            value={handle}
-            disabled={disabled}
-            onChange={(event) => setHandle(event.target.value)}
-          >
-            <option value="">Select an attribute</option>
-            {attributes.map((entry) => (
-              <option key={entry.handle} value={entry.handle}>
-                {entry.label}
-              </option>
-            ))}
-          </select>
-          {/* Picking a value adds it at once, so a filter is never left unsaved. */}
-          <select
-            aria-label="Add attribute value"
-            value=""
-            disabled={disabled || !current}
-            onChange={(event) => {
-              if (event.target.value) save([...selected, `${handle}:${event.target.value}`]);
-            }}
-          >
-            <option value="">{current && !current.values.length ? "No values yet" : "Add a value"}</option>
-            {current?.values.map((entry) => (
-              <option key={entry} value={entry} disabled={selected.includes(`${handle}:${entry}`)}>
-                {entry}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-      {error && <p role="alert">{typeof error === "string" ? error : error.defaultMessage ?? error.id ?? "Invalid filters"}</p>}
-    </div>
+    <Field.Root
+      id={name}
+      name={name}
+      hint={hint}
+      required={required}
+      error={error ?? (failed ? "Product attributes are unavailable. Check the Medusa configuration and try again." : undefined)}
+    >
+      <Field.Label action={labelAction}>{label ?? "Product attribute filters"}</Field.Label>
+      {handles.map((handle) => {
+        const attribute = attributes.find((entry) => entry.handle === handle);
+        const title = attribute?.label ?? handle;
+        const picked = selected.filter((item) => handleOf(item) === handle).map((item) => item.slice(handle.length + 1));
+        return (
+          <Box key={handle} role="group" aria-label={title} padding={3} hasRadius borderColor="neutral200" background="neutral100">
+            <Flex justifyContent="space-between" gap={2} wrap="wrap">
+              <Typography variant="omega" fontWeight="bold">{title}</Typography>
+              <Flex gap={2}>
+                {attribute && (
+                  <ValuesPopover
+                    attribute={attribute}
+                    picked={picked}
+                    disabled={disabled}
+                    onToggle={(entry, on) => {
+                      const item = `${handle}:${entry}`;
+                      // Keep the row while the last value is swapped for another.
+                      setAdded((current) => [...new Set([...current, handle])]);
+                      save(on ? [...selected, item] : selected.filter((other) => other !== item));
+                    }}
+                  />
+                )}
+                <Button
+                  type="button"
+                  variant="danger-light"
+                  size="S"
+                  disabled={disabled}
+                  aria-label={`Remove ${title}`}
+                  onClick={() => {
+                    setAdded((current) => current.filter((other) => other !== handle));
+                    if (picked.length) save(selected.filter((item) => handleOf(item) !== handle));
+                  }}
+                >
+                  Remove
+                </Button>
+              </Flex>
+            </Flex>
+            <Flex gap={1} wrap="wrap" marginTop={2}>
+              {picked.map((entry) => (
+                <Tag
+                  key={entry}
+                  icon={<Typography aria-hidden="true" variant="omega" fontWeight="bold" textColor="primary600">×</Typography>}
+                  label={`Remove ${title}: ${entry}`}
+                  disabled={disabled}
+                  onClick={() => save(selected.filter((item) => item !== `${handle}:${entry}`))}
+                >
+                  {attribute && !attribute.values.includes(entry) ? `${entry} (no longer available)` : entry}
+                </Tag>
+              ))}
+              {!picked.length && <Typography variant="pi" textColor="neutral600">No values chosen, so this attribute does not filter yet.</Typography>}
+            </Flex>
+          </Box>
+        );
+      })}
+      <SingleSelect
+        ref={ref}
+        aria-label="Add an attribute"
+        placeholder={loading ? "Loading attributes…" : handles.length ? "Add another attribute" : "Add an attribute"}
+        value=""
+        disabled={disabled || loading || failed || !unused.length}
+        onChange={(handle) => setAdded([...added, String(handle)])}
+      >
+        {unused.map(({ handle, label: title }) => (
+          <SingleSelectOption key={handle} value={handle}>{title}</SingleSelectOption>
+        ))}
+      </SingleSelect>
+      <Typography variant="pi" textColor="neutral600">
+        Products match any value of one attribute, and every attribute you add.
+      </Typography>
+      <Field.Hint />
+      <Field.Error />
+    </Field.Root>
   );
 });
 

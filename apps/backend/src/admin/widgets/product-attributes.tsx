@@ -3,7 +3,7 @@ import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { DetailWidgetProps, HttpTypes } from '@medusajs/framework/types';
 import { Button, Container, Heading, Text } from '@medusajs/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AttributeField, toSelection, type Attribute, type Selection } from '../lib/attribute-field';
+import { AttributeField, isEditable, toSelection, type Attribute, type Selection } from '../lib/attribute-field';
 import { sdk } from '../lib/client';
 // Registers the create-product form extras; widget files load when the admin starts.
 import '../lib/product-create-extras';
@@ -58,7 +58,7 @@ const ProductAttributesWidget = ({ data }: DetailWidgetProps<HttpTypes.AdminProd
     {failed && <Text size="small" className="mt-4" role="alert">Attributes could not be loaded.</Text>}
     {attributes.data && linked.data && <>
       <div className="mt-4 flex flex-col gap-4">
-        {attributes.data.product_attributes.map((attribute) =>
+        {attributes.data.product_attributes.filter(isEditable).map((attribute) =>
           <AttributeField key={attribute.id} attribute={attribute} selected={selection[attribute.id] ?? []}
             onAdd={(value) => add(attribute.id, value)} onRemove={(value) => remove(attribute.id, value)} />)}
       </div>

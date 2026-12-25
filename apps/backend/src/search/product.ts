@@ -6,7 +6,7 @@ import {
   search,
 } from "@medusajs/framework/utils";
 
-import { ProductAttributeValueRow, toAttributeValues } from "./helpers/attribute-values";
+import { ProductAttributeValueRow, toAttributeValues, withRelease } from "./helpers/attribute-values";
 import { ProductOptionRow, toOptionValues } from "./helpers/option-values";
 import { loadPricing, priceFields, toProductPricing } from "./helpers/pricing";
 import { resolveProductIds } from "./helpers/resolve-product-ids";
@@ -114,7 +114,7 @@ function toDocument(
     labels,
     collection: product.collection?.title?.trim() || null,
     product_type: product.type?.value?.trim() || null,
-    attributes: toAttributeValues(product.product_attribute_values),
+    attributes: withRelease(toAttributeValues(product.product_attribute_values), product.type?.value?.trim()),
     // A missing list has one option value per card (catalog IDs), which are meaningless to shoppers and bloat the document.
     option_values:
       product.metadata?.type === "missing_list" ? [] : toOptionValues(product.options),
