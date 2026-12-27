@@ -13,7 +13,14 @@ export default class SilentAuthMiddleware {
     // The web app signs in with the session guard, not the default token guard; try both.
     await ctx.auth.authenticateUsing(['web', 'api']).catch(() => undefined)
     // Fire-and-forget: never delays or fails the request.
-    if (ctx.auth.user) trackUserGeo(ctx.auth.user, ctx.request.ip()).catch(() => undefined)
+    if (ctx.auth.user) {
+      // Leftmost hop is the shopper; request.ip() stops at Cloudflare's public edge address.
+      // shortcut: clients can spoof this header, never use this IP for access control or rate limits.
+      const ip = ctx.request.header('x-forwarded-for')?.split(',')[0].trim() || ctx.request.ip()
+      trackUserGeo(ctx.auth.user, ip).catch((err) =>
+        ctx.logger.error({ err }, 'User country tracking failed')
+      )
+    }
 
     return next()
   }
