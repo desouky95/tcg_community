@@ -30,6 +30,8 @@
     "motion": "catalog:",
     "next": "catalog:",
     "next-i18next": "catalog:",
+    "posthog-js": "^1.467.13",
+    "posthog-node": "^6.13.5",
     "qrcode.react": "catalog:",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

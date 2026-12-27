@@ -18,6 +18,7 @@ allowBuilds:
   esbuild: true
   msgpackr-extract: false
   protobufjs: true
+  core-js: false
   core-js-pure: true
 overrides:
   "@types/react": 19.0.5
