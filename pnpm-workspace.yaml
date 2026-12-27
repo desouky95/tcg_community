@@ -9,6 +9,7 @@ patchedDependencies:
   '@medusajs/dashboard@2.22.1': patches/@medusajs__dashboard@2.22.1.patch
   '@medusajs/pricing@2.22.1': patches/@medusajs__pricing@2.22.1.patch
   "@medusajs/promotion@2.22.1": patches/@medusajs__promotion@2.22.1.patch
+  '@medusajs/workflow-engine-inmemory@2.22.1': patches/@medusajs__workflow-engine-inmemory@2.22.1.patch
 allowBuilds:
   "@swc/core": true
   better-sqlite3: false

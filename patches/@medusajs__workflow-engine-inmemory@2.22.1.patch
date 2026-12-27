@@ -1,0 +1,35 @@
+diff --git a/dist/utils/workflow-orchestrator-storage.js b/dist/utils/workflow-orchestrator-storage.js
+index f8e8255f6da4deee45ac1900ca8687b54e042e77..0d7b9ae44cce6946f4f2ca30ae95498bc4722e7b 100644
+--- a/dist/utils/workflow-orchestrator-storage.js
++++ b/dist/utils/workflow-orchestrator-storage.js
+@@ -233,11 +233,14 @@ class InMemoryDistributedTransactionStorage {
+         return;
+     }
+     async save(key, data, ttl, options) {
+-        if (this.isLocked.has(key)) {
+-            throw new Error("Transaction storage is locked");
+-        }
+-        this.isLocked.set(key, true);
++        // Parallel steps save the same transaction at once. Queue the saves: throwing here could stop a
++        // rejected transaction before its compensation ran, leaving e.g. a rejected order in place.
++        const previousSave = this.isLocked.get(key);
++        let release;
++        const currentSave = new Promise((resolve) => (release = resolve));
++        this.isLocked.set(key, currentSave);
+         try {
++            await previousSave;
+             /**
+              * Store the retention time only if the transaction is done, failed or reverted.
+              * From that moment, this tuple can be later on archived or deleted after the retention time.
+@@ -298,7 +301,10 @@ class InMemoryDistributedTransactionStorage {
+             return data;
+         }
+         finally {
+-            this.isLocked.delete(key);
++            if (this.isLocked.get(key) === currentSave) {
++                this.isLocked.delete(key);
++            }
++            release();
+         }
+     }
+     async scheduleRetry(transaction, step, timestamp, interval) {
