@@ -603,6 +603,9 @@ importers:
       pg:
         specifier: ^8.20.0
         version: 8.23.1
+      posthog-node:
+        specifier: ^6.13.5
+        version: 6.13.5(@opentelemetry/api@1.10.0)(@react-email/render@2.3.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(rxjs@7.8.2)
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -6333,8 +6336,14 @@ packages:
   '@posthog/core@1.61.2':
     resolution: {integrity: sha512-l3b6Dc2NmItwmyu6ot7K2jtStQOAQjZw/PB/gpZwk2W6SBCbvPg6YJzReSBSQLuok19ridbfVNk70a5hgoGX2Q==}
 
+  '@posthog/core@1.74.5':
+    resolution: {integrity: sha512-B7tID2oO24Vk/+dhlDCx+JFOuDyWXynmkCroeH8XK5We/ONJrQxE7yniGHhpNtq/S+iIHSd7WI0RqYrFqvDkeg==}
+
   '@posthog/types@1.418.0':
     resolution: {integrity: sha512-WqDXUWH1R8OilBp2PfDpQIRZSCs3QyOnw7H3YK7lvZLCMIsOqSZAKJrrqYWt4f7FvnVCACRuNGCC0HKh3J/HWw==}
+
+  '@posthog/types@1.430.2':
+    resolution: {integrity: sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA==}
 
   '@preact/signals-core@1.14.5':
     resolution: {integrity: sha512-vcRv7Ityz5JVmeiVqIluLFzT/PDS/AlhHUpw3/aUWqcVUs6bDGIPXE/6RSC4evBNWYvnniozg5Syfj33al3gkg==}
@@ -16082,6 +16091,21 @@ packages:
       rxjs:
         optional: true
 
+  posthog-node@6.13.5:
+    resolution: {integrity: sha512-wb8SLgs8wsRqWTh54F8HSce87xPDq9yw89ieMsjR69gNW9ABE8TYbD8QKvO8poNNxWlQwFHK+sjElk6x9XpJNA==}
+    engines: {node: '>=22.22.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.2.0
+      '@react-email/render': ^2.1.0
+      rxjs: ^7.0.0
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+      '@react-email/render':
+        optional: true
+      rxjs:
+        optional: true
+
   potpack@1.0.2:
     resolution: {integrity: sha512-choctRBIV9EMT9WGAZHn3V7t0Z2pMQyl0EZE6pFc/6ml3ssw7Dlf/oAOvFwjm1HVsqfQN8GfeFyJ+d8tRzqueQ==}
 
@@ -25556,7 +25580,13 @@ snapshots:
     dependencies:
       '@posthog/types': 1.418.0
 
+  '@posthog/core@1.74.5':
+    dependencies:
+      '@posthog/types': 1.430.2
+
   '@posthog/types@1.418.0': {}
+
+  '@posthog/types@1.430.2': {}
 
   '@preact/signals-core@1.14.5': {}
 
@@ -39728,6 +39758,14 @@ snapshots:
       '@posthog/core': 1.61.2
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
+      rxjs: 7.8.2
+
+  posthog-node@6.13.5(@opentelemetry/api@1.10.0)(@react-email/render@2.3.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(rxjs@7.8.2):
+    dependencies:
+      '@posthog/core': 1.74.5
+    optionalDependencies:
+      '@opentelemetry/api': 1.10.0
+      '@react-email/render': 2.3.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       rxjs: 7.8.2
 
   potpack@1.0.2: {}

@@ -23,6 +23,8 @@ export default await Env.create(envRoot, {
   PORT: Env.schema.number(),
   HOST: Env.schema.string({ format: 'host' }),
   API_LOG_LEVEL: Env.schema.string(),
+  API_POSTHOG_KEY: Env.schema.string.optional(),
+  API_POSTHOG_HOST: Env.schema.string.optional({ format: 'url', tld: false }),
 
   // App
   API_APP_KEY: Env.schema.secret(),

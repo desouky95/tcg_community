@@ -1,3 +1,4 @@
+import { trackError } from '#services/error_tracker'
 import app from '@adonisjs/core/services/app'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 
@@ -40,6 +41,10 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * @note You should not attempt to send a response from this method.
    */
   async report(error: unknown, ctx: HttpContext) {
+    const status = this.toHttpError(error).status ?? 500
+    if (status >= 500) {
+      trackError(error, { status, method: ctx.request.method(), route: ctx.route?.pattern })
+    }
     return super.report(error, ctx)
   }
 }

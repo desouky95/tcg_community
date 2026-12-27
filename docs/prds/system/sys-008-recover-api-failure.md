@@ -11,6 +11,7 @@ Retryable failures preserve input and expose a bounded retry.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
 - Persist changes through the owning backend; reject invalid or unauthorized requests without partial effects.
 - Preserve existing behavior and contracts where this capability is already implemented; reconcile any discrepancy with repository evidence before changing it.
+- Report unexpected API failures (5xx) and queue jobs that exhaust their retries to PostHog when `API_POSTHOG_KEY` is set; mask emails and phone numbers in error messages and never send request bodies.
 
 ## Acceptance and verification
 
@@ -28,6 +29,9 @@ Existing evidence pointer: Global toast exists; recovery varies. This pointer is
 ## Related Files
 - apps/api/start/routes/v1/auth.routes.ts
 - apps/api/app/exceptions/handler.ts
+- apps/api/app/services/error_tracker.ts
+- apps/api/providers/app_provider.ts
+- apps/api/start/env.ts
 - apps/web/src/main.tsx
 
 ## After Implementation
