@@ -1,5 +1,7 @@
 import { HttpResponse } from '@adonisjs/core/http'
 import type { ApplicationService } from '@adonisjs/core/types'
+import { tracingChannels } from '@adonisjs/queue'
+import type { JobExecuteMessage } from '@adonisjs/queue/types'
 import { randomUUID } from 'node:crypto'
 
 export default class AppProvider {
@@ -34,7 +36,14 @@ export default class AppProvider {
   /**
    * The application has been booted
    */
-  async start() {}
+  async start() {
+    const { trackError } = await import('#services/error_tracker')
+    // The queue handles job errors itself; 'failed' means every retry is used up.
+    tracingChannels.executeChannel.asyncEnd.subscribe((message) => {
+      const { status, error, job, queue } = message as JobExecuteMessage
+      if (status === 'failed') trackError(error, { job: job.name, queue })
+    })
+  }
 
   /**
    * The process has been started
@@ -44,5 +53,8 @@ export default class AppProvider {
   /**
    * Preparing to shutdown the app
    */
-  async shutdown() {}
+  async shutdown() {
+    const { flushErrors } = await import('#services/error_tracker')
+    await flushErrors()
+  }
 }
