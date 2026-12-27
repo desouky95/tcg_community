@@ -12,16 +12,17 @@ import {
 import type { Facets } from "./filter-fields";
 import { ProductListing } from "./product-listing";
 
-/** Index filter matching category names or collection titles, since the search index stores those. */
+/** Index filter matching category IDs or collection titles, since the search index stores those. */
 export function indexScope(
   field: "category" | "collection",
   options: FilterOption[],
   ids: string[],
 ): IndexFilters[] {
-  const names = options.filter(({ id }) => ids.includes(id)).map(({ name }) => name);
-  // `category` is an array field in the index, `collection` a single keyword.
-  const operator = field === "category" ? "$overlaps" : "$in";
-  return names.length ? [{ [field]: { [operator]: names } }] : [];
+  if (!ids.length) return [];
+  // `category_ids` is an array field in the index, `collection` a single keyword.
+  if (field === "category") return [{ category_ids: { $overlaps: ids } }];
+  const titles = options.filter(({ id }) => ids.includes(id)).map(({ name }) => name);
+  return [{ collection: { $in: titles } }];
 }
 
 /** Resolves URL handles to IDs, then renders the listing. Unknown handles are ignored; unknown attributes match nothing. */
@@ -83,23 +84,27 @@ export async function ListingProducts({
   // Keep an option when it, a sub-category, or the current selection has products here.
   const present = (
     options: FilterOption[] | undefined,
-    names: Set<string> | undefined,
+    hasProducts: ((option: FilterOption) => boolean) | undefined,
     chosen: string[],
-  ) => {
-    if (!options || !names) return options;
-    const name = new Map(options.map((option) => [option.id, option.name]));
-    return options.filter(
-      ({ handle, ids }) =>
-        chosen.includes(handle) || ids.some((id) => names.has(name.get(id) ?? "")),
-    );
-  };
+  ) =>
+    hasProducts
+      ? options?.filter((option) => chosen.includes(option.handle) || hasProducts(option))
+      : options;
   return (
     <ProductListing
       result={result}
       filters={applied}
       facets={{
-        categories: present(facets.categories, counted?.category, applied.category),
-        collections: present(facets.collections, counted?.collection, applied.collection),
+        categories: present(
+          facets.categories,
+          counted && (({ ids }) => ids.some((id) => counted.category.has(id))),
+          applied.category,
+        ),
+        collections: present(
+          facets.collections,
+          counted && (({ name }) => counted.collection.has(name)),
+          applied.collection,
+        ),
         attributes: counted?.attributes ?? [],
       }}
       from={from}

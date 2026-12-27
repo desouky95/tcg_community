@@ -313,7 +313,7 @@ export async function listDealFilters() {
 
 type ListingFacets = {
   attributes: AttributeFacet[];
-  /** Category names and collection titles that have products in the result set. */
+  /** Category IDs and collection titles that have products in the result set. */
   category: Set<string>;
   collection: Set<string>;
 };
@@ -323,7 +323,7 @@ type ListingFacets = {
  * loaded page. Each group is counted without its own selection, so sibling
  * values stay visible; all queries go in one `/store/search` round-trip.
  * Values with no products are hidden, except selected ones so they can be cleared.
- * shortcut: the index stores category names and collection titles, so scope matches by name; index IDs if names collide.
+ * shortcut: the index stores collection titles, so collections match by title; index their IDs if titles collide.
  */
 export async function listListingFacets(
   filters: import("./collection-queries").CollectionFilters,
@@ -354,7 +354,7 @@ export async function listListingFacets(
       pagination: { take: 1 },
       search_options: {
         count: "exact" as const,
-        facets: (["attributes", "category", "collection"] as const).map((field) => ({
+        facets: (["attributes", "category_ids", "collection"] as const).map((field) => ({
           field,
           limit: 1000,
           sort: "count" as const,
@@ -374,9 +374,9 @@ export async function listListingFacets(
     const facet = results[position]?.facets?.[field];
     return facet?.type === "value" ? facet.values.filter(({ count }) => count > 0) : [];
   };
-  const names = (group: "category" | "collection") => {
+  const present = (group: "category" | "collection", field: string) => {
     const own = omits.findIndex((omit) => omit.group === group);
-    return new Set(valuesOf(Math.max(own, 0), group).map(({ value }) => value));
+    return new Set(valuesOf(Math.max(own, 0), field).map(({ value }) => value));
   };
   const counts = new Map<string, { value: string; count: number }[]>();
   omits.forEach(({ attr: own, group }, position) => {
@@ -404,5 +404,5 @@ export async function listListingFacets(
     const values = [...counted, ...kept];
     return values.length ? [{ handle, label, values }] : [];
   });
-  return { attributes, category: names("category"), collection: names("collection") };
+  return { attributes, category: present("category", "category_ids"), collection: present("collection", "collection") };
 }

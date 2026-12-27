@@ -21,6 +21,7 @@ const PRODUCT_GRAPH_FIELDS = [
   "created_at",
   "metadata",
   "sales_channels.id",
+  "categories.id",
   "categories.name",
   "collection.title",
   "type.value",
@@ -42,7 +43,7 @@ type ProductRow = {
   deleted_at?: string | Date | null;
   metadata?: Record<string, unknown> | null;
   sales_channels?: ({ id?: string | null } | null)[] | null;
-  categories?: ({ name?: string | null } | null)[] | null;
+  categories?: ({ id?: string | null; name?: string | null } | null)[] | null;
   tags?: ({ value?: string | null } | null)[] | null;
   options?: ProductOptionRow[] | null;
   collection?: { title?: string | null } | null;
@@ -62,6 +63,8 @@ const productFields = search.define({
   thumbnail: search.keyword().retrievable(),
   created_at: search.date().sortable().retrievable(),
   category: search.keyword().array().filterable().facetable().retrievable(),
+  // Names can repeat across categories; storefront filters scope and facet on IDs.
+  category_ids: search.keyword().array().filterable().facetable().retrievable(),
   labels: search.keyword().array().filterable().facetable().retrievable(),
   collection: search.keyword().filterable().facetable().retrievable(),
   product_type: search.keyword().filterable().facetable().retrievable(),
@@ -94,6 +97,9 @@ function toDocument(
   const category = (product.categories ?? [])
     .map((productCategory) => productCategory?.name?.trim())
     .filter((name): name is string => Boolean(name));
+  const categoryIds = (product.categories ?? [])
+    .map((productCategory) => productCategory?.id)
+    .filter((id): id is string => Boolean(id));
   const labels = (product.tags ?? [])
     .map((tag) => tag?.value?.trim())
     .filter((value): value is string => Boolean(value));
@@ -111,6 +117,7 @@ function toDocument(
     thumbnail: product.thumbnail ?? null,
     created_at: product.created_at ?? null,
     category,
+    category_ids: categoryIds,
     labels,
     collection: product.collection?.title?.trim() || null,
     product_type: product.type?.value?.trim() || null,
