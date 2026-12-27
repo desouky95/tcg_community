@@ -69,7 +69,16 @@ if [[ ${API_QUEUE_DRIVER:-database} == database ]]; then
   start_labeled_app API_QUEUE /srv/api /usr/local/bin/run-app API env HOST=127.0.0.1 PORT=3333 API_DB_POOL_MAX=3 node ace.js queue:work
   start_labeled_app API_SCRAPER /srv/api /usr/local/bin/run-app API env HOST=127.0.0.1 PORT=3333 API_DB_POOL_MAX=2 node ace.js queue:work --queue=scraper --concurrency=1
 fi
-start_labeled_app CMS /srv/cms /usr/local/bin/run-app CMS env NODE_ENV=production HOST=127.0.0.1 PORT=1337 ./node_modules/.bin/strapi start
+# Strapi exits with status 1 on one refused database connection at boot. Retry that here: any exit below restarts every app.
+# Later crashes and other statuses still stop the container.
+start_labeled_app CMS /srv/cms bash -c '
+  for attempt in 1 2 3 4 5; do
+    started=$SECONDS status=0
+    "$@" || status=$?
+    if ((status != 1 || SECONDS - started > 120 || attempt == 5)); then exit "$status"; fi
+    echo "Strapi failed to start (attempt $attempt of 5); retrying in $((attempt * 5))s" >&2
+    sleep $((attempt * 5))
+  done' _ /usr/local/bin/run-app CMS env NODE_ENV=production HOST=127.0.0.1 PORT=1337 ./node_modules/.bin/strapi start
 setsid node /usr/local/bin/bundle-readiness.mjs &
 pids+=("$!")
 setsid nginx -c /tmp/nginx.app-platform.conf -g 'daemon off;' &
