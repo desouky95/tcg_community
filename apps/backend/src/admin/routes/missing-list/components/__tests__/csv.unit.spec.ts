@@ -17,4 +17,10 @@ describe('missing list CSV', () => {
     expect(errors[1]).toContain('whole number')
     expect(cardErrors([{ ...cards[0], id: '10' }], '4', true)).toEqual([''])
   })
+  it('blocks an available card from dropping below its reserved units', () => {
+    const [card] = parseCsv('number,name,price,quantity\n1,A,5,2')
+    const held = { ...card, active: true, reserved: 3, minQuantity: 3 }
+    expect(cardErrors([held])[0]).toContain('3 reserved')
+    expect(cardErrors([{ ...held, quantity: '3' }, { ...held, number: '2', active: false }])).toEqual(['', ''])
+  })
 })

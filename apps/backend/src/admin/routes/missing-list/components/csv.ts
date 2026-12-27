@@ -1,4 +1,4 @@
-export type DraftCard = { key: string; id?: string; number: string; name: string; price: string; quantity: string; active: boolean; section?: string; type?: string; include?: boolean; reserved?: number }
+export type DraftCard = { key: string; id?: string; number: string; name: string; price: string; quantity: string; active: boolean; section?: string; type?: string; include?: boolean; reserved?: number; minQuantity?: number }
 
 // Maps header names (case-insensitive, any order) to column indexes; optional columns may be absent.
 function columns(header: string[] | undefined, required: string[], optional: string[]) {
@@ -113,6 +113,7 @@ export function cardErrors(cards: DraftCard[], defaultPrice = '', external = fal
     if (!key || (counts.get(key) || 0) > 1) errors.push('Card identity must be unique')
     if (!price || !Number.isFinite(Number(price)) || Number(price) <= 0 || !/^\d+(\.\d{1,2})?$/.test(price)) errors.push('Enter a positive price with at most two decimals')
     if (!/^\d+$/.test(c.quantity) || !Number.isSafeInteger(Number(c.quantity))) errors.push('Quantity must be a non-negative whole number')
+    else if (c.active && Number(c.quantity) < (c.minQuantity ?? 0)) errors.push(`Quantity can’t go below the ${c.reserved} reserved for open orders`)
     return errors.join('; ')
   })
 }

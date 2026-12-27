@@ -298,7 +298,7 @@ export function CardTable({
       </DataTable>
       <Text size="small" className="text-ui-fg-muted">
         Available cards are stocked in the store at their quantity; other cards stay at 0.
-        {showReserved && " Reserved units belong to placed orders not yet fulfilled; the store sells quantity minus reserved."}
+        {showReserved && " Reserved units belong to placed orders not yet fulfilled; the store sells quantity minus reserved. To go below them, fulfill or cancel those orders first."}
       </Text>
     </div>
   );
