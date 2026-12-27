@@ -375,7 +375,7 @@ async function failedCompletion(error: unknown, id: string, headers?: Record<str
   }
   const order = await findPlacedOrder(id, headers);
   if (order) return orderPlaced(order);
-  // Medusa answers 500 only after undoing the attempt. A lost or gateway response may still be completing.
+  // After a 500 the attempt has ended, and Medusa reports null for an order it failed to undo. A lost or gateway response may still be completing.
   if (order === null && status === 500) return { kind: "error" as const, message: NOT_PLACED };
   return {
     kind: "uncertain" as const,

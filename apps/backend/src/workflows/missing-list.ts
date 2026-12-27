@@ -100,6 +100,13 @@ const updateMissingListStock = createStep<StockInput, StockEdit["card"][], Stock
         throw new MedusaError(MedusaError.Types.CONFLICT, "Card stock changed. Reload before editing stock.");
       const nextQuantity = card.quantity ?? quantity;
       const active = card.active ?? Boolean(variant.metadata.active);
+      // Placed orders already hold the reserved units. A card already below them may stay there or be restocked.
+      // Same rule as minQuantity on the Manage cards page.
+      const reserved = Number(current.reserved_quantity);
+      const minimum = variant.metadata.active ? Math.min(reserved, quantity) : reserved;
+      if (active && nextQuantity < minimum)
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED,
+          `Card ${variant.metadata.card_number}: quantity can't go below the ${reserved} reserved for open orders. Fulfill or cancel those orders first.`);
       const identity = { id: level.id, inventory_item_id: current.inventory_item_id, location_id: current.location_id };
       return {
         card: { id: card.id, active, quantity: nextQuantity },

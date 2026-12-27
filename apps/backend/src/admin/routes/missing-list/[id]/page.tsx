@@ -2,7 +2,7 @@ import { Spinner } from "@medusajs/icons";
 import { Button, Container, Heading, Input, Label, Text, toast } from "@medusajs/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { sdk } from "../../../lib/client";
 import { CardTable } from "../components/card-table";
 import { cardErrors, downloadCsv, parseUpdateCsv, serializeUpdateCsv, type DraftCard } from "../components/csv";
@@ -39,6 +39,8 @@ const toDraftCards = (product?: Product): DraftCard[] =>
     quantity: String(v.metadata.quantity),
     active: v.metadata.active,
     reserved: v.reserved,
+    // A card already below its reserved units may stay there; the save route enforces the same rule.
+    minQuantity: v.metadata.active ? Math.min(v.reserved, v.metadata.quantity) : v.reserved,
   })) ?? [];
 
 const isChanged = (card: DraftCard, previous?: DraftCard) =>
@@ -128,13 +130,18 @@ function CardsManager({ product }: { product: Product }) {
             {source ? `From ${source}. ` : ""}Manage prices, stock and availability for each card.
           </Text>
         </div>
-        <Button
-          size="small"
-          variant="secondary"
-          onClick={() => downloadCsv(serializeUpdateCsv(original), `${product.title || "missing-list"}-cards.csv`)}
-        >
-          Download CSV
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="small" variant="secondary" asChild>
+            <Link to={`/products/${product.id}`}>View product</Link>
+          </Button>
+          <Button
+            size="small"
+            variant="secondary"
+            onClick={() => downloadCsv(serializeUpdateCsv(original), `${product.title || "missing-list"}-cards.csv`)}
+          >
+            Download CSV
+          </Button>
+        </div>
       </div>
       <CsvUpdateSection original={original} onDraft={setDraft} />
       <section aria-labelledby="cards-heading" className="grid gap-3 px-6 py-4">

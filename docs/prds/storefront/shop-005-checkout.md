@@ -9,6 +9,10 @@ A shopper submits delivery and payment details for a NextPull order.
 - The storefront calls `POST /store/carts/:id/reviewed-completion`. Medusa compares the reviewed cart, customer, and payment provider while holding the completion lock. Verify the shopper must review again after another tab switches the provider at the same total.
 - Before completing, `reviewed-completion` re-prices the cart's items (`refreshCartItemsWorkflow` with `force_refresh`), then compares the re-priced cart with the reviewed snapshot and answers HTTP 409 when they differ, before completion (a new total also drops the payment session). A price changed in Admin after the items were added therefore returns the shopper to review the new price, with no order placed. If re-pricing fails (for example the cart is already completed by a repeated click), completion still runs and returns the existing order or the conflict.
 - When completion fails, the shopper sees whether an order exists. A 4xx rejection (stock, delivery, promotion limit, payment, Coming Soon) shows its reason and keeps checkout open; a stock rejection names the item. After a 409 that leaves no open cart, a 5xx or a lost response, the storefront reads `GET /store/carts/:id/reviewed-completion`: an existing order opens the confirmation. A 500 with no order says it was not placed. Only a lost or gateway response with no visible order, or a failed lookup, shows the "couldn’t confirm" message and locks the button until reload. A failure before completion is requested is reported as a retryable error. The storefront logs each completion failure with the cart ID, status and message. Medusa logs `Order not placed for cart …` with the customer ID, payment provider, error type, original message and stack, and logs changed carts, completions still in progress and orders it cannot return.
+- Medusa creates the order before it reserves stock, so the completion `validate` hook first compares each stock-tracked cart line (added up per inventory item) with the unreserved stock of the cart's sales channel. A short cart is rejected with the item's name and no order is created. Variants that allow backorders or do not track stock are skipped. Two shoppers who pass this check together are still settled by Medusa's reservation, which undoes the losing order.
+- `patches/@medusajs__workflow-engine-inmemory@2.22.1.patch` queues simultaneous saves of one workflow run. Without it a save conflict could stop Medusa before it undid a rejected order, which left a pending order with no reserved stock and no payment. Check the patch again on every Medusa upgrade.
+- Payment authorization is the last step of completion, so `reviewed-completion` treats an order with a total above zero and no payment as not placed: `GET` returns `{ order: null }`, and `POST` answers HTTP 409 and logs `Order … has no payment` so staff can cancel it. The shopper never sees a confirmation for it.
+- The `report-stuck-checkouts` job runs every 10 minutes. It logs an error for each order whose completion stopped at least 10 minutes ago without payment (for example a restart during checkout), and repeats until staff cancel the order. It changes nothing.
 
 - Require a delivery phone number for guest and signed-in checkout. An older saved address without a phone must be completed before checkout can continue. Medusa rejects delivery orders without a phone at cart completion.
 - After Medusa places a signed-in Next Pull order, save its delivery address if the customer does not already have a matching address. Guest orders do not add saved addresses.
@@ -56,6 +60,8 @@ A shopper submits delivery and payment details for a NextPull order.
 
 ## Acceptance and verification
 
+- Put the last unit of an item in two carts, complete the first, then complete the second. Verify the second shopper is told which item is unavailable and that Medusa Admin shows no second order.
+
 - Check out with an item that sold out after it was added and verify the message names it and no order exists. Check out with a product that has no shipping profile and verify the delivery message. Stop Medusa before placing an order and verify a retryable error; drop the response after Medusa places the order and verify the confirmation opens and only one order exists.
 - Loading states for checkout and InstaPay payment details use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
 - Review shows the selected delivery and payment methods. After placing an order, verify the available reference, contact email, recipient, delivery address and phone, and payment-specific instructions. The order summary lists purchased items, variants, quantities, line totals, and the subtotal, delivery, tax, discount when applied, and grand total. On mobile, expand the order summary to see the breakdown. InstaPay opens WhatsApp with a payment-proof message, and cash on delivery explains when payment is due.
@@ -97,7 +103,7 @@ A shopper submits delivery and payment details for a NextPull order.
 - `POST /admin/payment-settings/blocklist` adds or removes a provider block on a product.
 - `POST /store/carts/:id/promo-code` (`{ code }`) and `DELETE /store/carts/:id/promo-code` — storefront credential only; case-insensitive single-code apply/remove with rate limit. Returns 400 invalid, 422 not applicable (including a code whose payment limit leaves no method), 429 rate-limited.
 - `POST /store/carts/:id/reviewed-completion` completes storefront orders after checking the reviewed snapshot. The existing Medusa `POST /store/carts/:id/complete` endpoint remains restricted to the storefront server credential.
-- `GET /store/carts/:id/reviewed-completion` is read-only and returns `{ order }` (reference and payment provider, or null) for the cart. It requires the storefront credential and the cart's customer ID.
+- `GET /store/carts/:id/reviewed-completion` is read-only and returns `{ order }` (reference and payment provider, or null when there is none or it is unfinished) for the cart. It requires the storefront credential and the cart's customer ID.
 
 - Medusa Store API: cart retrieval and update, shipping options and calculation, and shipping method selection.
 - GET /store/payment-instructions?region_id=… — returns valid InstaPay URL and WhatsApp number for Egypt / EGP only.
@@ -171,6 +177,10 @@ A shopper submits delivery and payment details for a NextPull order.
 - apps/backend/src/lib/guest-checkout-proof.ts
 - apps/backend/src/api/checkout-authorization.ts
 - apps/backend/src/api/store/carts/[id]/reviewed-completion/route.ts
+- patches/@medusajs__workflow-engine-inmemory@2.22.1.patch
+- apps/backend/src/lib/order-placed.ts
+- apps/backend/src/jobs/report-stuck-checkouts.ts
+- apps/backend/integration-tests/http/checkout-stock.spec.ts
 - packages/api-contracts/src/checkout-review.cjs
 - apps/backend/src/api/promo-code-guard.ts
 - apps/backend/src/api/store/carts/[id]/promo-code/route.ts

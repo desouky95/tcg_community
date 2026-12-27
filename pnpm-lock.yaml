@@ -498,6 +498,7 @@ patchedDependencies:
   '@medusajs/dashboard@2.22.1': ad6d1e52a91c45f5f6053ba5bfbb0f3296da5e808ee154903686320c957a06db
   '@medusajs/pricing@2.22.1': 0bfe0fb3a38b1223cf8b506bbc2595936892ef52b32081e1ed14de1e850de7cf
   '@medusajs/promotion@2.22.1': 615ad5ffd50e4f422b7469cc0ce30f5f38d312ff855566b4d817fdbf0801bea1
+  '@medusajs/workflow-engine-inmemory@2.22.1': 50848c54944d6739390612ed6fc3d4f3f83afcb230b8a5e7d4bee34c2e78e9c2
 
 importers:
 
@@ -24236,7 +24237,7 @@ snapshots:
       '@medusajs/telemetry': 2.22.1(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       '@medusajs/translation': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
       '@medusajs/user': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
-      '@medusajs/workflow-engine-inmemory': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
+      '@medusajs/workflow-engine-inmemory': 2.22.1(patch_hash=50848c54944d6739390612ed6fc3d4f3f83afcb230b8a5e7d4bee34c2e78e9c2)(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))
       '@medusajs/workflow-engine-redis': 2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))(supports-color@10.2.2)
       boxen: 5.1.2
       chalk: 4.1.2
@@ -24585,7 +24586,7 @@ snapshots:
       - supports-color
       - tedious
 
-  '@medusajs/workflow-engine-inmemory@2.22.1(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))':
+  '@medusajs/workflow-engine-inmemory@2.22.1(patch_hash=50848c54944d6739390612ed6fc3d4f3f83afcb230b8a5e7d4bee34c2e78e9c2)(@medusajs/framework@2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0))':
     dependencies:
       '@medusajs/framework': 2.22.1(@medusajs/cli@2.22.1(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2))(@types/node@20.19.43)(better-sqlite3@12.11.1)(debug@4.4.3(supports-color@10.2.2))(ioredis@5.11.1(supports-color@10.2.2))(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(lightningcss@1.33.0)(terser@5.51.2)(yaml@2.9.1))(zod@4.2.0)
       cron-parser: 4.9.0

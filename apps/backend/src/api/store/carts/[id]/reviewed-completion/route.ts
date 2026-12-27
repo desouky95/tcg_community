@@ -2,13 +2,15 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { Modules, ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
 import { completeCartWorkflowId, refreshCartItemsWorkflow } from "@medusajs/medusa/core-flows";
 import { checkoutReview } from "@tcg/api-contracts/checkout-review";
+import { isOrderPlaced } from "../../../../../lib/order-placed";
 import { isStorefrontServer } from "../../../../checkout-authorization";
 
 async function findOrder(req: MedusaRequest, id: string) {
   const { data: [order] } = await req.scope.resolve(ContainerRegistrationKeys.QUERY).graph({
-    entity: "order", fields: ["display_id", "customer_id", "payment_collections.payments.provider_id"], filters: { id },
+    entity: "order", fields: ["display_id", "customer_id", "total", "payment_collections.payments.provider_id"], filters: { id },
   });
   return order && {
+    placed: isOrderPlaced(order),
     customer_id: order.customer_id,
     display_id: order.display_id,
     provider_id: order.payment_collections?.[0]?.payments?.[0]?.provider_id ?? null,
@@ -38,8 +40,9 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   });
   const order = link && await findOrder(req, link.order_id);
   if (!order) return res.json({ order: null });
-  const { customer_id, ...summary } = order;
+  const { customer_id, placed, ...summary } = order;
   if (customer_id !== req.headers["x-next-pull-checkout-customer"]) return res.sendStatus(409);
+  if (!placed) return res.json({ order: null });
   return res.json({ order: summary });
 }
 
@@ -85,6 +88,11 @@ export async function POST(req: MedusaRequest<{ review?: string; provider_id?: s
   const order = await findOrder(req, result.id);
   if (!order || order.customer_id !== customer) {
     logger.error(`Cart ${req.params.id} completed as order ${result.id}, but the order ${order ? `belongs to customer ${order.customer_id}, not ${customer}` : "could not be read"}`);
+    return res.sendStatus(409);
+  }
+  // A repeated click on a cart whose rejected order was never undone returns that order.
+  if (!order.placed) {
+    logger.error(`Order ${result.id} for cart ${req.params.id} has no payment: its completion was rejected but not undone. Cancel it in Admin.`);
     return res.sendStatus(409);
   }
   return res.json({ display_id: order.display_id, provider_id: order.provider_id });

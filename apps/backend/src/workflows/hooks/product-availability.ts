@@ -32,6 +32,49 @@ async function validateAvailability(
   }
 }
 
+type StockCheckCart = {
+  sales_channel_id?: string | null;
+  items?: {
+    quantity: number;
+    variant?: {
+      manage_inventory?: boolean;
+      allow_backorder?: boolean;
+      inventory_items?: {
+        inventory_item_id: string;
+        required_quantity: number;
+        inventory?: {
+          location_levels?: {
+            stocked_quantity: number;
+            reserved_quantity: number;
+            stock_locations?: { sales_channels?: { id: string }[] }[];
+          }[];
+        };
+      }[];
+    };
+  }[];
+};
+
+/**
+ * Medusa creates the order before it reserves stock. Reject a short cart here, while there is no order to undo.
+ * shortcut: compares with the total across the channel's locations; with several locations, Medusa's own reservation may still reject.
+ */
+function assertCartInStock(cart: StockCheckCart) {
+  const remaining = new Map<string, number>();
+  for (const { quantity, variant } of cart.items ?? []) {
+    if (!variant?.manage_inventory || variant.allow_backorder) continue;
+    for (const { inventory_item_id: id, required_quantity, inventory } of variant.inventory_items ?? []) {
+      const available = remaining.get(id) ?? (inventory?.location_levels ?? [])
+        .filter((level) => level.stock_locations?.some((location) =>
+          location.sales_channels?.some((channel) => channel.id === cart.sales_channel_id)))
+        .reduce((sum, level) => sum + Number(level.stocked_quantity) - Number(level.reserved_quantity), 0);
+      const left = available - Number(quantity) * Number(required_quantity);
+      // Same wording as Medusa's reservation error, which reviewed-completion turns into the product's name.
+      if (left < 0) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `Not enough stock available for item ${id}`);
+      remaining.set(id, left);
+    }
+  }
+}
+
 addToCartWorkflow.hooks.validate(async ({ input }, { container }) => {
   await validateAvailability(input.items ?? [], container);
 });
@@ -65,6 +108,7 @@ completeCartWorkflow.hooks.validate(async ({ cart, input }, { container }) => {
   await validateAvailability(cart.items ?? [], container);
 
   if (cart.completed_at) return;
+  assertCartInStock(cart);
   const { payment_providers } = await getCartPaymentOptions(cart.id, container);
   // Match the sessions Medusa considers for authorization.
   const processable = new Set<string>([
