@@ -5,6 +5,9 @@ import { resolveStoreRegion } from "../catalog/product-detail.server";
 import { sdk } from "../clients/medusa";
 
 const CART_COOKIE = "next_pull_cart";
+/** Only what the add-to-cart checks read: a missing list carries hundreds of variants. */
+const PURCHASE_FIELDS =
+  "id,type.value,variants.id,variants.manage_inventory,variants.allow_backorder,variants.inventory_quantity,*variants.calculated_price";
 
 export async function clearStorefrontCart() {
   (await cookies()).delete(CART_COOKIE);
@@ -32,7 +35,7 @@ async function withVariantCounts(cart: HttpTypes.StoreCart) {
     if (ids.length) {
       const { products } = await sdk.store.product.list({
         id: ids,
-        fields: "+variants.id",
+        fields: "id,variants.id",
         limit: ids.length,
       });
       for (const product of products) {
@@ -91,7 +94,7 @@ export async function addCartItem(
     const { products } = await sdk.store.product.list({
       id: [productId],
       region_id: regionId,
-      fields: "*variants.calculated_price,+variants.inventory_quantity,*type",
+      fields: PURCHASE_FIELDS,
       limit: 1,
     });
     if (products[0]?.type?.value === "Coming Soon")
@@ -189,7 +192,7 @@ export async function addCartItems(
     const { products } = await sdk.store.product.list({
       id: [productId],
       region_id: regionId,
-      fields: "*variants.calculated_price,+variants.inventory_quantity,*type",
+      fields: PURCHASE_FIELDS,
       limit: 1,
     });
     if (products[0]?.type?.value === "Coming Soon") {
