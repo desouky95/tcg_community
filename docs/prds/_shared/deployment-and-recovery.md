@@ -127,6 +127,8 @@ Inside an App Platform console use the corresponding `run-app` command from the 
 
 App Platform container filesystems are ephemeral. External PostgreSQL must be reachable from the component; do not use Compose service names or localhost for it. Bundle Redis runs without snapshots or AOF persistence: replacement/restart loses sessions, cache, queued events, and locks stored there. Keep one App Platform instance; independent container-local Redis instances cannot coordinate shared jobs or locks. Move Redis to durable external infrastructure before scaling or requiring retained queued jobs. Standalone app images and development Compose still require their own reachable Redis. Configure external upload storage before relying on uploaded files. Current API `DRIVE_DISK=fs` and default Strapi local uploads do not survive replacement. The bundle starts the Adonis default and scraper queue workers when `API_QUEUE_DRIVER=database`.
 
+Strapi exits when PostgreSQL refuses a connection at boot, for example with `sorry, too many clients already`. The launcher starts Strapi up to five times, waiting 5, 10, 15 and 20 seconds between attempts, when it exits with status 1 within 120 seconds of starting. The other apps keep running meanwhile and `/healthz` returns 503. After the fifth failure, or on any later crash, the container stops as before.
+
 The current Medusa PostgreSQL connection enables TLS with certificate verification disabled. Adonis database configuration has no TLS option; a managed PostgreSQL connection requiring TLS needs a separate application configuration change. Strapi already accepts database TLS/CA variables. Root environment migration does not resolve those existing database limitations.
 
 ### Acceptance and verification
