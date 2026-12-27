@@ -1,4 +1,6 @@
 import { createApiClient } from "@tcg/api-contracts";
+import { isAxiosError } from "axios";
+import { trackServerError } from "#lib/error-tracker";
 
 export const api = createApiClient({
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3333/api/v1",
@@ -22,4 +24,9 @@ api.http.interceptors.request.use(async (config) => {
     await csrfRequest;
   }
   return config;
+});
+
+api.http.interceptors.response.use(undefined, (error: unknown) => {
+  if (isAxiosError(error)) trackServerError(error, error.response?.status, error.config?.url ?? "");
+  return Promise.reject(error);
 });
