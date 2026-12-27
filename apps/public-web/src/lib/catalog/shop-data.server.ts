@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { HttpTypes } from "@medusajs/types";
 import { sdk } from "../clients/medusa";
 import { getCachedStoreRegion } from "./product-detail.server";
+import { cardProductOptions } from "./homepage-product-queries";
 import { searchProducts } from "./product-search";
 import {
   attributeFilter,
@@ -236,16 +237,12 @@ export async function listProductResults(
   // Index hits are narrowed again by the Store API scope, so a page of hits can shrink.
   // shortcut: every sort loads all matching products, add sortable availability and season fields to the search index past a few thousand.
   const bySeason = ["season", "-season"].includes(effective.sort);
-  const fields = region
-    ? "*variants.calculated_price,+variants.inventory_quantity,+metadata,*type"
-    : "+variants.inventory_quantity,+metadata,*type";
   const base = {
     ...(scope.category_id?.length ? { category_id: scope.category_id } : {}),
     ...(scope.collection_id?.length
       ? { collection_id: scope.collection_id }
       : {}),
-    ...(region ? { region_id: region } : {}),
-    fields,
+    ...cardProductOptions(region),
   };
   const browse = !q && !effective.min && !effective.max && !effective.availability;
   const [all, seasons] = await Promise.all([

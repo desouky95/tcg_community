@@ -11,6 +11,7 @@ A shopper can add an available product variant and manage quantities or remove i
 - Reject `Coming Soon` products in Medusa cart-creation, add-item, and line-item-update workflow validation hooks, including direct Store API requests and batch missing-list additions. Keep item removal available. Pre-order products follow normal Medusa cart and inventory rules.
 
 - Medusa owns cart pricing and availability; validate the product, variant, region and quantity before adding and show a recoverable error when availability changes.
+- Cart product reads request only the fields they check: variant IDs for the variant count, and type, stock and price for adding.
 - Show selected variant details when the product has multiple variants, retaining details when variant data is unavailable. Allow quantity changes and removal with accessible controls, and provide a checkout link for a non-empty cart.
 - Persist the cart ID in an HTTP-only cookie and provide an accessible review drawer from the header and after adding an item.
 - Clear the storefront cart cookie on sign-out so an account-linked cart does not carry over to the next shopper.

@@ -31,6 +31,18 @@ export type ProductSectionData =
   | { kind: "ready"; products: HttpTypes.StoreProduct[] }
   | { kind: "unavailable" };
 
+// Only what cards, sorts and filters read. Missing lists have hundreds of variants, so each extra variant field (or Medusa's
+// default ones, which any `+field` brings back) adds megabytes per listing.
+const CARD_FIELDS =
+  "id,title,subtitle,handle,thumbnail,created_at,metadata,type.value,images.url,variants.id,variants.manage_inventory,variants.allow_backorder,variants.inventory_quantity";
+
+/** Region and fields for a product-card request. Prices need a region. */
+export function cardProductOptions(region: string | undefined) {
+  return region
+    ? { region_id: region, fields: `${CARD_FIELDS},*variants.calculated_price` }
+    : { fields: CARD_FIELDS };
+}
+
 export function createHomepageProductQueries(
   sdk: Medusa,
   configuredRegion: string | undefined,
@@ -61,10 +73,7 @@ export function createHomepageProductQueries(
     }
   }
   async function priceOptions() {
-    const region = await regionId();
-    return region
-      ? { region_id: region, fields: "*variants.calculated_price,+variants.metadata,+variants.inventory_quantity,+metadata,*type" }
-      : { fields: "+variants.metadata,+variants.inventory_quantity,+metadata,*type" };
+    return cardProductOptions(await regionId());
   }
   async function getProducts(
     collection: string | string[],
