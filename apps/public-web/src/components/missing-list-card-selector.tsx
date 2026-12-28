@@ -1,13 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { ToggleGroup } from "@tcg/ui-web";
+import dynamic from "next/dynamic";
+import { Suspense, useState } from "react";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { ToggleGroup } from "@tcg/ui-web/components/radix/toggle-group";
 import { LayoutGrid, ListChecks } from "lucide-react";
 import { useCart } from "../providers/CartProvider";
+import { resizedImage } from "../lib/images";
 import { MissingListGrid } from "./missing-list/grid-view";
-import { MissingListNumbers } from "./missing-list/numbers-view";
 import { SelectionDock, SelectionTray, type AddFailure } from "./missing-list/selection-tray";
-import { maxQuantity, type MissingCard, type Selection, type SelectedCard } from "./missing-list/shared";
+import { maxQuantity, type CardPage, type MissingCard, type Selection, type SelectedCard } from "./missing-list/shared";
+
+// Card grid is the default view; the numbers view loads when a shopper switches to it.
+const MissingListNumbers = dynamic(() => import("./missing-list/numbers-view").then((module) => module.MissingListNumbers), {
+  loading: () => <BrandLoader label="Loading numbers…" />,
+});
 
 type View = "grid" | "numbers";
 
@@ -16,9 +23,11 @@ export function MissingListCardSelector({
   title,
   cover,
   description,
+  firstPage,
   preview = false,
 }: {
   productId: string;
+  firstPage: Promise<CardPage | null>;
   title: string;
   cover?: string;
   description?: string;
@@ -89,7 +98,7 @@ export function MissingListCardSelector({
       <div className="grid grid-cols-[5.5rem_1fr] items-center gap-4 border-b border-wax-line pb-6 sm:grid-cols-[minmax(8rem,11rem)_1fr] sm:gap-8 sm:pb-8">
         {cover ? (
           <div className="aspect-square overflow-hidden rounded-xl bg-surface-well p-2 sm:p-4">
-            <img src={cover} alt="" className="h-full w-full object-contain" />
+            <img {...resizedImage(cover, "(min-width: 640px) 176px, 88px")} alt="" className="h-full w-full object-contain" />
           </div>
         ) : (
           <div aria-hidden="true" />
@@ -125,7 +134,9 @@ export function MissingListCardSelector({
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         {view === "grid" ? (
-          <MissingListGrid productId={productId} selection={selection} />
+          <Suspense fallback={<BrandLoader label="Loading cards…" />}>
+            <MissingListGrid productId={productId} selection={selection} firstPage={firstPage} />
+          </Suspense>
         ) : (
           <MissingListNumbers productId={productId} selection={selection} />
         )}

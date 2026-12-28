@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Button, TextLink } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import type { BlogLocale } from "../../lib/cms/blog-path";
 
 export function BlogMap({ query, name, locale, directionsHref }: {

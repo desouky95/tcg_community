@@ -3,7 +3,7 @@
 import { resizedImage } from "../lib/images";
 import { ArrowRight, Package } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@tcg/ui-web";
+import { cn } from "@tcg/ui-web/lib";
 
 export type SearchPreview = { title: string | null; thumbnail: string | null };
 

@@ -2,15 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BrandLoader,
-  AuthField,
-  AuthInput,
-  Field,
-  Select,
-  Button,
-  Checkbox,
-  Surface,
-} from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { AuthField } from "@tcg/ui-web/components/patterns/auth-field";
+import { AuthInput } from "@tcg/ui-web/components/patterns/auth-input";
+import { Field } from "@tcg/ui-web/components/primitives/field";
+import { Select } from "@tcg/ui-web/components/radix/select";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Checkbox } from "@tcg/ui-web/components/radix/checkbox";
+import { Surface } from "@tcg/ui-web/components/primitives/surface";
 import { api } from "../../../src/lib/clients/adonis";
 
 type Preferences = {

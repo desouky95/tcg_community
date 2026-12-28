@@ -2,7 +2,9 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { Button, Field, Input } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Field } from "@tcg/ui-web/components/primitives/field";
+import { Input } from "@tcg/ui-web/components/primitives/input";
 import { api } from "../../../src/lib/clients/adonis";
 
 function errorMessage(error: unknown) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
 import { useEffect, useRef, useState } from "react";
 
 type Status = "idle" | "copied" | "manual";

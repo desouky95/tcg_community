@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { AuthShell, TextLink } from "@tcg/ui-web";
+import { AuthShell } from "@tcg/ui-web/components/patterns/auth-shell";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import type { APIResponse, User } from "@tcg/api-contracts";
 import {
   authDestination,

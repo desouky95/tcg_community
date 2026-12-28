@@ -1,6 +1,8 @@
 "use client";
 
-import { ProductCarousel, Slider, ToggleGroup } from "@tcg/ui-web";
+import { ProductCarousel } from "@tcg/ui-web/components/patterns/product-carousel";
+import { Slider } from "@tcg/ui-web/components/radix/slider";
+import { ToggleGroup } from "@tcg/ui-web/components/radix/toggle-group";
 import { useState, type ReactNode } from "react";
 import { railLabels } from "./shared";
 

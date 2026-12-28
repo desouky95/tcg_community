@@ -18,7 +18,7 @@ import { flushSync } from "react-dom";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { MobileTab, MobileTabBar } from "../mobile-tab-bar";
-import { AnimatedBrandLogo } from "../../primitives";
+import { AnimatedBrandLogo } from "../../primitives/brand-logo";
 import {
   DesktopStorefrontNavigation,
   MobileStorefrontNavigation,

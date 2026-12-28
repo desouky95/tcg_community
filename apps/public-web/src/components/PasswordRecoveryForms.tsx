@@ -3,7 +3,10 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { AxiosError } from "@tcg/api-contracts";
-import { AuthField, AuthInput, AuthPasswordInput, Button, TextLink } from "@tcg/ui-web";
+import { AuthField } from "@tcg/ui-web/components/patterns/auth-field";
+import { AuthInput, AuthPasswordInput } from "@tcg/ui-web/components/patterns/auth-input";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { api } from "../lib/clients/adonis";
 
 const errorClass = "m-0 text-sm text-danger-600";

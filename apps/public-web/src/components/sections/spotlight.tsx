@@ -1,4 +1,4 @@
-import { Rail } from "@tcg/ui-web";
+import { Rail } from "@tcg/ui-web/components/patterns/rail";
 import type { ReactNode } from "react";
 import { LinkButton, SectionFrame, Spark, railLabels, h2, headingOf, introOf, lede, pick, tones, themeOf, type SectionContext, type SectionOf, type Theme } from "./shared";
 import { resolveItemSource } from "../../lib/sections/item-source.server";

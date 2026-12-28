@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
 import { ShoppingBag, X } from "lucide-react";
 import { BottomDock } from "../bottom-dock";
 import { CardThumb, formatMoney, formatPrice, plural, QuantityStepper, SectionTag, type MissingCard, type SelectedCard } from "./shared";

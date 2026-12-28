@@ -2,7 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { AxiosError } from "@tcg/api-contracts";
-import { AuthField, AuthInput, Button, TextLink } from "@tcg/ui-web";
+import { AuthField } from "@tcg/ui-web/components/patterns/auth-field";
+import { AuthInput } from "@tcg/ui-web/components/patterns/auth-input";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { api } from "../../../src/lib/clients/adonis";
 
 const copy = {

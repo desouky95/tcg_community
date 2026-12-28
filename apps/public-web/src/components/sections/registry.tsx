@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { HeroSlider, Snowfall } from "@tcg/ui-web";
+import { HeroSlider } from "@tcg/ui-web/components/patterns/hero-slider";
+import { Snowfall } from "@tcg/ui-web/components/patterns/seasonal-banner/snowfall";
 import { ProductSection, ProductSectionFallback } from "../homepage-product-section";
 import { mapHeroSlides, mediaURL } from "../../lib/cms/homepage.server";
 import { getLinkResolver } from "../../lib/catalog/storefront-navigation.server";

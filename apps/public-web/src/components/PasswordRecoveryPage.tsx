@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { AuthShell, TextLink } from "@tcg/ui-web";
+import { AuthShell } from "@tcg/ui-web/components/patterns/auth-shell";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { PasswordResetForm, ResetLinkRequestForm } from "./PasswordRecoveryForms";
 
 export const recoveryMetadata: Metadata = {

@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
 import {
   CardJourney,
   CollectorFeature,

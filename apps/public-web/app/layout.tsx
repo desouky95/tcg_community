@@ -1,4 +1,4 @@
-import { BrandLoader } from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
 import { cacheLife } from "next/cache";
 import {
   initServerI18next,

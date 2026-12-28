@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Rail } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Rail } from "@tcg/ui-web/components/patterns/rail";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { railLabels } from "./shared";

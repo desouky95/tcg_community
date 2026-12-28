@@ -5,7 +5,8 @@ layers for the TCG apps.
 
 ## Exports
 
-- `@tcg/ui-web`: primary barrel for app usage.
+- `@tcg/ui-web`: primary barrel. Next.js apps should import the component path instead (for example
+  `@tcg/ui-web/components/primitives/button`); the barrel puts most of the package in every page's JavaScript.
 - `@tcg/ui-web/components/primitives`: atoms such as `Button`,
   `IconButton`, `TextLink`, `Input`, `Textarea`, `Label`, `Field`,
   `Surface`, `Badge`, `StatusBadge`, `Skeleton`, `Avatar`, and `Divider`.

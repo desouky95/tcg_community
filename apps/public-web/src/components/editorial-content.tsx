@@ -1,4 +1,4 @@
-import { TextLink } from "@tcg/ui-web";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { blogPath } from "../lib/cms/blog-path";
 import { BlogSectionContent, blogSectionText, editorialHeading } from "./editorial/blog-sections";
 import { createElement, Suspense, type ReactNode } from "react";

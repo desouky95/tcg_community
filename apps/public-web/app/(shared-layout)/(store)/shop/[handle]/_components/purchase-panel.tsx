@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import type { HttpTypes } from "@medusajs/types";
 import { useCart } from "../../../../../../src/providers/CartProvider";

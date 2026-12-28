@@ -3,7 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, MapPin, Package, Truck } from "lucide-react";
 import Link from "next/link";
-import { BrandLoader, Button, StatusBadge, Surface } from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { StatusBadge } from "@tcg/ui-web/components/primitives/status-badge";
+import { Surface } from "@tcg/ui-web/components/primitives/surface";
 import { api } from "../../../../../src/lib/clients/adonis";
 import { authQuery } from "../../../../../src/lib/auth/auth-destination";
 import {

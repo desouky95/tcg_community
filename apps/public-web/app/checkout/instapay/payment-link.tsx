@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Input } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Input } from "@tcg/ui-web/components/primitives/input";
 import { Copy } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";

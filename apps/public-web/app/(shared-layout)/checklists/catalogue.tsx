@@ -1,13 +1,11 @@
 "use client";
 import { useCategories, useChecklists } from "@tcg/react-query";
-import {
-  CategoryIndexItem,
-  ChecklistCard,
-  EmptyStatePanel,
-  LoadingGrid,
-  PublicShell,
-  SectionHeading,
-} from "@tcg/ui-web";
+import { CategoryIndexItem } from "@tcg/ui-web/components/patterns/category-index-item";
+import { ChecklistCard } from "@tcg/ui-web/components/patterns/checklist-card";
+import { EmptyStatePanel } from "@tcg/ui-web/components/patterns/empty-state-panel";
+import { LoadingGrid } from "@tcg/ui-web/components/patterns/loading-grid";
+import { PublicShell } from "@tcg/ui-web/components/patterns/public-shell";
+import { SectionHeading } from "@tcg/ui-web/components/patterns/section-heading";
 import { useSearchParams } from "next/navigation";
 import { Searchbar } from "./_search";
 import { useT } from "next-i18next/client";

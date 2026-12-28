@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "../../../lib/cn";
 import { PublicHeader, type PublicHeaderProps } from "../public-header";
-import { PublicFooter } from "../../patterns";
+import { PublicFooter } from "../../patterns/public-footer";
 
 export type PublicShellProps = ComponentPropsWithoutRef<"div"> &
   Pick<

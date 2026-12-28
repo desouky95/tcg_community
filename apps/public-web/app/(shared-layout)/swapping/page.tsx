@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
-import { Button, Kicker } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Kicker } from "@tcg/ui-web/components/primitives/kicker";
 
 export const metadata: Metadata = {
   title: "Swapping coming soon | Next Pull",

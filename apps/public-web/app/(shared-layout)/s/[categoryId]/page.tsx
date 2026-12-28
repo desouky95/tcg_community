@@ -1,21 +1,19 @@
 "use client";
 
-import { SectionHeading } from "@tcg/ui-web";
+import { SectionHeading } from "@tcg/ui-web/components/patterns/section-heading";
 import * as React from "react";
 
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import {
-  CategoryRow,
-  ChecklistCard,
-  ChecklistListItem,
-  EmptyStatePanel,
-  LoadingGrid,
-  PublicShell,
-  SearchBox,
-  ViewToggle,
-  buttonStyles,
-} from "@tcg/ui-web";
+import { CategoryRow } from "@tcg/ui-web/components/patterns/category-row";
+import { ChecklistCard } from "@tcg/ui-web/components/patterns/checklist-card";
+import { ChecklistListItem } from "@tcg/ui-web/components/patterns/checklist-list-item";
+import { EmptyStatePanel } from "@tcg/ui-web/components/patterns/empty-state-panel";
+import { LoadingGrid } from "@tcg/ui-web/components/patterns/loading-grid";
+import { PublicShell } from "@tcg/ui-web/components/patterns/public-shell";
+import { SearchBox } from "@tcg/ui-web/components/patterns/search-box";
+import { ViewToggle } from "@tcg/ui-web/components/patterns/view-toggle";
+import { buttonStyles } from "@tcg/ui-web/lib";
 import { useCategory } from "@tcg/react-query";
 import Link from "next/link";
 

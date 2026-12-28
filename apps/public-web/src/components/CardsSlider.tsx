@@ -2,7 +2,8 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { CardSpecimen, IconButton } from "@tcg/ui-web";
+import { CardSpecimen } from "@tcg/ui-web/components/patterns/card-specimen";
+import { IconButton } from "@tcg/ui-web/components/primitives/icon-button";
 
 export const CardsSlider = ({
   cards,

@@ -1,7 +1,19 @@
 import { logger } from "@medusajs/framework";
 import { MedusaError } from "@medusajs/framework/utils";
 
+type CollectionCards = {
+  collection: import("./types").ExternalCollection;
+  cards: import("./types").ExternalCard[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+const CHECKLIST_TTL_MS = 5 * 60_000;
+
 export default class CardCatalogService {
+  private checklists = new Map<string, { expires: number; result: Promise<CollectionCards> }>();
+
   constructor(
     {},
     private options: {
@@ -43,13 +55,23 @@ export default class CardCatalogService {
       params.set("limit", String(query.limit));
     }
 
-    return this.request<{
-      collection: import("./types").ExternalCollection;
-      cards: import("./types").ExternalCard[];
-      total: number;
-      page: number;
-      limit: number;
-    }>(`/collections/${encodeURIComponent(collectionId)}/cards?${params}`);
+    return this.request<CollectionCards>(`/collections/${encodeURIComponent(collectionId)}/cards?${params}`);
+  }
+
+  /**
+   * A collection's full checklist, reused for five minutes. For storefront reads; the admin uses `getCollectionCards`.
+   * shortcut: one copy per server process, move to the Caching Module if instances must agree sooner.
+   */
+  getChecklist(collectionId: string) {
+    const cached = this.checklists.get(collectionId);
+    if (cached && cached.expires > Date.now()) return cached.result;
+    const result = this.getCollectionCards(collectionId);
+    this.checklists.set(collectionId, { expires: Date.now() + CHECKLIST_TTL_MS, result });
+    // A failed load must not stay cached.
+    result.catch(() => {
+      if (this.checklists.get(collectionId)?.result === result) this.checklists.delete(collectionId);
+    });
+    return result;
   }
 
   async getCards(ids: string[]) {

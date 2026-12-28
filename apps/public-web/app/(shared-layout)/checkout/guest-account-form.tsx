@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import axios from "axios";
-import { Button, Field, Input, TextLink } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Field } from "@tcg/ui-web/components/primitives/field";
+import { Input } from "@tcg/ui-web/components/primitives/input";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 
 type Detail = { field?: string; message?: string };
 

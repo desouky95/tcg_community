@@ -1,5 +1,7 @@
 import { CARD_SIZES, resizedImage } from "../lib/images";
-import { BrandLoader, Badge, ProductCarousel } from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { Badge } from "@tcg/ui-web/components/primitives/status-badge";
+import { ProductCarousel } from "@tcg/ui-web/components/patterns/product-carousel";
 import type { HttpTypes } from "@medusajs/types";
 import Link from "next/link";
 import { ProductCardActions } from "./product-card-actions";

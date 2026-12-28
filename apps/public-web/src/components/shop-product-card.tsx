@@ -1,4 +1,5 @@
-import { Badge, ProductCard, type ProductCardProps } from "@tcg/ui-web";
+import { Badge } from "@tcg/ui-web/components/primitives/status-badge";
+import { ProductCard, type ProductCardProps } from "@tcg/ui-web/components/patterns/product-card";
 import Link from "next/link";
 import { MissingListProductCard } from "./missing-list-product-card";
 import { ProductCardActions } from "./product-card-actions";

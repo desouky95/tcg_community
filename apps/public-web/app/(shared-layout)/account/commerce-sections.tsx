@@ -3,13 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { BrandLoader,
-  Button,
-  AuthField,
-  AuthInput,
-  Surface,
-  AlertDialog,
-} from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { AuthField } from "@tcg/ui-web/components/patterns/auth-field";
+import { AuthInput } from "@tcg/ui-web/components/patterns/auth-input";
+import { Surface } from "@tcg/ui-web/components/primitives/surface";
+import { AlertDialog } from "@tcg/ui-web/components/radix/alert-dialog";
 import { api } from "../../../src/lib/clients/adonis";
 import {
   formatMoney,

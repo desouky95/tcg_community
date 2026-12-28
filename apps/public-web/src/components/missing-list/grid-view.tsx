@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { BrandLoader, Button, Checkbox, ToggleGroup } from "@tcg/ui-web";
+import { use, useEffect, useId, useRef, useState } from "react";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Checkbox } from "@tcg/ui-web/components/radix/checkbox";
+import { ToggleGroup } from "@tcg/ui-web/components/radix/toggle-group";
 import { Check, Search, X } from "lucide-react";
 import { Select } from "@tcg/ui-web/components/radix/select";
 import { SalePrice } from "../sale-price";
+import { PAGE_SIZE } from "./page-size";
 import {
   CardThumb,
   cardsUrl,
@@ -20,7 +24,6 @@ import {
 } from "./shared";
 
 type Filter = "all" | "in_stock" | "selected";
-const PAGE_SIZE = 24;
 
 function CardPrice({ card }: { card: MissingCard }) {
   const price = card.price === null ? "Price unavailable" : formatMoney(card.price, card.currencyCode);
@@ -64,14 +67,21 @@ function CardTile({ card, selection }: { card: MissingCard; selection: Selection
   );
 }
 
-export function MissingListGrid({ productId, selection }: { productId: string; selection: Selection }) {
+export function MissingListGrid({ productId, selection, firstPage }: {
+  productId: string;
+  selection: Selection;
+  /** First page of cards, streamed with the product page; null when it could not be loaded. */
+  firstPage: Promise<CardPage | null>;
+}) {
+  const initial = use(firstPage);
+  const skipFirstLoad = useRef(!!initial);
   const searchId = useId();
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [page, setPage] = useState(1);
-  const [result, setResult] = useState<CardPage | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState<CardPage | null>(initial);
+  const [loading, setLoading] = useState(!initial);
   const [loadError, setLoadError] = useState("");
   const [refresh, setRefresh] = useState(0);
   const pageId = useId();
@@ -79,6 +89,10 @@ export function MissingListGrid({ productId, selection }: { productId: string; s
   const selectedCards = Object.values(selection.selected).map(({ card }) => card);
 
   useEffect(() => {
+    if (skipFirstLoad.current) {
+      skipFirstLoad.current = false;
+      return;
+    }
     if (filter === "selected") return;
     const controller = new AbortController();
     setLoading(true);

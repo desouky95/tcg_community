@@ -1,4 +1,7 @@
-import { BrandLoader, Button, Surface, TextLink } from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Surface } from "@tcg/ui-web/components/primitives/surface";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";

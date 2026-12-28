@@ -1,6 +1,6 @@
 "use client";
 
-import { BrandLoader } from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
 import {
   createContext,
   useContext,
