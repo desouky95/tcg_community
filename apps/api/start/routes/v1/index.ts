@@ -10,6 +10,7 @@ import swapsRoutes from './swaps.routes.ts'
 import usersRoutes from './users.routes.ts'
 import commerceCatalogRoutes from './commerce-catalog.routes.ts'
 import configRoutes from './config.routes.ts'
+import oauthRoutes from './oauth.routes.ts'
 
 router
   .group(() => {
@@ -24,5 +25,6 @@ router
     accountRoutes()
     commerceCatalogRoutes()
     configRoutes()
+    oauthRoutes()
   })
   .prefix('/api/v1')

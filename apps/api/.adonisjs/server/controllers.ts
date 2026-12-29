@@ -18,6 +18,7 @@ export const controllers = {
   Conversations: () => import('#controllers/conversations_controller'),
   FacebookAuth: () => import('#controllers/facebook_auth_controller'),
   Identity: () => import('#controllers/identity_controller'),
+  OauthProvider: () => import('#controllers/oauth_provider_controller'),
   Profile: () => import('#controllers/profile_controller'),
   Reviews: () => import('#controllers/reviews_controller'),
   Scrappers: () => import('#controllers/scrappers_controller'),

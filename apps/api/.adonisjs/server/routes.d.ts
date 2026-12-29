@@ -17,16 +17,24 @@ export type ScannedRoutes = {
     'auth.password_recovery': { paramsTuple?: []; params?: {} }
     'collection_progress.update_settings': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'account.profile.show': { paramsTuple?: []; params?: {} }
+    'oauth_provider.authorize': { paramsTuple?: []; params?: {} }
+    'oauth_provider.decide': { paramsTuple?: []; params?: {} }
+    'oauth_provider.token': { paramsTuple?: []; params?: {} }
+    'oauth_provider.userinfo': { paramsTuple?: []; params?: {} }
   }
   GET: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'admin.scrappers.scrapped': { paramsTuple?: []; params?: {} }
     'account.profile.show': { paramsTuple?: []; params?: {} }
+    'oauth_provider.authorize': { paramsTuple?: []; params?: {} }
+    'oauth_provider.userinfo': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
     'drive.fs.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'admin.scrappers.scrapped': { paramsTuple?: []; params?: {} }
     'account.profile.show': { paramsTuple?: []; params?: {} }
+    'oauth_provider.authorize': { paramsTuple?: []; params?: {} }
+    'oauth_provider.userinfo': { paramsTuple?: []; params?: {} }
   }
   POST: {
     'admin.scrappers.start': { paramsTuple?: []; params?: {} }
@@ -38,6 +46,8 @@ export type ScannedRoutes = {
     'auth.oauth_verify': { paramsTuple: [ParamValue]; params: {'provider': ParamValue} }
     'auth.otp_login': { paramsTuple?: []; params?: {} }
     'auth.password_recovery': { paramsTuple?: []; params?: {} }
+    'oauth_provider.decide': { paramsTuple?: []; params?: {} }
+    'oauth_provider.token': { paramsTuple?: []; params?: {} }
   }
   PUT: {
     'collection_progress.update_settings': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

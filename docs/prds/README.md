@@ -75,6 +75,7 @@
   - [AUTH-016: Export personal data](identity/auth-016-export-personal-data.md)
   - [AUTH-017: Delete or anonymize personal data](identity/auth-017-delete-personal-data.md)
   - [AUTH-018: Manage member access](identity/auth-018-manage-member-access.md)
+  - [AUTH-019: Continue with Next Pull in Collector Disk](identity/auth-019-oauth-provider.md)
 - **notifications**
   - [NTF-001: List notifications](notifications/ntf-001-list-notifications.md)
   - [NTF-002: Mark notification read](notifications/ntf-002-mark-notification-read.md)

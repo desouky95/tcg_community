@@ -14,7 +14,7 @@ let csrfRequest: Promise<unknown> | undefined;
 api.http.interceptors.request.use(async (config) => {
   if (
     typeof window !== "undefined" &&
-    config.url?.startsWith("/auth/") &&
+    /^\/(auth|oauth)\//.test(config.url ?? "") &&
     ["post", "put", "patch", "delete"].includes(config.method ?? "")
   ) {
     // Await browser cookie delivery before Axios reads the XSRF token.

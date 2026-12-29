@@ -266,6 +266,8 @@ export default class IdentityController {
       await recomputeForUser(trx, user.id)
       await trx.from('auth_access_tokens').where('tokenable_id', user.id).delete()
       await trx.from('otp_challenges').where('user_id', user.id).delete()
+      await trx.from('oauth_grants').where('user_id', user.id).delete()
+      await trx.from('oauth_consents').where('user_id', user.id).delete()
     })
   }
 
