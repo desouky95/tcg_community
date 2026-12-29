@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { HeroSlideItem } from "@tcg/ui-web";
+import type { HeroSlideItem } from "@tcg/ui-web/components/patterns/hero-slider";
 
 import { StrapiError } from "@tcg/strapi-client";
 import { strapiClient, strapiPublicOrigin } from "../clients/strapi.server";

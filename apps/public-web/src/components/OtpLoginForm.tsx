@@ -2,7 +2,9 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@tcg/react-query";
-import { AuthField, AuthInput, Button } from "@tcg/ui-web";
+import { AuthField } from "@tcg/ui-web/components/patterns/auth-field";
+import { AuthInput } from "@tcg/ui-web/components/patterns/auth-input";
+import { Button } from "@tcg/ui-web/components/primitives/button";
 import { authQuery, type AuthDestination } from "../lib/auth/auth-destination";
 
 export function OtpLoginForm({

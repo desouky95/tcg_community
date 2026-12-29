@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
 
 const COOKIE = "cookie_notice";
 

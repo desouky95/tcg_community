@@ -1,7 +1,9 @@
 "use client";
 
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Button, Textarea, ToggleGroup } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Textarea } from "@tcg/ui-web/components/primitives/textarea";
+import { ToggleGroup } from "@tcg/ui-web/components/radix/toggle-group";
 import { groupCards, type GroupBy } from "@tcg/ui-web/lib";
 import { Hand, Plus, X } from "lucide-react";
 import { Dialog } from "@tcg/ui-web/components/radix/dialog";

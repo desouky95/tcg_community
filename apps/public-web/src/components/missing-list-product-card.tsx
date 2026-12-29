@@ -1,8 +1,12 @@
 "use client";
 
-import { PackOpening2D, type ProductImageProps } from "@tcg/ui-web";
+import { type ProductImageProps } from "@tcg/ui-web/components/patterns/product-card";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { ReactNode } from "react";
+
+// Lazy so product grids load the animation code only when a pack card is on the page.
+const PackOpening2D = dynamic(() => import("@tcg/ui-web/components/interactive").then((module) => module.PackOpening2D));
 
 export function MissingListProductCard({
   href,

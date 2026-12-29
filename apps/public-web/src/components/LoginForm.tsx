@@ -10,7 +10,10 @@ import { useAuth } from "@tcg/react-query";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { LockKeyhole, Mail } from "lucide-react";
-import { AuthField, AuthInput, AuthPasswordInput, Button, TextLink } from "@tcg/ui-web";
+import { AuthField } from "@tcg/ui-web/components/patterns/auth-field";
+import { AuthInput, AuthPasswordInput } from "@tcg/ui-web/components/patterns/auth-input";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import styles from "./LoginForm.module.css";
 

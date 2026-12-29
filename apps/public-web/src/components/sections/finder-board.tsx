@@ -1,6 +1,8 @@
 "use client";
 
-import { Button, Select, ToggleGroup } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Select } from "@tcg/ui-web/components/radix/select";
+import { ToggleGroup } from "@tcg/ui-web/components/radix/toggle-group";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "../../providers/CartProvider";

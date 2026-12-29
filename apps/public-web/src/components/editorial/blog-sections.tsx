@@ -1,4 +1,5 @@
-import { Button, TextLink } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import type { EditorialEntry } from "../../lib/cms/editorial.server";
 import type { BlogLocale } from "../../lib/cms/blog-path";
 import { BlogMap } from "./blog-map";

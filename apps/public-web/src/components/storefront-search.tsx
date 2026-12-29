@@ -1,13 +1,13 @@
 "use client";
 
-import { IconButton, Input } from "@tcg/ui-web";
+import { IconButton } from "@tcg/ui-web/components/primitives/icon-button";
+import { Input } from "@tcg/ui-web/components/primitives/input";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import Form from "next/form";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { PRODUCT_QUERY_LIMIT } from "../lib/catalog/collection-queries";
-import { searchProducts } from "../lib/catalog/product-search";
 import { StorefrontSearchResults, type SearchPreview } from "./storefront-search-results";
 
 const PREVIEW_LIMIT = 5;
@@ -40,12 +40,16 @@ function SearchForm({ arabic, query = "" }: { arabic: boolean; query?: string })
 
   const results = useQuery({
     queryKey: ["storefront", "product-search", term],
-    queryFn: ({ signal }) => searchProducts<SearchPreview>({
-      fields: ["id", "title", "thumbnail"],
-      filters: { q: term },
-      pagination: { take: PREVIEW_LIMIT },
-      search_options: { count: "none" },
-    }, signal),
+    queryFn: async ({ signal }) => {
+      // Loaded on the first search: it brings in the Medusa SDK, which no other header code needs.
+      const { searchProducts } = await import("../lib/catalog/product-search");
+      return searchProducts<SearchPreview>({
+        fields: ["id", "title", "thumbnail"],
+        filters: { q: term },
+        pagination: { take: PREVIEW_LIMIT },
+        search_options: { count: "none" },
+      }, signal);
+    },
     enabled: show && term === debounced,
     retry: false,
     staleTime: 30_000,

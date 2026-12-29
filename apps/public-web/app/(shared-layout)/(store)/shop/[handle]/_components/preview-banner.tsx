@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge } from "@tcg/ui-web";
+import { Badge } from "@tcg/ui-web/components/primitives/status-badge";
 
 /** Shown on admin draft-mode previews of products hidden from shoppers. */
 export function PreviewBanner({ status }: { status?: string | null }) {

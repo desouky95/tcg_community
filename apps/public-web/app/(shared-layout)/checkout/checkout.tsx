@@ -1,22 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { BrandLoader,
-  Accordion,
-  Button,
-  Checkbox,
-  Field,
-  Input,
-  TextLink,
-  CheckoutActions,
-  CheckoutChoices,
-  CheckoutContact,
-  CheckoutDelivery,
-  CheckoutReview,
-  CheckoutPromoCode,
-  CheckoutStatus,
-  CheckoutSummary,
-} from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { Accordion } from "@tcg/ui-web/components/radix/accordion";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { Checkbox } from "@tcg/ui-web/components/radix/checkbox";
+import { Field } from "@tcg/ui-web/components/primitives/field";
+import { Input } from "@tcg/ui-web/components/primitives/input";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
+import { CheckoutActions, CheckoutChoices, CheckoutContact, CheckoutDelivery, CheckoutReview, CheckoutPromoCode, CheckoutStatus, CheckoutSummary } from "@tcg/ui-web/components/patterns/checkout";
 import { LegalLinks } from "../../../src/components/legal-links";
 import { GoogleSignInButton } from "../../../src/components/GoogleSignInButton";
 import { money, stepKeys, steps, useCheckout } from "./use-checkout";

@@ -1,10 +1,7 @@
 import { ArrowLeft, ArrowRight, MapPin, ShieldCheck } from "lucide-react";
-import {
-  EmptyStatePanel,
-  PublicShell,
-  buttonStyles,
-  textLinkStyles,
-} from "@tcg/ui-web";
+import { EmptyStatePanel } from "@tcg/ui-web/components/patterns/empty-state-panel";
+import { PublicShell } from "@tcg/ui-web/components/patterns/public-shell";
+import { buttonStyles, textLinkStyles } from "@tcg/ui-web/lib";
 import { mockMarketplaceListings } from "../../../../src/lib/mockData";
 
 export default async function ListingPage({

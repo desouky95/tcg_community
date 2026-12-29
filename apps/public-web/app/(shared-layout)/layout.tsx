@@ -2,7 +2,10 @@ import { FooterLegalLinks, FooterNavigation, FooterOrderHelp, FooterSocialLinks 
 import { StorefrontSearch } from "../../src/components/storefront-search";
 import { CommerceRoute } from "../../src/components/commerce-route";
 import { PublicShell } from "@tcg/ui-web/next";
-import { BrandLoader, SeasonalBanner, ThemeToggle, WhatsAppButton } from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { SeasonalBanner } from "@tcg/ui-web/components/patterns/seasonal-banner";
+import { ThemeToggle } from "@tcg/ui-web/components/patterns/theme-toggle";
+import { WhatsAppButton } from "@tcg/ui-web/components/patterns/whatsapp-button";
 import { cookies } from "next/headers";
 import { cacheLife, io } from "next/cache";
 import { Suspense } from "react";

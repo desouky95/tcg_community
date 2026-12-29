@@ -1,7 +1,7 @@
 "use client";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { SearchRail } from "@tcg/ui-web";
+import { SearchRail } from "@tcg/ui-web/components/patterns/search-rail";
 import { useState } from "react";
 
 export function Searchbar() {

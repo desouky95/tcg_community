@@ -14,15 +14,12 @@ import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useParams } from "next/navigation";
 import { useChecklist } from "@tcg/react-query";
 import { Card } from "@tcg/api-contracts";
-import {
-  DataTable,
-  EmptyStatePanel,
-  PublicShell,
-  Skeleton,
-  TextLink,
-  buttonStyles,
-  textLinkStyles,
-} from "@tcg/ui-web";
+import { DataTable } from "@tcg/ui-web/components/primitives/data-table";
+import { EmptyStatePanel } from "@tcg/ui-web/components/patterns/empty-state-panel";
+import { PublicShell } from "@tcg/ui-web/components/patterns/public-shell";
+import { Skeleton } from "@tcg/ui-web/components/primitives/skeleton";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
+import { buttonStyles, textLinkStyles } from "@tcg/ui-web/lib";
 import Link from "next/link";
 type SortDirection = "asc" | "desc";
 const metricKeys = ["needCount", "holdCount", "offerCount", "ratio"] as const;

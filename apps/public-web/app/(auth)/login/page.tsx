@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { authDestination, authQuery, destinationPath } from "../../../src/lib/auth/auth-destination";
-import { AuthShell, TextLink } from "@tcg/ui-web";
+import { AuthShell } from "@tcg/ui-web/components/patterns/auth-shell";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { LoginForm } from "../../../src/components/LoginForm";
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; destination?: string }> }) {
   const params = await searchParams;

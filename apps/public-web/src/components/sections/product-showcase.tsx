@@ -1,5 +1,6 @@
 import type { HttpTypes } from "@medusajs/types";
-import { ProductCarousel, Rail } from "@tcg/ui-web";
+import { ProductCarousel } from "@tcg/ui-web/components/patterns/product-carousel";
+import { Rail } from "@tcg/ui-web/components/patterns/rail";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ProductRow } from "../homepage-product-section";

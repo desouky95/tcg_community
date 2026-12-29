@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Badge, Breadcrumbs } from "@tcg/ui-web";
+import { Badge } from "@tcg/ui-web/components/primitives/status-badge";
+import { Breadcrumbs } from "@tcg/ui-web/components/patterns/breadcrumbs";
 import { notFound } from "next/navigation";
 import { CommerceCustomerLink } from "../commerce-customer-link";
 import { ProductGallery } from "./_components/product-gallery";
@@ -9,9 +10,11 @@ import { PreviewBanner } from "./_components/preview-banner";
 import { RelatedProducts } from "./_components/related-products";
 import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
+import { PAGE_SIZE } from "../../../../../src/components/missing-list/page-size";
 import { TrackRecentlyViewed } from "../../../../../src/components/sections/recently-viewed";
 import { getProductDetail as fetchProductDetail } from "#lib/catalog/product-detail.server";
 import { getPreviewProductDetail } from "#lib/catalog/product-preview.server";
+import { fetchMissingListCards } from "#lib/catalog/missing-list-cards.server";
 import { productJsonLd } from "#lib/catalog/product-json-ld";
 import { categoryTrail, listFilterOptions } from "#lib/catalog/shop-data.server";
 import type { Metadata } from "next";
@@ -127,6 +130,8 @@ export default async function ProductPage({
           cover={images[0]}
           description={description}
           preview={preview}
+          // Not awaited: the page shows at once and the cards stream in. On failure the grid loads them itself.
+          firstPage={fetchMissingListCards(product.id, new URLSearchParams({ page: "1", limit: String(PAGE_SIZE) })).catch(() => null)}
         />
       ) : (
         <StandardProduct

@@ -123,7 +123,7 @@ const Cards = ({ images }: CardsProps) => {
   const ROWS = ROW_CONFIG.map(({ offset, zIndexClassName }) => ({
     zIndexClassName,
     packs: Array.from({ length: 12 }, (_, index) => {
-      const arrIndex = (index + offset) % PACKS.length;
+      const arrIndex = (index + offset) % _PACKS.length;
       return {
         id: `${offset}-${index}`,
         src: external ? _PACKS[arrIndex] : `/images/packs/${_PACKS[arrIndex]}`,

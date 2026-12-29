@@ -1,16 +1,14 @@
 "use client";
 
-import { SectionHeading } from "@tcg/ui-web";
+import { SectionHeading } from "@tcg/ui-web/components/patterns/section-heading";
 import { useMemo, useState } from "react";
-import {
-  EmptyStatePanel,
-  FilterSelect,
-  MarketplaceCard,
-  MarketplaceHeroAction,
-  MarketplaceToolbar,
-  SearchBox,
-  TextLink,
-} from "@tcg/ui-web";
+import { EmptyStatePanel } from "@tcg/ui-web/components/patterns/empty-state-panel";
+import { FilterSelect } from "@tcg/ui-web/components/patterns/filter-select";
+import { MarketplaceCard } from "@tcg/ui-web/components/patterns/marketplace-card";
+import { MarketplaceHeroAction } from "@tcg/ui-web/components/patterns/marketplace-hero-action";
+import { MarketplaceToolbar } from "@tcg/ui-web/components/patterns/marketplace-toolbar";
+import { SearchBox } from "@tcg/ui-web/components/patterns/search-box";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { mockMarketplaceListings } from "../lib/mockData";
 import Link from "next/link";
 

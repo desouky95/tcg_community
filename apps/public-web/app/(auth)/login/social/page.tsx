@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AuthShell, TextLink } from "@tcg/ui-web";
+import { AuthShell } from "@tcg/ui-web/components/patterns/auth-shell";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { FacebookCompletion } from "../../../../src/components/FacebookCompletion";
 
 export default function FacebookPage() {

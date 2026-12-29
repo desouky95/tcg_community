@@ -1,4 +1,6 @@
-import { BrandLoader, Breadcrumbs, LinkChips } from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { Breadcrumbs } from "@tcg/ui-web/components/patterns/breadcrumbs";
+import { LinkChips } from "@tcg/ui-web/components/patterns/link-chips";
 import Link from "next/link";
 import { Suspense } from "react";
 import { parseCollectionFilters } from "../../../../src/lib/catalog/collection-queries";

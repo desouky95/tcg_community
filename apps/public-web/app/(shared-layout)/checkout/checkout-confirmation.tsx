@@ -1,7 +1,8 @@
 import type { ReactNode, Ref } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Button, TextLink } from "@tcg/ui-web";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { LegalLinks } from "../../../src/components/legal-links";
 import { GuestAccountForm } from "./guest-account-form";
 

@@ -5,7 +5,11 @@ import Link from "next/link";
 import { AxiosError, type FacebookPendingResponse } from "@tcg/api-contracts";
 import { authDestination } from "../lib/auth/auth-destination";
 import { useAuthRedirect } from "../lib/auth/use-auth-redirect";
-import { BrandLoader, AuthField, AuthInput, Button, TextLink } from "@tcg/ui-web";
+import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
+import { AuthField } from "@tcg/ui-web/components/patterns/auth-field";
+import { AuthInput } from "@tcg/ui-web/components/patterns/auth-input";
+import { Button } from "@tcg/ui-web/components/primitives/button";
+import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import { api } from "../lib/clients/adonis";
 
 

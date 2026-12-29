@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Breadcrumbs, LinkChips } from "@tcg/ui-web";
+import { Breadcrumbs } from "@tcg/ui-web/components/patterns/breadcrumbs";
+import { LinkChips } from "@tcg/ui-web/components/patterns/link-chips";
 import { TextLink } from "@tcg/ui-web/components/primitives/text-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";

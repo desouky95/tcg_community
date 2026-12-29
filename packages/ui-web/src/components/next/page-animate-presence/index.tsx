@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import { FrozenRoute } from "../frozen-route";
 import { Cards } from "../../../components/patterns/cards-transition";
-import { useCallback, useEffect, useRef, type PropsWithChildren } from "react";
+import { useCallback, useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { TCG } from "../../patterns/tcg-transition";
 
 type PageTransitionData = {
@@ -25,6 +25,25 @@ type RouteTransitionFrameProps = {
 };
 
 type ArtworkControls = ReturnType<typeof useAnimationControls>;
+
+const INTERACTION_EVENTS = ["pointermove", "pointerdown", "keydown"] as const;
+
+/** True from the visitor's first interaction, so a page load alone never downloads the artwork. */
+function useHasInteracted() {
+  const [interacted, setInteracted] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    const onInteract = () => {
+      setInteracted(true);
+      controller.abort();
+    };
+    for (const event of INTERACTION_EVENTS) {
+      window.addEventListener(event, onInteract, { passive: true, capture: true, signal: controller.signal });
+    }
+    return () => controller.abort();
+  }, []);
+  return interacted;
+}
 
 const artworkHostVariants: Variants = {
   above: {
@@ -53,6 +72,7 @@ function DestinationArtwork({
   tcgImages?: string[];
   controls: ArtworkControls;
 }) {
+  const showArtwork = useHasInteracted();
   return (
     <motion.div
       aria-hidden="true"
@@ -61,9 +81,9 @@ function DestinationArtwork({
       initial="above"
       animate={controls}
     >
-      {type === "sticker-packs" && <Cards images={tcgImages} />}
+      {showArtwork && type === "sticker-packs" && <Cards images={tcgImages} />}
 
-      {type === "tcg-games" && tcgImages && tcgImages.length > 0 && (
+      {showArtwork && type === "tcg-games" && tcgImages && tcgImages.length > 0 && (
         <TCG images={tcgImages} />
       )}
     </motion.div>
