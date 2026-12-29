@@ -3,7 +3,7 @@ import {
   ContainerRegistrationKeys,
   MedusaError,
 } from "@medusajs/framework/utils";
-import { strapiClient, syncProduct } from "../integrations/strapi/product-sync";
+import { syncProduct } from "../integrations/strapi/product-sync";
 
 let warnedUnconfigured = false;
 
@@ -25,27 +25,7 @@ export default async function syncStrapiProduct({
   const entries = Array.isArray(event.data) ? event.data : [event.data];
   for (const item of entries) {
     if (!item?.id) continue;
-    let productId: string | undefined;
-    if (event.name.startsWith("product-variant.")) {
-      const query = container.resolve(ContainerRegistrationKeys.QUERY);
-      const { data } = await query.graph({
-        entity: "product_variant",
-        fields: ["product_id"],
-        filters: { id: item.id },
-        withDeleted: true,
-      });
-      productId = data[0]?.product_id ?? undefined;
-      if (!productId) {
-        const variants = await strapiClient(url, token).find(
-          "product-variants",
-          "medusaId",
-          item.id,
-          true,
-        );
-        productId = variants[0]?.product?.medusaId;
-      }
-    } else productId = item.id;
-    if (!productId) continue;
+    const productId = item.id;
     try {
       await syncProduct(productId, container);
     } catch {
@@ -62,12 +42,6 @@ export default async function syncStrapiProduct({
   }
 }
 export const config: SubscriberConfig = {
-  event: [
-    "product.created",
-    "product.updated",
-    "product-variant.created",
-    "product-variant.updated",
-    "product-variant.deleted",
-  ],
+  event: ["product.created", "product.updated"],
   context: { subscriberId: "sync-strapi-product" },
 };

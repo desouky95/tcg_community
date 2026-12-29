@@ -7,8 +7,6 @@ An authorized editor publishes storefront content.
 
 ## Requirements
 
-- CMS product sync accepts empty HTTP 204 responses and continues removing stale variants. Verify a deletion batch with at least two variants.
-
 - The shared storefront footer has a curated list of links to Shop, Blog and Collector Disk. Strapi continues to manage the full header menu.
 - A Support column beside the footer navigation shows the support phone (`tel:`) and email (`mailto:`) from Medusa store metadata `support_phone` and `support_email`, edited in the Customer support widget on Medusa Admin > Settings > Store, which validates both values. Saving an empty field removes that key. A missing value hides its row; when both are missing the column is hidden. Contact values render left-to-right in Arabic. The storefront caches them for hours.
 - The footer's bottom row ends with icon links to the Facebook, Instagram, TikTok, YouTube and X profiles stored in store metadata `social_facebook`, `social_instagram`, `social_tiktok`, `social_youtube` and `social_x`. Admins edit them in the same widget, which accepts only full `https://` links; the Store API drops any other value. Each icon is a 44px target labelled with the network name in English or Arabic and opens in a new tab. Unset networks are hidden, and the row is hidden when none are set. Icons come from `simple-icons`.
@@ -61,10 +59,10 @@ An authorized editor publishes storefront content.
 
 - Editors can add a latest-products section and choose its Medusa collection using authenticated collection search. Products are ordered newest first and limited by the editor.
 
-- Medusa product and variant changes synchronize to Strapi by Medusa ID with unique product handles and retryable failures. Prices, inventory, and storefront product type remain owned by Medusa.
+- Medusa product creations and updates synchronize only the Medusa ID, handle and title to Strapi, with unique product handles and retryable failures, so editors can select products. Variants and other catalog fields are not synchronized; they remain owned by Medusa, as do prices, inventory and storefront product type.
 - Storefront classification reads Medusa product metadata (`type: "missing_list"`); editors add pack thumbnails and sticker images to the corresponding CMS records.
 
-- Authorized Medusa administrators can sync an individual product and its variants to Strapi from the product details page.
+- Authorized Medusa administrators can sync an individual product to Strapi from the product details page.
 - Policy pages keep their top-level URLs (`/privacy-policy`) through a rewrite in `next.config.ts` to `/legal/<slug>`, so any other unknown top-level URL returns HTTP 404 with `app/not-found.tsx` inside the storefront header and footer.
 - Sign-in and sign-up links under blog comments carry `rel="nofollow"`.
 
@@ -138,7 +136,7 @@ An authorized editor publishes storefront content.
 - `GET /api/homepage` — retrieves published homepage sections.
 - `GET /api/seasonal-theme` — returns the published seasonal theme, or 404 when unpublished (theme off). Grant the storefront API token permission to find Seasonal Theme.
 - `POST /admin/products/:id/sync-cms` — synchronizes one product to Strapi.
-- Medusa product lifecycle events — synchronize product type and catalog fields.
+- Medusa `product.created` and `product.updated` events — synchronize the Medusa ID, handle and title to Strapi.
 - Strapi Content API: `GET /api/products` — provides product media to storefront cards.
 - Medusa Store API: `GET /store/products` — provides product metadata for card classification.
 - Medusa Store API: `GET /store/products`, `GET /store/product-categories` and `GET /store/collections` — catalogue entries in the sitemap.
