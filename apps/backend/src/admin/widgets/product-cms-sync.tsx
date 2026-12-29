@@ -14,7 +14,7 @@ const ProductCmsSyncWidget = ({ data }: DetailWidgetProps<HttpTypes.AdminProduct
   });
   return <Container className="px-6 py-4">
     <Text size="small" leading="compact" weight="plus">CMS product sync</Text>
-    <Text size="small" leading="compact" className="mt-2 text-ui-fg-subtle">Send this product and its variants to Strapi.</Text>
+    <Text size="small" leading="compact" className="mt-2 text-ui-fg-subtle">Make this product selectable in Strapi.</Text>
     <Button className="mt-4" size="small" disabled={sync.isPending} isLoading={sync.isPending} onClick={() => { setMessage(''); sync.mutate(); }}>Sync to CMS</Button>
     {sync.isPending && <Text size="small" className="mt-2" role="status">Syncing product…</Text>}
     {message && <Text size="small" className="mt-2" role={sync.isError ? 'alert' : 'status'}>{message}</Text>}
