@@ -78,6 +78,30 @@ async function sendLink(email: string, currentEmail?: string) {
   return "sent" as const;
 }
 
+/** The other statuses are errors. */
+const statusStyle: Record<string, string | undefined> = {
+  sent: "text-success-600",
+  passwordNeeded: "text-wax-muted",
+};
+
+function StatusMessage({ status, children }: { status: string; children: string }) {
+  const style = statusStyle[status];
+  return (
+    <p role={style ? "status" : "alert"} className={`m-0 text-sm ${style ?? "text-danger-600"}`}>{children}</p>
+  );
+}
+
+function PasswordStep({ labels, pending }: { labels: (typeof copy)["en"]; pending: boolean }) {
+  return (
+    <>
+      <AuthField id="verify-email-password" label={labels.password}>
+        <AuthPasswordInput id="verify-email-password" name="password" autoComplete="current-password" autoFocus required maxLength={32} disabled={pending} />
+      </AuthField>
+      <TextLink href="/forgot-password">{labels.forgot}</TextLink>
+    </>
+  );
+}
+
 export function VerifyEmailForm({ confirm, locale, description, accountEmail, continueToStore }: {
   confirm: boolean;
   locale: "en" | "ar";
@@ -121,22 +145,13 @@ export function VerifyEmailForm({ confirm, locale, description, accountEmail, co
   return (
     <form onSubmit={submit} className="grid gap-4">
       {status === "idle" && <p className="m-0 text-center text-sm text-wax-muted">{description}</p>}
-      {status !== "idle" && (
-        <p role={status === "sent" || status === "passwordNeeded" ? "status" : "alert"} className={status === "sent" ? "m-0 text-sm text-success-600" : status === "passwordNeeded" ? "m-0 text-sm text-wax-muted" : "m-0 text-sm text-danger-600"}>{labels[status]}</p>
-      )}
+      {status !== "idle" && <StatusMessage status={status}>{labels[status]}</StatusMessage>}
       {!confirming && (
         <AuthField id="verify-email-address" label={labels.email}>
           <AuthInput id="verify-email-address" name="email" type="email" autoComplete="email" autoFocus={status === "invalid"} defaultValue={accountEmail} dir="ltr" required maxLength={254} disabled={pending} />
         </AuthField>
       )}
-      {confirming && needsPassword && (
-        <>
-          <AuthField id="verify-email-password" label={labels.password}>
-            <AuthPasswordInput id="verify-email-password" name="password" autoComplete="current-password" autoFocus required maxLength={32} disabled={pending} />
-          </AuthField>
-          <TextLink href="/forgot-password">{labels.forgot}</TextLink>
-        </>
-      )}
+      {confirming && needsPassword && <PasswordStep labels={labels} pending={pending} />}
       {!confirming && accountEmail && <p className="m-0 text-sm text-wax-muted">{labels.hint}</p>}
       <Button tone="primary" className="dark:border-primary-200" type="submit" disabled={pending} loading={pending}>{confirming ? labels.verify : labels.resend}</Button>
     </form>
