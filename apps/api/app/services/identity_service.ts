@@ -208,3 +208,14 @@ export async function issueSession(user: User) {
 export async function revokeAllSessions(user: User) {
   await db.from('auth_access_tokens').where('tokenable_id', user.id).delete()
 }
+
+/**
+ * Locks the account and reads it again. Null when its password or status changed since this request
+ * read it, so a request that was already running cannot undo a password reset.
+ */
+export async function lockUnchanged(user: User, trx: TransactionClientContract) {
+  const now = await User.query({ client: trx }).where('id', user.id).forUpdate().first()
+  return now && !now.blocked && now.status === 'active' && now.password === user.password
+    ? now
+    : null
+}

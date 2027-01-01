@@ -106,6 +106,7 @@ export const requestSignupEmailValidator = vine.create({ email: email() })
 export const confirmSignupEmailValidator = vine.create({
   user: vine.number().positive().withoutDecimals(),
   token: vine.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  password: vine.string().maxLength(32).optional(),
 })
 
 export const requestPasswordResetValidator = vine.create({
