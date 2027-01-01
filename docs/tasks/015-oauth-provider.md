@@ -17,7 +17,7 @@ A person with a Next Pull account can sign in to Collector Disk with it. Next Pu
 ## Requirements
 
 1. `GET /api/v1/oauth/authorize`: authorization code flow for one client. Requires `state` and PKCE `S256`. Uses the storefront session, or its login page first, then returns to the request.
-2. A consent page on the storefront, in English and Arabic, with Continue and Cancel. Consent is remembered for each account.
+2. A consent page on the storefront, in English and Arabic, with Continue and Cancel. Consent is remembered for each account. The page still shows every time someone is already signed in, so they see which account is used. Only a login on the way skips it, once they have agreed before. "Use another account" signs out of the shop, which also empties the cart, and opens the login page.
 3. `POST /api/v1/oauth/token`: checks the client, code, exact redirect address and PKCE verifier. A code works once, for 60 seconds, and is stored hashed. Using a code twice cancels the access it gave.
 4. `GET /api/v1/oauth/userinfo`: returns `sub`, `email`, `email_verified` and `name`, and nothing else. `sub` is the user id as text.
 5. The access token lasts 5 minutes and works only on `userinfo`. There is no refresh token.
@@ -45,7 +45,7 @@ A person with a Next Pull account can sign in to Collector Disk with it. Next Pu
 
 Accepted risks:
 
-- **A shared computer.** With consent remembered and a session open, Continue with Next Pull signs in at once. This is how such providers normally work. The consent page shows which account is used.
+- **A shared computer.** With a session open, Continue with Next Pull needs one click on the consent page and no password. The page shows which account is used and offers another. `resume=1` in the address skips the page for someone who agreed before; it gives a code only to the listed client, so it is a convenience and not a protection.
 - **Rate limits behind Cloudflare.** `request.ip()` stops at the Cloudflare edge, so one address can stand for many people. The limits by address are high for that reason.
 
 ## Library choice
@@ -82,6 +82,10 @@ If a second client or refresh tokens are ever needed, choose a library then.
   - API and storefront typecheck passed. ESLint passed on the new API files. The storefront has no ESLint setup. `fallow audit` gave `warn`, not `fail`: 9 functions without automated tests.
 - Found and fixed while testing: 12 exchanges at the same moment locked up every database connection of the API, because the exchange asked for a second connection. It now uses one. 40 at once pass.
 - Not checked: automated tests, checkout, Google sign-in on the way to `/connect`, a new sign-up on the way to `/connect`, a screen reader, real HTTPS, Cloudflare and the production cookie domain.
+
+## Decisions
+
+- 2027-01-01, user: always ask which account to continue with, instead of signing in at once when consent is remembered.
 
 ## Open points
 

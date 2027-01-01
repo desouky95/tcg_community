@@ -49,7 +49,8 @@ export default class OauthProviderController {
     if ('redirectTo' in parsed) return response.redirect(parsed.redirectTo)
     const user = await sessionUser(ctx)
     if (!user) return response.redirect(storefrontUrl('/login', client, parsed.request))
-    if (!(await hasConsent(user, client)))
+    // Always ask which account to use, except right after a login, which already chose it.
+    if (request.qs().resume !== '1' || !(await hasConsent(user, client)))
       return response.redirect(storefrontUrl('/connect', client, parsed.request))
     return response.redirect(await issueCode(user, client, parsed.request))
   }

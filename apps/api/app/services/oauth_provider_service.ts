@@ -92,7 +92,7 @@ export function storefrontUrl(
   const url = new URL(path, env.get('API_PUBLIC_WEB_URL') || defaultStorefrontUrl)
   if (path === '/connect') url.search = connect.toString()
   else {
-    // After login the consent page sends the person back here, in case they agreed before.
+    // Right after login, someone who agreed before skips the consent page.
     connect.set('resume', '1')
     url.search = new URLSearchParams({ returnTo: `/connect?${connect}` }).toString()
   }

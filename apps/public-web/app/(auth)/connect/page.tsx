@@ -55,10 +55,11 @@ export default async function ConnectPage({
     requestFields.map((name) => [name, String(params[name] ?? "")]),
   );
   const user = await sessionUser(cookieStore.toString());
-  // The API knows whether to log in first, or to skip this page for someone who agreed before.
-  if (!user || params.resume === "1")
+  // The API knows whether to log in first, or to skip this page after a login by someone who agreed before.
+  const resume = params.resume === "1";
+  if (!user || resume)
     redirect(
-      `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3333/api/v1"}/oauth/authorize?${new URLSearchParams(request)}`,
+      `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3333/api/v1"}/oauth/authorize?${new URLSearchParams({ ...request, ...(resume && { resume: "1" }) })}`,
     );
   const locale = cookieStore.get("i18next")?.value === "ar" ? "ar" : "en";
 
