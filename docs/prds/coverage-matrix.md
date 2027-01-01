@@ -85,6 +85,7 @@
   - [NTF-007: Retry failed notification](notifications/ntf-007-retry-failed-notification.md)
   - [NTF-008: Dead-letter notification](notifications/ntf-008-dead-letter-notification.md)
   - [NTF-009: Admin order push alerts](notifications/ntf-009-admin-order-push.md)
+  - [NTF-010: Send marketing broadcasts](notifications/ntf-010-send-marketing-broadcast.md)
 - **platform**
   - [PLAT-001: Authenticate across applications](platform/plat-001-authenticate-across-applications.md)
   - [PLAT-002: Initialize AdonisJS data](platform/plat-002-initialize-adonisjs-data.md)

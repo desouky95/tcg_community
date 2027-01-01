@@ -2,7 +2,7 @@ import { usePrompt } from "@medusajs/ui";
 import { useEffect, useRef } from "react";
 import { useBlocker } from "react-router-dom";
 
-// Asks before leaving with unsaved card edits. Call the returned `allow()` before navigating away on purpose.
+// Asks before leaving with unsaved edits. Call the returned `allow()` before navigating away on purpose.
 export function useUnsavedGuard(dirty: boolean) {
   const prompt = usePrompt();
   const bypass = useRef(false);
@@ -15,7 +15,7 @@ export function useUnsavedGuard(dirty: boolean) {
     if (blocker.state !== "blocked") return;
     prompt({
       title: "Discard unsaved changes?",
-      description: "Your card edits on this page will be lost.",
+      description: "Your edits on this page will be lost.",
       confirmText: "Discard",
       cancelText: "Keep editing",
     }).then((ok) => (ok ? blocker.proceed() : blocker.reset()));

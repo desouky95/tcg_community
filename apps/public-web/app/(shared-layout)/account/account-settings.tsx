@@ -167,7 +167,7 @@ export function PreferencesSection({ userId }: { userId: string }) {
               name="email"
               defaultChecked={prefs.communication.email === true}
             />
-            Email
+            Email me about new products and offers
           </label>
           <label
             htmlFor="preference-whatsapp"

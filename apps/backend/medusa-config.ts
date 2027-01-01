@@ -118,6 +118,7 @@ module.exports = defineConfig({
         ]
       : []),
     { resolve: "./src/modules/admin-push" },
+    { resolve: "./src/modules/broadcast" },
     {
       resolve: "@medusajs/medusa/settings",
       options: {

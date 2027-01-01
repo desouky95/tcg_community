@@ -25,6 +25,13 @@ import {
   UpdatePaymentBlocklistSchema,
 } from "./admin/payment-settings/validators";
 import { PostProductAttributesSchema } from "./admin/products/[id]/attributes/validators";
+import {
+  BroadcastContentSchema,
+  BroadcastListSchema,
+  SaveBroadcastSchema,
+  SendBroadcastSchema,
+  TestBroadcastSchema,
+} from "./admin/broadcasts/validators";
 import { ProductCreateExtras } from "./admin/products/validators";
 import {
   PostProductAttributeValueSchema,
@@ -68,6 +75,37 @@ export default defineMiddlewares({
         authenticate("user", ["session", "bearer"]),
         validateAndTransformBody(PushDeviceSchema),
       ],
+    })),
+    // Broadcasts email customers, so they need a signed-in person: no API keys.
+    ...(["/admin/broadcasts", "/admin/broadcast-recipients"]).map((matcher) => ({
+      matcher,
+      method: "GET" as const,
+      policies: [{ resource: "customer", operation: "read" }],
+      middlewares: [authenticate("user", ["session", "bearer"]), validateAndTransformQuery(BroadcastListSchema, {})],
+    })),
+    {
+      matcher: "/admin/broadcasts/:id",
+      method: "GET",
+      policies: [{ resource: "customer", operation: "read" }],
+      middlewares: [authenticate("user", ["session", "bearer"])],
+    },
+    {
+      matcher: "/admin/broadcasts/:id",
+      method: "DELETE",
+      policies: [{ resource: "customer", operation: "update" }],
+      middlewares: [authenticate("user", ["session", "bearer"])],
+    },
+    ...([
+      ["/admin/broadcasts", SaveBroadcastSchema],
+      ["/admin/broadcasts/:id", SaveBroadcastSchema],
+      ["/admin/broadcasts/:id/test", TestBroadcastSchema],
+      ["/admin/broadcasts/:id/send", SendBroadcastSchema],
+      ["/admin/broadcast-preview", BroadcastContentSchema],
+    ] as const).map(([matcher, schema]) => ({
+      matcher,
+      method: "POST" as const,
+      policies: [{ resource: "customer", operation: "update" }],
+      middlewares: [authenticate("user", ["session", "bearer"]), validateAndTransformBody(schema)],
     })),
     {
       matcher: "/admin/payment-settings",

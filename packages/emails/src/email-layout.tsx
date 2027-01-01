@@ -9,9 +9,11 @@ export interface EmailOptions {
   storefrontUrl?: string;
 }
 
-const navy = "#101b2d";
+export const navy = "#101b2d";
 export const paper = "#fcfbf9";
 const lime = "#c7f33b";
+export const displayFont = "Sora, 'Noto Sans Arabic', Arial, Tahoma, sans-serif";
+export const bodyFont = "Manrope, 'Noto Sans Arabic', Arial, Tahoma, sans-serif";
 
 export const divider = "#b0adb2";
 export const paragraph: CSSProperties = { fontSize: 16, lineHeight: "25px", margin: "0 0 18px" };
@@ -31,7 +33,7 @@ export function EmailLayout({ locale, title, preview, children, storefrontUrl = 
     <Html lang={locale} dir={direction}>
       <Head />
       <Preview>{preview}</Preview>
-      <Body style={{ backgroundColor: paper, color: navy, margin: 0, fontFamily: "Manrope, 'Noto Sans Arabic', Arial, Tahoma, sans-serif" }}>
+      <Body style={{ backgroundColor: paper, color: navy, margin: 0, fontFamily: bodyFont }}>
         <Section style={{ padding: "24px 12px" }}>
           <Container dir={direction} style={{
             maxWidth: 560,
@@ -43,7 +45,7 @@ export function EmailLayout({ locale, title, preview, children, storefrontUrl = 
               <Img src={logoUrl} alt="Next Pull" width={144} height={116} style={{ color: paper, display: "inline-block", verticalAlign: "middle" }} />
             </Section>
             <Section style={{ padding: "27px 22px 30px" }}>
-              <Heading as="h1" style={{ fontFamily: "Sora, 'Noto Sans Arabic', Arial, Tahoma, sans-serif", fontSize: 30, fontWeight: 700, lineHeight: "37px", margin: "0 0 12px" }}>
+              <Heading as="h1" style={{ fontFamily: displayFont, fontSize: 30, fontWeight: 700, lineHeight: "37px", margin: "0 0 12px" }}>
                 {title}
               </Heading>
               {children}
@@ -55,17 +57,21 @@ export function EmailLayout({ locale, title, preview, children, storefrontUrl = 
   );
 }
 
-export function EmailButton({ href, children }: { href: string; children: string }) {
+const isLoopback = (url: URL) => url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+
+export function emailActionUrl(href: string) {
   const url = new URL(href);
-  const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-  if ((url.protocol !== "https:" && !loopback) || url.username || url.password) {
+  if (!(url.protocol === "https:" || isLoopback(url)) || url.username || url.password) {
     throw new TypeError("Email action links must use HTTPS or local loopback and cannot contain credentials.");
   }
+  return url.href;
+}
 
+export function EmailButton({ href, children, accent }: { href: string; children: string; accent?: boolean }) {
   return (
-    <Button href={url.href} style={{
-      backgroundColor: navy,
-      color: paper,
+    <Button href={emailActionUrl(href)} style={{
+      backgroundColor: accent ? lime : navy,
+      color: accent ? navy : paper,
       borderRadius: 8,
       fontSize: 15,
       fontWeight: 700,
