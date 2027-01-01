@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import db from '@adonisjs/lucid/services/db'
 import logger from '@adonisjs/core/services/logger'
 import app from '@adonisjs/core/services/app'
+import hash from '@adonisjs/core/services/hash'
 import { DateTime } from 'luxon'
 import { defaultStorefrontUrl } from '@tcg/emails'
 import User from '#models/user'
@@ -64,20 +65,34 @@ export async function requestSignupEmail(userId: number) {
   }
 }
 
-export function confirmSignupEmail(userId: number, token: string) {
+/**
+ * The link alone is not enough: a stranger can sign up with someone else's email, and the owner of
+ * that email would confirm the stranger's account. `proof` is true for the account's own session,
+ * or else its password.
+ */
+export function confirmSignupEmail(
+  userId: number,
+  token: string,
+  proof: true | string | undefined
+): Promise<'verified' | 'invalid' | 'password_required' | 'wrong_password'> {
   return db.transaction(async (trx) => {
     const user = await User.query({ client: trx }).where('id', userId).forUpdate().first()
     if (!user?.email || user.blocked || user.status !== 'active' || user.emailVerifiedAt)
-      return false
+      return 'invalid'
     const verified = await consumeOtp(
       emailLinkTarget(user.id, user.email, token),
       'signup_email',
       token,
       trx
     )
-    if (!verified.ok) return false
+    if (!verified.ok) return 'invalid'
+    if (proof !== true && !(proof && user.password && (await hash.verify(user.password, proof)))) {
+      // Keeps the link usable for the next try.
+      await trx.rollback()
+      return proof ? 'wrong_password' : 'password_required'
+    }
     user.emailVerifiedAt = DateTime.utc()
     await user.save()
-    return true
+    return 'verified'
   })
 }

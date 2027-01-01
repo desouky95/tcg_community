@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import app from '@adonisjs/core/services/app'
 import logger from '@adonisjs/core/services/logger'
 import db from '@adonisjs/lucid/services/db'
+import { DateTime } from 'luxon'
 import { defaultStorefrontUrl } from '@tcg/emails'
 import User from '#models/user'
 import env from '#start/env'
@@ -69,9 +70,12 @@ export function confirmPasswordReset(userId: number, token: string, password: st
     if (!proof.ok) return false
 
     user.password = password
+    user.emailVerifiedAt = DateTime.now()
     user.version += 1
     await user.save()
     await trx.from('auth_access_tokens').where('tokenable_id', user.id).delete()
+    // A stranger may have linked their own Google here before. The owner links again by signing in.
+    await trx.from('external_identities').where('user_id', user.id).delete()
     return true
   })
 }
