@@ -47,6 +47,10 @@ An authorized editor publishes storefront content.
 - Signed-in storefront users (existing Adonis session) can comment on blog posts. Comments use `strapi-plugin-comments`, require moderator approval in the Strapi Comments panel, and pass the plugin's English profanity filter. Only approved, unblocked comments display, oldest first, capped at 100 per post. Visitors who are not signed in see sign-in and sign-up links returning to the comments. Blocked accounts cannot post. A user can post once every 30 seconds per storefront instance. Comments are 2–1,000 characters. Strapi stores only the Adonis user id and public username, never the email. The plugin requires `author.email`, so the storefront sends a non-routable placeholder `user-{id}@comments.invalid`.
 - The shared storefront layout wraps the blog index, blog posts, and editorial pages. The `/blog` index lists all published posts from newest to oldest in the visitor's language. The newest post is featured with its cover, title, excerpt and date. Older posts appear as rows with an optional cover thumbnail, title, two-line excerpt and date. Excerpts fall back to the other language. If Strapi returns 404 for `/api/blogs` (CMS deployed without the Blog type), the index shows the empty state instead of failing the build. The index reads cookies before Strapi, so it renders at request time with the runtime Strapi token; the Docker build has no token and Strapi returns 403 there.
 - The storefront renders only published page and blog content. Navigation references to missing or unpublished entries are omitted.
+- The homepage ends with "What our customers say" («آراء عملائنا»): reviews of Next Pull as a store, not of products. It shows the average (from the newest 100), the number of reviews and the newest 12 in a carousel with stars, text and name. It is hidden while there are none, except for customers who can write the first. If Strapi fails, the section is hidden.
+- Editors manage these in Strapi under Customer Review. Customers' reviews arrive as drafts: publish to approve, delete to reject. Editors can also add reviews they received elsewhere. Entries a customer sent have a `customerId`, which the API never returns.
+- A signed-in customer whose latest 20 orders include one that is not canceled can send one review: 1–5 stars, a public name (60 characters) and 2–600 characters of text. Strapi always saves it as a draft and refuses a second one from the same customer with HTTP 409. Guests see a sign-in link once reviews exist. After sending, a `next_pull_reviewed` cookie hides the button in that browser.
+- The form shows only when `PUBLIC_WEB_STRAPI_REVIEWS_TOKEN` is set: a custom Strapi API token with only Customer Review → create. `PUBLIC_WEB_STRAPI_API_TOKEN` needs Customer Review → find, which a read-only token includes. Keep the Public and Authenticated roles without Customer Review permissions.
 - The footer's Explore group links to `/pages/about-us` ("About us", «من نحن») only while a CMS Page with the slug `about-us` is published.
 - Editorial pages have their own title, canonical URL and Open Graph tags in the visitor's language. The description is the opening text of the first Markdown section, cut at a word near 160 characters, and is omitted when there is none. The sitemap lists up to 100 published pages.
 - Missing or unpublished blog slugs return HTTP 404 for both language URLs and the legacy URL. The proxy checks the published slug before the article streams. The 404 uses the requested language and links back to the Blog index. A failed CMS availability check returns HTTP 503.
@@ -70,6 +74,7 @@ An authorized editor publishes storefront content.
 
 ## Acceptance and verification
 
+- Customer reviews: send one as a customer with an order and verify the thank-you message, that it stays hidden until published in Strapi, and that it then appears with the average updated. Verify a second review is refused with the text kept, guests see the sign-in link, customers without an order or with only canceled orders see no button, and an entry added by an editor shows. Verified in English and Arabic against a throwaway Strapi, with login and orders stubbed; the Strapi admin screen was not opened (its API was used).
 - Publish a Page with the slug `about-us`; verify the footer link appears in English and Arabic, `/pages/about-us` has the page title, description and canonical URL, and `/sitemap.xml` lists it. Unpublish it and verify the link disappears. Verified against a stubbed CMS, except unpublishing.
 - Verify `/robots.txt` returns plain text with the sitemap URL, and a blog post passes Google's Rich Results Test as an Article.
 - Verify `/sitemap.xml` lists every published product, and only categories and collections that contain one.
@@ -119,6 +124,8 @@ An authorized editor publishes storefront content.
 
 ## Backend API Route Used
 
+- `GET /api/customer-reviews` (published) and `POST /api/customer-reviews` (always a draft) — Strapi, called by the storefront server.
+- `GET /api/v1/account/commerce/orders` — whether the signed-in customer has an order.
 - Native Medusa Admin `GET /admin/stores/:id` and `POST /admin/stores/:id` — the store settings widget reads and writes the support metadata.
 - Medusa Store API `GET /store/support-contact` — returns `{ phone, email, social: { facebook, instagram, tiktok, youtube, x } }` from store metadata, `null` when unset or, for social links, not `https://`.
 - `GET /api/listing-banners` — returns published Listing Banners. Grant the storefront API token permission to find Listing Banner on each environment.
@@ -145,6 +152,12 @@ An authorized editor publishes storefront content.
 - Medusa Store API: `GET /store/products`, `GET /store/product-categories` and `GET /store/collections` — catalogue entries in the sitemap.
 
 ## Related Files
+- apps/cms/src/api/customer-review/
+- apps/public-web/src/components/customer-reviews/
+- apps/public-web/src/lib/cms/customer-reviews.server.ts
+- apps/public-web/src/lib/cms/customer-review-actions.ts
+- apps/public-web/src/lib/cms/reviewed-cookie.ts
+- packages/ui-web/src/components/patterns/star-rating/index.tsx
 - apps/public-web/app/not-found.tsx
 - apps/public-web/src/components/editorial/blog-comments.tsx
 - apps/public-web/app/robots.ts

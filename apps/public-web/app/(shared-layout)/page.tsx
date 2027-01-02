@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { io } from "next/cache";
+import { Suspense } from "react";
+import { CustomerReviews } from "../../src/components/customer-reviews";
 import { Sections } from "../../src/components/sections/registry";
 import { getHomepage, getSeasonalTheme } from "../../src/lib/cms/homepage.server";
 
@@ -43,6 +45,9 @@ export default async function HomePage() {
     <>
       <h1 className="sr-only">Football trading cards and stickers in Egypt</h1>
       <Sections sections={homepage.sections} locale={locale} page={{ kind: "home" }} snow={Boolean(seasonal?.snow)} />
+      <Suspense fallback={null}>
+        <CustomerReviews locale={locale} />
+      </Suspense>
     </>
   );
 }

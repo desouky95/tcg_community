@@ -1,0 +1,17 @@
+{
+  "kind": "collectionType",
+  "collectionName": "customer_reviews",
+  "info": {
+    "singularName": "customer-review",
+    "pluralName": "customer-reviews",
+    "displayName": "Customer Review",
+    "description": "Reviews of Next Pull on the homepage. Customers' reviews arrive as drafts: publish to approve, delete to reject. You can also add reviews yourself."
+  },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "name": { "type": "string", "required": true, "maxLength": 60 },
+    "rating": { "type": "integer", "required": true, "min": 1, "max": 5 },
+    "text": { "type": "text", "required": true, "minLength": 2, "maxLength": 600 },
+    "customerId": { "type": "string", "maxLength": 64, "private": true }
+  }
+}

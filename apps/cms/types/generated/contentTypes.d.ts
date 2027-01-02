@@ -611,6 +611,60 @@ export interface ApiCategoryChipRowCategoryChipRow
   };
 }
 
+export interface ApiCustomerReviewCustomerReview
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'customer_reviews';
+  info: {
+    description: "Reviews of Next Pull on the homepage. Customers' reviews arrive as drafts: publish to approve, delete to reject. You can also add reviews yourself.";
+    displayName: 'Customer Review';
+    pluralName: 'customer-reviews';
+    singularName: 'customer-review';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    customerId: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 64;
+      }>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::customer-review.customer-review'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 60;
+      }>;
+    publishedAt: Schema.Attribute.DateTime;
+    rating: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 5;
+          min: 1;
+        },
+        number
+      >;
+    text: Schema.Attribute.Text &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 600;
+        minLength: 2;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiDropAlertDropAlert extends Struct.CollectionTypeSchema {
   collectionName: 'drop_alerts';
   info: {
@@ -1742,6 +1796,7 @@ declare module '@strapi/strapi' {
       'api::banner.banner': ApiBannerBanner;
       'api::blog.blog': ApiBlogBlog;
       'api::category-chip-row.category-chip-row': ApiCategoryChipRowCategoryChipRow;
+      'api::customer-review.customer-review': ApiCustomerReviewCustomerReview;
       'api::drop-alert.drop-alert': ApiDropAlertDropAlert;
       'api::faq-entry.faq-entry': ApiFaqEntryFaqEntry;
       'api::homepage.homepage': ApiHomepageHomepage;
