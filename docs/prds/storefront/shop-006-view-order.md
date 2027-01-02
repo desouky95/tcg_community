@@ -25,6 +25,7 @@ A customer can identify each of their orders with a customer-scoped number and r
 - Tracking lookups are rate limited (`@adonisjs/limiter`, database store, `rate_limits` table): 5 per IP per 15 minutes, plus 20 misses per order number per hour, then a 15-minute block. Only misses count toward the order-number limit and a match clears it, so other people cannot use up a customer's tries. Tracking views are limited to 60 per IP per minute.
 - Tokens are signed with `BACKEND_ORDER_TRACK_SECRET`, not the service key, so rotating the service key keeps links working. Without that secret, lookups answer 503 and guest emails go out without a link.
 - Guest order emails (confirmation and updates) link to `/account/orders/<id>?t=<token>`; account customers keep `/account/orders/<id>`. The order page sends `Referrer-Policy: no-referrer` so the token does not leak.
+- An order that is not canceled can be reviewed once from its details page, signed in or through a tracking link. See [SHOP-008](shop-008-manage-storefront-content.md) for review rules.
 - The order's Subtotal is the items-only amount: the account order route returns Medusa's `item_subtotal` as `subtotal`, since Medusa's own `subtotal` also counts shipping, which is listed separately.
 
 ## Acceptance and verification
@@ -55,6 +56,8 @@ A customer can identify each of their orders with a customer-scoped number and r
 - POST /store/community/order-track (service-only Medusa bridge)
 
 ## Related Files
+- apps/public-web/src/components/customer-reviews/review-dialog.tsx
+- apps/public-web/src/lib/cms/customer-review-actions.ts
 - packages/ui-web/src/components/primitives/brand-logo/index.tsx
 
 - apps/api/start/routes/v1/account.routes.ts

@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Auto-generated Strapi API client
 // Do not edit manually
-export const SCHEMA_HASH = '1fffe02a3cf87fea6cb6021e011250c58b9294bc27ec4bc4234b139e91dbaea6'
+export const SCHEMA_HASH = '1d77f8ffbc5b26c79ed3306d2cec856920ea3e656264bcdbb89769a996ddbdb5'
 export const GENERATOR_VERSION = '2.4.0'
 export const AUTH_MODE: 'legacy' | 'refresh' = 'refresh'
 export const VALIDATION = 'none'
@@ -21,6 +21,11 @@ import type {
   CategoryChipRowPopulateParam,
   CategoryChipRowCreateInput,
   CategoryChipRowUpdateInput,
+  CustomerReview,
+  CustomerReviewGetPayload,
+  CustomerReviewPopulateParam,
+  CustomerReviewCreateInput,
+  CustomerReviewUpdateInput,
   DropAlert,
   DropAlertCreateInput,
   DropAlertUpdateInput,
@@ -98,6 +103,7 @@ import type {
   BannerFilters,
   BlogFilters,
   CategoryChipRowFilters,
+  CustomerReviewFilters,
   DropAlertFilters,
   FaqEntryFilters,
   HomepageFilters,
@@ -1038,33 +1044,35 @@ type GetPopulated<TBase, TPopulate> =
       ? BlogGetPayload<{ populate: TPopulate }>
       : Equal<TBase, CategoryChipRow> extends true
         ? CategoryChipRowGetPayload<{ populate: TPopulate }>
-        : Equal<TBase, Homepage> extends true
-          ? HomepageGetPayload<{ populate: TPopulate }>
-          : Equal<TBase, ListingBanner> extends true
-            ? ListingBannerGetPayload<{ populate: TPopulate }>
-            : Equal<TBase, PageTransition> extends true
-              ? PageTransitionGetPayload<{ populate: TPopulate }>
-              : Equal<TBase, Page> extends true
-                ? PageGetPayload<{ populate: TPopulate }>
-                : Equal<TBase, ProductOptionValue> extends true
-                  ? ProductOptionValueGetPayload<{ populate: TPopulate }>
-                  : Equal<TBase, ProductOption> extends true
-                    ? ProductOptionGetPayload<{ populate: TPopulate }>
-                    : Equal<TBase, ProductVariant> extends true
-                      ? ProductVariantGetPayload<{ populate: TPopulate }>
-                      : Equal<TBase, Product> extends true
-                        ? ProductGetPayload<{ populate: TPopulate }>
-                        : Equal<TBase, SeasonalTheme> extends true
-                          ? SeasonalThemeGetPayload<{ populate: TPopulate }>
-                          : Equal<TBase, StorefrontNavigation> extends true
-                            ? StorefrontNavigationGetPayload<{ populate: TPopulate }>
-                            : Equal<TBase, Permission> extends true
-                              ? PermissionGetPayload<{ populate: TPopulate }>
-                              : Equal<TBase, Role> extends true
-                                ? RoleGetPayload<{ populate: TPopulate }>
-                                : Equal<TBase, User> extends true
-                                  ? UserGetPayload<{ populate: TPopulate }>
-                                  : TBase
+        : Equal<TBase, CustomerReview> extends true
+          ? CustomerReviewGetPayload<{ populate: TPopulate }>
+          : Equal<TBase, Homepage> extends true
+            ? HomepageGetPayload<{ populate: TPopulate }>
+            : Equal<TBase, ListingBanner> extends true
+              ? ListingBannerGetPayload<{ populate: TPopulate }>
+              : Equal<TBase, PageTransition> extends true
+                ? PageTransitionGetPayload<{ populate: TPopulate }>
+                : Equal<TBase, Page> extends true
+                  ? PageGetPayload<{ populate: TPopulate }>
+                  : Equal<TBase, ProductOptionValue> extends true
+                    ? ProductOptionValueGetPayload<{ populate: TPopulate }>
+                    : Equal<TBase, ProductOption> extends true
+                      ? ProductOptionGetPayload<{ populate: TPopulate }>
+                      : Equal<TBase, ProductVariant> extends true
+                        ? ProductVariantGetPayload<{ populate: TPopulate }>
+                        : Equal<TBase, Product> extends true
+                          ? ProductGetPayload<{ populate: TPopulate }>
+                          : Equal<TBase, SeasonalTheme> extends true
+                            ? SeasonalThemeGetPayload<{ populate: TPopulate }>
+                            : Equal<TBase, StorefrontNavigation> extends true
+                              ? StorefrontNavigationGetPayload<{ populate: TPopulate }>
+                              : Equal<TBase, Permission> extends true
+                                ? PermissionGetPayload<{ populate: TPopulate }>
+                                : Equal<TBase, Role> extends true
+                                  ? RoleGetPayload<{ populate: TPopulate }>
+                                  : Equal<TBase, User> extends true
+                                    ? UserGetPayload<{ populate: TPopulate }>
+                                    : TBase
 /** Utility type for narrowing return type based on fields parameter */
 type SelectFields<TFull, TBase, TFields extends string> = [TFields] extends [never]
   ? TFull
@@ -2930,6 +2938,15 @@ export class StrapiClient {
     false,
     true
   >
+  customerReviews: CollectionAPI<
+    CustomerReview,
+    CustomerReviewCreateInput,
+    CustomerReviewUpdateInput,
+    CustomerReviewFilters,
+    CustomerReviewPopulateParam,
+    false,
+    true
+  >
   dropAlerts: CollectionAPI<
     DropAlert,
     DropAlertCreateInput,
@@ -3083,6 +3100,7 @@ export class StrapiClient {
     this.banners = new CollectionAPI('banners', this.config)
     this.blogs = new CollectionAPI('blogs', this.config)
     this.categoryChipRows = new CollectionAPI('category-chip-rows', this.config)
+    this.customerReviews = new CollectionAPI('customer-reviews', this.config)
     this.dropAlerts = new CollectionAPI('drop-alerts', this.config)
     this.faqEntries = new CollectionAPI('faq-entries', this.config)
     this.homepage = new SingleTypeAPI('homepage', this.config)

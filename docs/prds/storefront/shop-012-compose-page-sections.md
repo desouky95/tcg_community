@@ -69,7 +69,7 @@ How the product `context` mode resolves:
 
 `related` reuses the existing related-products logic. `recently_viewed` renders an empty shell on the server; the browser fills it from the product IDs it saved, and the section stays hidden on the first visit. `most_wanted` is hidden until phase 3 provides demand data.
 
-### Section library (10 types)
+### Section library (11 types)
 
 | Component | Fields beyond `header` | Covers mockup # |
 |---|---|---|
@@ -81,6 +81,7 @@ How the product `context` mode resolves:
 | `section.band` | `titleEn/Ar`, `bodyEn/Ar`, `code` (optional), `startsAt`, `endsAt`, `link`, `tone` `blue \| navy \| lime` | 11; also announcements with no code |
 | `section.variant-board` | `source` (kind `products`, limit 1–6), `steps` shared.text-item (max 4), `cta` navigation.link | 2; works for any product with many variants, such as sets of singles |
 | `section.form` | `bodyEn/Ar`, `listKey` (string, e.g. `drops`, `restocks`, `newsletter`), `buttonEn/Ar` | 7b; any future signup list |
+| `section.customer-reviews` | none | customer reviews (SHOP-008); shows the published Customer Review entries, hidden while there are none |
 | `editorial.faq` (existing) | add `entries` (relation to a new `faq-entry` collection type) beside the typed `items`; add it to the new dynamic zones; the storefront adds FAQPage JSON-LD | 7 |
 | `slider.hero-slider` (existing) | unchanged | homepage hero |
 
@@ -157,6 +158,8 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
   - `variant-board` shows missing-list products only, because it reuses `MissingListCardSelector`
 - UI strings in the new renderers are inline EN/AR pairs, like the existing editorial components, not `packages/locale`.
 
+- Deploy the CMS before the storefront when a section type is added: Strapi rejects a homepage query that names a component it does not have, and the homepage then shows its unavailable message. After the first deploy with `section.customer-reviews`, add the section to the Homepage and publish; reviews no longer show by default.
+
 ### Demo content
 
 `apps/cms/scripts/seed-page-sections-demo.mjs` reads the store's categories and products, picks each section's category by what it actually holds (missing lists, upcoming, sold out; with a warning when it falls back), and builds one demo section for each mockup section, #7b included: 20 by default, 21 when `DEMO_VIDEO_URLS` holds real reel links for "Watch the openings". It resolves categories by name and the help-strip phone and email from the target store's Medusa (`/store/support-contact`).
@@ -231,6 +234,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - apps/cms/src/components/section/band.json
 - apps/cms/src/components/section/variant-board.json
 - apps/cms/src/components/section/form.json
+- apps/cms/src/components/section/customer-reviews.json
 - apps/cms/src/api/faq-entry/content-types/faq-entry/schema.json
 - apps/cms/src/api/faq-entry/controllers/faq-entry.ts
 - apps/cms/src/api/faq-entry/routes/faq-entry.ts
@@ -263,6 +267,7 @@ Form submissions store the email, the `listKey` and the page the shopper signed 
 - apps/public-web/src/components/sections/variant-board.tsx
 - apps/public-web/src/components/sections/finder-board.tsx
 - apps/public-web/src/components/sections/signup.tsx
+- apps/public-web/src/components/customer-reviews/index.tsx
 - apps/public-web/src/components/sections/signup-form.tsx
 - apps/public-web/src/lib/sections/alert-actions.ts
 - apps/public-web/src/lib/catalog/homepage-product-queries.ts

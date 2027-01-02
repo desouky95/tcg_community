@@ -1,12 +1,18 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { cookies } from "next/headers";
 import { z } from "zod";
-import { API_URL } from "../clients/adonis.server";
 import { strapiApiOrigin } from "../clients/strapi.server";
+import { mediaURL } from "./homepage.server";
 
 const response = z.object({
-  data: z.array(z.object({ documentId: z.string(), name: z.string(), rating: z.number(), text: z.string() })),
+  data: z.array(z.object({
+    documentId: z.string(),
+    name: z.string(),
+    rating: z.number(),
+    text: z.string(),
+    verifiedBuyer: z.boolean().nullish(),
+    image: z.object({ url: z.string() }).nullish(),
+  })),
   meta: z.object({ pagination: z.object({ total: z.number() }) }),
 });
 
@@ -19,7 +25,8 @@ export async function getCustomerReviews() {
   const url = new URL("/api/customer-reviews", strapiApiOrigin);
   url.search = new URLSearchParams({
     status: "published",
-    fields: "name,rating,text",
+    fields: "name,rating,text,verifiedBuyer",
+    "populate[image][fields][0]": "url",
     sort: "createdAt:desc",
     "pagination[pageSize]": "100",
   }).toString();
@@ -28,19 +35,6 @@ export async function getCustomerReviews() {
   if (!result.ok) throw new Error(`Strapi customer review request failed (${result.status})`);
   const { data, meta } = response.parse(await result.json());
   const average = data.length ? data.reduce((sum, { rating }) => sum + rating, 0) / data.length : 0;
-  return { reviews: data.slice(0, 12), average, count: meta.pagination.total };
-}
-
-/** Whether this shopper may review Next Pull: signed in, with an order that was not canceled. */
-export async function reviewAccess(): Promise<"guest" | "eligible" | "no_order"> {
-  // shortcut: checks the latest 20 orders, one page of the account endpoint.
-  const result = await fetch(`${API_URL.replace(/\/$/, "")}/account/commerce/orders`, {
-    headers: { cookie: (await cookies()).toString() },
-    cache: "no-store",
-    redirect: "manual",
-  });
-  if (result.status === 401) return "guest";
-  if (!result.ok) throw new Error(`Order lookup failed (${result.status})`);
-  const { orders } = z.object({ orders: z.array(z.object({ status: z.string() })) }).parse(await result.json());
-  return orders.some(({ status }) => status !== "canceled") ? "eligible" : "no_order";
+  const reviews = data.slice(0, 12).map(({ image, ...review }) => ({ ...review, image: image ? mediaURL(image) : undefined }));
+  return { reviews, average, count: meta.pagination.total };
 }

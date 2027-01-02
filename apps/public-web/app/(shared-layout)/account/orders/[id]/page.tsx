@@ -17,5 +17,11 @@ export default async function OrderPage({
 }) {
   const { id } = await params;
   const { t } = await searchParams;
-  return <OrderDetails orderId={id} token={typeof t === "string" ? t : undefined} />;
+  return (
+    <OrderDetails
+      orderId={id}
+      token={typeof t === "string" ? t : undefined}
+      reviewsOpen={Boolean(process.env.PUBLIC_WEB_STRAPI_REVIEWS_TOKEN)}
+    />
+  );
 }

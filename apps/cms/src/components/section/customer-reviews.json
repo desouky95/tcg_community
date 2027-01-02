@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_section_customer_reviews",
+  "info": {
+    "displayName": "Customer Reviews",
+    "icon": "star",
+    "description": "Shows the published Customer Review entries. Remove this section to hide them. It also stays hidden while no review is published."
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "pluginOptions": {}
+    },
+    "header": {
+      "type": "component",
+      "component": "shared.section-header",
+      "repeatable": false,
+      "required": true
+    }
+  }
+}

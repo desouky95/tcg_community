@@ -470,6 +470,23 @@ export interface SectionCardGrid extends Struct.ComponentSchema {
   };
 }
 
+export interface SectionCustomerReviews extends Struct.ComponentSchema {
+  collectionName: 'components_section_customer_reviews';
+  info: {
+    description: 'Shows the published Customer Review entries. Remove this section to hide them. It also stays hidden while no review is published.';
+    displayName: 'Customer Reviews';
+    icon: 'star';
+  };
+  attributes: {
+    header: Schema.Attribute.Component<'shared.section-header', false> &
+      Schema.Attribute.Required;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+  };
+}
+
 export interface SectionFeatureStrip extends Struct.ComponentSchema {
   collectionName: 'components_section_feature_strips';
   info: {
@@ -848,6 +865,7 @@ declare module '@strapi/strapi' {
       'navigation.section': NavigationSection;
       'section.band': SectionBand;
       'section.card-grid': SectionCardGrid;
+      'section.customer-reviews': SectionCustomerReviews;
       'section.feature-strip': SectionFeatureStrip;
       'section.form': SectionForm;
       'section.link-index': SectionLinkIndex;

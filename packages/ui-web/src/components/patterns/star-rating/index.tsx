@@ -31,6 +31,7 @@ export type StarRatingInputProps = {
   label: string;
   /** Accessible name of each choice. */
   optionLabel?: (stars: number) => string;
+  defaultValue?: number;
   error?: string;
   className?: string;
 };
@@ -40,10 +41,11 @@ export function StarRatingInput({
   name,
   label,
   optionLabel = (stars) => `${stars} ${stars === 1 ? "star" : "stars"}`,
+  defaultValue = 0,
   error,
   className,
 }: StarRatingInputProps) {
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(defaultValue);
   const errorId = useId();
   return (
     <fieldset aria-describedby={error ? errorId : undefined} className={cn("m-0 border-0 p-0", className)}>

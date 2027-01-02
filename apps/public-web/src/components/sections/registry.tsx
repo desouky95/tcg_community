@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { HeroSlider } from "@tcg/ui-web/components/patterns/hero-slider";
 import { Snowfall } from "@tcg/ui-web/components/patterns/seasonal-banner/snowfall";
+import { CustomerReviews } from "../customer-reviews";
 import { ProductSection, ProductSectionFallback } from "../homepage-product-section";
 import { mapHeroSlides, mediaURL } from "../../lib/cms/homepage.server";
 import { getLinkResolver } from "../../lib/catalog/storefront-navigation.server";
@@ -98,6 +99,7 @@ const RENDERERS: Renderers = {
   "section.variant-board": (section, ctx) => streamed(<VariantBoard section={section} ctx={ctx} />),
   "editorial.faq": (section, ctx) => <Faq section={section} ctx={ctx} />,
   "section.form": (section, ctx) => streamed(<Signup section={section} ctx={ctx} />),
+  "section.customer-reviews": (section, ctx) => streamed(<CustomerReviews section={section} ctx={ctx} />),
 };
 
 function render(section: Section, ctx: SectionContext, snow: boolean) {

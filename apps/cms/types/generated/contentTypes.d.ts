@@ -615,7 +615,7 @@ export interface ApiCustomerReviewCustomerReview
   extends Struct.CollectionTypeSchema {
   collectionName: 'customer_reviews';
   info: {
-    description: "Reviews of Next Pull on the homepage. Customers' reviews arrive as drafts: publish to approve, delete to reject. You can also add reviews yourself.";
+    description: "Reviews on the homepage, of an order or of Next Pull itself. Customers' reviews arrive as drafts: publish to approve, delete to reject. You can also add reviews yourself. Verified buyer is set for reviews sent from an order.";
     displayName: 'Customer Review';
     pluralName: 'customer-reviews';
     singularName: 'customer-review';
@@ -632,6 +632,7 @@ export interface ApiCustomerReviewCustomerReview
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 64;
       }>;
+    image: Schema.Attribute.Media<'images'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -642,6 +643,11 @@ export interface ApiCustomerReviewCustomerReview
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 60;
+      }>;
+    orderId: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 64;
       }>;
     publishedAt: Schema.Attribute.DateTime;
     rating: Schema.Attribute.Integer &
@@ -662,6 +668,7 @@ export interface ApiCustomerReviewCustomerReview
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    verifiedBuyer: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
   };
 }
 
@@ -776,6 +783,7 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
         'section.band',
         'section.variant-board',
         'section.form',
+        'section.customer-reviews',
         'editorial.faq',
       ]
     >;
