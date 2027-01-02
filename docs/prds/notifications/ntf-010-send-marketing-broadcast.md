@@ -19,6 +19,10 @@ Admins write a marketing email in the Medusa Admin and send it to selected custo
 - A failed broadcast shows the reason and can be retried. It can be edited until Resend holds it. A send with no progress for an hour can be retried.
 - Contacts are added without writing their unsubscribed state, so Resend keeps skipping people who unsubscribed.
 - Broadcast routes need a session or bearer admin user with `customer` read or update permission. API keys are rejected.
+- The broadcast list opens by keyboard through the subject link, and every picker checkbox names its customer or product.
+- Hints and the reason a draft cannot be saved appear under their field and are linked to it for screen readers.
+- Once a broadcast can no longer be edited, View customers lists who was chosen. It does not mark who was skipped.
+- A broadcast takes at most 1,000 customers. Above that, the picker offers "Select first 1000 of N" instead of "Select all N".
 - When development uses Mailpit, tests work and real sends are refused.
 
 ## Acceptance and verification
@@ -28,6 +32,8 @@ Admins write a marketing email in the Medusa Admin and send it to selected custo
 - Unsubscribing from a real broadcast turns the account preference off and removes the customer from the picker.
 - Turning the preference off in the storefront account removes the customer from the picker.
 - An expired promo code or unpublished product blocks the preview and the send with a clear message.
+- Open a sent broadcast and view its customers.
+- Open a broadcast and choose customers with the keyboard only. A screen reader reads each checkbox with its email or product name.
 
 Verified on 2027-01-01 against an isolated database and a stand-in Resend server: opt-in filtering, promo-only preview, test, changed count, double send, retry after a rate limit, and the admin pages. Not verified: the live Resend API, real inboxes, and the storefront account form in a browser.
 

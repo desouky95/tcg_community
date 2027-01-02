@@ -12,7 +12,15 @@ import { type Broadcast, BroadcastStatus } from "./status";
 const PAGE_SIZE = 20;
 const helper = createDataTableColumnHelper<Broadcast>();
 const columns = [
-  helper.accessor("content.subject", { header: "Subject" }),
+  helper.accessor("content.subject", {
+    header: "Subject",
+    // Keyboard users can't click a row. Stopping the click keeps the row from navigating a second time.
+    cell: ({ getValue, row }) => (
+      <Link to={`/broadcasts/${row.original.id}`} dir="auto" className="rounded outline-none focus-visible:shadow-borders-focus" onClick={(event) => event.stopPropagation()}>
+        {getValue()}
+      </Link>
+    ),
+  }),
   helper.accessor("status", { header: "Status", cell: ({ getValue }) => <BroadcastStatus status={getValue()} /> }),
   helper.accessor("recipient_count", {
     header: "Recipients",

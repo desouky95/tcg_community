@@ -91,7 +91,7 @@ export function Delivery({ broadcast, dirty, selected, editable, onChoose }: {
           <Text size="small" leading="compact" weight="plus">Recipients</Text>
           <Text size="small" className="text-ui-fg-subtle">{selected} selected</Text>
         </div>
-        <Button size="small" variant="secondary" disabled={!editable} onClick={onChoose}>Choose customers</Button>
+        <Button size="small" variant="secondary" disabled={!editable && !selected} onClick={onChoose}>{editable ? "Choose customers" : "View customers"}</Button>
       </div>
       {broadcast
         ? <SavedRows broadcast={broadcast} dirty={dirty} />

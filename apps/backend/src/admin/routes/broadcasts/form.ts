@@ -44,8 +44,13 @@ export const toContent = (form: Form): Content => ({
 
 const hasBrokenAction = (form: Form) => Boolean(filled(form.actionLabel + form.actionUrl)) && !actionOf(form);
 
-export function problem(form: Form) {
-  if (!filled(form.subject)) return "Add a subject line.";
-  if (!filled(form.heading)) return "Add a headline.";
-  if (hasBrokenAction(form)) return "The button needs both a label and a link that starts with https://.";
+export type Problem = { field: TextField; message: string };
+
+/** The first thing that stops the draft from being saved, and the field it belongs to. */
+export function problem(form: Form): Problem | undefined {
+  if (!filled(form.subject)) return { field: "subject", message: "Add a subject line." };
+  if (!filled(form.heading)) return { field: "heading", message: "Add a headline." };
+  if (hasBrokenAction(form)) return {
+    field: filled(form.actionLabel) ? "actionUrl" : "actionLabel", message: "The button needs both a label and a link that starts with https://.",
+  };
 }
