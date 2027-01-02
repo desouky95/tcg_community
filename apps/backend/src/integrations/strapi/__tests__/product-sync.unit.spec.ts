@@ -1,13 +1,6 @@
 import { syncProduct } from "../product-sync";
 
-const payload = {
-  id: "prod_1",
-  title: "Test",
-  handle: "test",
-  thumbnail: null,
-  images: [{ url: "https://example.test/a.jpg" }],
-  variants: [{ id: "v1", title: "First", sku: "SKU" }],
-};
+const payload = { id: "prod_1", title: "Test", handle: "test" };
 function response(data: unknown) {
   return { ok: true, status: 200, json: async () => data };
 }
@@ -32,27 +25,13 @@ afterEach(() => {
   delete process.env.BACKEND_STRAPI_SYNC_TOKEN;
 });
 
-test("upserts by Medusa ID, relates variants, and removes stale variants", async () => {
+test("creates the product with only its ID, handle and title", async () => {
   const requests: { url: string; init?: RequestInit }[] = [];
   global.fetch = jest.fn(async (url, init) => {
     requests.push({ url: String(url), init });
-    const u = new URL(String(url));
-    if (init?.method === "DELETE") return new Response(null, { status: 204 }) as any;
-    if (init?.method === "PUT" || init?.method === "POST")
+    if (init?.method === "POST")
       return response({
         data: { documentId: "product-doc", medusaId: "prod_1" },
-      }) as any;
-    if (u.pathname.endsWith("/product-variants"))
-      return response({
-        data: [
-          { documentId: "old-doc", medusaId: "old", managedByMedusa: true },
-          {
-            documentId: "editor-doc",
-            medusaId: "editor",
-            managedByMedusa: false,
-          },
-        ],
-        meta: { pagination: { pageCount: 1 } },
       }) as any;
     return response({
       data: [],
@@ -60,35 +39,13 @@ test("upserts by Medusa ID, relates variants, and removes stale variants", async
     }) as any;
   }) as jest.Mock;
   await syncProduct("prod_1", container());
-  const productWrite = requests.find(
-    (r) => r.url.endsWith("/products") && r.init?.method === "POST",
-  )!;
-  expect(JSON.parse(String(productWrite.init?.body)).data).toMatchObject({
+  const writes = requests.filter((r) => r.init?.method);
+  expect(writes.map((r) => r.url)).toEqual(["http://cms.test/api/products"]);
+  expect(JSON.parse(String(writes[0].init?.body)).data).toEqual({
     medusaId: "prod_1",
     handle: "test",
-    imageUrls: ["https://example.test/a.jpg"],
+    title: "Test",
   });
-  const variantWrite = requests.find(
-    (r) => r.url.endsWith("/product-variants") && r.init?.method === "POST",
-  )!;
-  expect(JSON.parse(String(variantWrite.init?.body)).data).toMatchObject({
-    medusaId: "v1",
-    product: "product-doc",
-  });
-  expect(
-    requests.some(
-      (r) =>
-        r.url.endsWith("/product-variants/old-doc") &&
-        r.init?.method === "DELETE",
-    ),
-  ).toBe(true);
-  expect(
-    requests.some(
-      (r) =>
-        r.url.endsWith("/product-variants/editor-doc") &&
-        r.init?.method === "DELETE",
-    ),
-  ).toBe(false);
 });
 test("refuses a handle belonging to another product before writes", async () => {
   global.fetch = jest.fn(async (url) => {
