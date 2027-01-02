@@ -1,6 +1,6 @@
 import limiter from '@adonisjs/limiter/services/main'
 
-// Per-IP cap on order tracking guesses; the per-order cap counts misses only, in CommerceController.
+// Per-IP cap on order tracking guesses; the per-order and per-contact caps count misses only, in CommerceController.
 export const trackLookupByIp = limiter.define('track_lookup_ip', () =>
   limiter.allowRequests(5).every('15 minutes')
 )

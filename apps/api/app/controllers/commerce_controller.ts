@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type { HttpContext } from '@adonisjs/core/http'
 import { CommerceCustomerService } from '#services/commerce_customer_service'
 import { addressValidator } from '#validators/commerce_account'
@@ -121,7 +122,13 @@ export default class CommerceController {
     if (!email && !phoneDigits) return response.notFound(notFound)
     // Only wrong guesses count, and a match clears them, so others can't use up a customer's tries.
     const misses = limiter.use({ requests: 20, duration: '1 hour', blockDuration: '15 mins' })
-    const key = `track_order:${orderNumber.replace(/^#/, '')}`
+    // Medusa reads 01024 as 1024, so both must share one count.
+    const key = `track_order:${orderNumber.replace(/^#/, '').replace(/^0+(?=\d+$)/, '')}`
+    // Stops trying many order numbers against one known contact. Hashed: no contact details in rate_limits.
+    const contactMisses = limiter.use({ requests: 10, duration: '1 day' })
+    const contactKey = `track_contact:${createHash('sha256').update(email ?? phoneDigits!).digest('hex')}`
+    // Taken before the lookup so parallel guesses can't slip past.
+    await contactMisses.consume(contactKey)
     try {
       const [throttled, result] = await misses.penalize(key, async () => {
         const found = await trackOrder({
@@ -132,6 +139,8 @@ export default class CommerceController {
         if (!found) throw new Error('Order not found')
         return found
       })
+      // Not a wrong guess: give back this try only, so a match never clears earlier misses.
+      await contactMisses.decrement(contactKey)
       if (throttled) throw throttled
       return result === 'unavailable'
         ? response.status(503).json({ error: 'Order tracking is unavailable. Try again shortly.' })
