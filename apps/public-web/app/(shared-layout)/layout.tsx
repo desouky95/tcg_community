@@ -15,6 +15,7 @@ import { getPageTransition, getSeasonalTheme, getStrapiURL, mediaURL } from "#li
 import { CartButton } from "../../src/providers/CartProvider";
 import { WishlistLink } from "../../src/components/wishlist";
 import { StorefrontTabs } from "../../src/components/storefront-tabs";
+import { getEditorialEntry } from "../../src/lib/cms/editorial.server";
 import { getStorefrontNavigation } from "../../src/lib/catalog/storefront-navigation.server";
 import type { APIResponse, User } from "@tcg/api-contracts";
 import { StorefrontAccountMenu } from "../../src/components/storefront-account-menu";
@@ -71,6 +72,7 @@ type ShellProps = {
   config: Awaited<ReturnType<typeof getPublicConfig>>;
   navigation: Awaited<ReturnType<typeof getStorefrontNavigation>>;
   support: SupportContact;
+  about: boolean;
   images: string[];
   logo?: React.ReactNode;
   children: React.ReactNode;
@@ -83,6 +85,7 @@ function SharedShell({
   config,
   navigation,
   support,
+  about,
   images,
   logo,
   children,
@@ -121,7 +124,7 @@ function SharedShell({
       }
       links={links}
       footerOrderHelp={<CommerceRoute commerce={<FooterOrderHelp locale={locale} />} />}
-      footerNavigation={<FooterNavigation locale={locale} support={support} />}
+      footerNavigation={<FooterNavigation locale={locale} support={support} about={about} />}
       legalLinks={
         <CommerceRoute
           commerce={<FooterLegalLinks locale={locale} withoutOrderHelp />}
@@ -182,12 +185,14 @@ export default async function Layout({
   await io();
   const applink = process.env.NEXT_PUBLIC_APP_URL;
   const locale = (await cookies()).get("i18next")?.value === "ar" ? "ar" : "en";
-  const [config, page_transition, navigation, support, seasonal] = await Promise.all([
+  const [config, page_transition, navigation, support, seasonal, about] = await Promise.all([
     getPublicConfig(),
     getPageTransition(),
     getStorefrontNavigation(locale),
     getSupportContact(),
     getSeasonalTheme(),
+    // The footer links to About us only while that CMS page is published.
+    getEditorialEntry("page", "about-us").then(Boolean, () => false),
   ]);
 
   const images = (page_transition?.packs ?? []).map((_) => getStrapiURL(_.url));
@@ -209,6 +214,7 @@ export default async function Layout({
           config={config}
           navigation={navigation}
           support={support}
+          about={about}
           images={images}
           logo={logo}
         >
@@ -226,6 +232,7 @@ export default async function Layout({
         config={config}
         navigation={navigation}
           support={support}
+        about={about}
         images={images}
         logo={logo}
       >
