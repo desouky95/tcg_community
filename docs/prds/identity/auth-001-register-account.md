@@ -38,9 +38,9 @@ A guest creates an unverified account and a signup verification challenge, then 
 - Automatically check availability after a 350 ms pause for usernames with 3–50 letters, digits, or underscores. Inside the trailing edge of the input, show a circled check for available names or a circled X for names already in use, with status text available to screen readers. Signup still enforces uniqueness on submission.
 - Reject invalid and duplicate registrations. Commit the account before attempting email delivery, and report whether to check the inbox or request a new link. Never expose a password or verification token in the response.
 - Store email verification proofs as hashes. Successful issuance replaces the previous link after a 60-second cooldown and within the shared signup budget of 30 sends per rolling minute. Other verification purposes cannot confirm a signup email.
-- Show validation and request errors while retaining the form, and prevent duplicate submissions while pending. Email confirmation records ownership without creating a session.
+- Show validation and request errors while retaining the form, and prevent duplicate submissions while pending. Email confirmation records ownership without creating a session. A wrong password on `/verify-email` shows its error on the password field and returns focus there.
 - Legacy mobile OTP delivery is a development-only mock when the mobile flow is enabled. Signup email uses Adonis Mail and Resend.
-- Password fields use `AuthPasswordInput` (`packages/ui-web/src/components/patterns/auth-input`): an eye button toggles show/hide, labelled "Show password"/"Hide password" with `aria-pressed`.
+- Password fields use `AuthPasswordInput` (`packages/ui-web/src/components/patterns/auth-input`): an eye button toggles show/hide, labelled "Show password"/"Hide password" with `aria-pressed`. On `/verify-email` these labels, the back button and the browser title follow the page language.
 
 ## Acceptance and verification
 

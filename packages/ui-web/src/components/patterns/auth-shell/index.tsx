@@ -19,6 +19,7 @@ export type AuthShellProps = Omit<ComponentPropsWithoutRef<"main">, "title"> & {
   Link?: LinkComponent;
   onBack?: () => void;
   backIcon?: ReactNode;
+  backLabel?: string;
   quiet?: boolean;
 };
 
@@ -34,6 +35,7 @@ export function AuthShell({
   Link = NativeLink,
   onBack,
   backIcon,
+  backLabel = "Go back",
   quiet = false,
   className,
   ...props
@@ -148,7 +150,7 @@ export function AuthShell({
                 if (onBack) onBack();
                 else window.history.back();
               }}
-              aria-label="Go back"
+              aria-label={backLabel}
             >
               {backIcon ?? (
                 <ArrowLeft
