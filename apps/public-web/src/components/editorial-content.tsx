@@ -52,8 +52,9 @@ function renderBlock(block: Block, key: string): ReactNode {
   }
 }
 
+/** Inline pieces of one sentence join as they are; separate blocks get a space. */
 function blockText(blocks: Block[]): string {
-  return blocks.map((b) => b.text ?? blockText(b.children ?? [])).join(" ");
+  return blocks.map((b) => b.text ?? blockText(b.children ?? [])).join(blocks.some((b) => b.type === "text") ? "" : " ");
 }
 
 /** Locale value when it has content, otherwise the other locale's. */
@@ -96,6 +97,12 @@ function legacyBody(entry: EditorialEntry, locale: Locale): { md?: string; block
     if (blocks?.length) return asBody(blocks as Block[], lang);
   }
   return { blocks: [], lang: locale };
+}
+
+/** Body text of an entry written without sections, without its block headings. */
+export function legacyText(entry: EditorialEntry, locale: Locale) {
+  const { md, blocks = [] } = legacyBody(entry, locale);
+  return md ?? blockText(blocks.filter(({ type }) => type !== "heading"));
 }
 
 function readMinutes(text: string) {
@@ -156,8 +163,9 @@ export function EditorialContent({ entry, locale, kind, comments }: Props) {
       className="mx-auto max-w-360 px-gutter py-12 text-foreground selection:bg-signature-lime-300 selection:text-primary-700 sm:py-20"
     >
       <article>
+        {/* Pages use the body's text size here: `ch` depends on it, and both must be equally wide to line up. */}
         <header
-          className={`mx-auto mb-12 max-w-[68ch] border-b border-wax-line pb-8 sm:mb-14 sm:pb-10 ${kind === "blog" ? "lg:max-w-5xl" : ""}`}
+          className={`mx-auto mb-12 max-w-[68ch] border-b border-wax-line pb-8 sm:mb-14 sm:pb-10 ${kind === "blog" ? "lg:max-w-5xl" : "text-lg"}`}
         >
           <h1
             className={`font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.02] font-bold tracking-[-0.03em] text-balance wrap-anywhere ${kind === "blog" ? "lg:text-5xl lg:leading-[1.12] lg:rtl:leading-[1.2] lg:rtl:tracking-normal" : ""}`}

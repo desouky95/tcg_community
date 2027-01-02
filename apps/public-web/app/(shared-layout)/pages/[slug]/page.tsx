@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { legacyText } from "../../../../src/components/editorial-content";
 import { EditorialPage } from "../../../../src/components/editorial-page";
 import { getEditorialEntry, type EditorialEntry } from "../../../../src/lib/cms/editorial.server";
 
 type Props = { params: Promise<{ slug: string }> };
 
-/** Opening text of the page's first Markdown section, without headings and Markdown marks. */
+/** Opening text of the page's first Markdown section, or of its older body when it has no sections, without headings and Markdown marks. */
 function summary(entry: EditorialEntry, arabic: boolean) {
   const section = entry.sections?.find((item) => item.__component === "editorial.markdown");
-  const text = (arabic ? section?.bodyAr : section?.bodyEn)
+  const body = entry.sections?.length ? (arabic ? section?.bodyAr : section?.bodyEn) : legacyText(entry, arabic ? "ar" : "en");
+  const text = body
     ?.replace(/^#+ .*$/gm, "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
