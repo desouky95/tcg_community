@@ -22,7 +22,7 @@ const productColumns = [product.select(), product.accessor("title", { header: "P
 const CustomerPicker = ({ form, set, onClose }: Props) => (
   <Picker<Recipient>
     title="Choose customers" queryKey="broadcast-recipients" columns={recipientColumns} selected={form.customerIds} max={1000} allowAll
-    empty="No customer has opted in to marketing email yet. Customers opt in from their account preferences."
+    empty="No customer can get marketing email. Customers who unsubscribed are not listed."
     load={async (query) => {
       const { customers, count } = await sdk.client.fetch<{ customers: Recipient[]; count: number }>("/admin/broadcast-recipients", { query });
       return { rows: customers, count };

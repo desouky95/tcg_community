@@ -47,6 +47,7 @@ const shieldConfig = defineConfig({
     exceptRoutes: [
       '/api/v1/scrapper/jobs',
       '/api/v1/internal/card-catalog/cards/batch',
+      '/api/v1/internal/marketing-opt-outs',
       '/api/v1/oauth/token',
     ],
 

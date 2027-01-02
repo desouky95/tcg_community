@@ -49,5 +49,6 @@ export const middleware = router.named({
   admin: () => import('#middleware/admin_middleware'),
   scraperTrigger: () => import('#middleware/scraper_trigger_middleware'),
   cardCatalog: () => import('#middleware/card_catalog_middleware'),
+  medusaService: () => import('#middleware/medusa_service_middleware'),
   swapsAvailable: () => import('#middleware/swap_unavailable_middleware'),
 })

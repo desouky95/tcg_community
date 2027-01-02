@@ -34,7 +34,7 @@ function TestForm({ id, dirty }: { id: string; dirty: boolean }) {
 function blocker(broadcast: Broadcast, dirty: boolean) {
   if (broadcast.status === "sending") return "Sending. You can leave this page.";
   if (dirty) return "Save the draft before sending.";
-  if (!countOf(broadcast)) return "Choose at least one opted-in customer.";
+  if (!countOf(broadcast)) return "Choose at least one customer who has not unsubscribed.";
 }
 
 function SendRow({ broadcast, dirty }: { broadcast: Broadcast; dirty: boolean }) {

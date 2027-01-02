@@ -51,7 +51,7 @@ function BroadcastTable() {
   return (
     <DataTable instance={table}>
       <DataTable.Table
-        emptyState={{ empty: { heading: "No broadcasts yet", description: "Create one to email opted-in customers." } }}
+        emptyState={{ empty: { heading: "No broadcasts yet", description: "Create one to email your customers." } }}
       />
       <DataTable.Pagination />
     </DataTable>
@@ -64,7 +64,7 @@ const BroadcastsPage = () => (
       <div>
         <Heading level="h1">Broadcasts</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Marketing emails to customers who opted in.
+          Marketing emails to customers who have not unsubscribed.
         </Text>
       </div>
       <Button size="small" asChild>

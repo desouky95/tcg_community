@@ -3,8 +3,15 @@ import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import User from '#models/user'
 
-const acceptsMarketing = (user: User) =>
-  user.status === 'active' && JSON.parse(user.communicationPreferences ?? '{}').email === true
+/** Saved choices. Marketing email is on until the customer turns it off or unsubscribes. */
+export const communicationOf = (user: User) => ({
+  email: true,
+  ...JSON.parse(user.communicationPreferences ?? '{}'),
+})
+
+// Undefined when the customer never chose, so Medusa keeps an opt-out it already has.
+const acceptsMarketing = (user: User): boolean | undefined =>
+  user.status === 'active' && JSON.parse(user.communicationPreferences ?? '{}').email
 
 export class CommerceCustomerService {
   /** Push a changed email, name or marketing choice to an already linked Medusa customer; never creates one. */

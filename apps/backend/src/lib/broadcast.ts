@@ -3,29 +3,29 @@ import { ContainerRegistrationKeys, MedusaError, Modules, QueryContext } from "@
 
 import type { BroadcastContent } from "../api/admin/broadcasts/validators";
 
-/** Set on customers by the storefront's email preference, or by an admin for guests. */
+/** False once a customer opts out: in their account, through Resend, or by an admin for guests. No value means no objection. */
 export const MARKETING_FLAG = "marketing_email";
 
 export type BroadcastRecipient = { email: string; first_name?: string; last_name?: string };
 
 type Customer = { email: string | null; first_name: string | null; last_name: string | null; metadata?: Record<string, unknown> | null };
 
-const marketingChoice = ({ metadata }: Customer) => metadata?.[MARKETING_FLAG];
+const optedOut = ({ metadata }: Customer) => metadata?.[MARKETING_FLAG] === false;
 const emailKey = ({ email }: Customer) => (email ?? "").toLowerCase();
 
-/** Opted-in customers among `ids`, one per email. An opt-out on any customer record with that email wins. */
+/** Customers among `ids` who have not opted out, one per email. An opt-out on any customer record with that email wins. */
 export async function broadcastRecipients(container: MedusaContainer, ids: string[]): Promise<BroadcastRecipient[]> {
   if (!ids.length) return [];
   const service = container.resolve(Modules.CUSTOMER);
   const selected = ((await service.listCustomers({ id: ids }, { take: ids.length })) as Customer[])
-    .filter((customer) => customer.email && marketingChoice(customer) === true);
+    .filter((customer) => customer.email && !optedOut(customer));
   if (!selected.length) return [];
   const sameEmail = (await service.listCustomers({ email: selected.map(({ email }) => email!) }, { take: null as any })) as Customer[];
-  const optedOut = new Set(sameEmail.filter((customer) => marketingChoice(customer) === false).map(emailKey));
+  const blocked = new Set(sameEmail.filter(optedOut).map(emailKey));
   const recipients = new Map(selected.map((customer) => [emailKey(customer), {
     email: emailKey(customer), first_name: customer.first_name ?? undefined, last_name: customer.last_name ?? undefined,
   }]));
-  return [...recipients.values()].filter(({ email }) => !optedOut.has(email));
+  return [...recipients.values()].filter(({ email }) => !blocked.has(email));
 }
 
 const hasEnded = (endsAt?: string | Date | null) => Boolean(endsAt) && new Date(endsAt!) <= new Date();

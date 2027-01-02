@@ -104,7 +104,7 @@ async function ensureResendBroadcast(container: MedusaContainer, broadcast: Stor
   if (broadcast.resend_broadcast_id) return broadcast.resend_broadcast_id;
   // Read again: someone may have opted out since the admin confirmed.
   const recipients = await recipientsOf(container, broadcast);
-  if (!recipients.length) throw new Error("No opted-in recipients are left");
+  if (!recipients.length) throw new Error("Every recipient has opted out");
   const content = await renderStored(container, broadcast);
   const resendId = await createResendBroadcast(config, { name: `${content.subject} (${broadcast.id})`, recipients, content });
   await container.resolve<BroadcastModuleService>(BROADCAST_MODULE)
