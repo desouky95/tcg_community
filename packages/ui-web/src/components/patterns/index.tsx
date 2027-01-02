@@ -44,3 +44,4 @@ export * from "./tracker-tile";
 export * from "./seasonal-banner";
 export * from "./seasonal-banner/snowfall";
 export * from "./theme-toggle";
+export * from "./star-rating";

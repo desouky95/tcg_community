@@ -12,29 +12,35 @@ import {
 import { createServerApiClient } from "../../../src/lib/clients/adonis.server";
 import { VerifyEmailForm } from "./verify-email-form";
 
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+type SearchParams = Promise<{
+  confirm?: string;
+  status?: string;
+  lang?: string;
+  destination?: string;
+  returnTo?: string;
+  from?: string;
+}>;
+
+const titles = { en: "Verify your email", ar: "تأكيد البريد الإلكتروني" };
+
+const localeOf = (lang: string | undefined, jar: Awaited<ReturnType<typeof cookies>>) =>
+  lang === "ar" || (lang !== "en" && jar.get("i18next")?.value === "ar") ? "ar" : "en";
+
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  return {
+    title: `${titles[localeOf((await searchParams).lang, await cookies())]} | Next Pull`,
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 
 export default async function VerifyEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    confirm?: string;
-    status?: string;
-    lang?: string;
-    destination?: string;
-    returnTo?: string;
-    from?: string;
-  }>;
+  searchParams: SearchParams;
 }) {
   const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
-  const locale =
-    params.lang === "ar" ||
-    (params.lang !== "en" && cookieStore.get("i18next")?.value === "ar")
-      ? "ar"
-      : "en";
+  const locale = localeOf(params.lang, cookieStore);
   const destination = authDestination(params.destination);
   const login = `/login?${authQuery(destination, destinationPath(destination, params.returnTo))}`;
   const confirm = params.confirm === "1";
@@ -57,7 +63,7 @@ export default async function VerifyEmailPage({
   const labels =
     locale === "ar"
       ? {
-          title: "تأكيد البريد الإلكتروني",
+          back: "رجوع",
           confirm: "اضغط على زر التأكيد لإكمال التحقق من بريدك الإلكتروني.",
           sent: "افتح بريدك الإلكتروني واضغط على رابط التأكيد.",
           verified: "تم تأكيد بريدك الإلكتروني.",
@@ -69,7 +75,7 @@ export default async function VerifyEmailPage({
           store: "متابعة إلى المتجر",
         }
       : {
-          title: "Verify your email",
+          back: "Go back",
           confirm: "Confirm below to finish verifying your email address.",
           sent: "Check your inbox and open the verification link.",
           verified: "Your email address is verified.",
@@ -102,8 +108,9 @@ export default async function VerifyEmailPage({
       quiet
       dir={locale === "ar" ? "rtl" : "ltr"}
       lang={locale}
+      backLabel={labels.back}
       eyebrow=""
-      title={labels.title}
+      title={titles[locale]}
       description=""
       asideTitle="Next Pull"
       asideDescription=""

@@ -6,7 +6,7 @@ import { sdk } from "../../../lib/client";
 import { useUnsavedGuard } from "../../missing-list/components/use-unsaved-guard";
 import { Delivery } from "../components/delivery";
 import { DetailFields, HeadlineFields, PromoFields } from "../components/fields";
-import { pickers } from "../components/pickers";
+import { ChosenCustomers, pickers } from "../components/pickers";
 import { Preview } from "../components/preview";
 import { blank, type Form, problem, type SetForm, toContent, toForm } from "../form";
 import { type Broadcast, BroadcastStatus } from "../status";
@@ -73,8 +73,8 @@ function Editor({ broadcast, initial, editable }: { broadcast?: Broadcast; initi
   const save = useSave(broadcast?.id, allowLeave, setSaved);
   const invalid = problem(form);
   const set: SetForm = (patch) => setForm((current) => ({ ...current, ...patch }));
-  const fields = { form, set, disabled: !editable || save.isPending };
-  const ActivePicker = picking && pickers[picking];
+  const fields = { form, set, disabled: !editable || save.isPending, problem: dirty ? invalid : undefined };
+  const ActivePicker = picking && (editable ? pickers[picking] : ChosenCustomers);
 
   return (
     <div className="grid items-start gap-3 min-[1400px]:grid-cols-[minmax(0,1fr)_674px]">
@@ -85,7 +85,6 @@ function Editor({ broadcast, initial, editable }: { broadcast?: Broadcast; initi
             <EditorActions id={broadcast?.id} editable={editable} allowLeave={allowLeave} saving={save.isPending} canSave={dirty && !invalid} onSave={() => save.mutate(form)} />
           </div>
           <Problem message={broadcast?.error} />
-          <Problem message={dirty ? invalid : undefined} />
           <HeadlineFields {...fields} />
           <PromoFields {...fields} />
           <DetailFields {...fields} onChooseProducts={() => setPicking("products")} />

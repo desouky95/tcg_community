@@ -11,12 +11,13 @@ import UserTransformer from '#transformers/user_transformer'
 import {
   accountActionValidator,
   deactivatedDeletionValidator,
+  marketingOptOutValidator,
   otpLoginValidator,
   passwordRecoveryValidator,
   preferencesValidator,
   profileVersionValidator,
 } from '#validators/identity'
-import { CommerceCustomerService } from '#services/commerce_customer_service'
+import { CommerceCustomerService, communicationOf } from '#services/commerce_customer_service'
 import {
   consumeOtp,
   errorBody,
@@ -103,7 +104,7 @@ export default class IdentityController {
     return response.json(this.success(request, {
       locale: user.locale, theme: user.theme,
       privacy: JSON.parse(user.privacyPreferences ?? '{}'),
-      communication: JSON.parse(user.communicationPreferences ?? '{}'),
+      communication: communicationOf(user),
     }, { version: user.version }))
   }
 
@@ -149,11 +150,26 @@ export default class IdentityController {
           locale: user.locale,
           theme: user.theme,
           privacy: JSON.parse(user.privacyPreferences ?? '{}'),
-          communication: JSON.parse(user.communicationPreferences ?? '{}'),
+          communication: communicationOf(user),
         },
         { version: user.version }
       )
     )
+  }
+
+  /** Called by Medusa when someone unsubscribes from a marketing email. Medusa updates its own customers. */
+  async marketingOptOut({ request, response }: HttpContext) {
+    const { email } = await request.validateUsing(marketingOptOutValidator)
+    await db.transaction(async (trx) => {
+      const user = await User.query({ client: trx }).where('email', email).forUpdate().first()
+      if (!user) return
+      const communication = JSON.parse(user.communicationPreferences ?? '{}')
+      if (communication.email === false) return
+      user.communicationPreferences = JSON.stringify({ ...communication, email: false })
+      user.version += 1
+      await user.save()
+    })
+    return response.noContent()
   }
 
   async deactivate({ auth, request, response, session }: HttpContext) {

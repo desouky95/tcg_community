@@ -267,7 +267,7 @@ function readAccountTab(): AccountTab {
   return accountTabs.find((tab) => tab.value === value)?.value ?? "profile";
 }
 
-export function AccountHub() {
+export function AccountHub({ storeReview }: { storeReview: ReactNode }) {
   const [activeTab, setActiveTab] = useState<AccountTab>("profile");
   const [verticalTabs, setVerticalTabs] = useState(false);
   useEffect(() => {
@@ -409,6 +409,7 @@ export function AccountHub() {
                     )
                   }
                 />
+                {storeReview}
               </Section>
             </Tabs.Content>
             <Tabs.Content

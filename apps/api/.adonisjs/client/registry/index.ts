@@ -680,6 +680,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"internal"],[0,"card-catalog"],[0,"cards"],[0,"batch"]],
     types: placeholder as Registry['commerce_catalog.batch']['types'],
   },
+  'identity.marketing_opt_out': {
+    methods: ["POST"],
+    pattern: '/api/v1/internal/marketing-opt-outs',
+    tokens: [[0,"api"],[0,"v1"],[0,"internal"],[0,"marketing-opt-outs"]],
+    types: placeholder as Registry['identity.marketing_opt_out']['types'],
+  },
   'configs.config': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/config',

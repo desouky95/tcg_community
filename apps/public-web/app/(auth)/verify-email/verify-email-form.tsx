@@ -23,6 +23,8 @@ const copy = {
     passwordNeeded: "Enter this account’s password to show that it is yours. Didn’t create it? Close this page.",
     wrongPassword: "Incorrect password. Try again or reset it.",
     forgot: "Forgot password?",
+    show: "Show password",
+    hide: "Hide password",
     hint: "Wrong email? Fix it here and we’ll send the link to the new address.",
   },
   ar: {
@@ -39,6 +41,8 @@ const copy = {
     passwordNeeded: "أدخل كلمة مرور هذا الحساب لتأكيد أنه حسابك. لم تنشئه أنت؟ أغلق هذه الصفحة.",
     wrongPassword: "كلمة المرور غير صحيحة. حاول مرة أخرى أو أعد تعيينها.",
     forgot: "نسيت كلمة المرور؟",
+    show: "إظهار كلمة المرور",
+    hide: "إخفاء كلمة المرور",
     hint: "بريد خاطئ؟ صحّحه هنا وسنرسل الرابط إلى العنوان الجديد.",
   },
 };
@@ -91,11 +95,12 @@ function StatusMessage({ status, children }: { status: string; children: string 
   );
 }
 
-function PasswordStep({ labels, pending }: { labels: (typeof copy)["en"]; pending: boolean }) {
+function PasswordStep({ labels, pending, error }: { labels: (typeof copy)["en"]; pending: boolean; error?: string }) {
   return (
     <>
-      <AuthField id="verify-email-password" label={labels.password}>
-        <AuthPasswordInput id="verify-email-password" name="password" autoComplete="current-password" autoFocus required maxLength={32} disabled={pending} />
+      <AuthField id="verify-email-password" label={labels.password} error={error}>
+        {/* Not disabled while pending: that would drop keyboard focus. */}
+        <AuthPasswordInput showLabel={labels.show} hideLabel={labels.hide} id="verify-email-password" name="password" autoComplete="current-password" autoFocus required maxLength={32} readOnly={pending} />
       </AuthField>
       <TextLink href="/forgot-password">{labels.forgot}</TextLink>
     </>
@@ -118,7 +123,8 @@ export function VerifyEmailForm({ confirm, locale, description, accountEmail, co
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const values = new FormData(form);
     const email = String(values.get("email") ?? "").trim().toLowerCase();
     const password = String(values.get("password") ?? "") || undefined;
     setPending(true);
@@ -133,6 +139,7 @@ export function VerifyEmailForm({ confirm, locale, description, accountEmail, co
     if (next === "passwordNeeded") setNeedsPassword(true);
     setStatus(next);
     setPending(false);
+    if (next === "wrongPassword") form.querySelector<HTMLInputElement>("#verify-email-password")?.focus();
   }
 
   if (status === "verified") return (
@@ -145,13 +152,13 @@ export function VerifyEmailForm({ confirm, locale, description, accountEmail, co
   return (
     <form onSubmit={submit} className="grid gap-4">
       {status === "idle" && <p className="m-0 text-center text-sm text-wax-muted">{description}</p>}
-      {status !== "idle" && <StatusMessage status={status}>{labels[status]}</StatusMessage>}
+      {status !== "idle" && status !== "wrongPassword" && <StatusMessage status={status}>{labels[status]}</StatusMessage>}
       {!confirming && (
         <AuthField id="verify-email-address" label={labels.email}>
           <AuthInput id="verify-email-address" name="email" type="email" autoComplete="email" autoFocus={status === "invalid"} defaultValue={accountEmail} dir="ltr" required maxLength={254} disabled={pending} />
         </AuthField>
       )}
-      {confirming && needsPassword && <PasswordStep labels={labels} pending={pending} />}
+      {confirming && needsPassword && <PasswordStep labels={labels} pending={pending} error={status === "wrongPassword" ? labels.wrongPassword : undefined} />}
       {!confirming && accountEmail && <p className="m-0 text-sm text-wax-muted">{labels.hint}</p>}
       <Button tone="primary" className="dark:border-primary-200" type="submit" disabled={pending} loading={pending}>{confirming ? labels.verify : labels.resend}</Button>
     </form>

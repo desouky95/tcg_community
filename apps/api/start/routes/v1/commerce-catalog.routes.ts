@@ -23,4 +23,10 @@ export default () => {
     })
     .prefix('/internal/card-catalog')
     .middleware(middleware.cardCatalog())
+  router
+    .post('/internal/marketing-opt-outs', [
+      () => import('#controllers/identity_controller'),
+      'marketingOptOut',
+    ])
+    .use(middleware.medusaService())
 }

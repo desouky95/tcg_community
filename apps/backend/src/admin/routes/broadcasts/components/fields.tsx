@@ -2,19 +2,23 @@ import { Button, Input, Label, Select, Text, Textarea, toast } from "@medusajs/u
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ChangeEvent, ReactNode } from "react";
 import { sdk } from "../../../lib/client";
-import type { Form, SetForm, TextField } from "../form";
+import type { Form, Problem, SetForm, TextField } from "../form";
 
-type FieldsProps = { form: Form; set: SetForm; disabled: boolean };
+type FieldsProps = { form: Form; set: SetForm; disabled: boolean; problem?: Problem };
 
-const textProps = ({ form, set }: FieldsProps, name: TextField, maxLength: number) => ({
+const errorOf = ({ problem }: FieldsProps, name: TextField) => (problem?.field === name ? problem.message : undefined);
+
+const textProps = ({ form, set, ...props }: FieldsProps, name: TextField, maxLength: number) => ({
+  "aria-describedby": `${name}-note`, "aria-invalid": Boolean(errorOf({ form, set, ...props }, name)),
   id: name, maxLength, value: form[name], onChange: (event: { target: { value: string } }) => set({ [name]: event.target.value }),
 });
 
-export const Field = ({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) => (
+/** The control inside names its hint or error with `aria-describedby={`${id}-note`}`. */
+export const Field = ({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) => (
   <div className="grid gap-1">
     <Label htmlFor={id} size="small" weight="plus">{label}</Label>
     {children}
-    {hint && <Text size="small" className="text-ui-fg-subtle">{hint}</Text>}
+    <Text id={`${id}-note`} aria-live="polite" size="small" className={`empty:hidden ${error ? "text-ui-fg-error" : "text-ui-fg-subtle"}`}>{error ?? hint}</Text>
   </div>
 );
 
@@ -30,9 +34,9 @@ export const HeadlineFields = (props: FieldsProps) => (
         </Select.Content>
       </Select>
     </Field>
-    <Field id="subject" label="Subject line"><Input dir="auto" {...textProps(props, "subject", 200)} /></Field>
+    <Field id="subject" error={errorOf(props, "subject")} label="Subject line"><Input dir="auto" {...textProps(props, "subject", 200)} /></Field>
     <Field id="preview" label="Inbox preview" hint="The line shown after the subject. Uses the intro when empty."><Input dir="auto" {...textProps(props, "preview", 200)} /></Field>
-    <Field id="heading" label="Headline"><Input dir="auto" {...textProps(props, "heading", 120)} /></Field>
+    <Field id="heading" error={errorOf(props, "heading")} label="Headline"><Input dir="auto" {...textProps(props, "heading", 120)} /></Field>
     <Field id="intro" label="Intro"><Textarea dir="auto" rows={2} {...textProps(props, "intro", 500)} /></Field>
   </fieldset>
 );
@@ -50,7 +54,7 @@ function PromoSelect({ form, set, disabled }: FieldsProps) {
   return (
     <Field id="promoCode" label="Promo code" hint={error ? error.message : "Active promotions that customers enter at checkout."}>
       <Select key={form.promoCode} value={form.promoCode || undefined} disabled={disabled} onValueChange={(promoCode) => set({ promoCode })}>
-        <Select.Trigger id="promoCode"><Select.Value placeholder="No promo code" /></Select.Trigger>
+        <Select.Trigger id="promoCode" aria-describedby="promoCode-note"><Select.Value placeholder="No promo code" /></Select.Trigger>
         <Select.Content>{codes.map((code) => <Select.Item key={code} value={code}>{code}</Select.Item>)}</Select.Content>
       </Select>
     </Field>
@@ -80,7 +84,7 @@ function ImageUpload({ set }: { set: SetForm }) {
   const choose = ({ target }: ChangeEvent<HTMLInputElement>) => {
     if (target.files?.[0]) upload.mutate(target.files[0]);
   };
-  return <Input id="image" type="file" accept="image/jpeg,image/png" disabled={upload.isPending} onChange={choose} />;
+  return <Input id="image" aria-describedby="image-note" type="file" accept="image/jpeg,image/png" disabled={upload.isPending} onChange={choose} />;
 }
 
 const ImageFields = (props: FieldsProps) => (props.form.imageUrl ? (
@@ -98,8 +102,8 @@ const ImageFields = (props: FieldsProps) => (props.form.imageUrl ? (
 export const DetailFields = ({ onChooseProducts, ...props }: FieldsProps & { onChooseProducts: () => void }) => (
   <fieldset disabled={props.disabled} className="grid gap-4 px-6 py-4">
     <div className="grid gap-4 md:grid-cols-2">
-      <Field id="actionLabel" label="Button label"><Input dir="auto" {...textProps(props, "actionLabel", 40)} /></Field>
-      <Field id="actionUrl" label="Button link"><Input type="url" placeholder="https://" {...textProps(props, "actionUrl", 2000)} /></Field>
+      <Field id="actionLabel" error={errorOf(props, "actionLabel")} label="Button label"><Input dir="auto" {...textProps(props, "actionLabel", 40)} /></Field>
+      <Field id="actionUrl" error={errorOf(props, "actionUrl")} label="Button link"><Input type="url" placeholder="https://" {...textProps(props, "actionUrl", 2000)} /></Field>
     </div>
     <ImageFields {...props} />
     <Field id="message" label="Message" hint="Start a new line for a new paragraph."><Textarea dir="auto" rows={4} {...textProps(props, "message", 5000)} /></Field>

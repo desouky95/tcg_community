@@ -3,10 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, MapPin, Package, Truck } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { BrandLoader } from "@tcg/ui-web/components/primitives/brand-logo";
 import { Button } from "@tcg/ui-web/components/primitives/button";
 import { StatusBadge } from "@tcg/ui-web/components/primitives/status-badge";
 import { Surface } from "@tcg/ui-web/components/primitives/surface";
+import { ReviewDialog } from "../../../../../src/components/customer-reviews/review-dialog";
 import { api } from "../../../../../src/lib/clients/adonis";
 import { authQuery } from "../../../../../src/lib/auth/auth-destination";
 import {
@@ -182,7 +184,7 @@ function ShippingAddress({ address }: { address: Order["shipping_address"] }) {
   );
 }
 
-function OrderContent({ order }: { order: Order }) {
+function OrderContent({ order, review }: { order: Order; review: ReactNode }) {
   return (
     <>
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-wax-line pb-6">
@@ -246,6 +248,23 @@ function OrderContent({ order }: { order: Order }) {
               <ShippingAddress address={order.shipping_address} />
             </Surface>
           </section>
+
+          {review && order.status !== "canceled" && (
+            <section aria-labelledby="review-heading">
+              <h2
+                id="review-heading"
+                className="mb-3 font-display text-xl font-semibold"
+              >
+                Your review
+              </h2>
+              <Surface className="grid justify-items-start gap-4 rounded-xl p-5">
+                <p className="text-sm text-wax-muted">
+                  Tell other collectors how this order went.
+                </p>
+                {review}
+              </Surface>
+            </section>
+          )}
         </aside>
       </div>
     </>
@@ -256,9 +275,11 @@ function OrderContent({ order }: { order: Order }) {
 export function OrderDetails({
   orderId,
   token,
+  reviewsOpen,
 }: {
   orderId: string;
   token?: string;
+  reviewsOpen: boolean;
 }) {
   const id = encodeURIComponent(orderId);
   const order = useQuery({
@@ -323,7 +344,10 @@ export function OrderDetails({
             <ErrorState retry={() => void order.refetch()} />
           </div>
         ) : (
-          <OrderContent order={order.data} />
+          <OrderContent
+            order={order.data}
+            review={reviewsOpen && <ReviewDialog order={{ id: orderId, token }} />}
+          />
         )}
       </div>
     </div>

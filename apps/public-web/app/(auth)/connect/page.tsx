@@ -6,11 +6,13 @@ import { AuthShell } from "@tcg/ui-web/components/patterns/auth-shell";
 import { createServerApiClient } from "../../../src/lib/clients/adonis.server";
 import { ConnectForm } from "./connect-form";
 
-export const metadata: Metadata = {
-  title: "Continue with Next Pull",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: `${copy[localeOf(await cookies())].title} | Next Pull`,
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 
 const requestFields = [
   "response_type",
@@ -24,13 +26,17 @@ const requestFields = [
 const copy = {
   en: {
     title: "Continue to Collector Disk",
+    back: "Go back",
     description: "Collector Disk wants your name and email.",
   },
   ar: {
-    title: "المتابعة إلى كوليكتور ديسك",
-    description: "يطلب كوليكتور ديسك اسمك وبريدك الإلكتروني.",
+    title: "المتابعة إلى كولكتور ديسك",
+    back: "رجوع",
+    description: "يطلب كولكتور ديسك اسمك وبريدك الإلكتروني.",
   },
 };
+
+const localeOf = (jar: Awaited<ReturnType<typeof cookies>>) => (jar.get("i18next")?.value === "ar" ? "ar" : "en");
 
 async function sessionUser(cookie: string) {
   if (!cookie) return undefined;
@@ -61,13 +67,14 @@ export default async function ConnectPage({
     redirect(
       `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3333/api/v1"}/oauth/authorize?${new URLSearchParams({ ...request, ...(resume && { resume: "1" }) })}`,
     );
-  const locale = cookieStore.get("i18next")?.value === "ar" ? "ar" : "en";
+  const locale = localeOf(cookieStore);
 
   return (
     <AuthShell
       quiet
       dir={locale === "ar" ? "rtl" : "ltr"}
       lang={locale}
+      backLabel={copy[locale].back}
       eyebrow=""
       title={copy[locale].title}
       description={copy[locale].description}

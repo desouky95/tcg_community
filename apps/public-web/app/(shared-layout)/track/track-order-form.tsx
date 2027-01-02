@@ -12,7 +12,7 @@ function errorMessage(error: unknown) {
   if (status === 404 || status === 422)
     return "We couldn’t find an order with these details. Check them and try again.";
   if (status === 429)
-    return "Too many tries. Please wait a few minutes and try again.";
+    return "Too many tries. Please try again later, or use the link in your order email.";
   return "Order tracking is unavailable right now. Please try again shortly.";
 }
 

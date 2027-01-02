@@ -19,7 +19,7 @@ Language, theme, privacy, and communication settings are saved.
 
 - Language, theme, profile and collection visibility, and email and WhatsApp communication preferences can be saved from the storefront account hub. Stored language and theme preferences do not independently change the storefront appearance.
 
-- The email choice reads “Email me about new products and offers”, is off by default, and is the marketing opt-in for broadcasts (NTF-010). Saving it updates the linked Medusa customer. If Medusa can't be reached, the save reports a failure so the customer can retry. Deactivating or deleting an account opts it out.
+- The email choice reads “Email me about new products and offers”, is on until the customer turns it off, and is the marketing opt-out for broadcasts (NTF-010). Unsubscribing from a broadcast turns it off. Saving it updates the linked Medusa customer. If Medusa can't be reached, the save reports a failure so the customer can retry. Deactivating or deleting an account opts it out.
 
 - Authorize access according to the actor and resource visibility; private data is visible only to permitted users.
 - Present the relevant result and actionable loading, empty, validation and failure states in the owning client.
@@ -43,6 +43,7 @@ Existing evidence pointer: Planned /settings route. This pointer is not a fresh 
 ## Backend API Route Used
 - GET /api/v1/account/preferences
 - PUT /api/v1/account/preferences
+- POST /api/v1/internal/marketing-opt-outs (service-only)
 
 ## Related Files
 - packages/ui-web/src/components/primitives/brand-logo/index.tsx
@@ -56,6 +57,8 @@ Existing evidence pointer: Planned /settings route. This pointer is not a fresh 
 - apps/api/app/controllers/identity_controller.ts
 - apps/web/src/App.tsx
 - apps/api/app/services/commerce_customer_service.ts
+- apps/api/app/middleware/medusa_service_middleware.ts
+- apps/api/app/validators/identity.ts
 - apps/backend/src/api/store/community/customer-link/route.ts
 
 ## After Implementation

@@ -1,0 +1,7 @@
+number,name,type,section,variant,base_number
+1,Example Player One,Base,Team A,,
+2,Example Player Two,Base,Team A,,
+3,Example Player Three,Rare,Team B,,
+1-GOLD,Example Player One,Base,Team A,Gold,1
+1-SILVER,Example Player One,Base,Team A,Silver,1
+LE1,Example Player Four,Limited Edition,Limited Editions,,

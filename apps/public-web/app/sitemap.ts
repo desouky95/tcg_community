@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { listFilterOptions } from "../src/lib/catalog/shop-data.server";
 import { sdk } from "../src/lib/clients/medusa";
 import { blogOrigin, blogPath } from "../src/lib/cms/blog-path";
-import { getPublishedBlogPosts } from "../src/lib/cms/editorial.server";
+import { getPublishedBlogPosts, getPublishedPageSlugs } from "../src/lib/cms/editorial.server";
 import { legalDocument, publishedLegalSlugs } from "../src/lib/legal/documents";
 
 /** Store paths: every published product, plus the categories and collections that hold one. */
@@ -35,10 +35,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [en, ar] = await Promise.all([legalDocument(slug, "en"), legalDocument(slug, "ar")]);
     return origin && en && ar ? ["en", "ar"].map((locale) => ({ url: new URL(`/${slug}?lang=${locale}`, origin).toString() })) : [];
   }));
-  const [entries, posts, catalogue] = await Promise.all([
+  const [entries, posts, pages, catalogue] = await Promise.all([
     legalEntries,
     getPublishedBlogPosts().catch((error) => {
       console.error("Unable to include posts in the storefront sitemap", error);
+      return [];
+    }),
+    getPublishedPageSlugs().catch((error) => {
+      console.error("Unable to include pages in the storefront sitemap", error);
       return [];
     }),
     cataloguePaths().catch((error) => {
@@ -46,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return [];
     }),
   ]);
-  const store = ["/", "/shop", "/blog", "/collector-disk", ...catalogue].map((path) => ({ url: new URL(path, editorialOrigin).toString() }));
+  const store = ["/", "/shop", "/blog", "/collector-disk", ...pages.map((slug) => `/pages/${encodeURIComponent(slug)}`), ...catalogue].map((path) => ({ url: new URL(path, editorialOrigin).toString() }));
   return [...store, ...entries.flat(), ...posts.flatMap(({ slug }) => {
     const en = new URL(blogPath(slug, "en"), editorialOrigin).toString();
     const ar = new URL(blogPath(slug, "ar"), editorialOrigin).toString();

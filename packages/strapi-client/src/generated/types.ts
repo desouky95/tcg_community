@@ -491,6 +491,12 @@ export interface SectionCardGrid {
   textOverlay: boolean | null
 }
 
+export interface SectionCustomerReviews {
+  id: number
+  /** @maxLength 80 */
+  name: string | null
+}
+
 export interface SectionFeatureStrip {
   id: number
   /** @maxLength 80 */
@@ -650,6 +656,9 @@ export type HomepageCollectionSectionDz = HomepageCollectionSection & {
 }
 export type SectionBandDz = SectionBand & { __component: 'section.band' }
 export type SectionCardGridDz = SectionCardGrid & { __component: 'section.card-grid' }
+export type SectionCustomerReviewsDz = SectionCustomerReviews & {
+  __component: 'section.customer-reviews'
+}
 export type SectionFeatureStripDz = SectionFeatureStrip & { __component: 'section.feature-strip' }
 export type SectionFormDz = SectionForm & { __component: 'section.form' }
 export type SectionLinkIndexDz = SectionLinkIndex & { __component: 'section.link-index' }
@@ -1162,6 +1171,22 @@ export interface SectionCardGridUpdateInput {
   items?: SharedMediaItemUpdateInput[] | undefined
 }
 
+/** Create input for SectionCustomerReviews */
+export interface SectionCustomerReviewsCreateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  header: SharedSectionHeaderCreateInput
+}
+
+/** Update input for SectionCustomerReviews */
+export interface SectionCustomerReviewsUpdateInput {
+  id?: number | undefined
+  /** @maxLength 80 */
+  name?: string | null | undefined
+  header?: SharedSectionHeaderUpdateInput | undefined
+}
+
 /** Create input for SectionFeatureStrip */
 export interface SectionFeatureStripCreateInput {
   id?: number | undefined
@@ -1622,6 +1647,12 @@ export type SectionCardGridDzCreateInput = SectionCardGridCreateInput & {
 export type SectionCardGridDzUpdateInput = SectionCardGridUpdateInput & {
   __component: 'section.card-grid'
 }
+export type SectionCustomerReviewsDzCreateInput = SectionCustomerReviewsCreateInput & {
+  __component: 'section.customer-reviews'
+}
+export type SectionCustomerReviewsDzUpdateInput = SectionCustomerReviewsUpdateInput & {
+  __component: 'section.customer-reviews'
+}
 export type SectionFeatureStripDzCreateInput = SectionFeatureStripCreateInput & {
   __component: 'section.feature-strip'
 }
@@ -1711,6 +1742,29 @@ export interface CategoryChipRow {
   page: 'shop' | 'category'
   categoryId: string | null
   hideForFilters: unknown | null
+}
+
+export interface CustomerReview {
+  readonly __typename?: 'CustomerReview'
+  id: number
+  documentId: string
+  createdAt: string
+  updatedAt: string
+  publishedAt: string | null
+  /** @maxLength 60 */
+  name: string
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating: number
+  /**
+   * @minLength 2
+   * @maxLength 600
+   */
+  text: string
+  /** @default false */
+  verifiedBuyer: boolean | null
 }
 
 export interface DropAlert {
@@ -2025,6 +2079,52 @@ export interface CategoryChipRowUpdateInput {
   chips?: NavigationCategoryChipUpdateInput[] | undefined
 }
 
+/** Create input for CustomerReview */
+export interface CustomerReviewCreateInput {
+  /** @maxLength 60 */
+  name: string
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating: number
+  /**
+   * @minLength 2
+   * @maxLength 600
+   */
+  text: string
+  /** @default false */
+  verifiedBuyer?: boolean | null | undefined
+  /** @maxLength 64 */
+  orderId?: string | null | undefined
+  /** @maxLength 64 */
+  customerId?: string | null | undefined
+  image?: MediaInput | undefined
+}
+
+/** Update input for CustomerReview */
+export interface CustomerReviewUpdateInput {
+  /** @maxLength 60 */
+  name?: string | undefined
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating?: number | undefined
+  /**
+   * @minLength 2
+   * @maxLength 600
+   */
+  text?: string | undefined
+  /** @default false */
+  verifiedBuyer?: boolean | null | undefined
+  /** @maxLength 64 */
+  orderId?: string | null | undefined
+  /** @maxLength 64 */
+  customerId?: string | null | undefined
+  image?: MediaInput | undefined
+}
+
 /** Create input for DropAlert */
 export interface DropAlertCreateInput {
   /** @maxLength 254 */
@@ -2087,6 +2187,7 @@ export interface HomepageCreateInput {
         | SectionBandDzCreateInput
         | SectionVariantBoardDzCreateInput
         | SectionFormDzCreateInput
+        | SectionCustomerReviewsDzCreateInput
         | EditorialFaqDzCreateInput
       )[]
     | undefined
@@ -2108,6 +2209,7 @@ export interface HomepageUpdateInput {
         | SectionBandDzUpdateInput
         | SectionVariantBoardDzUpdateInput
         | SectionFormDzUpdateInput
+        | SectionCustomerReviewsDzUpdateInput
         | EditorialFaqDzUpdateInput
       )[]
     | undefined
@@ -2382,6 +2484,9 @@ export const BlogDefaults = {
 export const CategoryChipRowDefaults = {
   page: 'shop',
 } as const satisfies Partial<CategoryChipRowCreateInput>
+export const CustomerReviewDefaults = {
+  verifiedBuyer: false,
+} as const satisfies Partial<CustomerReviewCreateInput>
 export const DropAlertDefaults = {
   scopeKind: 'none',
 } as const satisfies Partial<DropAlertCreateInput>
@@ -2482,6 +2587,9 @@ export const SectionCardGridDzDefaults = {
   aspect: 'portrait',
   textOverlay: false,
 } as const satisfies Partial<SectionCardGridDzCreateInput>
+export const SectionCustomerReviewsDzDefaults = {
+  __component: 'section.customer-reviews',
+} as const satisfies Partial<SectionCustomerReviewsDzCreateInput>
 export const SectionFeatureStripDzDefaults = {
   __component: 'section.feature-strip',
   layout: 'inline',
@@ -2750,6 +2858,18 @@ export type SectionCardGridPopulateParam = {
         fields?: (keyof SharedMediaItem & string)[]
         populate?:
           SharedMediaItemPopulateParam | (keyof SharedMediaItemPopulateParam & string)[] | '*'
+        count?: never
+      }
+}
+export type SectionCustomerReviewsPopulateParam = {
+  header?:
+    | true
+    | {
+        fields?: (keyof SharedSectionHeader & string)[]
+        populate?:
+          | SharedSectionHeaderPopulateParam
+          | (keyof SharedSectionHeaderPopulateParam & string)[]
+          | '*'
         count?: never
       }
 }
@@ -3142,6 +3262,9 @@ export type BlogPopulateParam = {
 export type CategoryChipRowPopulateParam = {
   chips?: true | { fields?: (keyof NavigationCategoryChip & string)[]; count?: never }
 }
+export type CustomerReviewPopulateParam = {
+  image?: true | { fields?: (keyof MediaFile & string)[]; count?: never }
+}
 export type HomepagePopulateParam = {
   missing_list?:
     | true
@@ -3261,6 +3384,16 @@ export type HomepagePopulateParam = {
                 fields?: (keyof SectionForm & string)[]
                 populate?:
                   SectionFormPopulateParam | (keyof SectionFormPopulateParam & string)[] | '*'
+                count?: never
+              }
+          'section.customer-reviews'?:
+            | true
+            | {
+                fields?: (keyof SectionCustomerReviews & string)[]
+                populate?:
+                  | SectionCustomerReviewsPopulateParam
+                  | (keyof SectionCustomerReviewsPopulateParam & string)[]
+                  | '*'
                 count?: never
               }
           'editorial.faq'?:
@@ -4024,6 +4157,30 @@ export type SectionCardGridGetPayload<P extends { populate?: unknown } = {}> = S
               : never
           }
     : {})
+// Payload type for SectionCustomerReviews with populate support
+export type SectionCustomerReviewsGetPayload<P extends { populate?: unknown } = {}> =
+  SectionCustomerReviews &
+    (P extends { populate: infer Pop }
+      ? Pop extends '*' | true
+        ? {
+            header?: SharedSectionHeader | null
+          }
+        : Pop extends readonly (infer _)[]
+          ? {
+              header?: 'header' extends Pop[number] ? SharedSectionHeader | null : never
+            }
+          : {
+              header?: 'header' extends keyof Pop
+                ? _ApplyFields<
+                    Pop['header'] extends { populate: infer NestedPop }
+                      ? SharedSectionHeaderGetPayload<{ populate: NestedPop }>
+                      : SharedSectionHeader,
+                    SharedSectionHeader,
+                    Pop['header']
+                  > | null
+                : never
+            }
+      : {})
 // Payload type for SectionFeatureStrip with populate support
 export type SectionFeatureStripGetPayload<P extends { populate?: unknown } = {}> =
   SectionFeatureStrip &
@@ -4607,6 +4764,23 @@ export type CategoryChipRowGetPayload<P extends { populate?: unknown } = {}> = C
               : never
           }
     : {})
+// Payload type for CustomerReview with populate support
+export type CustomerReviewGetPayload<P extends { populate?: unknown } = {}> = CustomerReview &
+  (P extends { populate: infer Pop }
+    ? Pop extends '*' | true
+      ? {
+          image?: MediaFile | null
+        }
+      : Pop extends readonly (infer _)[]
+        ? {
+            image?: 'image' extends Pop[number] ? MediaFile | null : never
+          }
+        : {
+            image?: 'image' extends keyof Pop
+              ? _ApplyFields<MediaFile, MediaFile, Pop['image']> | null
+              : never
+          }
+    : {})
 // Payload type for Homepage with populate support
 export type HomepageGetPayload<P extends { populate?: unknown } = {}> = Homepage &
   (P extends { populate: infer Pop }
@@ -4625,6 +4799,7 @@ export type HomepageGetPayload<P extends { populate?: unknown } = {}> = Homepage
             | SectionBandDz
             | SectionVariantBoardDz
             | SectionFormDz
+            | SectionCustomerReviewsDz
             | EditorialFaqDz
           )[]
         }
@@ -4644,6 +4819,7 @@ export type HomepageGetPayload<P extends { populate?: unknown } = {}> = Homepage
                   | SectionBandDz
                   | SectionVariantBoardDz
                   | SectionFormDz
+                  | SectionCustomerReviewsDz
                   | EditorialFaqDz
                 )[]
               : never
@@ -4759,6 +4935,15 @@ export type HomepageGetPayload<P extends { populate?: unknown } = {}> = Homepage
                           : SectionFormDz
                         : SectionFormDz
                       : SectionFormDz)
+                  | (Pop['sections'] extends { on: infer On }
+                      ? 'section.customer-reviews' extends keyof On
+                        ? On['section.customer-reviews'] extends { populate: infer NestedPop }
+                          ? SectionCustomerReviewsGetPayload<{ populate: NestedPop }> & {
+                              __component: 'section.customer-reviews'
+                            }
+                          : SectionCustomerReviewsDz
+                        : SectionCustomerReviewsDz
+                      : SectionCustomerReviewsDz)
                   | (Pop['sections'] extends { on: infer On }
                       ? 'editorial.faq' extends keyof On
                         ? On['editorial.faq'] extends { populate: infer NestedPop }
@@ -5520,6 +5705,12 @@ export interface SectionCardGridFilters extends LogicalOperators<SectionCardGrid
   source?: SharedItemSourceFilters
   items?: SharedMediaItemFilters
 }
+/** Type-safe filters for the SectionCustomerReviews component */
+export interface SectionCustomerReviewsFilters extends LogicalOperators<SectionCustomerReviewsFilters> {
+  id?: number | IdFilterOperators
+  name?: string | StringFilterOperators
+  header?: SharedSectionHeaderFilters
+}
 /** Type-safe filters for the SectionFeatureStrip component */
 export interface SectionFeatureStripFilters extends LogicalOperators<SectionFeatureStripFilters> {
   id?: number | IdFilterOperators
@@ -5742,6 +5933,19 @@ export interface CategoryChipRowFilters extends LogicalOperators<CategoryChipRow
   categoryId?: string | StringFilterOperators
   hideForFilters?: any
   chips?: NavigationCategoryChipFilters
+}
+/** Type-safe filters for CustomerReview */
+export interface CustomerReviewFilters extends LogicalOperators<CustomerReviewFilters> {
+  id?: number | IdFilterOperators
+  documentId?: string | StringFilterOperators
+  createdAt?: string | DateFilterOperators
+  updatedAt?: string | DateFilterOperators
+  publishedAt?: string | DateFilterOperators
+  name?: string | StringFilterOperators
+  rating?: number | NumberFilterOperators
+  text?: string | StringFilterOperators
+  verifiedBuyer?: boolean | BooleanFilterOperators
+  image?: { id?: number | IdFilterOperators; [key: string]: any }
 }
 /** Type-safe filters for DropAlert */
 export interface DropAlertFilters extends LogicalOperators<DropAlertFilters> {

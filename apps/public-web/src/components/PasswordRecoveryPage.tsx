@@ -24,6 +24,7 @@ export async function PasswordRecoveryPage({
       quiet
       dir={arabic ? "rtl" : "ltr"}
       lang={arabic ? "ar" : "en"}
+      backLabel={arabic ? "رجوع" : "Go back"}
       eyebrow=""
       title={arabic ? "إعادة تعيين كلمة المرور" : "Reset your password"}
       description=""

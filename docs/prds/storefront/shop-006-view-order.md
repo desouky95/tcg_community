@@ -22,9 +22,10 @@ A customer can identify each of their orders with a customer-scoped number and r
 - Show relevant progress, confirmation, empty and failure states, including a clear next action.
 - Use the service ownership and security boundaries in the shared contracts.
 - Guest order tracking: `/track` takes the order number (`custom_display_id` or `display_id`) and the checkout email or Egyptian mobile. On a match, Medusa returns a signed HMAC token and the page redirects to `/account/orders/[id]?t=<token>`. The same page then reads the order through the public tracking route instead of the account route, shows the store order number, and shows only the governorate and country of the address (no name, street or phone). A wrong order number, contact or token always gives the same not-found answer. `/track` opts out of instant navigation (`instant = false`), like the other shared-layout pages that read request data.
-- Tracking lookups are rate limited (`@adonisjs/limiter`, database store, `rate_limits` table): 5 per IP per 15 minutes, plus 20 misses per order number per hour, then a 15-minute block. Only misses count toward the order-number limit and a match clears it, so other people cannot use up a customer's tries. Tracking views are limited to 60 per IP per minute.
+- Tracking lookups are rate limited (`@adonisjs/limiter`, database store, `rate_limits` table): 5 per IP per 15 minutes, plus 20 misses per order number per hour, then a 15-minute block. Only misses count toward the order-number limit and a match clears it, so other people cannot use up a customer's tries. Leading zeros are ignored, so `01024` and `1024` share one count. Each email or phone also gets 10 misses per day across all IPs and order numbers, which stops someone who knows a contact from trying order numbers in sequence. A match does not clear these misses. The contact is stored only as a SHA-256 hash. Someone who knows a contact can use up its tries for the day; the link in the order email still works. Tracking views are limited to 60 per IP per minute.
 - Tokens are signed with `BACKEND_ORDER_TRACK_SECRET`, not the service key, so rotating the service key keeps links working. Without that secret, lookups answer 503 and guest emails go out without a link.
 - Guest order emails (confirmation and updates) link to `/account/orders/<id>?t=<token>`; account customers keep `/account/orders/<id>`. The order page sends `Referrer-Policy: no-referrer` so the token does not leak.
+- An order that is not canceled can be reviewed once from its details page, signed in or through a tracking link. See [SHOP-008](shop-008-manage-storefront-content.md) for review rules.
 - The order's Subtotal is the items-only amount: the account order route returns Medusa's `item_subtotal` as `subtotal`, since Medusa's own `subtotal` also counts shipping, which is listed separately.
 
 ## Acceptance and verification
@@ -37,7 +38,7 @@ A customer can identify each of their orders with a customer-scoped number and r
 - The order list shows Medusa’s aggregated fulfillment status, including delivered orders, rather than the order lifecycle status.
 - Verify the main flow, validation and failure handling, including retries and concurrent changes where applicable.
 - Verify integration with the owning service and its persisted state.
-- Tracking: a matching order number plus email or phone redirects to the order view; a changed token, or a token used with another order ID, shows "This tracking link is invalid"; the 6th lookup from one IP within 15 minutes gets `429`; 20 misses on one order number block it for 15 minutes, and a correct lookup clears the count; a guest's order email has a working View order link. Typecheck passes for api, backend and public-web; not checked end to end because Medusa was not running locally. In the Docker dev stack, an unknown order returns the not-found answer through Adonis and Medusa, the 6th lookup gets `429`, and `/track` renders without the uncached-data warning.
+- Tracking: a matching order number plus email or phone redirects to the order view; a changed token, or a token used with another order ID, shows "This tracking link is invalid"; the 6th lookup from one IP within 15 minutes gets `429`; 20 misses on one order number block it for 15 minutes, and a correct lookup clears the count; after 10 misses in a day with one email or phone, every lookup with that contact gets `429`, including from another IP or with a correct order number (not checked at runtime); a guest's order email has a working View order link. Typecheck passes for api, backend and public-web; not checked end to end because Medusa was not running locally. In the Docker dev stack, an unknown order returns the not-found answer through Adonis and Medusa, the 6th lookup gets `429`, and `/track` renders without the uncached-data warning.
 
 ## UI Page Used
 
@@ -55,6 +56,8 @@ A customer can identify each of their orders with a customer-scoped number and r
 - POST /store/community/order-track (service-only Medusa bridge)
 
 ## Related Files
+- apps/public-web/src/components/customer-reviews/review-dialog.tsx
+- apps/public-web/src/lib/cms/customer-review-actions.ts
 - packages/ui-web/src/components/primitives/brand-logo/index.tsx
 
 - apps/api/start/routes/v1/account.routes.ts

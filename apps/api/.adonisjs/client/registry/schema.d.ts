@@ -1464,6 +1464,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/commerce_catalog_controller').default['batch']>>>
     }
   }
+  'identity.marketing_opt_out': {
+    methods: ["POST"]
+    pattern: '/api/v1/internal/marketing-opt-outs'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/identity').marketingOptOutValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/identity').marketingOptOutValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/identity_controller').default['marketingOptOut']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/identity_controller').default['marketingOptOut']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/identity_controller').default['marketingOptOut']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'configs.config': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/config'

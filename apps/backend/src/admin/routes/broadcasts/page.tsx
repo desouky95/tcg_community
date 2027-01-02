@@ -12,7 +12,15 @@ import { type Broadcast, BroadcastStatus } from "./status";
 const PAGE_SIZE = 20;
 const helper = createDataTableColumnHelper<Broadcast>();
 const columns = [
-  helper.accessor("content.subject", { header: "Subject" }),
+  helper.accessor("content.subject", {
+    header: "Subject",
+    // Keyboard users can't click a row. Stopping the click keeps the row from navigating a second time.
+    cell: ({ getValue, row }) => (
+      <Link to={`/broadcasts/${row.original.id}`} dir="auto" className="rounded outline-none focus-visible:shadow-borders-focus" onClick={(event) => event.stopPropagation()}>
+        {getValue()}
+      </Link>
+    ),
+  }),
   helper.accessor("status", { header: "Status", cell: ({ getValue }) => <BroadcastStatus status={getValue()} /> }),
   helper.accessor("recipient_count", {
     header: "Recipients",
@@ -51,7 +59,7 @@ function BroadcastTable() {
   return (
     <DataTable instance={table}>
       <DataTable.Table
-        emptyState={{ empty: { heading: "No broadcasts yet", description: "Create one to email opted-in customers." } }}
+        emptyState={{ empty: { heading: "No broadcasts yet", description: "Create one to email your customers." } }}
       />
       <DataTable.Pagination />
     </DataTable>
@@ -64,7 +72,7 @@ const BroadcastsPage = () => (
       <div>
         <Heading level="h1">Broadcasts</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Marketing emails to customers who opted in.
+          Marketing emails to customers who have not unsubscribed.
         </Text>
       </div>
       <Button size="small" asChild>

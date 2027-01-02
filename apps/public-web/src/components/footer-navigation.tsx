@@ -29,6 +29,8 @@ const footerGroups = [
   },
 ];
 
+const aboutLink = { href: "/pages/about-us", label: "About us", arabic: "من نحن" };
+
 type SocialNetwork = "facebook" | "instagram" | "tiktok" | "youtube" | "x";
 type SupportContact = { phone: string | null; email: string | null; social?: Partial<Record<SocialNetwork, string | null>> };
 
@@ -63,7 +65,8 @@ export function FooterSocialLinks({ locale, social = {} }: { locale: LegalLocale
   );
 }
 
-export function FooterNavigation({ locale, support }: { locale: LegalLocale; support: SupportContact }) {
+/** `about` shows the About us link; pass it only when that CMS page is published. */
+export function FooterNavigation({ locale, support, about }: { locale: LegalLocale; support: SupportContact; about: boolean }) {
   const arabic = locale === "ar";
   const contacts = [
     support.phone && { href: `tel:${support.phone.replace(/[^\d+]/g, "")}`, value: support.phone },
@@ -76,7 +79,7 @@ export function FooterNavigation({ locale, support }: { locale: LegalLocale; sup
         <div key={title}>
           <h2 className="mb-1 font-display text-base font-semibold">{arabic ? arabicTitle : title}</h2>
           <ul>
-            {links.map(({ href, label, arabic: arabicLabel }) => (
+            {(about && title === "Explore" ? [...links, aboutLink] : links).map(({ href, label, arabic: arabicLabel }) => (
               <li key={href}>
                 <Link href={href} prefetch={false} className="inline-flex min-h-11 items-center py-2">
                   {arabic ? arabicLabel : label}

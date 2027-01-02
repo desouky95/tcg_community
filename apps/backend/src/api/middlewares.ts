@@ -41,6 +41,8 @@ import {
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
   routes: [
+    // The Resend signature covers the exact bytes of the body.
+    { matcher: "/hooks/resend", method: "POST", bodyParser: { preserveRawBody: true } },
     {
       matcher: "/store/carts/:id/complete",
       method: "POST",

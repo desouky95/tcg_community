@@ -58,6 +58,7 @@ async function fetchHomepage() {
               populate: { header: headerPopulate, source: sourcePopulate, steps: textItemPopulate, cta: linkPopulate },
             },
             "section.form": { populate: { header: headerPopulate } },
+            "section.customer-reviews": { populate: { header: headerPopulate } },
             "editorial.faq": { populate: { items: true, entries: true } },
           },
         },
@@ -108,7 +109,7 @@ export async function getHomepage(): Promise<HomepageState> {
   }
 }
 
-export function mediaURL(media: Media | undefined): string | undefined {
+export function mediaURL(media: { url: string } | null | undefined): string | undefined {
   if (!media?.url) return;
   try {
     return new URL(media.url, strapiPublicOrigin).toString();

@@ -111,7 +111,7 @@ function ProductRow({ product: { name, price, url, imageUrl }, ruled }: { produc
     <Row style={{ borderTop: ruled ? `1px solid ${divider}` : undefined }}>
       {imageUrl && (
         <Column style={{ width: 114, padding: "16px 0" }}>
-          <Link href={emailActionUrl(url)}><Img src={emailActionUrl(imageUrl)} alt="" width={96} style={{ height: "auto" }} /></Link>
+          <Link href={emailActionUrl(url)}><Img src={emailActionUrl(imageUrl)} alt={name} width={96} style={{ height: "auto" }} /></Link>
         </Column>
       )}
       <Column style={{ padding: "16px 0" }}>

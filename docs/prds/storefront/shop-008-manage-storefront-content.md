@@ -47,6 +47,14 @@ An authorized editor publishes storefront content.
 - Signed-in storefront users (existing Adonis session) can comment on blog posts. Comments use `strapi-plugin-comments`, require moderator approval in the Strapi Comments panel, and pass the plugin's English profanity filter. Only approved, unblocked comments display, oldest first, capped at 100 per post. Visitors who are not signed in see sign-in and sign-up links returning to the comments. Blocked accounts cannot post. A user can post once every 30 seconds per storefront instance. Comments are 2–1,000 characters. Strapi stores only the Adonis user id and public username, never the email. The plugin requires `author.email`, so the storefront sends a non-routable placeholder `user-{id}@comments.invalid`.
 - The shared storefront layout wraps the blog index, blog posts, and editorial pages. The `/blog` index lists all published posts from newest to oldest in the visitor's language. The newest post is featured with its cover, title, excerpt and date. Older posts appear as rows with an optional cover thumbnail, title, two-line excerpt and date. Excerpts fall back to the other language. If Strapi returns 404 for `/api/blogs` (CMS deployed without the Blog type), the index shows the empty state instead of failing the build. The index reads cookies before Strapi, so it renders at request time with the runtime Strapi token; the Docker build has no token and Strapi returns 403 there.
 - The storefront renders only published page and blog content. Navigation references to missing or unpublished entries are omitted.
+- Editors place, reorder, retitle or remove the homepage reviews with the Customer Reviews section (`section.customer-reviews`, SHOP-012) in the Homepage `sections`; without it, no reviews show. It lists approved reviews of customers' orders and of Next Pull itself, not of products. It shows the average (from the newest 100), the number of reviews and the newest 12 in a carousel with an optional photo, stars, text, name and, for reviews sent from an order, a "Verified buyer" badge («مشترٍ موثّق»). It has no form, and is hidden while there are no reviews or if Strapi fails. Cards share one height and order: stars, up to five lines of text, then the name, badge and a small photo. "Read more" («اقرأ المزيد») appears only on cut text; it and the photo open the full review with the uncropped photo. Each card follows the direction of its review's language.
+- Editors manage these in Strapi under Customer Review. Customers' reviews arrive as drafts: publish to approve, delete to reject. Editors can also add reviews they received elsewhere. Strapi sets `verifiedBuyer` only for reviews sent from an order. The API never returns `customerId` or `orderId`.
+- Customers review an order on its details page, signed in or as a guest with a tracking link; canceled orders cannot be reviewed. The server reads the order through the same ownership or token check as the page. Any signed-in customer who is not blocked can also review Next Pull itself once, from the Profile tab of `/account`, without the badge. A review has 1–5 stars, a public name (60 characters), 2–600 characters of text and an optional photo. Strapi always saves it as a draft and refuses a second one for the same order, or a second general one from the same customer, with HTTP 409. After sending, local storage hides the button in that browser. The form is in English, like the order and account pages around it. Closing it keeps the rating, name and text until the page is left; the photo must be chosen again.
+- The browser redraws the photo as a JPEG of at most 1280 pixels, which also removes its location data. Strapi accepts only a JPEG of up to 1 MB and stores it in the media library before approval, at a public but unguessable address. Deleting a review leaves its photo in the media library; delete it there too.
+- The forms show only when `PUBLIC_WEB_STRAPI_REVIEWS_TOKEN` is set: a custom Strapi API token with only Customer Review → create. `PUBLIC_WEB_STRAPI_API_TOKEN` needs Customer Review → find, which a read-only token includes. Keep the Public and Authenticated roles without Customer Review permissions.
+- The footer's Explore group links to `/pages/about-us` ("About us", «من نحن») only while a CMS Page with the slug `about-us` is published.
+- Editorial pages have their own title, canonical URL and Open Graph tags in the visitor's language. The description is the opening text of the first Markdown section, or of the older body when the page has no sections, cut at a word near 160 characters, and is omitted when there is none. The sitemap lists up to 100 published pages.
+- A page that fails to load, such as when the API is down, shows a bilingual message with Try again and a homepage link (`apps/public-web/app/error.tsx`). It does not cover a failure in the root layout, which loads the Medusa regions.
 - Missing or unpublished blog slugs return HTTP 404 for both language URLs and the legacy URL. The proxy checks the published slug before the article streams. The 404 uses the requested language and links back to the Blog index. A failed CMS availability check returns HTTP 503.
 - In Dev Compose, the storefront fetches Strapi content over the Compose network and serves browser-facing media URLs using the public Strapi origin.
 - If optional page-transition content is unavailable, the shared storefront layout still renders without transition images. Transition images download on the visitor's first interaction, not on page load, and any number of images can be published.
@@ -68,6 +76,10 @@ An authorized editor publishes storefront content.
 
 ## Acceptance and verification
 
+- Customer Reviews section: add it to the Homepage in Strapi and publish; verify it shows in the chosen place with its English and Arabic headings, in each `theme`. Remove it and publish; verify the reviews disappear.
+- Customer reviews: publish a one-word review, a 600-character one, an Arabic one and one with a tall photo. Verify equal card heights on desktop and phone, and open the full review by mouse and keyboard.
+- Customer reviews: send one with a photo from an order page and one from `/account`. Verify both stay hidden until published in Strapi, then appear on the homepage with the average updated, and that only the order review has the badge. Verify a second review of the same order is refused with the text kept, closing and reopening the form keeps the text, a guest can review through a tracking link, a changed token is refused, canceled orders show no form, and an entry added by an editor shows.
+- Publish a Page with the slug `about-us`; verify the footer link appears in English and Arabic, `/pages/about-us` has the page title, description and canonical URL, and `/sitemap.xml` lists it. Unpublish it and verify the link disappears. Verified against a stubbed CMS, except unpublishing.
 - Verify `/robots.txt` returns plain text with the sitemap URL, and a blog post passes Google's Rich Results Test as an Article.
 - Verify `/sitemap.xml` lists every published product, and only categories and collections that contain one.
 - Loading states for the root layout, shared layout and homepage product section use the shared `BrandLoader` (animated Next Pull logo, `role="status"`, static under reduced motion) instead of plain text. Verified by typecheck; not checked in a browser because local API hosts did not resolve.
@@ -116,6 +128,8 @@ An authorized editor publishes storefront content.
 
 ## Backend API Route Used
 
+- `GET /api/customer-reviews` (published) and `POST /api/customer-reviews` (always a draft) — Strapi, called by the storefront server.
+- `GET /api/v1/account/commerce/orders/:id` and `GET /api/v1/auth/commerce/track/:orderId?t=` — whether the shopper may review the order.
 - Native Medusa Admin `GET /admin/stores/:id` and `POST /admin/stores/:id` — the store settings widget reads and writes the support metadata.
 - Medusa Store API `GET /store/support-contact` — returns `{ phone, email, social: { facebook, instagram, tiktok, youtube, x } }` from store metadata, `null` when unset or, for social links, not `https://`.
 - `GET /api/listing-banners` — returns published Listing Banners. Grant the storefront API token permission to find Listing Banner on each environment.
@@ -142,6 +156,12 @@ An authorized editor publishes storefront content.
 - Medusa Store API: `GET /store/products`, `GET /store/product-categories` and `GET /store/collections` — catalogue entries in the sitemap.
 
 ## Related Files
+- apps/cms/src/api/customer-review/
+- apps/public-web/src/components/customer-reviews/
+- apps/cms/src/components/section/customer-reviews.json
+- apps/public-web/src/lib/cms/customer-reviews.server.ts
+- apps/public-web/src/lib/cms/customer-review-actions.ts
+- packages/ui-web/src/components/patterns/star-rating/index.tsx
 - apps/public-web/app/not-found.tsx
 - apps/public-web/src/components/editorial/blog-comments.tsx
 - apps/public-web/app/robots.ts
@@ -194,6 +214,7 @@ An authorized editor publishes storefront content.
 - apps/cms/src/api/blog/content-types/blog/lifecycles.ts
 - apps/public-web/src/lib/cms/editorial.server.ts
 - apps/public-web/src/components/editorial-content.tsx
+- apps/public-web/app/error.tsx
 - apps/public-web/src/components/editorial/
 - apps/public-web/app/(shared-layout)/blog/_components/blog-post-entries.tsx
 - apps/public-web/src/lib/cms/comments.server.ts

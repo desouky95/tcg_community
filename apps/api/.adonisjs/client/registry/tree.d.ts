@@ -98,6 +98,7 @@ export interface ApiDefinition {
     getPersonalExport: typeof routes['identity.get_personal_export']
     downloadPersonalExport: typeof routes['identity.download_personal_export']
     deletePersonalData: typeof routes['identity.delete_personal_data']
+    marketingOptOut: typeof routes['identity.marketing_opt_out']
   }
   categories: {
     index: typeof routes['categories.index']

@@ -171,3 +171,16 @@ export async function getPublishedBlogPosts() {
 
   return posts;
 }
+
+/** Slugs of published CMS pages, for the sitemap. shortcut: first 100 only, add paging if pages ever pass that. */
+export async function getPublishedPageSlugs() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("strapi:storefront-content");
+
+  const response = await fetchPublishedEditorial("pages", { "fields[0]": "slug", "pagination[pageSize]": "100" });
+  if (response.status === 404) return [];
+  if (!response.ok) throw new Error(`Strapi page list request failed (${response.status})`);
+  const { data } = z.object({ data: z.array(z.object({ slug: z.string() })) }).parse(await response.json());
+  return data.map(({ slug }) => slug);
+}

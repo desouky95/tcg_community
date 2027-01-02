@@ -34,7 +34,7 @@ function TestForm({ id, dirty }: { id: string; dirty: boolean }) {
 function blocker(broadcast: Broadcast, dirty: boolean) {
   if (broadcast.status === "sending") return "Sending. You can leave this page.";
   if (dirty) return "Save the draft before sending.";
-  if (!countOf(broadcast)) return "Choose at least one opted-in customer.";
+  if (!countOf(broadcast)) return "Choose at least one customer who has not unsubscribed.";
 }
 
 function SendRow({ broadcast, dirty }: { broadcast: Broadcast; dirty: boolean }) {
@@ -91,7 +91,7 @@ export function Delivery({ broadcast, dirty, selected, editable, onChoose }: {
           <Text size="small" leading="compact" weight="plus">Recipients</Text>
           <Text size="small" className="text-ui-fg-subtle">{selected} selected</Text>
         </div>
-        <Button size="small" variant="secondary" disabled={!editable} onClick={onChoose}>Choose customers</Button>
+        <Button size="small" variant="secondary" disabled={!editable && !selected} onClick={onChoose}>{editable ? "Choose customers" : "View customers"}</Button>
       </div>
       {broadcast
         ? <SavedRows broadcast={broadcast} dirty={dirty} />

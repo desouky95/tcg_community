@@ -33,13 +33,13 @@ function usePage<T extends { id: string }>(queryKey: string, load: Load<T>) {
   };
 }
 
-function SelectAll<T extends { id: string }>({ count, load, selection }: { count: number; load: () => Promise<Page<T>>; selection: Selection }) {
+function SelectAll<T extends { id: string }>({ count, max, load, selection }: { count: number; max: number; load: () => Promise<Page<T>>; selection: Selection }) {
   const all = useMutation({
     mutationFn: load,
     onSuccess: ({ rows }) => selection.set({ ...selection.state, ...selectionOf(rows.map(({ id }) => id)) }),
     onError: (error) => toast.error(error.message),
   });
-  return <Button size="small" variant="secondary" disabled={!count} isLoading={all.isPending} onClick={() => all.mutate()}>Select all {count}</Button>;
+  return <Button size="small" variant="secondary" disabled={!count} isLoading={all.isPending} onClick={() => all.mutate()}>{count > max ? `Select first ${max} of ${count}` : `Select all ${count}`}</Button>;
 }
 
 function PickerTable<T extends { id: string }>({ queryKey, columns, load, max, allowAll, empty, selection }: {
@@ -56,7 +56,7 @@ function PickerTable<T extends { id: string }>({ queryKey, columns, load, max, a
       <DataTable.Toolbar className="flex items-center justify-between gap-2">
         <DataTable.Search placeholder="Search" />
         <div className="flex gap-2">
-          {allowAll && <SelectAll count={data.count} load={() => loadAll(max)} selection={selection} />}
+          {allowAll && <SelectAll count={data.count} max={max} load={() => loadAll(max)} selection={selection} />}
           <Button size="small" variant="secondary" onClick={() => selection.set({})}>Clear</Button>
         </div>
       </DataTable.Toolbar>

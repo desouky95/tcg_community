@@ -32,6 +32,10 @@ export const preferencesValidator = vine.create({
     .optional(),
 })
 
+export const marketingOptOutValidator = vine.create({
+  email: vine.string().trim().toLowerCase().maxLength(254).email(),
+})
+
 export const accountActionValidator = vine.create({
   confirmation: vine.string().optional(),
   password: vine.string().optional(),

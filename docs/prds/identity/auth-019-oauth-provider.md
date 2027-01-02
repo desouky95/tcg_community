@@ -8,7 +8,7 @@ A person signs in to Collector Disk with their Next Pull account. Next Pull is a
 
 - Authorization code flow with PKCE `S256` and a required `state`. The redirect address must equal a configured one exactly.
 - A person without a storefront session logs in first, then returns to the request.
-- `/connect` asks for consent in English or Arabic, names the account and what is shared, and offers Continue and Cancel. Consent is remembered for each account, so later sign-ins skip the page.
+- `/connect` asks for consent in English or Arabic, names the account and what is shared, and offers Continue and Cancel. Consent is remembered for each account, so later sign-ins skip the page. The browser title and back button follow the page language.
 - Collector Disk receives only the user id, email, whether the email is confirmed, and full name.
 - A code works once, for 60 seconds. A refused exchange uses it up. Using it again cancels the token it gave.
 - The access token lasts 5 minutes, opens only `userinfo`, and is refused by every other route. It is stored in `oauth_grants`, never in `auth_access_tokens`. There is no refresh token.
@@ -16,6 +16,7 @@ A person signs in to Collector Disk with their Next Pull account. Next Pull is a
 - Blocked, deactivated and deleted accounts are refused at every step. Deleting an account removes its consents, codes and tokens.
 - The feature is off until `API_OAUTH_CLIENT_ID`, `API_OAUTH_CLIENT_SECRET_HASH` and `API_OAUTH_REDIRECT_URIS` are set.
 - Another site cannot frame `/connect`.
+- If the account lookup fails, `/connect` shows the shared error page with Try again.
 
 ## Acceptance and verification
 
@@ -52,6 +53,7 @@ A person signs in to Collector Disk with their Next Pull account. Next Pull is a
 - `apps/api/app/controllers/identity_controller.ts` removes the records when an account is deleted.
 - `apps/public-web/app/(auth)/connect/page.tsx`
 - `apps/public-web/app/(auth)/connect/connect-form.tsx`
+- `apps/public-web/app/error.tsx`
 - `apps/public-web/next.config.ts`
 - `apps/public-web/src/lib/clients/adonis.ts`
 - `packages/api-contracts/src/client.ts`
