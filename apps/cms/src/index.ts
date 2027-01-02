@@ -29,7 +29,7 @@ async function labelSectionsByName(strapi: Core.Strapi) {
     const component = service.findComponent(uid);
     if (!component?.attributes?.name) continue;
     const config = (await service.findConfiguration(component)) as ComponentConfig;
-    const rows = config.layouts.edit.filter((row) => !row.some((field) => field.name === 'name'));
+    const rows = config.layouts.edit.map((row) => row.filter((field) => field.name !== 'name')).filter((row) => row.length);
     const name = config.metadatas.name ?? {};
     await service.updateConfiguration(component, {
       settings: { ...config.settings, mainField: 'name' },
