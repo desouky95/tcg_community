@@ -1477,6 +1477,58 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/configs_controller').default['config']>>>
     }
   }
+  'oauth_provider.authorize': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/oauth/authorize'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['authorize']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['authorize']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['authorize']>>>
+    }
+  }
+  'oauth_provider.decide': {
+    methods: ["POST"]
+    pattern: '/api/v1/oauth/authorize'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['decide']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['decide']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['decide']>>>
+    }
+  }
+  'oauth_provider.token': {
+    methods: ["POST"]
+    pattern: '/api/v1/oauth/token'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['token']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['token']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['token']>>>
+    }
+  }
+  'oauth_provider.userinfo': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/oauth/userinfo'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['userinfo']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['userinfo']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/oauth_provider_controller').default['userinfo']>>>
+    }
+  }
 }
 
 export namespace Route {

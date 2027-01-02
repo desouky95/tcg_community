@@ -11,7 +11,7 @@ An active, unblocked user can request a password reset email and set a new passw
 - Match the address case-insensitively and return the same 202 acknowledgement for every request. Deliver only to eligible accounts with an email address, including accounts with unverified email.
 - Share the signup-email send budget of 30 per minute and enforce a 60-second resend cooldown per account. Issuing a new link invalidates the previous link. Failed delivery invalidates its link.
 - Use a hashed, single-use, 30-minute token bound to the user and their current email. Put the proof in the storefront URL fragment and use HTTPS outside development. The storefront keeps the proof in memory and removes the fragment from the current history entry when the form loads.
-- Apply the signup password rules and require confirmation. Consume the proof, save the password and increment user version, and delete all access tokens in one transaction. A password fingerprint mismatch rejects prior web sessions.
+- Apply the signup password rules and require confirmation. Consume the proof, save the password and increment user version, delete all access tokens, confirm the email and remove linked social sign-ins in one transaction. A stranger may have linked their own; the owner links again at the next sign-in. A password fingerprint mismatch rejects prior web sessions.
 - Provide localized email, neutral request feedback, and a storefront recovery action for an expired or invalid link.
 - The new-password and confirm fields use `AuthPasswordInput` with an eye toggle; its labels follow the page language ("Show/Hide password", "إظهار/إخفاء كلمة المرور").
 

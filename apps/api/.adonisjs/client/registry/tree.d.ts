@@ -165,4 +165,10 @@ export interface ApiDefinition {
   configs: {
     config: typeof routes['configs.config']
   }
+  oauthProvider: {
+    authorize: typeof routes['oauth_provider.authorize']
+    decide: typeof routes['oauth_provider.decide']
+    token: typeof routes['oauth_provider.token']
+    userinfo: typeof routes['oauth_provider.userinfo']
+  }
 }

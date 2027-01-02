@@ -209,12 +209,20 @@ export default class AuthController {
     return response.status(202).json({ data: { accepted: true } })
   }
 
-  async verifySignupEmail({ request, response }: HttpContext) {
-    const { user, token } = await request.validateUsing(confirmSignupEmailValidator)
-    if (!(await confirmSignupEmail(user, token))) {
-      return response.status(422).json(errorBody('invalid_email_verification', 'This verification link is invalid or expired'))
-    }
-    return response.json({ data: { verified: true } })
+  async verifySignupEmail({ auth, request, response, session }: HttpContext) {
+    const { user, token, password } = await request.validateUsing(confirmSignupEmailValidator)
+    const ownSession =
+      auth.user?.id === user &&
+      session.get('auth_password_fingerprint') === sessionFingerprint(auth.user.password)
+    const result = await confirmSignupEmail(user, token, ownSession || password)
+    if (result === 'verified') return response.json({ data: { verified: true } })
+    return response
+      .status(422)
+      .json(
+        result === 'invalid'
+          ? errorBody('invalid_email_verification', 'This verification link is invalid or expired')
+          : errorBody(result, 'Enter the password of this account to confirm its email')
+      )
   }
 
   async requestPasswordReset({ request, response, logger }: HttpContext) {

@@ -5,7 +5,7 @@ import { api } from "../clients/adonis";
 import { clearStorefrontCart } from "../commerce/cart-actions";
 import { authQuery } from "./auth-destination";
 
-export function useStorefrontLogout() {
+export function useStorefrontLogout(next = `/login?${authQuery("public", "/account")}`) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
@@ -20,7 +20,7 @@ export function useStorefrontLogout() {
     },
     onSuccess: () => {
       queryClient.clear();
-      window.location.assign(`/login?${authQuery("public", "/account")}`);
+      window.location.assign(next);
     },
   });
 }

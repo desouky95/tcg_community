@@ -3,8 +3,11 @@ import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import User from '#models/user'
 
+const acceptsMarketing = (user: User) =>
+  user.status === 'active' && JSON.parse(user.communicationPreferences ?? '{}').email === true
+
 export class CommerceCustomerService {
-  /** Push a changed email or name to an already linked Medusa customer; never creates one. */
+  /** Push a changed email, name or marketing choice to an already linked Medusa customer; never creates one. */
   syncProfile(user: User) {
     return this.resolveForUser(user, undefined, true)
   }
@@ -46,6 +49,7 @@ export class CommerceCustomerService {
               first_name: user.fullName?.split(' ')[0] ?? user.username,
               last_name: user.fullName?.split(' ').slice(1).join(' ') || undefined,
               country_code: user.countryCode ?? undefined,
+              marketing_email: acceptsMarketing(user),
               ...(cartId ? { cart_id: cartId } : {}),
             }),
             signal: AbortSignal.timeout(10000),

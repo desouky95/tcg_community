@@ -88,6 +88,17 @@ export default await Env.create(envRoot, {
 
   /*
   |----------------------------------------------------------
+  | "Continue with Next Pull" for Collector Disk; off until all three are set
+  |----------------------------------------------------------
+  */
+  API_OAUTH_CLIENT_ID: Env.schema.string.optional(),
+  /** SHA-256 of the client secret, in hex. The secret itself is only in Collector Disk. */
+  API_OAUTH_CLIENT_SECRET_HASH: Env.schema.string.optional(),
+  /** Exact redirect addresses, separated by commas. */
+  API_OAUTH_REDIRECT_URIS: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
   | Variables for configuring the mail package
   |----------------------------------------------------------
   */

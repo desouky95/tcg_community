@@ -38,6 +38,10 @@ const nextConfig: NextConfig = {
   },
   // Policies live at the top level by name; a top-level dynamic route would answer every unknown URL with status 200.
   rewrites: async () => [{ source: `/:slug(${Object.keys(legalFiles).join("|")})`, destination: "/legal/:slug" }],
+  // Another site must not frame the consent page and trick someone into agreeing.
+  headers: async () => [
+    { source: "/connect", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'none'" }] },
+  ],
   // Include Googlebot so canonical and hreflang arrive in the head for blog URLs.
   htmlLimitedBots: new RegExp(`Googlebot|${HTML_LIMITED_BOT_UA_RE.source}`, HTML_LIMITED_BOT_UA_RE.flags),
 };

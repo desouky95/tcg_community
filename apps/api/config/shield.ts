@@ -43,8 +43,12 @@ const shieldConfig = defineConfig({
      * Route patterns to exclude from CSRF checks.
      * Useful for external webhooks or API endpoints.
      */
-    // Machine-to-machine endpoint protected by SCRAPER_TRIGGER_TOKEN.
-    exceptRoutes: ['/api/v1/scrapper/jobs', '/api/v1/internal/card-catalog/cards/batch'],
+    // Machine-to-machine endpoints with their own credentials; none of them reads the session.
+    exceptRoutes: [
+      '/api/v1/scrapper/jobs',
+      '/api/v1/internal/card-catalog/cards/batch',
+      '/api/v1/oauth/token',
+    ],
 
     /**
      * Expose an encrypted XSRF-TOKEN cookie for frontend HTTP clients.

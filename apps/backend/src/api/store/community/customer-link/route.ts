@@ -14,6 +14,7 @@ const inputSchema = z
     last_name: z.string().trim().max(255).optional(),
     locale: z.enum(["en", "ar"]).optional(),
     country_code: z.string().trim().length(2).optional(),
+    marketing_email: z.boolean().optional(),
     cart_id: z.string().trim().min(1).max(255).optional(),
   })
   .strict();
@@ -50,6 +51,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (input.guest && input.email) keys.push(`next-pull-guest-email:${input.email}`);
   return req.scope.resolve(Modules.LOCKING).execute(keys, () => linkCustomer(req, res, input));
 }
+
+// Left out when the caller sent no choice, so an existing one is kept.
+const marketingChoice = (marketing_email?: boolean) => (marketing_email === undefined ? {} : { marketing_email });
 
 async function linkCustomer(
   req: MedusaRequest,
@@ -107,6 +111,7 @@ async function linkCustomer(
     next_pull_user_id: input.external_id,
     ...(input.locale ? { next_pull_order_locale: input.locale } : {}),
     ...(input.country_code ? { country_code: input.country_code } : {}),
+    ...marketingChoice(input.marketing_email),
   };
   const customer = existing
     ? await customerService.updateCustomers(existing.id, {

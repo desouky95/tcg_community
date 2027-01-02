@@ -74,6 +74,7 @@
   - [AUTH-016: Export personal data](identity/auth-016-export-personal-data.md)
   - [AUTH-017: Delete or anonymize personal data](identity/auth-017-delete-personal-data.md)
   - [AUTH-018: Manage member access](identity/auth-018-manage-member-access.md)
+  - [AUTH-019: Continue with Next Pull in Collector Disk](identity/auth-019-oauth-provider.md)
 - **notifications**
   - [NTF-001: List notifications](notifications/ntf-001-list-notifications.md)
   - [NTF-002: Mark notification read](notifications/ntf-002-mark-notification-read.md)
@@ -84,6 +85,7 @@
   - [NTF-007: Retry failed notification](notifications/ntf-007-retry-failed-notification.md)
   - [NTF-008: Dead-letter notification](notifications/ntf-008-dead-letter-notification.md)
   - [NTF-009: Admin order push alerts](notifications/ntf-009-admin-order-push.md)
+  - [NTF-010: Send marketing broadcasts](notifications/ntf-010-send-marketing-broadcast.md)
 - **platform**
   - [PLAT-001: Authenticate across applications](platform/plat-001-authenticate-across-applications.md)
   - [PLAT-002: Initialize AdonisJS data](platform/plat-002-initialize-adonisjs-data.md)

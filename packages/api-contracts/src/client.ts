@@ -195,14 +195,17 @@ export function createApiClient(options: ApiClientOptions) {
         data,
         requestConfig(false, requestOptions),
       ),
-    confirmSignupEmail: (user: number, token: string) =>
-      http.post<APIResponse<{ verified: true }>>("/auth/email-verification/confirm", { user, token }),
+    confirmSignupEmail: (user: number, token: string, password?: string) =>
+      http.post<APIResponse<{ verified: true }>>("/auth/email-verification/confirm", { user, token, password }),
     resendSignupEmail: (email: string) =>
       http.post<APIResponse<{ accepted: true }>>("/auth/email-verification/resend", { email }),
     requestPasswordReset: (email: string) =>
       http.post<Pick<APIResponse<{ accepted: true }>, "data">>("/auth/password-reset/request", { email }),
     confirmPasswordReset: (data: { user: number; token: string; password: string; passwordConfirmation: string }) =>
       http.post<Pick<APIResponse<{ passwordReset: true }>, "data">>("/auth/password-reset/confirm", data),
+    /** The consent page's answer; the browser then goes to `redirectTo`. */
+    decideOAuthRequest: (data: Record<string, string> & { decision: "allow" | "deny" }) =>
+      http.post<{ redirectTo: string }>("/oauth/authorize", data),
     logout: (requestOptions?: ApiRequestOptions) =>
       http.post<AuthResponse>(
         "/auth/logout",

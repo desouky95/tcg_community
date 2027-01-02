@@ -1,0 +1,62 @@
+# NTF-010: Send marketing broadcasts
+
+
+## Outcome and scope
+
+Admins write a marketing email in the Medusa Admin and send it to selected customers who opted in. Delivery uses Resend Broadcasts. Scheduling, customer-group targeting, and in-admin open or click reports are out of scope.
+
+## Requirements
+
+- Only customers whose `marketing_email` metadata is `true` can be selected. Linked accounts choose in their account preferences (AUTH-014). An admin can switch it on for a guest who agreed.
+- An opt-out on any customer record with the same email wins. Each email address gets one message. The list is checked again when delivery starts.
+- Only the subject and headline are required. Inbox preview, intro, button, main image, promo code, message, and products are optional, and an empty one leaves no gap. A promo code alone is a valid email.
+- The promo code must be an active, non-automatic Medusa promotion whose campaign has not ended. Products must be published. Both are checked at preview, test, and send time.
+- Messages are in English or Arabic, chosen per broadcast.
+- Tests go to one address through the Notification Module with a `[TEST]` subject.
+- Sending needs confirmation of the recipient count. A changed count is refused. A broadcast is sent once: a repeat request is refused, and a retry never resends one that Resend already accepted.
+- A failed broadcast shows the reason and can be retried. It can be edited until Resend holds it. A send with no progress for an hour can be retried.
+- Contacts are added without writing their unsubscribed state, so Resend keeps skipping people who unsubscribed.
+- Broadcast routes need a session or bearer admin user with `customer` read or update permission. API keys are rejected.
+- When development uses Mailpit, tests work and real sends are refused.
+
+## Acceptance and verification
+
+- At `/app/broadcasts`, create a promo-only broadcast, send a test, then send it. The list shows `Sent` with the recipient count.
+- A customer who never opted in, or opted out, is missing from the picker and receives nothing.
+- Turning the preference off in the storefront account removes the customer from the picker.
+- An expired promo code or unpublished product blocks the preview and the send with a clear message.
+
+Verified on 2027-01-01 against an isolated database and a stand-in Resend server: opt-in filtering, promo-only preview, test, changed count, double send, retry after a rate limit, and the admin pages. Not verified: the live Resend API, real inboxes, and the storefront account form in a browser.
+
+## UI Page Used
+- Medusa Admin `/app/broadcasts` and `/app/broadcasts/:id`
+- Medusa Admin customer page, widget "Marketing email"
+- Storefront `/account` and Collector Disk `/settings` (email preference)
+
+## Backend API Route Used
+- Medusa Admin `GET` and `POST /admin/broadcasts`
+- Medusa Admin `GET`, `POST`, and `DELETE /admin/broadcasts/:id`
+- Medusa Admin `POST /admin/broadcasts/:id/test` and `POST /admin/broadcasts/:id/send`
+- Medusa Admin `POST /admin/broadcast-preview`
+- Medusa Admin `GET /admin/broadcast-recipients`
+- `POST /store/community/customer-link` (service-only) accepts `marketing_email`
+
+## Related Files
+- `packages/emails/src/broadcast.tsx`
+- `apps/public-web/public/brand/next-pull-email-torn-edge.png`
+- `apps/backend/src/modules/broadcast/` holds the `broadcast` model, service, and migration.
+- `apps/backend/src/lib/broadcast.ts` resolves recipients and renders content.
+- `apps/backend/src/lib/resend-broadcast.ts` talks to Resend.
+- `apps/backend/src/workflows/broadcasts.ts`
+- `apps/backend/src/subscribers/broadcast-send.ts`
+- `apps/backend/src/api/admin/broadcasts/`, `broadcast-preview/`, and `broadcast-recipients/`
+- `apps/backend/src/api/middlewares.ts`
+- `apps/backend/src/api/store/community/customer-link/route.ts`
+- `apps/backend/src/admin/routes/broadcasts/`
+- `apps/backend/src/admin/widgets/customer-marketing.tsx`
+- `apps/backend/medusa-config.ts`
+- `apps/api/app/services/commerce_customer_service.ts`
+- `apps/api/app/controllers/identity_controller.ts`
+
+## After Implementation
+- Update this PRD’s UI page, API route, and related-files entries to match the implementation.

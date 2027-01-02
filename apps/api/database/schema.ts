@@ -284,6 +284,46 @@ export class MessageSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class OauthConsentSchema extends BaseModel {
+  static $columns = ['clientId', 'createdAt', 'id', 'userId'] as const
+  $columns = OauthConsentSchema.$columns
+  @column()
+  declare clientId: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare userId: number
+}
+
+export class OauthGrantSchema extends BaseModel {
+  static $columns = ['clientId', 'codeChallenge', 'codeExpiresAt', 'codeHash', 'codeUsedAt', 'createdAt', 'id', 'redirectUri', 'tokenExpiresAt', 'tokenHash', 'userId'] as const
+  $columns = OauthGrantSchema.$columns
+  @column()
+  declare clientId: string
+  @column()
+  declare codeChallenge: string
+  @column.dateTime()
+  declare codeExpiresAt: DateTime
+  @column()
+  declare codeHash: string
+  @column.dateTime()
+  declare codeUsedAt: DateTime | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare redirectUri: string
+  @column.dateTime()
+  declare tokenExpiresAt: DateTime | null
+  @column()
+  declare tokenHash: string | null
+  @column()
+  declare userId: number
+}
+
 export class OtpChallengeSchema extends BaseModel {
   static $columns = ['attempts', 'checkoutCartId', 'checkoutGuestId', 'codeHash', 'consumedAt', 'createdAt', 'expiresAt', 'id', 'maxAttempts', 'mobile', 'purpose', 'updatedAt', 'userId'] as const
   $columns = OtpChallengeSchema.$columns

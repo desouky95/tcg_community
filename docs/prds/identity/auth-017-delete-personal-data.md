@@ -8,6 +8,7 @@ Eligible profile data is deleted or anonymized while retained records preserve l
 ## Requirements
 
 - Anonymization clears stored privacy export payloads and cancels their records in the account transaction.
+- Anonymization removes the account's Collector Disk consents, codes and tokens (AUTH-019).
 
 - Collector Disk `/settings` explains profile anonymization, account disablement, and retained records before revealing the inline password and DELETE confirmation fields. Successful deletion clears the session and returns the user to sign-in.
 

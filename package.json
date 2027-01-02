@@ -32,6 +32,7 @@
     "backend:dev": "pnpm --filter @tcg/medusa dev",
     "dev:all": "docker compose --env-file .env.dev -f infra/compose.dev.yaml up --build",
     "dev:native": "node --env-file=.env.dev scripts/dev-native.mjs --parallel --no-bail --reporter=append-only --filter @tcg/medusa --filter @tcg/api --filter @tcg/strapi --filter @tcg/public-web --filter @tcg/web dev",
+    "dev:oauth": "node --env-file=.env.dev scripts/dev-native.mjs --parallel --no-bail --reporter=append-only --filter @tcg/medusa --filter @tcg/api --filter @tcg/public-web dev",
     "migrate:native": "node --env-file=.env.dev scripts/dev-native.mjs --filter @tcg/medusa exec medusa db:migrate --skip-scripts && node --env-file=.env.dev scripts/dev-native.mjs --filter @tcg/api exec node ace migration:run",
     "dev:exec": "docker compose --env-file .env.dev -f infra/compose.dev.yaml exec",
     "migrate:dev": "docker compose --env-file .env.dev -f infra/compose.dev.yaml run --rm --no-deps -T backend npx medusa db:migrate --skip-scripts && docker compose --env-file .env.dev -f infra/compose.dev.yaml run --rm --no-deps -T api node ace migration:run",

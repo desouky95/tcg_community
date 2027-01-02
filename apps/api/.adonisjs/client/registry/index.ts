@@ -686,6 +686,30 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"config"]],
     types: placeholder as Registry['configs.config']['types'],
   },
+  'oauth_provider.authorize': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/oauth/authorize',
+    tokens: [[0,"api"],[0,"v1"],[0,"oauth"],[0,"authorize"]],
+    types: placeholder as Registry['oauth_provider.authorize']['types'],
+  },
+  'oauth_provider.decide': {
+    methods: ["POST"],
+    pattern: '/api/v1/oauth/authorize',
+    tokens: [[0,"api"],[0,"v1"],[0,"oauth"],[0,"authorize"]],
+    types: placeholder as Registry['oauth_provider.decide']['types'],
+  },
+  'oauth_provider.token': {
+    methods: ["POST"],
+    pattern: '/api/v1/oauth/token',
+    tokens: [[0,"api"],[0,"v1"],[0,"oauth"],[0,"token"]],
+    types: placeholder as Registry['oauth_provider.token']['types'],
+  },
+  'oauth_provider.userinfo': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/oauth/userinfo',
+    tokens: [[0,"api"],[0,"v1"],[0,"oauth"],[0,"userinfo"]],
+    types: placeholder as Registry['oauth_provider.userinfo']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

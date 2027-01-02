@@ -16,6 +16,7 @@ import {
   preferencesValidator,
   profileVersionValidator,
 } from '#validators/identity'
+import { CommerceCustomerService } from '#services/commerce_customer_service'
 import {
   consumeOtp,
   errorBody,
@@ -129,6 +130,18 @@ export default class IdentityController {
       await user.save()
       if (data.privacy) await recomputeForUser(trx, user.id)
     })
+    // Medusa decides who gets marketing email, so a choice it never received must not look saved.
+    if (data.communication) {
+      const link = await db
+        .from('commerce_customer_links')
+        .where('user_id', user.id)
+        .whereNotNull('medusa_customer_id')
+        .first()
+      if (link && !(await new CommerceCustomerService().syncProfile(user)).available)
+        return response
+          .status(503)
+          .json(errorBody('commerce_unavailable', 'Could not update your email choice. Try again'))
+    }
     return response.json(
       this.success(
         request,
@@ -161,6 +174,7 @@ export default class IdentityController {
       await trx.from('auth_access_tokens').where('tokenable_id', user.id).delete()
       await recomputeForUser(trx, user.id)
     })
+    await new CommerceCustomerService().syncProfile(user)
     await auth.use('web').logout()
     session.clear()
     return response.json(this.success(request, { status: user.status }, { version: user.version }))
@@ -266,7 +280,10 @@ export default class IdentityController {
       await recomputeForUser(trx, user.id)
       await trx.from('auth_access_tokens').where('tokenable_id', user.id).delete()
       await trx.from('otp_challenges').where('user_id', user.id).delete()
+      await trx.from('oauth_grants').where('user_id', user.id).delete()
+      await trx.from('oauth_consents').where('user_id', user.id).delete()
     })
+    await new CommerceCustomerService().syncProfile(user)
   }
 
   async viewOwnProfile({ auth, request, response, serialize }: HttpContext) {
