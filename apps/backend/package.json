@@ -25,6 +25,7 @@
   "dependencies": {
     "@alphabite/medusa-category-images": "^0.3.14",
     "@alphabite/medusa-collection-images": "^0.3.7",
+    "@alphabite/medusa-reviews": "0.7.2",
     "@alphabite/medusa-wishlist": "^0.7.6",
     "@medusajs/admin-sdk": "catalog:",
     "@medusajs/admin-shared": "catalog:",
@@ -38,6 +39,7 @@
     "@medusajs/medusa": "catalog:",
     "@medusajs/ui": "catalog:",
     "@radix-ui/react-collapsible": "^1.2.1",
+    "@tcg/api-contracts": "workspace:*",
     "@tcg/emails": "workspace:*",
     "firebase": "^13.4.0",
     "firebase-admin": "^14.5.1",
@@ -48,8 +50,7 @@
     "react-i18next": "13.5.0",
     "react-router-dom": "7.18.2",
     "resend": "6.39.0",
-    "zod": "4.2.0",
-    "@tcg/api-contracts": "workspace:*"
+    "zod": "4.2.0"
   },
   "devDependencies": {
     "@medusajs/test-utils": "catalog:",

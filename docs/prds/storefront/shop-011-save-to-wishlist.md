@@ -58,6 +58,7 @@ Out of scope: multiple named lists and sharing.
 - apps/api/app/controllers/commerce_controller.ts
 - apps/api/start/routes/v1/account.routes.ts
 - apps/public-web/src/lib/commerce/wishlist-actions.ts
+- apps/public-web/src/lib/commerce/customer-auth.server.ts
 - apps/public-web/src/lib/catalog/product-detail.server.ts
 - apps/public-web/src/components/wishlist.tsx
 - apps/public-web/src/components/product-card-actions.tsx

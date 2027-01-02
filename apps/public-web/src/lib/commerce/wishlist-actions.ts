@@ -1,8 +1,8 @@
 "use server";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { getCachedStoreCurrency } from "../catalog/product-detail.server";
-import { API_URL } from "../clients/adonis.server";
 import { sdk } from "../clients/medusa";
+import { customerAuth, type CustomerAuth as Auth } from "./customer-auth.server";
 
 const WISHLIST_COOKIE = "next_pull_wishlist";
 // shortcut: reads the first 100 saved items only; paginate when lists grow past that.
@@ -31,28 +31,10 @@ type Wishlist = { id: string; items: WishlistItem[] };
 export type WishlistState =
   | { kind: "ready"; items: WishlistItem[] }
   | { kind: "unavailable" };
-type Auth = Record<string, string>;
 
 const status = (error: unknown) =>
   typeof error === "object" && error !== null && "status" in error ? error.status : undefined;
 const gone = (error: unknown) => status(error) === 404 || status(error) === 401;
-
-/**
- * Medusa customer token for the signed-in storefront user, or {} for guests.
- * shortcut: mints a token on every call; cache it per session if wishlist traffic grows.
- */
-async function customerAuth(): Promise<Auth> {
-  const response = await fetch(`${API_URL.replace(/\/$/, "")}/account/commerce/token`, {
-    headers: { cookie: (await headers()).get("cookie") ?? "" },
-    cache: "no-store",
-    redirect: "manual",
-  });
-  if (response.status === 401) return {};
-  if (!response.ok) throw new Error("Customer token unavailable");
-  const { token } = (await response.json()) as { token?: unknown };
-  if (typeof token !== "string" || !token) throw new Error("Invalid customer token");
-  return { authorization: `Bearer ${token}` };
-}
 
 async function retrieve(id: string, auth: Auth) {
   let store: Awaited<ReturnType<typeof getCachedStoreCurrency>>;

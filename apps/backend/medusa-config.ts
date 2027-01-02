@@ -258,6 +258,10 @@ module.exports = defineConfig({
     //   options: {},
     // },
     {
+      resolve: "@alphabite/medusa-reviews",
+      options: { allowOnlyVerifiedPurchases: true },
+    },
+    {
       resolve: "@alphabite/medusa-category-images",
       options: {},
     },
