@@ -7,7 +7,6 @@ import { ProductGallery } from "./_components/product-gallery";
 import { PurchasePanel } from "./_components/purchase-panel";
 import { ProductFacts, TraitBadges } from "./_components/product-facts";
 import { PreviewBanner } from "./_components/preview-banner";
-import { ProductReviews } from "./_components/product-reviews";
 import { RelatedProducts } from "./_components/related-products";
 import { getPromotionBadges } from "#lib/catalog/promotion-badges.server";
 import { MissingListCardSelector } from "../../../../../src/components/missing-list-card-selector";
@@ -144,11 +143,6 @@ export default async function ProductPage({
           cart={cart}
           description={description}
         />
-      )}
-      {!preview && (
-        <Suspense fallback={null}>
-          <ProductReviews productId={product.id} handle={product.handle} />
-        </Suspense>
       )}
       {/* Search scopes to published products, so a draft preview has no related row. */}
       {!preview && (

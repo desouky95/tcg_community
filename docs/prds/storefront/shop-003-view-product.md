@@ -7,11 +7,6 @@ A shopper can inspect a product before purchase.
 
 ## Requirements
 
-- Product pages (not previews) show a "Customer reviews" section above the related row: average rating, review count and the newest 50 approved reviews with stars, title, text, date and the customer's first name only. If reviews fail to load, the section is hidden and the product still shows.
-- A signed-in customer with a non-canceled, non-draft order for the product can send one review: 1–5 stars, an optional title (120 characters) and 2–2,000 characters of text. It is saved as pending and shows only after an admin approves it. A customer has one pending or approved review per product; a rejected review can be replaced. Guests see a sign-in link that returns to `#reviews`; customers who did not buy the product see why they cannot review. Guest orders cannot be reviewed.
-- Reviews are stored and moderated by `@alphabite/medusa-reviews` (Medusa Admin → Reviews). Its own store routes (`/store/reviews*`, `/store/products/reviews`) return 404, because they list unapproved reviews and accept uploads from guests. Review images are not supported.
-- Before the plugin's tables exist (`review`, `review_settings`, created by `medusa db:migrate`), the section stays hidden.
-
 - Product pages redirect signed-in shoppers with unverified email to /verify-email and preserve the requested product URL.
 
 - Referenced application configuration reads root `.env` names directly: `BACKEND_*`. See [shared environment guidance](../_shared/deployment-and-recovery.md).
@@ -69,7 +64,6 @@ A shopper can inspect a product before purchase.
 
 ## Acceptance and verification
 
-- Reviews: verify a guest gets HTTP 401 on posting; a customer without an order, or with only a canceled order, gets 403; a second review gets 422; pending and rejected reviews never show; an approved review shows with the average; and the plugin's own store routes return 404. Verified on a throwaway database, with the form submitted in the browser. The Medusa Admin Reviews screen was not opened; its API was used.
 - On phones, verify trait badges, picker toggles and Clear search give a 44px tap target.
 - Manually verify Coming Soon with positive stock cannot be purchased, Pre-order with stock or enabled backorders can be purchased, and ordinary products retain existing behavior. Verify missing-list products with either type.
 
@@ -108,10 +102,6 @@ A shopper can inspect a product before purchase.
 
 ## Backend API Route Used
 
-- `GET /store/product-reviews/:id` — approved reviews, `average`, `count`, and `viewer` (`eligible`, `pending`, `reviewed`, `not_purchased`, or null without a customer token).
-- `POST /store/product-reviews/:id` — customer token required; creates a pending review.
-- `GET /admin/reviews` and `POST /admin/reviews/status` — plugin moderation routes.
-- `GET /api/v1/account/commerce/token` — Medusa customer token for the signed-in shopper.
 - `GET /api/v1/auth/me` supplies the signed-in shopper’s email verification status.
 
 - `GET /api/commerce/customer` initializes checkout CSRF through the storefront before the background customer-link POST.
@@ -127,19 +117,6 @@ A shopper can inspect a product before purchase.
 
 ## Related Files
 
-- apps/backend/medusa-config.ts
-- apps/backend/package.json
-- apps/backend/src/api/middlewares.ts
-- apps/backend/src/api/store/product-reviews/[id]/route.ts
-- apps/backend/src/api/store/product-reviews/validators.ts
-- apps/backend/src/lib/product-reviews.ts
-- apps/backend/src/workflows/create-product-review.ts
-- apps/public-web/app/(shared-layout)/(store)/shop/[handle]/_components/product-reviews.tsx
-- apps/public-web/app/(shared-layout)/(store)/shop/[handle]/_components/review-form.tsx
-- apps/public-web/src/lib/catalog/product-reviews.server.ts
-- apps/public-web/src/lib/catalog/review-actions.ts
-- apps/public-web/src/lib/commerce/customer-auth.server.ts
-- packages/ui-web/src/components/patterns/star-rating/index.tsx
 - `apps/public-web/proxy.ts` applies the storefront verification redirect.
 - apps/public-web/proxy.ts also redirects product ID URLs to the handle and returns 404 for unknown products.
 - apps/public-web/app/not-found.tsx

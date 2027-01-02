@@ -3,7 +3,6 @@ import { authorizeCheckout } from "./checkout-authorization";
 import { validateCartPaymentSession } from "./cart-payment-session";
 import { limitPromoAttempts, rejectPromoCodes, requireStorefront } from "./promo-code-guard";
 import { productRuleValueOptions } from "./admin/promotions/product-rule-options";
-import { PostProductReviewSchema } from "./store/product-reviews/validators";
 import { PostPromoCodeSchema } from "./store/carts/[id]/promo-code/validators";
 import {
   configureStoreSearch,
@@ -11,9 +10,6 @@ import {
   validateAndTransformBody,
   validateAndTransformQuery,
   authenticate,
-  type MedusaNextFunction,
-  type MedusaRequest,
-  type MedusaResponse,
 } from "@medusajs/framework/http";
 
 import { PostAdminCardSaleSchema } from "./admin/collection-sale/validators";
@@ -41,9 +37,6 @@ import {
   PostProductAttributeValueSchema,
   PostProductAttributeValuesSchema,
 } from "./admin/product-attributes/validators";
-const notFound = (_req: MedusaRequest, res: MedusaResponse, _next: MedusaNextFunction) =>
-  res.status(404).json({ type: "not_found", message: "Not found" });
-
 // The product index declares filterable `status` and `sales_channel_ids`, so
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
@@ -73,25 +66,6 @@ export default defineMiddlewares({
       method: "POST" as const,
       middlewares: [rejectPromoCodes],
     })),
-    // The reviews plugin's own store routes list unapproved reviews and accept guest uploads;
-    // the storefront uses /store/product-reviews/:id instead.
-    ...["/store/reviews*", "/store/products/reviews"].map((matcher) => ({
-      matcher,
-      middlewares: [notFound],
-    })),
-    {
-      matcher: "/store/product-reviews/:id",
-      method: "GET",
-      middlewares: [authenticate("customer", ["session", "bearer"], { allowUnauthenticated: true })],
-    },
-    {
-      matcher: "/store/product-reviews/:id",
-      method: "POST",
-      middlewares: [
-        authenticate("customer", ["session", "bearer"]),
-        validateAndTransformBody(PostProductReviewSchema),
-      ],
-    },
     ...(["POST", "DELETE"] as const).map((method) => ({
       matcher: "/admin/push-devices",
       method,
