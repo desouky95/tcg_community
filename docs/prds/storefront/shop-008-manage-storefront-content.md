@@ -54,6 +54,7 @@ An authorized editor publishes storefront content.
 - The forms show only when `PUBLIC_WEB_STRAPI_REVIEWS_TOKEN` is set: a custom Strapi API token with only Customer Review → create. `PUBLIC_WEB_STRAPI_API_TOKEN` needs Customer Review → find, which a read-only token includes. Keep the Public and Authenticated roles without Customer Review permissions.
 - The footer's Explore group links to `/pages/about-us` ("About us", «من نحن») only while a CMS Page with the slug `about-us` is published.
 - Editorial pages have their own title, canonical URL and Open Graph tags in the visitor's language. The description is the opening text of the first Markdown section, cut at a word near 160 characters, and is omitted when there is none. The sitemap lists up to 100 published pages.
+- A page that fails to load, such as when the API is down, shows a bilingual message with Try again and a homepage link (`apps/public-web/app/error.tsx`). It does not cover a failure in the root layout, which loads the Medusa regions.
 - Missing or unpublished blog slugs return HTTP 404 for both language URLs and the legacy URL. The proxy checks the published slug before the article streams. The 404 uses the requested language and links back to the Blog index. A failed CMS availability check returns HTTP 503.
 - In Dev Compose, the storefront fetches Strapi content over the Compose network and serves browser-facing media URLs using the public Strapi origin.
 - If optional page-transition content is unavailable, the shared storefront layout still renders without transition images. Transition images download on the visitor's first interaction, not on page load, and any number of images can be published.
@@ -213,6 +214,7 @@ An authorized editor publishes storefront content.
 - apps/cms/src/api/blog/content-types/blog/lifecycles.ts
 - apps/public-web/src/lib/cms/editorial.server.ts
 - apps/public-web/src/components/editorial-content.tsx
+- apps/public-web/app/error.tsx
 - apps/public-web/src/components/editorial/
 - apps/public-web/app/(shared-layout)/blog/_components/blog-post-entries.tsx
 - apps/public-web/src/lib/cms/comments.server.ts

@@ -16,6 +16,7 @@ A person signs in to Collector Disk with their Next Pull account. Next Pull is a
 - Blocked, deactivated and deleted accounts are refused at every step. Deleting an account removes its consents, codes and tokens.
 - The feature is off until `API_OAUTH_CLIENT_ID`, `API_OAUTH_CLIENT_SECRET_HASH` and `API_OAUTH_REDIRECT_URIS` are set.
 - Another site cannot frame `/connect`.
+- If the account lookup fails, `/connect` shows the shared error page with Try again.
 
 ## Acceptance and verification
 
@@ -52,6 +53,7 @@ A person signs in to Collector Disk with their Next Pull account. Next Pull is a
 - `apps/api/app/controllers/identity_controller.ts` removes the records when an account is deleted.
 - `apps/public-web/app/(auth)/connect/page.tsx`
 - `apps/public-web/app/(auth)/connect/connect-form.tsx`
+- `apps/public-web/app/error.tsx`
 - `apps/public-web/next.config.ts`
 - `apps/public-web/src/lib/clients/adonis.ts`
 - `packages/api-contracts/src/client.ts`
